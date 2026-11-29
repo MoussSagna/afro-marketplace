@@ -4,8 +4,7 @@ Dernière mise à jour : 29/11/2026 (app mobile : header dynamique et panneau de
 
 ## App mobile : header dynamique d'un événement et date en panneau du bas (29/11/2026)
 
-Demande de Mouss. Branche `feat/mobile-evenement-header-et-date`, **posée sur**
-`fix/mobile-suppression-evenement-et-chat` (à fusionner avant).
+Demande de Mouss. Branche `feat/mobile-evenement-header-et-date`, PR #84 vers `dev`.
 
 - **`DynamicHeader`** (+ `HeaderButton`) : la partie commune extraite de `DynamicVendorHeader`, avec des actions libres
   à droite. La fiche prestataire garde le même rendu ; la page d'un événement y met Modifier et Supprimer. Ses boutons
