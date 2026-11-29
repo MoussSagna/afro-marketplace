@@ -48,6 +48,9 @@ Toujours relancer `pnpm install` : un lot peut ajouter une dépendance (ex. `zod
   **asynchrones** : toujours `await`. Sans `await fireEvent…`, l'état ne se met pas à jour dans le test.
 - Mobile : `render` (Testing Library React Native 14) et `renderRouter` (Expo Router) sont **asynchrones** :
   toujours `await render(...)`, sinon « `render` function has not been called ».
+- Modifier une dépendance : `pnpm patch <paquet>@<version> --edit-dir <dossier>`, éditer, puis
+  `pnpm patch-commit <dossier>` (crée `patches/…` et l'entrée `patchedDependencies` de `pnpm-workspace.yaml`,
+  **en effaçant les commentaires du fichier** : les remettre). Patch actuel : NativeWind / `ImageBackground`.
 - Mobile : un paquet de `node_modules` écrit en ESM fait planter Jest (« Must use import to load ES Module ») ?
   Ajoute son nom à `transformIgnorePatterns` dans `apps/mobile/jest.config.js` (ex. `standard-navigation`,
   `until-async`). Les fichiers `.mjs` (dépendances de MSW) sont déjà tous compilés (`transform` + motif).
