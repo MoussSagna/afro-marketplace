@@ -19,6 +19,7 @@ import { QueryState } from '@/components/QueryState';
 import { Badge, EmptyState, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
 import { shortDay } from '@/lib/dates';
+import { useBottomInset } from '@/lib/useBottomInset';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
 import { QuoteActions } from '../bookings/QuoteActions';
@@ -45,7 +46,7 @@ function threadItems(messages: Message[], quotes: Quote[]): ThreadItem[] {
  * Le fil d'une conversation (C4, maquette « Conversation avec devis »), par-dessus les onglets.
  * - En haut : le prestataire, l'événement et le badge de la demande.
  * - Le fil : messages, messages automatiques et devis. Il se rafraîchit toutes les 7 s.
- * - En bas : la zone d'écriture, collée au clavier ; une demande close ferme la conversation.
+ * - En bas : la zone d'écriture, jusqu'au bord de l'écran (elle porte la marge sûre), collée au clavier ; une demande close ferme la conversation.
  * À l'ouverture, la conversation est marquée comme lue (la pastille de l'onglet baisse).
  * Côté prestataire (S5, lot M14) : le nom du client en haut, et pas de boutons sous les devis.
  */
@@ -60,6 +61,7 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
   const summary = conversations.data?.find((c) => c.conversation.id === id);
   const messages = useMessages(id);
   const details = useQuoteRequest(summary?.conversation.quoteRequestId ?? '');
+  const bottom = useBottomInset();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   // À l'ouverture, et dès qu'un message arrive : la conversation est lue.
@@ -88,7 +90,7 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+    <SafeAreaView testID="conversation-screen" className="flex-1 bg-background" edges={['top']}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -161,7 +163,11 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
         </QueryState>
 
         {closed ? (
-          <View className="border-t border-border bg-muted px-5 py-4">
+          <View
+            testID="conversation-closed"
+            className="border-t border-border bg-muted px-5 pt-4"
+            style={{ paddingBottom: bottom + 8 }}
+          >
             <Text size="sm" tone="muted" className="text-center">
               {t('messages.closed')}
             </Text>
