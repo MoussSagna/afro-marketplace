@@ -75,7 +75,7 @@ pour le site **et** l'app en même temps.
 ### M2 · Le thème et les composants de base
 
 - NativeWind branché sur les tokens de `packages/config/tailwind/tokens.json` (mêmes couleurs, rayons, ombres que le site).
-- Polices Playfair Display (titres) et Inter (texte) chargées avec `expo-font`.
+- Polices Playfair Display (titres) et Inter (texte) chargées avec `expo-font` (remplacées par Nunito partout le 27/11/2026).
 - Composants maison, équivalents des composants shadcn du site : `Button` (cta, primary, outline, ghost), `Text` /
   `Heading`, `Input`, `Card`, `Badge`, `Chip`, `Avatar`, `Rating`, `EmptyState`, `Logo` (SVG Wenzee).
 - Un écran caché « Catalogue » qui montre tous les composants (pratique pour relire le design).
@@ -120,6 +120,9 @@ pour le site **et** l'app en même temps.
 ## Sprint 2 : découvrir
 
 ### M6 · Accueil (P1)
+
+> **27/11/2026 : l'onglet Accueil n'existe plus.** Ses sections sont l'état initial de l'onglet Recherche
+> (premier onglet, écran d'ouverture) ; « À la une » devient un carrousel plein écran. Voir `avancement.md`.
 
 - Bannière photo, grand titre, recherche en pilule, grille des catégories, « À la une » en défilement horizontal.
 - **Tests** : affichage, chargement, toucher une catégorie ouvre la recherche filtrée.

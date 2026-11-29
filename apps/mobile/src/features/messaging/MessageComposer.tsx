@@ -6,16 +6,19 @@ import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { cn } from '@/lib/cn';
+import { useBottomInset } from '@/lib/useBottomInset';
 import { useThemeColors } from '@/theme/useTheme';
 
 /**
  * La zone d'écriture en bas du fil (maquette C4), collée au clavier par l'écran parent.
+ * Son fond descend jusqu'au bord de l'écran : c'est elle qui porte la marge sûre du bas.
  * Le serveur masque les téléphones et emails (règle n° 7) : le message revient déjà masqué.
  */
 export function MessageComposer({ conversationId }: { conversationId: string }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { apiError } = useErrorText();
+  const bottom = useBottomInset();
   const send = useSendMessage(conversationId);
   const [body, setBody] = useState('');
   const empty = body.trim() === '';
@@ -26,7 +29,11 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
   };
 
   return (
-    <View className="border-t border-border bg-card px-3 pb-2 pt-2.5">
+    <View
+      testID="message-composer"
+      className="border-t border-border bg-card px-3 pt-2.5"
+      style={{ paddingBottom: bottom }}
+    >
       {send.isError ? (
         <Text size="xs" tone="destructive" className="mb-1.5 px-1" accessibilityRole="alert">
           {apiError(send.error)}

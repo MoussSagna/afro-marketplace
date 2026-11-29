@@ -1,5 +1,5 @@
-import { forwardRef, type ComponentType } from 'react';
-import { View } from 'react-native';
+import { forwardRef, useEffect, type ComponentType } from 'react';
+import { ScrollView, View } from 'react-native';
 
 /**
  * Un faux Reanimated pour Jest (le vrai a besoin du moteur natif des « worklets »,
@@ -28,14 +28,31 @@ function interpolate(value: number, input: number[], output: number[]) {
   return output[output.length - 1]!;
 }
 
+/**
+ * Les animations d'entrée / de sortie / de déplacement (`entering={FadeIn.duration(200)}`) :
+ * des objets dont chaque méthode renvoie l'objet lui-même. Sous Jest, elles ne font rien.
+ */
+function layoutAnimation(): Record<string, unknown> {
+  const builder: Record<string, unknown> = {};
+  for (const method of ['duration', 'delay', 'springify', 'damping', 'easing', 'reduceMotion']) {
+    builder[method] = () => builder;
+  }
+  return builder;
+}
+
 const identity = <T,>(value: T) => value;
 const easing = () => identity;
 
 export const reanimatedMock = {
   __esModule: true,
-  default: { View: createAnimatedComponent(View), createAnimatedComponent },
+  default: {
+    View: createAnimatedComponent(View),
+    ScrollView: createAnimatedComponent(ScrollView),
+    createAnimatedComponent,
+  },
   createAnimatedComponent,
   interpolate,
+  Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
   Easing: {
     linear: identity,
     ease: identity,
@@ -44,8 +61,22 @@ export const reanimatedMock = {
     out: easing,
     inOut: easing,
   },
+  FadeIn: layoutAnimation(),
+  FadeInDown: layoutAnimation(),
+  FadeOut: layoutAnimation(),
+  ZoomOut: layoutAnimation(),
+  LinearTransition: layoutAnimation(),
+  ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
   useSharedValue: <T,>(value: T) => ({ value }),
   useAnimatedStyle: (factory: () => object) => factory(),
+  useDerivedValue: <T,>(factory: () => T) => ({ value: factory() }),
+  // Après chaque rendu, avec la valeur du moment (les fausses valeurs partagées ne préviennent pas).
+  useAnimatedReaction: (prepare: () => unknown, react: (now: unknown, before: unknown) => void) =>
+    useEffect(() => react(prepare(), null)),
+  // Le gestionnaire reçoit l'événement natif, comme le vrai (`event.contentOffset.y`).
+  useAnimatedScrollHandler:
+    (handler: (event: unknown) => void) => (event: { nativeEvent?: unknown }) =>
+      handler(event.nativeEvent ?? event),
   useAnimatedProps: (factory: () => object) => factory(),
   useReducedMotion: jest.fn(() => false),
   withTiming: identity,

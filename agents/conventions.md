@@ -31,6 +31,17 @@
   Reanimated est remplacé par notre faux (`src/test/reanimatedMock.tsx`) via `moduleNameMapper` : ne pas le
   re-mocker dans un test (`expo-router/testing-library` le casserait).
   Même règle que le web : unitaires et fonctionnels pour chaque écran. `render` est asynchrone : `await render(...)`.
+- **Hermes** (le moteur JavaScript de l'app) n'a pas tout `Intl` : pas de `Intl.RelativeTimeFormat` (ni `ListFormat`,
+  `Segmenter`…). Jest tourne sous Node, qui les a : les tests ne voient pas le problème, l'app plante au lancement.
+  Dans `@afro/common`, n'utiliser que `Intl.DateTimeFormat` et `Intl.NumberFormat` ; jamais d'autre `Intl` créé en
+  haut d'un fichier (il casse tout ce qui importe `@afro/common`). Exemple : `formatTimeAgo` (27/11/2026).
+- **@gorhom/bottom-sheet** (panneaux du bas) : passer par `components/AppBottomSheet` ; sous Jest, un faux
+  (`src/test/bottomSheetMock.tsx`) ouvre et ferme vraiment le panneau. Un composant rendu seul qui lit les zones sûres
+  a besoin d'un `SafeAreaProvider` dans son test.
+  **Quand l'utiliser** (pattern Wenzee, voir [`docs/mobile-bottom-sheet-audit.md`](../docs/mobile-bottom-sheet-audit.md)) :
+  choix ou action courte sans quitter l'écran → panneau ; parcours en étapes ou formulaire long → écran dédié ;
+  confirmation destructive → `ConfirmModal`. `fitContent` pour les choix courts. Confirmation **dans** le panneau
+  (les toasts passent dessous) ; `dismiss()` avant de naviguer ; `BottomSheetTextInput` pour un champ.
 - Les tests sont à côté du fichier testé (`foo.ts` → `foo.test.ts`).
 - La CI est plus lente que nos postes : `findBy…` attend jusqu'à 5 s (`configure` dans `apps/web/src/test/setup.ts`)
   et un test web peut durer 20 s (`testTimeout`). N'ajoute pas de `timeout` au cas par cas.
@@ -76,7 +87,8 @@
 
 - N'utilise que les couleurs du thème : `primary` (terre intense, actions et liens), `foreground`, `muted`/`muted-foreground` (texte secondaire #6B4A36), `secondary` (sable), `accent` (soleil, **fond uniquement**, avec `accent-foreground`), `ochre` (étoiles, filets, focus, **jamais en texte**), `clay` (décor seulement), `success`/`warning`/`destructive` et leurs variantes `-muted`, `sidebar-*` pour le menu pro.
 - Survols et éléments actifs de menu : `bg-muted`, pas `bg-accent` (le soleil est réservé aux pastilles).
-- Titres h1–h3 en Playfair Display (`font-display`, appliqué par défaut), le reste en Inter.
+- Tout le site est en **Nunito** (la police du logo, choix de Mouss du 27/11/2026). Titres h1–h3 avec `font-display`
+  (appliqué par défaut, aussi en Nunito) : la hiérarchie se fait par la taille et la graisse, pas par une 2e police.
 - Rayons : `rounded-md` (10 px) boutons et champs, `rounded-xl` (16 px) cartes, `rounded-full` pastilles.
 - Logo : toujours le composant `Logo` (`components/Logo.tsx`), jamais un nom écrit à la main ; sur photo ou fond sombre, `variant="light"`.
 - En-tête et pied de page : une seule navbar (`components/layout/Navbar.tsx`) et un seul pied de page
@@ -86,7 +98,7 @@
 - Piège des marges responsives : un raccourci `lg:p-8` réécrit les 4 marges et efface un `md:pl-…` plus spécifique ;
   préférer des côtés explicites, ou une plage (`lg:max-[1399px]:pl-8`). Les points de rupture arbitraires
   (`min-[1400px]:`) ne passent pas toujours après `sm:`/`lg:` dans la feuille générée.
-- **Mobile** : mêmes noms de classes que le site grâce au preset (`bg-cta`, `text-muted-foreground`…). Polices :
+- **Mobile** : mêmes noms de classes que le site grâce au preset (`bg-cta`, `text-muted-foreground`…). Polices (toutes en Nunito) :
   `font-sans`, `font-sans-medium`, `font-sans-semibold`, `font-sans-bold`, `font-display`. Composants de base dans
   `apps/mobile/src/components/ui/` ; on n'ajoute pas de couleur en dur (sauf les icônes lucide, qui prennent un code hexa).
 - Images de la maquette (catégories, états vides, bannière) : `/mnt/project-files/maquette/assets/`.
