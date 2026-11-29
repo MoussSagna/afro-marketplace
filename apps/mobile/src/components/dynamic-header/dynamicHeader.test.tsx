@@ -1,7 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { useThemeStore } from '@/theme/themeStore';
+import { DynamicHeader, HeaderButton } from './DynamicHeader';
 import { DynamicVendorHeader } from './DynamicVendorHeader';
+import { HeaderStatusBar } from './HeaderStatusBar';
 import { MIN_FADE_DISTANCE, titleRevealProgress } from './useDynamicHeader';
+
+/** La barre d'état native ne se voit pas dans Node : on affiche son style. */
+jest.mock('expo-status-bar', () => {
+  const { Text: MockText } = jest.requireActual('react-native');
+  return { StatusBar: ({ style }: { style: string }) => <MockText>{`barre ${style}`}</MockText> };
+});
 
 // Un titre principal à 340 pt du haut de la page, haut de 34 pt ; header de 103 pt (Safe Area 47 + barre 56).
 const TOP = 340;
@@ -119,5 +128,48 @@ describe('DynamicVendorHeader', () => {
     await fireEvent.press(heart);
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DynamicHeader (autres pages)', () => {
+  it('affiche les actions qu’on lui donne à droite, et les appelle', async () => {
+    const onEdit = jest.fn();
+    await render(
+      <DynamicHeader
+        title="Anniversaire 30 ans"
+        progress={{ value: 1 } as never}
+        safeAreaTop={47}
+        onBack={jest.fn()}
+        actions={
+          <HeaderButton label="Modifier" onPress={onEdit}>
+            <Text>crayon</Text>
+          </HeaderButton>
+        }
+      />,
+    );
+    expect(opacityOf('dynamic-header-title')).toBe(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Modifier' }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('HeaderStatusBar', () => {
+  afterEach(() => useThemeStore.setState({ preference: 'system' }));
+  const show = (progress: number) =>
+    render(<HeaderStatusBar progress={{ value: progress } as never} />);
+
+  it('blanche sur la photo, sombre quand le voile clair arrive', async () => {
+    useThemeStore.setState({ preference: 'light' });
+    await show(0);
+    expect(screen.getByText('barre light')).toBeOnTheScreen();
+    await screen.unmount();
+    await show(1);
+    expect(screen.getByText('barre dark')).toBeOnTheScreen();
+  });
+
+  it('thème sombre : reste blanche, le voile est brun', async () => {
+    useThemeStore.setState({ preference: 'dark' });
+    await show(1);
+    expect(screen.getByText('barre light')).toBeOnTheScreen();
   });
 });
