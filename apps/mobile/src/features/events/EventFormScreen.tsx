@@ -14,11 +14,18 @@ import {
 } from '@afro/common';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, MapPin, Users } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BottomSheet } from '@/components/BottomSheet';
+import { AppBottomSheet, type AppBottomSheetRef } from '@/components/AppBottomSheet';
 import { Calendar } from '@/components/Calendar';
 import { Button, Chip, Input, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
@@ -81,7 +88,7 @@ function TypeStep({
   );
 }
 
-/** Étape 2 · Informations : nom, date (calendrier dans un panneau), ville, code postal, invités. */
+/** Étape 2 · Informations : nom, date (calendrier dans un panneau du bas, @gorhom/bottom-sheet), ville, code postal, invités. */
 function InfoStep({
   draft,
   set,
@@ -95,7 +102,8 @@ function InfoStep({
   const { locale } = useLanguage();
   const { fieldError } = useErrorText();
   const colors = useThemeColors();
-  const [picking, setPicking] = useState(false);
+  const dateSheet = useRef<AppBottomSheetRef>(null);
+  // Le jour touché dans le calendrier : gardé seulement avec « Valider la date ».
   const [day, setDay] = useState(draft.date);
   const dateError = fieldError(errors.date);
   return (
@@ -119,8 +127,9 @@ function InfoStep({
           }`}
           accessibilityHint={dateError}
           onPress={() => {
+            Keyboard.dismiss();
             setDay(draft.date);
-            setPicking(true);
+            dateSheet.current?.present();
           }}
           className={cn(
             'min-h-[50px] flex-row items-center gap-3 rounded-xl border bg-card px-4',
@@ -174,26 +183,29 @@ function InfoStep({
         error={fieldError(errors.guestCount)}
       />
 
-      <BottomSheet
-        visible={picking}
-        onClose={() => setPicking(false)}
+      <AppBottomSheet
+        ref={dateSheet}
+        variant="settings"
+        fitContent
         title={t('events.form.dateSheet')}
-        closeLabel={t('common.close')}
+        subtitle={day ? eventDay(day, locale) : t('events.form.datePlaceholder')}
         footer={
           <Button
             fullWidth
             disabled={!day}
             onPress={() => {
               set('date')(day);
-              setPicking(false);
+              dateSheet.current?.dismiss();
             }}
           >
             {t('events.form.dateConfirm')}
           </Button>
         }
       >
-        <Calendar value={day || undefined} onChange={setDay} firstDay={todayIso()} />
-      </BottomSheet>
+        <View className="px-5">
+          <Calendar value={day || undefined} onChange={setDay} firstDay={todayIso()} />
+        </View>
+      </AppBottomSheet>
     </View>
   );
 }
