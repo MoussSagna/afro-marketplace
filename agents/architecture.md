@@ -21,15 +21,15 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 
 ## `packages/common/src`
 
-| Dossier    | Rôle                                                                                                    | À savoir                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `schemas/` | Schémas Zod : entités, formulaires (`…InputSchema`), vues renvoyées par l'API (`views.ts`)              | **Source de vérité.** Un fichier par bloc du modèle                                                             |
-| `types/`   | Types déduits des schémas (`z.infer`, `z.input` pour les formulaires)                                   | Ne jamais écrire un type à la main s'il peut être déduit                                                        |
-| `rules/`   | Règles métier en fonctions pures                                                                        | Voir [`regles-metier.md`](regles-metier.md). Pas d'accès réseau, pas de `Date.now()` : la date est un paramètre |
-| `api/`     | Interface `ApiClient` (toutes les opérations du MVP) + `createHttpApiClient`                            | Chaque réponse est validée par Zod. Erreurs : `ApiError { status, code, message }`                              |
-| `queries/` | Hooks TanStack Query + `queryKeys`                                                                      | Un hook par opération, ajoutés lot par lot                                                                      |
-| `mocks/`   | Seed, base en mémoire, handlers MSW                                                                     | Voir ci-dessous                                                                                                 |
-| `utils/`   | `formatPrice`, outils de dates, formulaires partagés site + app (`quoteForm`, `profileForms`, `money`…) | Les messages d'erreur des formulaires sont des constantes, traduites via `errorKeyOf`                           |
+| Dossier    | Rôle                                                                                                                                  | À savoir                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `schemas/` | Schémas Zod : entités, formulaires (`…InputSchema`), vues renvoyées par l'API (`views.ts`)                                            | **Source de vérité.** Un fichier par bloc du modèle                                                             |
+| `types/`   | Types déduits des schémas (`z.infer`, `z.input` pour les formulaires)                                                                 | Ne jamais écrire un type à la main s'il peut être déduit                                                        |
+| `rules/`   | Règles métier en fonctions pures                                                                                                      | Voir [`regles-metier.md`](regles-metier.md). Pas d'accès réseau, pas de `Date.now()` : la date est un paramètre |
+| `api/`     | Interface `ApiClient` (toutes les opérations du MVP) + `createHttpApiClient`                                                          | Chaque réponse est validée par Zod. Erreurs : `ApiError { status, code, message }`                              |
+| `queries/` | Hooks TanStack Query + `queryKeys`                                                                                                    | Un hook par opération, ajoutés lot par lot                                                                      |
+| `mocks/`   | Seed, base en mémoire, handlers MSW                                                                                                   | Voir ci-dessous                                                                                                 |
+| `utils/`   | `formatPrice`, outils de dates, formulaires partagés site + app (`quoteForm`, `profileForms`, `eventForm`, `eventPlanning`, `money`…) | Les messages d'erreur des formulaires sont des constantes, traduites via `errorKeyOf`                           |
 
 ### Le chemin d'une donnée
 
@@ -166,7 +166,8 @@ Plan complet : [`sprint-mobile.md`](sprint-mobile.md).
 ```
 apps/mobile/
   app/                 Les écrans pour Expo Router : un fichier = une adresse
-  app/(tabs)/          Les 5 onglets du mode client ; « (tabs) » ne compte pas dans l'adresse (Accueil = « / »)
+  app/(tabs)/          Les 5 onglets du mode client (Recherche « / », Favoris, Événements, Messages, Profil = compte) ;
+                       « (tabs) » ne compte pas dans l'adresse. app/demandes.tsx : « Mes demandes », hors onglets
   app/pro/             Le mode prestataire : une pile ; dessous app/pro/(tabs)/ (les 5 onglets bruns, /pro…),
                        par-dessus /pro/demande/[id], /pro/devis/[id] et /pro/conversations/[id] (sans barre d'onglets)
   app/(auth)/          Les écrans de connexion (/bienvenue, /inscription, /verification, /connexion…)
@@ -179,19 +180,40 @@ apps/mobile/
   src/lib/polyfills/   Ce qui manque à Hermes (URL, crypto.randomUUID, EventTarget… pour MSW)
   src/providers/       AppProviders : QueryClient (TanStack Query) + ApiClient
   src/features/splash/ Démarrage : useAppReady (polices + données), SplashGate, AnimatedSplash (Reanimated)
-  src/features/home/   Accueil (bannière, catégories, « À la une »)
-  src/features/search/ Recherche (M7) : SearchPill, CategoryBar, SearchResultCard, SearchWizard (Quoi/Où/Quand/Invités),
-                       FiltersSheet + BudgetSlider, useSearchFilters (filtres ↔ adresse de l'écran)
+  app/(tabs)/evenements.tsx L'onglet Événements : « Mes événements » (avec la barre d'onglets)
+  app/evenements/      Les écrans d'un événement, PAR-DESSUS les onglets (sans la barre) : nouveau, [eventId]/index,
+                       modifier, ajouter, devis ; mêmes adresses que le site ; connexion exigée (_layout)
+  src/features/events/ Planificateur (repris du site) : EventsListScreen, EventFormScreen (+ EventStepper),
+                       EventDetailScreen, AddProviderScreen, RequestQuotesScreen, AddToEventButton (fiche),
+                       eventDisplay (icônes, photos, statuts), EventChrome (en-tête, barre d'actions)
+  src/components/      ConfirmModal (confirmation centrée), Toaster + src/stores/toasts.ts (toasts avec action)
+  src/components/AppBottomSheet.tsx Le panneau du bas réutilisable (@gorhom/bottom-sheet : fond, poignée, glissement,
+                       en-tête dans la poignée, sous-titre, défilement, pied fixe, `fitContent`, retour Android ;
+                       ouvert par une ref). Providers dans app/_layout.tsx. Le pattern de toute l'app
+  src/features/favorites/ Onglet Favoris : FavoritesScreen (grille de ProviderMiniCard, filtres par catégorie, actions),
+                       useFavoriteProviders + favoritesView ; FavoriteButton (le cœur des cartes). État : stores/favorites.ts
+  src/features/search/ Recherche (M7), premier onglet et écran d'ouverture. Deux états (searchState.ts) :
+                       « home » = SearchHome (carrousel FeaturedCarousel « À la une » + catégories, ancien Accueil,
+                       puis les rangées façon Airbnb : homeSections + ProviderRow + ProviderMiniCard, et HowItWorks) ;
+                       « results » = CategoryBar + SearchResultCard. Commun : SearchPill, SearchWizard (Quoi/Où/Quand/
+                       Invités), FiltersSheet + BudgetSlider, useSearchFilters (filtres ↔ adresse, `vue=resultats`)
+                       Filtres : SearchFiltersSheet (+ FilterViews, filterDraft), bouton seulement en mode résultats
+  src/features/favorites/ FavoriteButton (le cœur des cartes) ; favoris dans src/stores/favorites.ts (téléphone)
   src/features/provider-profile/ Profil prestataire (M8) : ProviderProfileScreen, ProfileGallery (+ visionneuse),
                        onglets (ProfileTabs), ReportSheet, profileText (prix d'une formule, invités, annulation…)
   src/features/messaging/ Messagerie (M10) : ConversationsScreen, ConversationScreen (fil + devis), MessageBubble,
-                       MessageComposer, QuoteCard, requestStatus (badge d'une demande)
+                       MessageComposer, QuoteCard, requestStatus (badge d'une demande) ; liste refondue (28/11) :
+                       useConversationList (conversations + demandes + catégories), conversationList (pastilles,
+                       recherche, compteurs, sans écran), list/ (MessagesHeader, MessagesFilters, ConversationItem,
+                       ConversationSkeleton, MessagesEmptyState)
   src/features/requests/ Mes demandes (M10) : RequestsScreen (3 onglets), RequestDetailScreen (annuler, poser une question)
   src/features/bookings/ Devis et réservations (M11) : QuoteActions (accepter / refuser + panneau du bas), BookingPanel
                        (ma réservation, annulation), BookingsScreen (/reservations), bookingStatus
   src/features/reviews/ Laisser un avis (M12a) : LeaveReviewScreen (/avis/[id])
   src/features/account/ Compte (M12b) : AccountScreen, AccountInfoScreen (/mon-compte/informations, suppression),
-                       NotificationsScreen (/mon-compte/notifications), ChoiceSheet, useSaveAccount
+                       NotificationsScreen (/mon-compte/notifications), useSaveAccount ; refonte (28/11) :
+                       AccountParts (profil, encart, groupes et lignes), PreferenceSheet (panneau de réglages
+                       réutilisable), AccountSheets (Apparence, Langue, Informations légales, sur AppBottomSheet)
   src/features/pro/    Mode prestataire (M13 à M15) : ProTabsLayout (barre brune, app/pro/(tabs)/), ProOnly (garde),
                        DashboardScreen (/pro), ProRequestDetailScreen (/pro/demande/[id], disponibilité),
                        DeclineRequestSheet, QuoteFormScreen (/pro/devis/[id]), AgendaScreen (/pro/agenda), ProProfileScreen
@@ -203,13 +225,15 @@ apps/mobile/
   src/features/providers/ ProviderCard (carte prestataire), priceLabel, profileHref (adresse d'un profil)
   src/components/Calendar.tsx Calendrier d'un mois : pour choisir un jour (recherche) ou lire des dispos (profil)
   src/components/FullScreenModal.tsx Fenêtre plein écran (Modal) qui respecte l'encoche : à utiliser pour tout plein écran
-  src/components/BottomSheet.tsx Panneau qui monte du bas (fond assombri, croix, poignée), ex. « Accepter le devis »
+  src/components/BottomSheet.tsx Ancien panneau du bas (Modal), ex. « Accepter le devis » : à migrer vers AppBottomSheet
+                       puis supprimer (audit : docs/mobile-bottom-sheet-audit.md)
   src/components/StarRatingInput.tsx Choisir une note de 1 à 5 étoiles (grandes ou petites)
   src/components/Checkbox.tsx Case à cocher avec son texte (conditions d'inscription, d'un devis…)
   src/lib/dates.ts     Dates des calendriers (isoDay, longDay, monthGrid, monthRange…)
   src/components/QueryState.tsx Chargement → erreur (« Réessayer ») → contenu
   src/features/auth/   Connexion simulée : écrans, SignInRequired (garde), authFlowStore (où revenir), useFinishAuth
-  src/features/navigation/ Barre d'onglets en verre rétractable (GlassTabBar, tabBarStore, useCollapseOnScroll), non-lus
+  src/features/navigation/ Barre d'onglets en verre rétractable (GlassTabBar, tabBarStore, useCollapseOnScroll), non-lus ;
+                       libellés sous les icônes, en fondu sur la valeur `progress` de la rétractation
   src/test/            Outils de test : demoApi (client branché sur une base de démo), faux Reanimated
                        (branché par moduleNameMapper dans jest.config.js, voir reanimatedJest*.js)
   src/stores/          Session et mode client / pro (Zustand + AsyncStorage)

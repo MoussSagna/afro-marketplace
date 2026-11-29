@@ -11,6 +11,11 @@ jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage);
 // Reanimated (animations) a besoin du moteur natif « worklets », absent de Node : on le remplace
 // par un petit faux (src/test/reanimatedMock.tsx), branché dans jest.config.js (moduleNameMapper).
 
+// Le moteur « worklets » lui-même : un seul fil dans Node, la fonction est appelée directement.
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+}));
+
 // Les textes de l'app (i18next). Les tests sont écrits en français : on fixe le français
 // avant chaque test, quelle que soit la langue de la machine (un test peut passer en anglais).
 import { i18n } from './src/i18n';

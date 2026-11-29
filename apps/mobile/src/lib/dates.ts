@@ -33,6 +33,18 @@ export function shortDay(iso: string, locale: string): string {
   }).format(noonUtc(iso));
 }
 
+/** « sam. 10 févr. 2027 » / « Wed 10 Feb 2027 » : la date d'un événement (planificateur). */
+export function eventDay(iso: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(noonUtc(iso));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** « samedi 14 décembre 2026 » : ce que lit VoiceOver sur un jour du calendrier. */
 export function longDay(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
@@ -101,6 +113,22 @@ export function messageTime(isoDateTime: string, locale: string, now = new Date(
     locale,
     sameDay ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' },
   ).format(date);
+}
+
+/**
+ * La date d'une conversation dans la liste (comme WhatsApp) : « 12:08 » aujourd'hui,
+ * « Hier » la veille (libellé traduit, passé par l'appelant), « 26 nov. » avant.
+ */
+export function conversationTime(
+  isoDateTime: string,
+  locale: string,
+  yesterdayLabel: string,
+  now = new Date(),
+): string {
+  const date = new Date(isoDateTime);
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (todayIso(date) === todayIso(yesterday)) return yesterdayLabel;
+  return messageTime(isoDateTime, locale, now);
 }
 
 /** « 6 déc. » / « 6 Dec » : une date ISO sans heure (fin de validité d'un devis…). */

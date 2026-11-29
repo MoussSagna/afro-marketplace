@@ -20,8 +20,7 @@ const Empty = () => null;
 const routes = {
   '(tabs)/_layout': ClientTabsLayout,
   '(tabs)/index': HomeTab,
-  '(tabs)/recherche': Empty,
-  '(tabs)/demandes': Empty,
+  demandes: Empty,
   '(tabs)/messages': Empty,
   '(tabs)/compte': AccountTab,
   'pro/(tabs)/_layout': ProTabsLayout,

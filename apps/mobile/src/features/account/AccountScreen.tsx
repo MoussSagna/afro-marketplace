@@ -1,53 +1,63 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ChevronRight, LogOut } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import {
+  Bell,
+  BriefcaseBusiness,
+  CircleHelp,
+  Database,
+  FileText,
+  Globe,
+  LogOut,
+  Moon,
+  UserRound,
+} from 'lucide-react-native';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Avatar, Button, Card, Heading, Text } from '@/components/ui';
+import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
+import { Button, Card, Heading, Text } from '@/components/ui';
 import { useLanguageStore, type LanguagePreference } from '@/i18n/languageStore';
-import { cn } from '@/lib/cn';
 import { resetDemoData } from '@/lib/demoData';
 import { SITE_PAGES, siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
-import { useThemeStore, type ThemePreference } from '@/theme/themeStore';
-import { useThemeColors } from '@/theme/useTheme';
+import { useThemeStore } from '@/theme/themeStore';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
 import { useSwitchMode } from '../pro/useSwitchMode';
-import { ChoiceSheet } from './ChoiceSheet';
-
-const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark'];
-const LANGUAGES: readonly LanguagePreference[] = ['system', 'fr', 'en'];
-type Sheet = 'theme' | 'language' | 'legal' | null;
+import {
+  AccountProfile,
+  AccountSettingsGroup,
+  AccountSettingsItem,
+  BecomeProviderCard,
+} from './AccountParts';
+import { AppearanceSheet, LanguageSheet, LegalSheet } from './AccountSheets';
 
 /**
- * L'onglet Compte, connecté (C8, lot M12b) :
- * - qui je suis, et l'encart brun : « Devenir pro » (l'inscription pro se fait sur le site),
- *   ou « Passer en mode pro » pour un prestataire (lot M13) ;
- * - mes informations, notifications, apparence, langue, aide ;
- * - pages légales, « Réinitialiser les données de démo », « Se déconnecter ».
+ * L'onglet Compte, connecté (C8, lot M12b ; refonte du 28/11/2026 d'après la maquette) :
+ * - qui je suis (la ligne ouvre « Mes informations »), et l'encart brun : « Devenir pro »
+ *   (l'inscription pro se fait sur le site), ou « Passer en mode pro » pour un prestataire (lot M13) ;
+ * - bloc principal : mes demandes, mes informations, notifications, apparence, langue, aide ;
+ * - bloc secondaire : pages légales, « Réinitialiser les données de démo », « Se déconnecter ».
+ * Apparence, Langue et pages légales s'ouvrent dans des panneaux du bas (@gorhom/bottom-sheet).
  */
 export function AccountScreen() {
   const { t } = useTranslation();
-  const colors = useThemeColors();
   const router = useRouter();
   const user = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
   const queryClient = useQueryClient();
   const theme = useThemeStore((s) => s.preference);
-  const setTheme = useThemeStore((s) => s.setPreference);
   const language = useLanguageStore((s) => s.preference);
-  const setLanguage = useLanguageStore((s) => s.setPreference);
   const { toPro } = useSwitchMode();
-  const [sheet, setSheet] = useState<Sheet>(null);
+  const appearanceSheet = useRef<AppBottomSheetRef>(null);
+  const languageSheet = useRef<AppBottomSheetRef>(null);
+  const legalSheet = useRef<AppBottomSheetRef>(null);
   const [resetting, setResetting] = useState(false);
   const [resetDone, setResetDone] = useState(false);
   if (!user) return null;
   const name =
     user.lastName && user.lastName !== '-' ? `${user.firstName} ${user.lastName}` : user.firstName;
   const isProvider = user.roles.includes('provider');
-  const themeLabel = (value: ThemePreference) => t(`account.themes.${value}`);
   const languageLabel = (value: LanguagePreference) =>
     value === 'system' ? t('account.themes.system') : t(`account.languages.${value}`);
   const open = (path: string) => void Linking.openURL(siteUrl(path));
@@ -72,79 +82,96 @@ export function AccountScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <ScrollView
-        contentContainerClassName="gap-4 px-5 pt-4"
+        contentContainerClassName="gap-5 px-5 pt-4"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
       >
-        <Heading>{t('tabs.account')}</Heading>
-        <View className="flex-row items-center gap-4">
-          <Avatar name={name} uri={user.avatarUrl} size="lg" />
-          <View className="flex-1 gap-0.5">
-            <Heading level={2}>{name}</Heading>
-            <Text size="sm" tone="muted">
-              {user.email}
-            </Text>
-          </View>
-        </View>
+        <Heading>{t('account.screenTitle')}</Heading>
+        <AccountProfile
+          name={name}
+          email={user.email}
+          avatarUrl={user.avatarUrl}
+          hint={t('account.profileHint')}
+          onPress={() => router.push('/mon-compte/informations')}
+        />
 
-        <View className="flex-row items-center gap-3 rounded-2xl bg-sidebar p-4">
-          <View className="flex-1 gap-1">
-            <Text weight="bold" className="text-white">
-              {t(isProvider ? 'account.proModeTitle' : 'account.proTitle')}
-            </Text>
-            <Text size="xs" className="text-sidebar-foreground opacity-90">
-              {t(isProvider ? 'account.proModeHint' : 'account.proHint')}
-            </Text>
-          </View>
-          {isProvider ? (
-            <Button size="sm" onPress={toPro}>
-              {t('account.switchToPro')}
-            </Button>
-          ) : (
-            <Button size="sm" onPress={() => open(SITE_PAGES.becomeProvider)}>
-              {t('account.becomePro')}
-            </Button>
-          )}
-        </View>
+        {isProvider ? (
+          <BecomeProviderCard
+            title={t('account.proModeTitle')}
+            hint={t('account.proModeHint')}
+            action={t('account.switchToPro')}
+            onPress={toPro}
+          />
+        ) : (
+          <BecomeProviderCard
+            title={t('account.proTitle')}
+            hint={t('account.proHint')}
+            action={t('account.becomePro')}
+            onPress={() => open(SITE_PAGES.becomeProvider)}
+          />
+        )}
 
-        <Card className="px-3.5 py-0">
-          <Row label={t('account.info')} onPress={() => router.push('/mon-compte/informations')} />
-          <Row
+        <AccountSettingsGroup>
+          {/* « Mes demandes » n'est plus un onglet (27/11/2026) : on y va d'ici. */}
+          <AccountSettingsItem
+            icon={BriefcaseBusiness}
+            label={t('account.myRequests')}
+            onPress={() => router.push('/demandes')}
+          />
+          <AccountSettingsItem
+            icon={UserRound}
+            label={t('account.info')}
+            onPress={() => router.push('/mon-compte/informations')}
+          />
+          <AccountSettingsItem
+            icon={Bell}
             label={t('account.notifications')}
             onPress={() => router.push('/mon-compte/notifications')}
           />
-          <Row
+          <AccountSettingsItem
+            icon={Moon}
             label={t('account.appearance')}
-            value={themeLabel(theme)}
-            onPress={() => setSheet('theme')}
+            value={t(`account.themes.${theme}`)}
+            onPress={() => appearanceSheet.current?.present()}
           />
-          <Row
+          <AccountSettingsItem
+            icon={Globe}
             label={t('account.language')}
             value={languageLabel(language)}
-            onPress={() => setSheet('language')}
+            onPress={() => languageSheet.current?.present()}
           />
-          <Row label={t('account.help')} onPress={() => open(SITE_PAGES.faq)} last />
-        </Card>
+          <AccountSettingsItem
+            icon={CircleHelp}
+            label={t('account.help')}
+            onPress={() => open(SITE_PAGES.faq)}
+            last
+          />
+        </AccountSettingsGroup>
 
-        <Card className="px-3.5 py-0">
-          <Row label={t('account.legal')} onPress={() => setSheet('legal')} />
-          <Row
+        <AccountSettingsGroup>
+          <AccountSettingsItem
+            icon={FileText}
+            label={t('account.legal')}
+            onPress={() => legalSheet.current?.present()}
+          />
+          <AccountSettingsItem
+            icon={Database}
             label={t('account.resetDemo')}
             onPress={() => {
               setResetDone(false);
               setResetting(true);
             }}
           />
-          <Row
+          <AccountSettingsItem
+            icon={LogOut}
             label={t('account.signOut')}
             onPress={onSignOut}
-            tone="destructive"
-            icon={<LogOut size={18} color={colors.destructive} />}
+            destructive
             last
           />
-        </Card>
+        </AccountSettingsGroup>
 
         {resetting ? (
-          <Card className="gap-3 p-4">
+          <Card className="gap-3 rounded-3xl p-4">
             <Text weight="bold">{t('account.resetTitle')}</Text>
             <Text size="sm" tone="muted">
               {t('account.resetHint')}
@@ -172,78 +199,9 @@ export function AccountScreen() {
         ) : null}
       </ScrollView>
 
-      <ChoiceSheet
-        visible={sheet === 'theme'}
-        onClose={() => setSheet(null)}
-        title={t('account.appearance')}
-        closeLabel={t('account.close')}
-        options={THEMES.map((value) => ({ value, label: themeLabel(value) }))}
-        value={theme}
-        onChange={setTheme}
-      />
-      <ChoiceSheet
-        visible={sheet === 'language'}
-        onClose={() => setSheet(null)}
-        title={t('account.language')}
-        closeLabel={t('account.close')}
-        options={LANGUAGES.map((value) => ({ value, label: languageLabel(value) }))}
-        value={language}
-        onChange={setLanguage}
-      />
-      <ChoiceSheet
-        visible={sheet === 'legal'}
-        onClose={() => setSheet(null)}
-        title={t('account.legal')}
-        closeLabel={t('account.close')}
-        options={[
-          { value: SITE_PAGES.terms, label: t('account.legalPages.terms') },
-          { value: SITE_PAGES.privacy, label: t('account.legalPages.privacy') },
-          { value: SITE_PAGES.legalNotice, label: t('account.legalPages.legalNotice') },
-        ]}
-        value=""
-        onChange={open}
-      />
+      <AppearanceSheet ref={appearanceSheet} />
+      <LanguageSheet ref={languageSheet} />
+      <LegalSheet ref={legalSheet} onOpen={open} />
     </SafeAreaView>
-  );
-}
-
-/** Une ligne de réglage : libellé, valeur actuelle éventuelle, et chevron. */
-function Row({
-  label,
-  value,
-  onPress,
-  tone,
-  icon,
-  last,
-}: {
-  label: string;
-  value?: string;
-  onPress(): void;
-  tone?: 'destructive';
-  icon?: ReactNode;
-  last?: boolean;
-}) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={value ? `${label}, ${value}` : label}
-      onPress={onPress}
-      className={cn(
-        'min-h-touch flex-row items-center gap-3 py-3.5 active:opacity-70',
-        !last && 'border-b border-border',
-      )}
-    >
-      {icon}
-      <Text size="sm" weight={tone ? 'semibold' : 'regular'} tone={tone} className="flex-1">
-        {label}
-      </Text>
-      {value ? (
-        <Text size="xs" tone="muted">
-          {value}
-        </Text>
-      ) : null}
-      {tone ? null : <ChevronRight size={18} color={colors['muted-foreground']} />}
-    </Pressable>
   );
 }

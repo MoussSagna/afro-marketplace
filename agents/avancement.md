@@ -1,12 +1,12 @@
 # Avancement
 
-Dernière mise à jour : 27/11/2026 (refonte de « Mon compte » ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 29/11/2026 (site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
 
 ## Site : refonte de « Mon compte » (27/11/2026)
 
 Demande de Mouss : refondre la page existante `/espace/compte` (C8) d'après une maquette (1536 × 1024), sans
-fonction fictive. Branche à créer depuis `dev` au moment de la PR (travail fait sur `feat/maquette-evenements`, non
-commité, en attente de la validation de Mouss). Détail, mesures et écarts :
+fonction fictive. Branche `feat/mon-compte`, remise à jour sur `dev` et PR ouverte le 29/11/2026. Détail, mesures et
+écarts :
 [`docs/account-redesign-validation.md`](../docs/account-redesign-validation.md).
 
 - **Décisions de Mouss (27/11)** : ajouter la **ville** (pas de fuseau horaire) ; **photo de profil** avec le
@@ -25,6 +25,246 @@ commité, en attente de la validation de Mouss). Détail, mesures et écarts :
 - Tests : `me.test.ts` (ville, photo, mot de passe), `accountForm.test.ts`, `authForms.test.ts` ;
   `AccountPage.test.tsx` (18), `accountLib.test.ts` ; `e2e/account.spec.ts` (parcours C8 + mot de passe, desktop
   et mobile).
+
+## App mobile : header dynamique d'un événement et date en panneau du bas (29/11/2026)
+
+Demande de Mouss. Branche `feat/mobile-evenement-header-et-date`, PR #84 vers `dev`.
+
+- **`DynamicHeader`** (+ `HeaderButton`) : la partie commune extraite de `DynamicVendorHeader`, avec des actions libres
+  à droite. La fiche prestataire garde le même rendu ; la page d'un événement y met Modifier et Supprimer. Ses boutons
+  carrés deviennent ronds, comme sur la fiche.
+- **`HeaderStatusBar`** : heure et batterie blanches sur la photo, sombres quand le voile clair est là.
+- **Date** (créer et modifier) : `AppBottomSheet` (gorhom, variante `settings`) au lieu de l'ancien panneau `Modal` ;
+  le jour n'est gardé qu'avec « Valider la date », le clavier se ferme avant l'ouverture.
+- Tests : `dynamicHeader.test.tsx` (+3), `events.test.tsx` (+2). Vu sur simulateur (390 × 844, clair) : haut de page,
+  page défilée, panneau de date.
+- **À voir sur téléphone** : couleur de la barre d'état. L'état calculé est juste dans les deux sens, mais la barre du
+  simulateur ne le suit pas de façon fiable (même défaut mesuré avec l'ancienne version). Aussi : Android, sombre,
+  gestes du panneau.
+
+## App mobile : deux corrections, suppression d'un événement et pied du chat (29/11/2026)
+
+Signalées par Mouss. Branche `fix/mobile-suppression-evenement-et-chat` (depuis `dev`).
+
+- **Événement supprimé encore dans la liste** : `useDeleteEvent` (`@afro/common`) ne rechargeait pas la liste, en
+  comptant sur son réaffichage (vrai sur le site). Dans l'app, l'onglet reste monté sous le détail. Maintenant
+  l'événement sort tout de suite du cache, puis la liste est rechargée ; le détail supprimé, lui, ne l'est pas (404).
+- **Bande beige sous la zone d'écriture du chat** : même correctif que « Ta recherche » (#77), le pied porte la marge
+  sûre du bas. En plus, `lib/useBottomInset` la réduit à 8 px clavier ouvert (sinon un vide au-dessus du clavier).
+  Le bandeau « conversation close » en profite. Vaut aussi côté prestataire (même écran).
+- Tests : `events.test.tsx` (la liste affichée, pas seulement la base), `messaging.test.tsx` (+2) ; 420 tests mobiles,
+  421 `@afro/common`, 328 web. Vu sur simulateur (390 × 844) sans clavier ; **clavier ouvert et Android à voir sur
+  téléphone**.
+
+## App mobile : refonte de « Mon compte » (28/11/2026)
+
+Demande de Mouss, d'après une maquette : page en deux blocs avec icônes, profil cliquable, panneaux Apparence et
+Langue sur `@gorhom/bottom-sheet`. Fonctions du compte inchangées. En plus : icône **calendrier** pour l'onglet
+Événements. Branche `feat/mobile-account-refonte` (depuis `dev`), PR vers `dev`. **Choix validés par Mouss le 29/11/2026.**
+Reports : questions-ouvertes n° 39 et 40. Détail, cycles et écarts :
+[`docs/mobile-account-refonte-validation.md`](../docs/mobile-account-refonte-validation.md).
+
+- `AppBottomSheet` : variante `settings` ; `PreferenceSheet` (réglages réutilisable) ; `AccountSheets` (Apparence,
+  Langue, Informations légales) ; `AccountParts` (profil, encart, groupes et lignes). `ChoiceSheet` et
+  `WenzeeSymbolIcon` supprimés (plus utilisés).
+- Thème appliqué en direct + « Terminé » ; langue avec « Appliquer » ; « Automatique » devient « Système ».
+- Tests : `account.test.tsx` (+3, 1 adapté), `tabLabels.test.tsx` adapté ; 418 tests mobiles.
+
+## App mobile : refonte de la liste des Messages (28/11/2026)
+
+Demande de Mouss, d'après une maquette : en-tête avec recherche et « Nouvelle conversation », pastilles Tous / Non lus /
+Devis, lignes avec photo, catégorie, badge vérifié et non-lus. Fil de discussion et messagerie inchangés. Branche
+`feat/mobile-messages-refonte` (depuis `dev`), PR vers `dev`. **Validée par Mouss le 28/11/2026.** Détail, cycles et écarts :
+[`docs/mobile-messages-refonte-validation.md`](../docs/mobile-messages-refonte-validation.md).
+
+- `useConversationList` croise conversations, demandes de devis et catégories (requêtes existantes) ; logique pure
+  dans `conversationList.ts` ; composants dans `features/messaging/list/`. `conversationTime` (« Hier ») dans `dates.ts`.
+- Choix validés : tutoiement (« Toi : ») ; « Devis » = devis envoyé ; « Non lus (n) » = conversations non lues ;
+  « Nouvelle conversation » → Recherche (masqué côté prestataire). Reports : questions-ouvertes n° 35 à 38.
+- Tests : `conversationList.test.ts` (7), `messaging.test.tsx` (+7), `dates.test.ts` (+1) ; 416 tests mobiles.
+
+## App mobile : écran Favoris (28/11/2026)
+
+Demande de Mouss : remplacer l'onglet Favoris vide par un vrai écran. Branche `feat/mobile-favoris` (depuis `dev`),
+PR vers `dev`. Détail : [`docs/mobile-favoris-validation.md`](../docs/mobile-favoris-validation.md) ; choix à valider :
+questions-ouvertes n° 34.
+
+- `features/favorites/` : `FavoritesScreen` (grille 2 colonnes de `ProviderMiniCard`, cœur compris ; compteur ;
+  pastilles par catégorie principale ; « Devis » et « Ajouter à un événement » sous chaque carte ; état vide qui
+  ramène à la Recherche), `useFavoriteProviders` (données), `favoritesView` (logique pure : ordre des cœurs,
+  catégories, filtre).
+- Même état que la Recherche et la fiche : le store `stores/favorites.ts` (AsyncStorage), inchangé.
+- `@afro/common` : filtre `ids` dans la recherche (schéma, mock MSW, handler) ; `useProviderSearch(filters, { enabled })`.
+- Animations Reanimated (fondu à l'entrée et à la sortie, les autres cartes glissent) ; Moti non installé.
+- Correction transverse : `cn` connaît les tailles `text-h1/h2/h3` → les titres gardent la couleur du thème
+  (ils étaient noirs en sombre dans toute l'app).
+- Tests : `favoritesView.test.ts` (6), `favorites.test.tsx` (9, dont la synchro avec la Recherche), `cn.test.ts` (+1),
+  Vitest `@afro/common` (+2 pour `ids`). Captures clair / sombre (liste + vide) sur iPhone 17e.
+
+## App mobile : « Ajouter à un événement » en bottom sheet, et audit des panneaux (28/11/2026)
+
+Demande de Mouss : refondre ce qui s'ouvre au toucher de « Ajouter à un événement » avec `@gorhom/bottom-sheet`, et
+auditer tout `apps/mobile` pour en faire un pattern global. Le bouton ne change pas. Branche
+`feat/mobile-add-to-event-sheet`, PR vers `dev`. Détail : [`docs/mobile-add-to-event-validation.md`](../docs/mobile-add-to-event-validation.md) ;
+audit : [`docs/mobile-bottom-sheet-audit.md`](../docs/mobile-bottom-sheet-audit.md).
+
+- `features/events/useAddToEvent.ts` (logique : `useEvents`, `useAddEventProvider`) et `AddToEventSheet.tsx`
+  (affichage : cartes photo / type / date / ville / invités / prestataires, état vide, confirmation ou erreur dans
+  le panneau). « Nouvel événement » → formulaire existant → retour sur la fiche (`?evenementCree=`) avec le panneau
+  rouvert sur le nouvel événement.
+- `AppBottomSheet` : `subtitle`, `fitContent` (hauteur du contenu), en-tête dans `handleComponent` (sinon oublié dans
+  la hauteur), **bouton retour d'Android** (n'était pas géré, filtres compris).
+- Audit : 4 migrations prioritaires proposées (Accepter le devis, Décliner une demande, Apparence / Langue, date du
+  formulaire), puis suppression de `components/BottomSheet.tsx`. **Aucune faite sans validation.**
+- Tests : +7 dans `events.test.tsx`, +2 dans `AppBottomSheet.test.tsx`. Captures iPhone 17e et 18 Pro Max ;
+  Android non vérifié (pas d'émulateur).
+
+## App mobile : header dynamique des fiches prestataires (28/11/2026)
+
+Demande de Mouss : un header en surimpression sur la fiche prestataire, où **le nom remonte dans la barre** quand
+on fait défiler, sans jamais bouger Retour ni Favori. `apps/mobile` uniquement. Branche `feat/mobile-dynamic-header`, PR #78 vers `dev`.
+Détail : [`docs/mobile-dynamic-header-validation.md`](../docs/mobile-dynamic-header-validation.md).
+
+- **Réutilisable** : `src/components/dynamic-header/` — `useDynamicHeader()` (toute la logique de scroll :
+  Reanimated, mesure du titre avec `onLayout` + `measureLayout`, Safe Area) et `DynamicVendorHeader` (titre,
+  `isFavorite`, `onBack`, `onToggleFavorite` ; ne connaît aucun prestataire).
+- Apparition liée à la **position réelle** du titre principal (`titleRevealProgress`, pas de seuil fixe), fondu +
+  légère montée, voile translucide (flou expo-blur sur iPhone), aucun re-render pendant le scroll.
+- Fiche : `ScrollView` → `Animated.ScrollView` (même et unique scroll). Le bouton Retour quitte la galerie pour le
+  header (photos, compteur et visionneuse inchangés). **Nouveau** : le cœur Favori sur la fiche (même store que les cartes).
+- Tests : `dynamicHeader.test.tsx` (12), 3 parcours dans `profile.test.tsx` ; 362 tests mobiles au vert.
+  **Validation visuelle** : voir le document (simulateur).
+
+## App mobile : écran « Ta recherche », pied de page et invités (28/11/2026)
+
+Demande de Mouss (même branche que les filtres, `feat/mobile-filtres`, non commitée). Détail :
+[`docs/search-screen-ui-fixes.md`](../docs/search-screen-ui-fixes.md).
+
+- **Plus de bande beige sous le pied** : le conteneur ne prend que la marge sûre du haut ; le pied blanc porte celle
+  du bas (`useSafeAreaInsets`) et descend jusqu'au bord de l'écran. Clavier géré (`KeyboardAvoidingView`).
+- **Invités** : un champ numérique (`Input`, icône personnes, clavier numérique) remplace les boutons − / + ;
+  chiffres seulement, vide permis pendant la saisie, 1 à 1 000.
+
+## App mobile : filtres de recherche en bottom sheet (28/11/2026)
+
+Demande de Mouss : refondre les filtres façon Airbnb avec `@gorhom/bottom-sheet`, sans toucher à la pilule de
+recherche ni au moteur. Branche `feat/mobile-filtres` (depuis `dev`), **non commitée**. Détail et écarts :
+[`docs/mobile-search-filters-validation.md`](../docs/mobile-search-filters-validation.md).
+
+- **Bouton Filtres seulement pendant une recherche** (état `results` de l'écran) : masqué en découverte et au retour.
+  Seul changement de `SearchPill` : l'option `showFilters`.
+- **Composant réutilisable `components/AppBottomSheet`** (demande de Mouss) ; **`SearchFiltersSheet`** dessus :
+  liste des filtres, sous-écrans dans le même panneau (catégorie, lieu, date, budget, note, tri, origines),
+  vérifiés, brouillon appliqué seulement par « Afficher N prestataires ». L'ancien `FiltersSheet` plein écran est retiré.
+- Dépendances : `@gorhom/bottom-sheet` 5.2.14, `react-native-gesture-handler` ~3.3.0 (SDK 58) ; providers à la racine.
+- Écarts dus au moteur (une catégorie, budget maximum, une date, pas de rayon) : documentés, n° 33.
+- Tests : `filters.test.tsx` (8), `AppBottomSheet.test.tsx` (2). **Captures à faire** (Expo Go du simulateur).
+
+## App mobile : planificateur d'événements (27/11/2026)
+
+Demande de Mouss : reprendre le planificateur du site dans l'app (onglet Événements), d'après une maquette mobile,
+**sans nouvelle logique métier**. Branche `feat/mobile-evenements` (depuis `dev`), **non commitée** (validation de
+Mouss d'abord). Détail, correspondances et écarts : [`docs/mobile-event-planner-validation.md`](../docs/mobile-event-planner-validation.md).
+
+- **Écrans** (`features/events/`, mêmes adresses que le site) : Mes événements
+  (cartes, état vide), Créer / Modifier (même formulaire en 3 étapes), Détail (couverture, Modifier / Supprimer,
+  prestataires par famille, retenir, retirer, « Complète ton événement »), Ajouter un prestataire, Demander les
+  devis. Fiche prestataire : « Ajouter à un événement » (panneau du bas, « Nouvel événement »).
+- « Mes événements » est l'onglet (`app/(tabs)/evenements.tsx`, barre d'onglets visible). **Créer, consulter, modifier,
+  ajouter un prestataire et demander les devis s'ouvrent par-dessus les onglets** (`app/evenements/…`), **sans la barre**
+  (demande de Mouss, 28/11/2026) ; « retour » ou une suppression ramènent à la liste. Pas de header global.
+- **Rien de dupliqué** : hooks, règles et API de `@afro/common` ; brouillon / validation du formulaire et familles
+  conseillées **déplacés du site vers `@afro/common`** (`utils/eventForm.ts`, `utils/eventPlanning.ts`), le site les
+  ré-exporte sans changement.
+- Nouveaux composants transverses : `ConfirmModal`, `Toaster` + `stores/toasts.ts` (« Annuler » après une
+  suppression). Textes : section `events` (fr / en).
+- Au passage : le test « activité récente » du back-office dépendait de l'heure (« hier » ou « il y a 22 h » selon
+  l'heure du test) ; il accepte maintenant les deux.
+- Tests : `events.test.tsx` (14), `eventForm.test.ts` (6). **Validation visuelle à faire** (Expo Go du simulateur
+  en 57, projet en SDK 58).
+
+## Site et app : typo arrondie Nunito (27/11/2026)
+
+Demande de Mouss : « une typo plus arrondie comme le logo ». Quatre pistes montrées avant tout code
+(`/mnt/project-files/typo-arrondie/`, planche `index.html`) : actuel, **Nunito partout (choisie)**, Nunito + Baloo 2,
+Quicksand. Branche `claude/project-thread-pybku6` (depuis `dev`), PR #75 vers `dev` (site et app dans la même PR).
+
+- **Nunito** (Google Fonts, licence OFL, la police du mot « Wenzee » du logo) pour le texte **et** les titres :
+  `--font-sans` et `--font-display` dans `packages/config/tailwind/theme.css`, lien Google Fonts de
+  `apps/web/index.html` (graisses 400 à 900), `tokens.json`.
+- `font-display` reste la classe des titres (h1–h3 par défaut) : la hiérarchie se fait par la taille et la graisse.
+- Aucun composant modifié (seulement des commentaires qui citaient Playfair). Tests : 328 unitaires, 184 Playwright, inchangés.
+- **App mobile** : `@expo-google-fonts/nunito` remplace `inter` et `playfair-display`. `useAppReady` charge
+  `Nunito_400Regular`, `_500Medium`, `_600SemiBold`, `_700Bold` ; dans le preset, `font-sans*` → ces graisses,
+  `font-display` → `Nunito_700Bold`, `font-display-semibold` → `Nunito_600SemiBold`. Barre d'onglets et tests adaptés
+  (333 tests mobiles). La maquette mobile (`/mnt/project-files/maquette-mobile/index.html`) est passée en Nunito aussi.
+- Captures : avant = `typo-arrondie/captures/a-actuel/`, après = `typo-arrondie/apres-site/`.
+
+## App mobile : Recherche enrichie façon Airbnb (27/11/2026)
+
+Demande de Mouss : « plus de contenu sur la page Recherche de l'app, inspire-toi d'Airbnb ». On ajoute du contenu à
+l'**état initial** (sans recherche) ; la barre d'onglets, la pilule et les résultats ne changent pas.
+Branche `claude/project-thread-fdrn0k` (depuis `dev`), PR vers `dev`.
+
+- **5 rangées horizontales** sous les catégories (`search/homeSections.ts`, `ProviderRow`) : Libres samedi (prochain
+  samedi, règle n° 3), Pour régaler tes invités (traiteur-boissons), Talents à Paris, Pour faire danser la fête
+  (musique-animation), Petits budgets (< 300 €). Chacune est un `useProviderSearch` (8 cartes, données MSW, aucune
+  nouvelle API) ; son titre (« Tout voir ») ouvre les résultats avec les mêmes filtres (`replace`). Place réservée
+  pendant le chargement ; une rangée vide ou en erreur disparaît.
+- **Petite carte** `ProviderMiniCard` : photo carrée, étiquette « Coup de cœur » (note ≥ 4,8, ≥ 5 avis) ou « Vérifié »,
+  cœur, nom, note, catégorie · ville, prix « dès … ». `providerLabels.ts` (catégorie principale, coup de cœur).
+- **Favoris sur le téléphone** : `stores/favorites.ts` (zustand + AsyncStorage, rechargé dans `prepareDemoData`),
+  `features/favorites/FavoriteButton`. L'onglet Favoris reste vide (questions-ouvertes n° 31).
+- **« Comment ça marche »** (`HowItWorks`) : 3 étapes qui rappellent le devis gratuit.
+- Tests : `homeSections.test.ts`, `stores/favorites.test.ts`, `searchRows.test.tsx` (rangées, « Tout voir », cœur,
+  carte → profil, rangée vide / en erreur), anglais ; `searchHome.test.tsx` adapté. 333 tests mobiles.
+- Aperçu clair / sombre (HTML fidèle, pas de simulateur) : `/mnt/project-files/recherche-mobile-airbnb/`.
+
+## App mobile : libellés et icônes de la barre d'onglets (27/11/2026)
+
+Demande de Mouss : onglets Recherche, Favoris, Événements, Messages, Profil, avec leur nom sous l'icône et le
+symbole Wenzee pour Événements, **sans toucher au fonctionnement de la barre**. Branche `feat/onglets-labels`
+(depuis `dev`), PR vers `dev`.
+
+- **Libellés** sous chaque icône (`GlassTabBar`) : `Animated.Text` dont l'opacité suit la valeur `progress` existante
+  de la rétractation (fondu sur le premier quart du mouvement). Aucun nouvel état, aucune nouvelle animation ;
+  hauteur, gestes et navigation inchangés. Cachés aux lecteurs d'écran : l'onglet garde son `accessibilityLabel`.
+  Valable aussi pour la barre brune du mode pro.
+- **Icône Événements** : `components/brand/WenzeeSymbolIcon` (les 3 tracés de `logoPaths`, au trait, sans le point
+  final ; couleur et épaisseur données par la barre). Rangée sous `evenements` dans les icônes client.
+- **Onglet « Compte » affiché « Profil »** (`tabs.profile`) ; l'écran et son adresse ne changent pas.
+- **5 onglets dans l'ordre voulu** (demande de Mouss, même jour) : Recherche, Favoris, Événements, Messages, Profil.
+  Favoris et Événements sont des **écrans vides** pour l'instant (`ComingSoonScreen`, lot facultatif).
+- **« Mes demandes » n'est plus un onglet** (choix de Mouss) : `app/demandes.tsx` (même adresse `/demandes`), ouvert
+  depuis une ligne « Mes demandes » de Profil (ou « Réservations »), par-dessus les onglets, avec un bouton Retour.
+- **Onglet actif** : plus de pastille ronde derrière ; son nom est en gras et en couleur. Onglets inactifs plus grisés
+  (clair `#7D6A5E`, sombre `#9C8574`, pro `#AE9886`).
+- Tests : `navigation/tabLabels.test.tsx` (ordre, libellés visibles / masqués, nom gardé, symbole Wenzee, onglet actif
+  sans pastille, écrans vides) ; `account.test.tsx` (« Mes demandes » depuis Profil, Retour) ; tests existants de la
+  barre adaptés aux nouveaux onglets (noms seulement). 320 tests mobiles. GIF clair / sombre à faire.
+
+## App mobile : la Recherche devient l'écran principal (27/11/2026)
+
+Demande de Mouss : supprimer l'onglet Accueil ; la Recherche devient le premier onglet et l'écran d'ouverture
+(après le splash). Branche `feat/recherche-accueil` (depuis `dev`), PR vers `dev`.
+
+- **Onglets** : 4 au lieu de 5 (Recherche, Demandes, Messages, Compte). La Recherche est `app/(tabs)/index.tsx`
+  (adresse `/`, avec la redirection vers `/pro` d'un prestataire resté en mode pro). Supprimés : l'onglet Accueil,
+  la route `/recherche` (`wenzee://recherche`), `HomeScreen`, la bannière (`banniere-accueil.webp`), `tabs.home`.
+- **Deux états** (`features/search/searchState.ts`) : « home » sans recherche (la pilule posée sur le carrousel
+  « À la une », puis « Explore nos catégories ») ; « results » dès qu'un texte, une catégorie ou un filtre est choisi
+  (rangée de catégories, résultats, tri, filtres). `?vue=resultats` garde les résultats sans filtre (« Tout voir »,
+  « Tout »). Fondu + léger glissement entre les deux (Animated, coupé par « Réduire les animations »).
+- **Retour à l'état initial** : flèche « Effacer la recherche » de la pilule, recherche vide validée, ou toucher
+  l'onglet Recherche quand on y est déjà (`tabPress`).
+- **« À la une »** : nouveau `FeaturedCarousel` (maquette de Mouss) : une `FlatList` horizontale page par page, photo
+  plein écran, « Vérifié », note, prix, catégorie · origine · ville, points de pagination. La pilule n'a pas changé
+  (seule option ajoutée : `canClear`).
+- Sections déplacées sans réécriture : `features/home/HomeScreen.tsx` → `features/search/SearchHome.tsx`,
+  `categoryIcons.ts` → `features/search/`. Liens `/recherche` (Demandes, Messages, profil, demande de devis) → `/`.
+- Tests : `searchHome.test.tsx` (état initial, passage aux résultats, retours), `searchState.test.ts`, onglets (4,
+  Recherche en premier), `search.test.tsx` et les autres écrans adaptés à `/` ; 313 tests mobiles.
+- **Captures à faire** : Expo Go du simulateur est trop ancien pour le SDK (voir `questions-ouvertes.md` n° 29).
 
 ## Site : planificateur d'événements, page « Événements » (27/11/2026)
 
@@ -1279,7 +1519,6 @@ La liste complète (choix actuel, impact, échéance) est dans [`questions-ouver
 - `Quote.lines` : les lignes sont renvoyées dans le devis (pas de route séparée pour `QuoteLine`).
 - `Booking` a en plus `quoteRequestId` et `cancelledAt` (pratique pour les écrans et la règle n° 9).
 - `ProviderProfile.postalCode` peut être vide pour un brouillon d'onboarding.
-- `User.city` (facultatif) ajouté le 27/11/2026 pour « Mon compte » (absent du modèle de conception).
 - Lot 7 : modifier un profil déjà publié ne le renvoie pas en validation (choix de Mouss pour l'instant, voir [`questions-ouvertes.md`](questions-ouvertes.md) n° 1).
 - Lot 8 : pas de notification au prestataire après une décision (le modèle `Notification` arrive avec les emails, lot 11) ;
   il voit son nouveau statut et le motif dans son espace.
