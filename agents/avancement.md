@@ -1,6 +1,20 @@
 # Avancement
 
-Dernière mise à jour : 28/11/2026 (app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 29/11/2026 (app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## App mobile : deux corrections, suppression d'un événement et pied du chat (29/11/2026)
+
+Signalées par Mouss. Branche `fix/mobile-suppression-evenement-et-chat` (depuis `dev`).
+
+- **Événement supprimé encore dans la liste** : `useDeleteEvent` (`@afro/common`) ne rechargeait pas la liste, en
+  comptant sur son réaffichage (vrai sur le site). Dans l'app, l'onglet reste monté sous le détail. Maintenant
+  l'événement sort tout de suite du cache, puis la liste est rechargée ; le détail supprimé, lui, ne l'est pas (404).
+- **Bande beige sous la zone d'écriture du chat** : même correctif que « Ta recherche » (#77), le pied porte la marge
+  sûre du bas. En plus, `lib/useBottomInset` la réduit à 8 px clavier ouvert (sinon un vide au-dessus du clavier).
+  Le bandeau « conversation close » en profite. Vaut aussi côté prestataire (même écran).
+- Tests : `events.test.tsx` (la liste affichée, pas seulement la base), `messaging.test.tsx` (+2) ; 420 tests mobiles,
+  421 `@afro/common`, 328 web. Vu sur simulateur (390 × 844) sans clavier ; **clavier ouvert et Android à voir sur
+  téléphone**.
 
 ## App mobile : refonte de « Mon compte » (28/11/2026)
 
