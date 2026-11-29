@@ -61,7 +61,7 @@ describe('L’app en anglais (lot M6b)', () => {
     expect(screen.getByRole('search', { name: /^What are you looking for\?/ })).toBeOnTheScreen();
     // Les catégories viennent des données (en français) : on les traduit par leur slug.
     expect(await screen.findByRole('button', { name: 'Food & drink' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Beauty & grooming' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Beauty & wellness' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Traiteur & boissons' })).toBeNull();
 
     const withPrice = featured.find((p) => p.priceFrom !== undefined)!;
