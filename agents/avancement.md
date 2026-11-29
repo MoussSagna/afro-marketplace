@@ -1,6 +1,19 @@
 # Avancement
 
-Dernière mise à jour : 29/11/2026 (question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## App mobile : avertissement « ImageBackground is deprecated » supprimé (29/11/2026)
+
+Signalé par Mouss (avertissement jaune dans Metro). Branche `claude/project-thread-fuoa9v`, PR vers `dev`.
+
+- **Cause** : l'app n'utilise pas `ImageBackground`. C'est NativeWind (`react-native-css-interop` 0.2.7, dernière
+  version) qui le lisait au démarrage pour lui brancher `className`. Depuis React Native 0.88, la simple lecture de
+  `ImageBackground` sur `react-native` affiche l'avertissement.
+- **Correctif** : `pnpm patch` (`patches/react-native-css-interop@0.2.7.patch`, déclaré dans `pnpm-workspace.yaml`)
+  qui retire ce branchement. Aucun changement de rendu : aucun écran ne s'en sert.
+- Test : `src/test/deprecations.test.ts` échoue si le runtime NativeWind relit `ImageBackground`.
+- **À retirer** quand NativeWind publiera une version corrigée (sinon `pnpm install` refusera le patch au changement
+  de version, ce qui le signalera).
 
 ## Question ouverte : librairies de calendrier React Native (29/11/2026)
 

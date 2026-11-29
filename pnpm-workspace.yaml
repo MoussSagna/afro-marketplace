@@ -7,3 +7,9 @@ packages:
 overrides:
   react: 19.3.0
   react-dom: 19.3.0
+
+# Correctifs appliqués à des dépendances (voir le dossier patches/) :
+# - react-native-css-interop (NativeWind) lisait ImageBackground, déprécié depuis
+#   React Native 0.88, ce qui affichait un avertissement Metro au démarrage de l'app.
+patchedDependencies:
+  react-native-css-interop@0.2.7: patches/react-native-css-interop@0.2.7.patch
