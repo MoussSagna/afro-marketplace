@@ -86,18 +86,67 @@ describe('Compte (lot M12b)', () => {
     expect(screen).toHavePathname('/compte');
   });
 
-  it('change l’apparence et la langue', async () => {
+  it('Apparence : panneau du bas, thème appliqué dès le choix, « Terminé » ferme', async () => {
     await open('/compte');
-    await press('Apparence, Automatique');
+    expect(screen.queryByRole('header', { name: 'Apparence' })).toBeNull();
+    await press('Apparence, Système');
+    expect(screen.getByRole('header', { name: 'Apparence' })).toBeOnTheScreen();
+    expect(screen.getByText('Choisis le thème de l’application.')).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: /^Système, / })).toBeChecked();
+
     await fireEvent.press(screen.getByRole('radio', { name: 'Sombre' }));
+    // Appliqué tout de suite (aperçu derrière le panneau), et la ligne suit.
     expect(useThemeStore.getState().preference).toBe('dark');
+    expect(screen.getByRole('radio', { name: 'Sombre' })).toBeChecked();
     expect(screen.getByRole('button', { name: 'Apparence, Sombre' })).toBeOnTheScreen();
 
-    await press('Langue, Automatique');
-    await fireEvent.press(screen.getByRole('radio', { name: 'English' }));
+    await press('Terminé');
+    expect(screen.queryByRole('header', { name: 'Apparence' })).toBeNull();
+  });
+
+  it('Langue : seulement les langues de l’app ; « Appliquer » change la langue, fermer ne change rien', async () => {
+    await open('/compte');
+    await press('Langue, Système');
+    expect(screen.getByRole('header', { name: 'Langue' })).toBeOnTheScreen();
+    expect(screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel)).toEqual([
+      'Français',
+      'Anglais (English)',
+      'Système, La langue de ton téléphone',
+    ]);
+
+    // Choisir sans valider, puis fermer : rien ne change.
+    await fireEvent.press(screen.getByRole('radio', { name: 'Anglais (English)' }));
+    expect(screen.getByRole('radio', { name: 'Anglais (English)' })).toBeChecked();
+    expect(useLanguageStore.getState().preference).toBe('system');
+    await press('Fermer');
+    expect(screen.queryByRole('header', { name: 'Langue' })).toBeNull();
+    expect(useLanguageStore.getState().preference).toBe('system');
+
+    // On rouvre : le panneau repart du réglage actuel.
+    await press('Langue, Système');
+    expect(screen.getByRole('radio', { name: /^Système, / })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Anglais (English)' }));
+    await press('Appliquer');
     expect(useLanguageStore.getState().preference).toBe('en');
     expect(await screen.findByRole('button', { name: 'Language, English' })).toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'Language' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeOnTheScreen();
+  });
+
+  it('pages légales : panneau du bas, chaque lien ouvre le site', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await open('/compte');
+    await press('CGU · Confidentialité · Mentions légales');
+    expect(screen.getByRole('header', { name: 'Informations légales' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('link', { name: 'Confidentialité' }));
+    expect(openURL).toHaveBeenCalledWith(siteUrl('/confidentialite'));
+    expect(screen.queryByRole('header', { name: 'Informations légales' })).toBeNull();
+  });
+
+  it('la ligne du profil ouvre « Mes informations »', async () => {
+    const { user } = await open('/compte');
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(user.email) }));
+    expect(screen).toHavePathname('/mon-compte/informations');
   });
 
   it('réinitialise les données de démo après confirmation', async () => {
