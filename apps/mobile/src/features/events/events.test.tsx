@@ -218,6 +218,11 @@ describe('Détail d’un événement', () => {
     expect(screen).toHavePathname('/evenements');
     expect(screen.getByTestId('glass-tab-bar')).toBeOnTheScreen();
     expect(db.data.events.find((e) => e.id === BIRTHDAY)?.deletedAt).toBeDefined();
+    // La liste restait montée sous le détail : elle doit oublier l'événement, sans autre action.
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: /^Anniversaire 30 ans, / })).toBeNull(),
+    );
+    expect(screen.getAllByRole('link').length).toBeGreaterThan(0);
     const toast = lastToast()!;
     expect(toast.title).toBe('Événement supprimé');
 
@@ -226,6 +231,7 @@ describe('Détail d’un événement', () => {
       expect(db.data.events.find((e) => e.id === BIRTHDAY)?.deletedAt).toBeUndefined(),
     );
     await waitFor(() => expect(lastToast()?.title).toBe('Événement restauré'));
+    expect(await screen.findByRole('link', { name: /^Anniversaire 30 ans, / })).toBeOnTheScreen();
   });
 
   it('affiche « Événement introuvable » pour une adresse inconnue', async () => {
