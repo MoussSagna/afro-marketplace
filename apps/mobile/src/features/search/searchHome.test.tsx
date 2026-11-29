@@ -6,6 +6,7 @@ import { demoApi, testProviders } from '@/test/demoApi';
 import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
 import { useTabBarStore } from '../navigation/tabBarStore';
 import { CATEGORY_ICONS } from './categoryIcons';
+import { tileArt } from './categoryTiles';
 import { SearchScreen } from './SearchScreen';
 
 const Empty = () => null;
@@ -43,8 +44,9 @@ describe('Recherche, état initial (ancien Accueil, lot M6)', () => {
     const main = mainCategories(db.data.categories);
     expect(main).toHaveLength(8);
     for (const category of main) {
-      expect(await screen.findByRole('button', { name: category.name })).toBeOnTheScreen();
+      expect(await screen.findByTestId(`category-tile-${category.slug}`)).toBeOnTheScreen();
       expect(CATEGORY_ICONS[category.slug]).toBeDefined(); // chaque catégorie a son icône
+      expect(tileArt(category.slug)).toBeDefined(); // et son illustration
     }
     // Les sous-catégories (Traiteurs…) n'y sont pas.
     expect(screen.queryByRole('button', { name: 'Traiteurs' })).toBeNull();
@@ -99,6 +101,44 @@ describe('Recherche, état initial (ancien Accueil, lot M6)', () => {
   });
 });
 
+describe('Recherche : grille « Explore nos catégories »', () => {
+  it('montre les 8 tuiles dans l’ordre de la maquette, avec leur nom entier', async () => {
+    await renderRouter(routes, { initialUrl: '/', wrapper: testProviders(demoApi().api) });
+    const grid = within(await screen.findByTestId('category-grid'));
+    const names = grid.getAllByRole('button').map((tile) => tile.props.accessibilityLabel);
+    expect(names).toEqual([
+      'Organisation & lieux',
+      'Traiteur & boissons',
+      'Mode & tenues',
+      'Musique & animation',
+      'Beauté & bien-être',
+      'Photo & vidéo',
+      'Décoration & location',
+      'Autres prestations',
+    ]);
+    // Le nom n'est pas limité en lignes : il ne peut pas finir par « … ».
+    for (const label of ['Organisation\n& lieux', 'Autres\nprestations']) {
+      expect(grid.getByText(label).props.numberOfLines).toBeUndefined();
+    }
+  });
+
+  it.each([
+    'organisation-lieux',
+    'traiteur-boissons',
+    'mode-tenues',
+    'musique-animation',
+    'beaute-soins',
+    'photo-video',
+    'deco-location',
+    'services-evenementiels',
+  ])('la tuile %s ouvre la recherche sur sa catégorie', async (slug) => {
+    await renderRouter(routes, { initialUrl: '/', wrapper: testProviders(demoApi().api) });
+    await fireEvent.press(await screen.findByTestId(`category-tile-${slug}`));
+    expect(screen).toHaveSearchParams({ categorie: slug, vue: 'resultats' });
+    expect(await screen.findByTestId('search-state-results')).toBeOnTheScreen();
+  });
+});
+
 describe('Recherche : passage aux résultats et retour', () => {
   it('toucher une catégorie montre les résultats filtrés sur elle', async () => {
     const { db, api } = demoApi();
@@ -106,7 +146,8 @@ describe('Recherche : passage aux résultats et retour', () => {
     await renderRouter(routes, { initialUrl: '/', wrapper: testProviders(api) });
     const beauty = db.data.categories.find((c) => c.slug === 'beaute-soins')!;
 
-    await fireEvent.press(await screen.findByRole('button', { name: beauty.name }));
+    // La tuile porte le nom de la maquette ; les résultats, celui de la catégorie.
+    await fireEvent.press(await screen.findByRole('button', { name: 'Beauté & bien-être' }));
     expect(screen).toHavePathname('/');
     expect(screen).toHaveSearchParams({ categorie: 'beaute-soins', vue: 'resultats' });
     expect(await screen.findByTestId('search-state-results')).toBeOnTheScreen();

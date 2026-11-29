@@ -78,6 +78,12 @@ export const en: Translations = {
   home: {
     categoriesStart: 'Explore our',
     categoriesAccent: 'categories',
+    /** Les noms propres aux tuiles de l'accueil mobile ; les autres tuiles prennent `categories`. */
+    categoryTiles: {
+      'deco-location': 'Decor & rentals',
+      'beaute-soins': 'Beauty & wellness',
+      'services-evenementiels': 'Other services',
+    },
     loadingCategories: 'Loading categories',
     featuredBadge: 'Featured provider',
     reviews_one: '{{count}} review',

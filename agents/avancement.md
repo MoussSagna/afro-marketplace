@@ -1,6 +1,17 @@
 # Avancement
 
-Dernière mise à jour : 29/11/2026 (question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 29/11/2026 (app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## App mobile : grille « Explore nos catégories » (29/11/2026)
+
+Demande de Mouss, d'après une maquette. Branche `feat/mobile-categories-grille` (depuis `dev`), PR vers `dev`.
+Détail, mesures et écarts :
+[`docs/mobile-home-categories-validation.md`](../docs/mobile-home-categories-validation.md).
+
+- `CategoriesSection` et `categoryTiles.ts` (`features/search/`) : 8 tuiles illustrées, 4 colonnes (2 si le texte ne tient
+  pas), noms entiers, « Tout voir → ». Navigation et filtres inchangés.
+- **Choix de Mouss** : noms et ordre de la maquette sur la grille seulement (`home.categoryTiles`, fr / en) ;
+  illustrations détourées de la maquette. Suite : questions-ouvertes n° 42.
 
 ## Question ouverte : librairies de calendrier React Native (29/11/2026)
 

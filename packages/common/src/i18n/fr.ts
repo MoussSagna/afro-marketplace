@@ -93,6 +93,12 @@ export const fr = {
   home: {
     categoriesStart: 'Explore nos',
     categoriesAccent: 'catégories',
+    /** Les noms propres aux tuiles de l'accueil mobile ; les autres tuiles prennent `categories`. */
+    categoryTiles: {
+      'deco-location': 'Décoration & location',
+      'beaute-soins': 'Beauté & bien-être',
+      'services-evenementiels': 'Autres prestations',
+    },
     loadingCategories: 'Chargement des catégories',
     featuredBadge: 'Prestataire à la une',
     reviews_one: '{{count}} avis',
