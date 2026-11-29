@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentType } from 'react';
+import { forwardRef, useEffect, type ComponentType } from 'react';
 import { ScrollView, View } from 'react-native';
 
 /**
@@ -70,6 +70,9 @@ export const reanimatedMock = {
   useSharedValue: <T,>(value: T) => ({ value }),
   useAnimatedStyle: (factory: () => object) => factory(),
   useDerivedValue: <T,>(factory: () => T) => ({ value: factory() }),
+  // Après chaque rendu, avec la valeur du moment (les fausses valeurs partagées ne préviennent pas).
+  useAnimatedReaction: (prepare: () => unknown, react: (now: unknown, before: unknown) => void) =>
+    useEffect(() => react(prepare(), null)),
   // Le gestionnaire reçoit l'événement natif, comme le vrai (`event.contentOffset.y`).
   useAnimatedScrollHandler:
     (handler: (event: unknown) => void) => (event: { nativeEvent?: unknown }) =>

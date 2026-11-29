@@ -14,9 +14,7 @@ import {
 } from '@afro/common';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import {
-  ArrowLeft,
   CalendarDays,
   Check,
   ChevronRight,
@@ -34,12 +32,19 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { ConfirmModal } from '@/components/ConfirmModal';
+import {
+  DynamicHeader,
+  HeaderButton,
+  HeaderStatusBar,
+  useDynamicHeader,
+} from '@/components/dynamic-header';
 import { QueryState } from '@/components/QueryState';
 import { Button, Card, EmptyState, Heading, Photo, Text } from '@/components/ui';
 import { useCategoryName } from '@/i18n/useCategoryName';
@@ -47,6 +52,7 @@ import { useErrorText } from '@/i18n/useErrorText';
 import { useLanguage } from '@/i18n/useLanguage';
 import { eventDay } from '@/lib/dates';
 import { toast } from '@/stores/toasts';
+import { palettes } from '@/theme/palette';
 import { useThemeColors } from '@/theme/useTheme';
 import { profileHref } from '../providers/profileHref';
 import { requestHref } from '../requests/requestHref';
@@ -60,7 +66,8 @@ type ProviderEntry = EventDetails['providers'][number];
 /**
  * Le détail d'un événement (/evenements/:id, par-dessus les onglets), comme sur le site : la photo, le nom, le statut, les
  * infos ; les prestataires groupés par famille avec leur statut ; « Complète ton événement » ;
- * en bas « Ajouter » et « Demander les devis ». Modifier et Supprimer sont posés sur la photo.
+ * en bas « Ajouter » et « Demander les devis ». Retour, Modifier et Supprimer restent dans le header
+ * dynamique : posés sur la photo, puis avec le nom de l'événement quand on fait défiler.
  */
 export function EventDetailScreen() {
   const { eventId = '' } = useLocalSearchParams<{ eventId: string }>();
@@ -108,30 +115,6 @@ function Meta({ icon: Icon, children }: { icon: LucideIcon; children: string }) 
   );
 }
 
-/** Un bouton rond posé sur la photo (retour, modifier, supprimer). */
-function PhotoButton({
-  label,
-  onPress,
-  children,
-}: {
-  label: string;
-  onPress(): void;
-  children: ReactNode;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={6}
-      className="h-11 w-11 items-center justify-center rounded-xl bg-card/95 active:opacity-80"
-      style={{ boxShadow: '0 4px 14px rgba(43, 26, 18, 0.18)' }}
-    >
-      {children}
-    </Pressable>
-  );
-}
-
 function EventDetailView({ details }: { details: EventDetails }) {
   const { event, status, counts, providers } = details;
   const { t } = useTranslation();
@@ -139,6 +122,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const { apiError } = useErrorText();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const header = useDynamicHeader();
   const colors = useThemeColors();
   const categoryName = useCategoryName();
   const categories = useCategories().data ?? [];
@@ -244,195 +228,202 @@ function EventDetailView({ details }: { details: EventDetails }) {
 
   return (
     <>
-      <StatusBar style="light" />
-      <ScrollView className="flex-1" contentContainerClassName="pb-6" testID="event-detail">
-        {/* La photo de couverture, avec retour, modifier et supprimer posés dessus. */}
-        <View style={{ height: insets.top + 200 }}>
-          <Image
-            source={EVENT_TYPE_PHOTOS[event.type]}
-            contentFit="cover"
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-            accessibilityIgnoresInvertColors
-          />
-          <View
-            className="flex-row items-center justify-between px-4"
-            style={{ paddingTop: insets.top + 8 }}
-          >
-            <PhotoButton
-              label={t('common.back')}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/evenements'))}
-            >
-              <ArrowLeft size={22} color={colors.foreground} />
-            </PhotoButton>
-            <View className="flex-row gap-2.5">
-              <PhotoButton
-                label={t('events.detail.edit')}
-                onPress={() =>
-                  router.push({
-                    pathname: '/evenements/[eventId]/modifier',
-                    params: { eventId: event.id },
-                  })
-                }
-              >
-                <Pencil size={20} color={colors.primary} />
-              </PhotoButton>
-              <PhotoButton label={t('events.detail.delete')} onPress={() => setDeleting(true)}>
-                <Trash2 size={20} color={colors.destructive} />
-              </PhotoButton>
-            </View>
-          </View>
-        </View>
-
-        <View className="-mt-5 gap-4 rounded-t-3xl bg-background px-5 pt-5">
-          <View className="gap-2">
-            <Heading>{event.name}</Heading>
-            <EventStatusBadge status={status} />
-            <View className="mt-1 flex-row flex-wrap gap-x-4 gap-y-1.5">
-              <Meta icon={TypeIcon}>{t(`events.types.${event.type}`)}</Meta>
-              <Meta icon={CalendarDays}>{eventDay(event.date, locale)}</Meta>
-              <Meta icon={MapPin}>{`${event.city} (${event.postalCode})`}</Meta>
-              <Meta icon={Users}>{t('events.guests', { count: event.guestCount })}</Meta>
-              {event.budget ? (
-                <Meta icon={Wallet}>{t(`events.budgets.${event.budget}`)}</Meta>
-              ) : null}
-            </View>
-            {event.description ? (
-              <Text size="sm" tone="muted" className="mt-1">
-                {event.description}
-              </Text>
-            ) : null}
+      <HeaderStatusBar progress={header.headerProps.progress} />
+      <Animated.ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-6"
+        testID="event-detail"
+        {...header.scrollProps}
+      >
+        <View {...header.contentProps}>
+          {/* La photo de couverture, sous le header dynamique (retour, modifier, supprimer). */}
+          <View style={{ height: insets.top + 200 }}>
+            <Image
+              source={EVENT_TYPE_PHOTOS[event.type]}
+              contentFit="cover"
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              accessibilityIgnoresInvertColors
+            />
           </View>
 
-          {/* Les compteurs (calculés par @afro/common). */}
-          <View className="flex-row gap-2" accessibilityRole="summary">
-            {stats.map((stat) => (
-              <Card
-                key={stat.label}
-                className="flex-1 items-center gap-0.5 px-1 py-2.5"
-                accessible
-                accessibilityLabel={`${stat.value} ${stat.label}`}
-              >
-                <Text weight="bold" className="text-[20px] leading-6">
-                  {String(stat.value)}
-                </Text>
-                <Text size="caption" tone="muted" numberOfLines={1}>
-                  {stat.label}
-                </Text>
-              </Card>
-            ))}
-          </View>
-
-          {/* Les prestataires de l'événement, par famille. */}
-          <View className="gap-3">
-            <View className="flex-row items-center justify-between gap-3">
-              <Heading level={2} className="flex-1">
-                {t('events.detail.providersTitle', { count: counts.providers })}
-              </Heading>
-              {providers.length ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => router.push(addHref)}
-                  icon={<Plus size={16} color={colors['secondary-foreground']} />}
-                >
-                  {t('events.detail.add')}
-                </Button>
-              ) : null}
-            </View>
-
-            {providers.length === 0 ? (
-              <Card className="items-center gap-2 px-5 py-6">
-                <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
-                  <UserRound size={22} color={colors.primary} />
-                </View>
-                <Text weight="bold">{t('events.detail.noProviders')}</Text>
-                <Text size="sm" tone="muted" className="text-center">
-                  {t('events.detail.noProvidersHint')}
-                </Text>
-                <Button
-                  className="mt-2"
-                  size="md"
-                  onPress={() => router.push(addHref)}
-                  icon={<Plus size={18} color={colors['cta-foreground']} />}
-                >
-                  {t('events.detail.addProvider')}
-                </Button>
-              </Card>
-            ) : (
-              [...groups].map(([groupId, entries]) => {
-                const group = categories.find((c) => c.id === groupId);
-                return (
-                  <Card key={groupId} className="overflow-hidden px-0 py-0">
-                    <View className="flex-row items-center gap-2 px-4 pb-2 pt-3">
-                      <GroupIcon group={group} />
-                      <Text weight="bold">
-                        {`${group ? categoryName(group) : t('events.detail.others')} (${entries.length})`}
-                      </Text>
-                    </View>
-                    {entries.map((entry) => (
-                      <ProviderRow
-                        key={entry.link.id}
-                        entry={entry}
-                        categories={categories}
-                        busy={retain.isPending}
-                        onRemove={() => setRemoving(entry)}
-                        onRetain={(retained) => toggleRetained(entry, retained)}
-                      />
-                    ))}
-                  </Card>
-                );
-              })
-            )}
-          </View>
-
-          {/* « Complète ton événement » : les familles conseillées qui manquent encore. */}
-          {missing.length ? (
+          <View className="-mt-5 gap-4 rounded-t-3xl bg-background px-5 pt-5">
             <View className="gap-2">
-              <Heading level={2}>{t('events.detail.completeTitle')}</Heading>
-              <Text size="sm" tone="muted">
-                {t('events.detail.completeHint')}
-              </Text>
-              <Card className="px-0 py-0">
-                {missing.map((group, index) => (
-                  <Pressable
-                    key={group.id}
-                    accessibilityRole="link"
-                    accessibilityLabel={t('events.detail.discoverLabel', {
-                      group: categoryName(group),
-                    })}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/evenements/[eventId]/ajouter',
-                        params: { eventId: event.id, categorie: group.slug },
-                      })
-                    }
-                    className={`flex-row items-center gap-3 px-4 py-3 active:bg-muted ${
-                      index > 0 ? 'border-t border-border' : ''
-                    }`}
-                  >
-                    <View className="h-10 w-10 items-center justify-center rounded-xl bg-secondary">
-                      <GroupIcon group={group} size={22} />
-                    </View>
-                    <Text weight="semibold" className="flex-1">
-                      {categoryName(group)}
-                    </Text>
-                    <View className="rounded-full bg-secondary px-3 py-1">
-                      <Text size="xs" weight="semibold" tone="primary">
-                        {t('events.detail.discover')}
-                      </Text>
-                    </View>
-                    <ChevronRight size={18} color={colors.primary} />
-                  </Pressable>
-                ))}
-              </Card>
+              <View {...header.titleProps}>
+                <Heading>{event.name}</Heading>
+              </View>
+              <EventStatusBadge status={status} />
+              <View className="mt-1 flex-row flex-wrap gap-x-4 gap-y-1.5">
+                <Meta icon={TypeIcon}>{t(`events.types.${event.type}`)}</Meta>
+                <Meta icon={CalendarDays}>{eventDay(event.date, locale)}</Meta>
+                <Meta icon={MapPin}>{`${event.city} (${event.postalCode})`}</Meta>
+                <Meta icon={Users}>{t('events.guests', { count: event.guestCount })}</Meta>
+                {event.budget ? (
+                  <Meta icon={Wallet}>{t(`events.budgets.${event.budget}`)}</Meta>
+                ) : null}
+              </View>
+              {event.description ? (
+                <Text size="sm" tone="muted" className="mt-1">
+                  {event.description}
+                </Text>
+              ) : null}
             </View>
-          ) : null}
 
-          <Text size="xs" tone="muted" className="text-center">
-            {t('events.detail.noBooking')}
-          </Text>
+            {/* Les compteurs (calculés par @afro/common). */}
+            <View className="flex-row gap-2" accessibilityRole="summary">
+              {stats.map((stat) => (
+                <Card
+                  key={stat.label}
+                  className="flex-1 items-center gap-0.5 px-1 py-2.5"
+                  accessible
+                  accessibilityLabel={`${stat.value} ${stat.label}`}
+                >
+                  <Text weight="bold" className="text-[20px] leading-6">
+                    {String(stat.value)}
+                  </Text>
+                  <Text size="caption" tone="muted" numberOfLines={1}>
+                    {stat.label}
+                  </Text>
+                </Card>
+              ))}
+            </View>
+
+            {/* Les prestataires de l'événement, par famille. */}
+            <View className="gap-3">
+              <View className="flex-row items-center justify-between gap-3">
+                <Heading level={2} className="flex-1">
+                  {t('events.detail.providersTitle', { count: counts.providers })}
+                </Heading>
+                {providers.length ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => router.push(addHref)}
+                    icon={<Plus size={16} color={colors['secondary-foreground']} />}
+                  >
+                    {t('events.detail.add')}
+                  </Button>
+                ) : null}
+              </View>
+
+              {providers.length === 0 ? (
+                <Card className="items-center gap-2 px-5 py-6">
+                  <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
+                    <UserRound size={22} color={colors.primary} />
+                  </View>
+                  <Text weight="bold">{t('events.detail.noProviders')}</Text>
+                  <Text size="sm" tone="muted" className="text-center">
+                    {t('events.detail.noProvidersHint')}
+                  </Text>
+                  <Button
+                    className="mt-2"
+                    size="md"
+                    onPress={() => router.push(addHref)}
+                    icon={<Plus size={18} color={colors['cta-foreground']} />}
+                  >
+                    {t('events.detail.addProvider')}
+                  </Button>
+                </Card>
+              ) : (
+                [...groups].map(([groupId, entries]) => {
+                  const group = categories.find((c) => c.id === groupId);
+                  return (
+                    <Card key={groupId} className="overflow-hidden px-0 py-0">
+                      <View className="flex-row items-center gap-2 px-4 pb-2 pt-3">
+                        <GroupIcon group={group} />
+                        <Text weight="bold">
+                          {`${group ? categoryName(group) : t('events.detail.others')} (${entries.length})`}
+                        </Text>
+                      </View>
+                      {entries.map((entry) => (
+                        <ProviderRow
+                          key={entry.link.id}
+                          entry={entry}
+                          categories={categories}
+                          busy={retain.isPending}
+                          onRemove={() => setRemoving(entry)}
+                          onRetain={(retained) => toggleRetained(entry, retained)}
+                        />
+                      ))}
+                    </Card>
+                  );
+                })
+              )}
+            </View>
+
+            {/* « Complète ton événement » : les familles conseillées qui manquent encore. */}
+            {missing.length ? (
+              <View className="gap-2">
+                <Heading level={2}>{t('events.detail.completeTitle')}</Heading>
+                <Text size="sm" tone="muted">
+                  {t('events.detail.completeHint')}
+                </Text>
+                <Card className="px-0 py-0">
+                  {missing.map((group, index) => (
+                    <Pressable
+                      key={group.id}
+                      accessibilityRole="link"
+                      accessibilityLabel={t('events.detail.discoverLabel', {
+                        group: categoryName(group),
+                      })}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/evenements/[eventId]/ajouter',
+                          params: { eventId: event.id, categorie: group.slug },
+                        })
+                      }
+                      className={`flex-row items-center gap-3 px-4 py-3 active:bg-muted ${
+                        index > 0 ? 'border-t border-border' : ''
+                      }`}
+                    >
+                      <View className="h-10 w-10 items-center justify-center rounded-xl bg-secondary">
+                        <GroupIcon group={group} size={22} />
+                      </View>
+                      <Text weight="semibold" className="flex-1">
+                        {categoryName(group)}
+                      </Text>
+                      <View className="rounded-full bg-secondary px-3 py-1">
+                        <Text size="xs" weight="semibold" tone="primary">
+                          {t('events.detail.discover')}
+                        </Text>
+                      </View>
+                      <ChevronRight size={18} color={colors.primary} />
+                    </Pressable>
+                  ))}
+                </Card>
+              </View>
+            ) : null}
+
+            <Text size="xs" tone="muted" className="text-center">
+              {t('events.detail.noBooking')}
+            </Text>
+          </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+
+      <DynamicHeader
+        {...header.headerProps}
+        title={event.name}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/evenements'))}
+        actions={
+          // Les ronds restent crème dans les deux thèmes : leurs icônes gardent les couleurs du thème clair.
+          <View className="flex-row gap-2.5">
+            <HeaderButton
+              label={t('events.detail.edit')}
+              onPress={() =>
+                router.push({
+                  pathname: '/evenements/[eventId]/modifier',
+                  params: { eventId: event.id },
+                })
+              }
+            >
+              <Pencil size={20} color={palettes.light.primary} />
+            </HeaderButton>
+            <HeaderButton label={t('events.detail.delete')} onPress={() => setDeleting(true)}>
+              <Trash2 size={20} color={palettes.light.destructive} />
+            </HeaderButton>
+          </View>
+        }
+      />
 
       <EventBottomBar>
         <Button

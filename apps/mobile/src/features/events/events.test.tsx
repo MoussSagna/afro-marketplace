@@ -1,5 +1,5 @@
 import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
-import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import EventsTab from '../../../app/(tabs)/evenements';
@@ -206,6 +206,26 @@ describe('Détail d’un événement', () => {
     expect(lastToast()?.title).toBe('Prestataire retiré');
   });
 
+  it('header dynamique : nom de l’événement, et Retour / Modifier / Supprimer toujours là', async () => {
+    await open(`/evenements/${BIRTHDAY}`);
+    expect(await screen.findByRole('header', { name: 'Anniversaire 30 ans' })).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId('dynamic-header-title', { includeHiddenElements: true })).getByText(
+        'Anniversaire 30 ans',
+        { includeHiddenElements: true },
+      ),
+    ).toBeTruthy();
+    const header = within(screen.getByTestId('dynamic-header'));
+    for (const name of ['Retour', 'Modifier l’événement', 'Supprimer l’événement'])
+      expect(header.getByRole('button', { name })).toBeOnTheScreen();
+    // Le défilement ne casse rien, et les boutons agissent toujours.
+    await fireEvent.scroll(screen.getByTestId('event-detail'), {
+      nativeEvent: { contentOffset: { y: 400 } },
+    });
+    await fireEvent.press(header.getByRole('button', { name: 'Modifier l’événement' }));
+    expect(screen).toHavePathname(`/evenements/${BIRTHDAY}/modifier`);
+  });
+
   it('supprime l’événement, revient à la liste, et « Annuler » le restaure', async () => {
     const { db } = await open('/evenements');
     await fireEvent.press(await screen.findByRole('link', { name: /^Anniversaire 30 ans, / }));
@@ -237,6 +257,35 @@ describe('Détail d’un événement', () => {
   it('affiche « Événement introuvable » pour une adresse inconnue', async () => {
     await open('/evenements/evt-inconnu');
     expect(await screen.findByText('Événement introuvable')).toBeOnTheScreen();
+  });
+});
+
+describe('La date d’un événement (panneau du bas)', () => {
+  it('n’est gardée qu’avec « Valider la date » ; fermer ne change rien', async () => {
+    const date = nextMonth14();
+    await open('/evenements/nouveau');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Mariage' }));
+    await press('Suivant');
+    await press('Date, Choisir une date');
+    expect(screen.getByTestId('bottom-sheet-modal')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Date de l’événement' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Valider la date' })).toBeDisabled();
+
+    await press('Mois suivant');
+    await press(longDay(date, 'fr-FR'));
+    await press('Fermer');
+    expect(screen.queryByTestId('bottom-sheet-modal')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Date, Choisir une date' })).toBeOnTheScreen();
+
+    // On rouvre : le jour non validé est oublié.
+    await press('Date, Choisir une date');
+    expect(screen.getByRole('button', { name: 'Valider la date' })).toBeDisabled();
+    await press('Mois suivant');
+    await press(longDay(date, 'fr-FR'));
+    await press('Valider la date');
+    expect(screen.queryByTestId('bottom-sheet-modal')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Date, Choisir une date' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Date, .*14/ })).toBeOnTheScreen();
   });
 });
 
