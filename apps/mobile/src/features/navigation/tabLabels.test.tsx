@@ -2,7 +2,6 @@ import { act, fireEvent } from '@testing-library/react-native';
 import FavoritesTab from '../../../app/(tabs)/favoris';
 import { Tabs } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { WenzeeSymbolIcon } from '@/components/brand/WenzeeSymbolIcon';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { ComingSoonScreen } from '../coming-soon/ComingSoonScreen';
 import { ClientTabsLayout } from './ClientTabsLayout';
@@ -22,19 +21,6 @@ const routes = {
   '(tabs)/messages': soon('Messages'),
   '(tabs)/compte': soon('Compte'),
 };
-
-/** Les tracés (Path) dessinés sous un élément, pour reconnaître une icône. */
-function pathsUnder(node: { type: unknown; props: Record<string, unknown>; children: unknown[] }) {
-  const found: { props: Record<string, unknown> }[] = [];
-  const walk = (n: unknown) => {
-    if (!n || typeof n !== 'object') return;
-    const element = n as { type: unknown; props: Record<string, unknown>; children: unknown[] };
-    if (element.type === 'RNSVGPath') found.push(element);
-    element.children?.forEach(walk);
-  };
-  walk(node);
-  return found;
-}
 
 /** Le libellé sous l'icône : caché aux lecteurs d'écran, on le cherche donc avec les éléments cachés. */
 const label = (routeName: string) =>
@@ -128,22 +114,7 @@ describe('Libellés et icônes de la barre d’onglets', () => {
     expect(screen.getByRole('tab', { name: 'Événements' })).toBeOnTheScreen();
     expect(label('evenements')).toHaveTextContent('Événements');
     const icon = screen.getByTestId('tab-icon-evenements', { includeHiddenElements: true });
-    // Le symbole : les 3 tracés du logo (deux arches et le lien), au trait.
-    expect(pathsUnder(icon as never)).toHaveLength(3);
-  });
-});
-
-describe('Icône du symbole Wenzee', () => {
-  it('prend la couleur et l’épaisseur données par la barre (rien en dur)', () => {
-    // Le composant lu tel quel : Svg > G (trait) > 3 Path.
-    const svg = WenzeeSymbolIcon({ size: 24, color: '#F3B618', strokeWidth: 2.4 });
-    expect(svg.props).toMatchObject({ width: 24, height: 24 });
-    const group = svg.props.children as {
-      props: { stroke: string; strokeWidth: number; children: unknown[] };
-    };
-    expect(group.props.stroke).toBe('#F3B618');
-    // 2,4 px à l'écran, ramenés au repère du tracé (210 / 24).
-    expect(group.props.strokeWidth).toBeCloseTo(21);
-    expect(group.props.children).toHaveLength(3);
+    // Un calendrier classique (Lucide), comme les autres onglets : plus le symbole Wenzee.
+    expect(icon.props.className).toContain('lucide-calendar-days');
   });
 });
