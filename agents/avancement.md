@@ -1,6 +1,30 @@
 # Avancement
 
-Dernière mise à jour : 29/11/2026 (app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 29/11/2026 (site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## Site : refonte de « Mon compte » (27/11/2026)
+
+Demande de Mouss : refondre la page existante `/espace/compte` (C8) d'après une maquette (1536 × 1024), sans
+fonction fictive. Branche `feat/mon-compte`, remise à jour sur `dev` et PR ouverte le 29/11/2026. Détail, mesures et
+écarts :
+[`docs/account-redesign-validation.md`](../docs/account-redesign-validation.md).
+
+- **Décisions de Mouss (27/11)** : ajouter la **ville** (pas de fuseau horaire) ; **photo de profil** avec le
+  mécanisme de la galerie ; **nouvelle opération `changePassword`**.
+- **`@afro/common`** : `user.city`, `updateMeInputSchema` (+ `city`, `avatarUrl` ; absent = retiré),
+  `accountFormSchema` (+ `city`, `avatarUrl`), `changePasswordInputSchema` / `changePasswordFormSchema`,
+  `ApiClient.changePassword` (`POST /api/me/password`, erreurs `wrong_password`, `no_password`), `useChangePassword`,
+  textes fr / en. **À implémenter côté Supabase au lot 10** (`auth.updateUser`, Storage pour l'avatar).
+- **Site** (`features/account/`) : bannière (`SpaceBanner`, partagée avec le tableau de bord), menu des rubriques
+  (`?rubrique=` : informations, notifications, securite, preferences ; pastilles défilantes sous 1024 px),
+  Informations (photo avec aperçu, formulaire 2 colonnes, Annuler), Notifications (interrupteurs, nouveau
+  `components/ui/switch.tsx`), Sécurité (mot de passe + suppression du compte), Préférences (vue des résultats,
+  favoris), Déconnexion confirmée. Garde « Quitter sans enregistrer ? » (`useBlocker`).
+- **App mobile : rien de changé** (demande de Mouss) ; elle garde la ville et la photo en enregistrant. Les reports
+  sont listés dans [`reports-mobile.md`](reports-mobile.md).
+- Tests : `me.test.ts` (ville, photo, mot de passe), `accountForm.test.ts`, `authForms.test.ts` ;
+  `AccountPage.test.tsx` (18), `accountLib.test.ts` ; `e2e/account.spec.ts` (parcours C8 + mot de passe, desktop
+  et mobile).
 
 ## App mobile : header dynamique d'un événement et date en panneau du bas (29/11/2026)
 
