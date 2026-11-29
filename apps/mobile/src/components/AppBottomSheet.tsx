@@ -58,6 +58,11 @@ type AppBottomSheetProps = {
    * Pour les choix courts (une liste d'événements) : pas de grand vide sur un téléphone, rien de coupé sur un petit.
    */
   fitContent?: boolean;
+  /**
+   * « settings » (panneaux de réglages : Apparence, Langue) : titre aligné à gauche, croix à droite,
+   * sans traits de séparation. Par défaut : titre centré, croix à gauche.
+   */
+  variant?: 'default' | 'settings';
   testID?: string;
 };
 
@@ -83,6 +88,7 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
       onDismiss,
       snapPoints = ['92%'],
       fitContent = false,
+      variant = 'default',
       testID,
     },
     ref,
@@ -127,14 +133,17 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
       (props: BottomSheetFooterProps) => (
         <BottomSheetFooter {...props} bottomInset={0}>
           <View
-            className="border-t border-border bg-background px-5 pt-3"
+            className={cn(
+              'bg-background px-5 pt-3',
+              variant === 'default' && 'border-t border-border',
+            )}
             style={{ paddingBottom: Math.max(insets.bottom, 12) + 4 }}
           >
             {footer}
           </View>
         </BottomSheetFooter>
       ),
-      [footer, insets.bottom],
+      [footer, insets.bottom, variant],
     );
 
     /**
@@ -143,50 +152,88 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
      * sous le pied). Bonus : on peut attraper l'en-tête pour faire glisser le panneau.
      */
     const renderHandle = useCallback(
-      () => (
-        <View>
-          <View className="items-center pb-1 pt-2.5">
+      () =>
+        variant === 'settings' ? (
+          <View>
+            <View className="items-center pb-1 pt-2.5">
+              <View
+                style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border }}
+              />
+            </View>
+            <View className="flex-row items-start gap-3 pb-3 pl-5 pr-3 pt-2">
+              <View className="flex-1 gap-1 pt-1.5">
+                <Text
+                  weight="bold"
+                  className="text-[24px] leading-[30px]"
+                  accessibilityRole="header"
+                >
+                  {title}
+                </Text>
+                {subtitle ? (
+                  <Text size="sm" tone="muted">
+                    {subtitle}
+                  </Text>
+                ) : null}
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={closeLabel ?? t('common.close')}
+                onPress={() => modal.current?.dismiss()}
+                hitSlop={8}
+                className="h-11 w-11 items-center justify-center rounded-full active:bg-muted"
+              >
+                <X size={24} color={colors.foreground} />
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <View>
+            <View className="items-center pb-1 pt-2.5">
+              <View
+                style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border }}
+              />
+            </View>
             <View
-              style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border }}
-            />
-          </View>
-          <View
-            className={cn('h-14 flex-row items-center px-3', !subtitle && 'border-b border-border')}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                onBack ? (backLabel ?? t('common.back')) : (closeLabel ?? t('common.close'))
-              }
-              onPress={() => (onBack ? onBack() : modal.current?.dismiss())}
-              hitSlop={8}
-              className="h-11 w-11 items-center justify-center rounded-full active:bg-muted"
-            >
-              {onBack ? (
-                <ChevronLeft size={24} color={colors.foreground} />
-              ) : (
-                <X size={22} color={colors.foreground} />
+              className={cn(
+                'h-14 flex-row items-center px-3',
+                !subtitle && 'border-b border-border',
               )}
-            </Pressable>
-            <Text
-              weight="bold"
-              className="flex-1 text-center text-[18px]"
-              accessibilityRole="header"
             >
-              {title}
-            </Text>
-            {/* Même largeur à droite qu'à gauche : le titre reste centré. */}
-            <View className="min-w-11 items-end">{headerRight}</View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  onBack ? (backLabel ?? t('common.back')) : (closeLabel ?? t('common.close'))
+                }
+                onPress={() => (onBack ? onBack() : modal.current?.dismiss())}
+                hitSlop={8}
+                className="h-11 w-11 items-center justify-center rounded-full active:bg-muted"
+              >
+                {onBack ? (
+                  <ChevronLeft size={24} color={colors.foreground} />
+                ) : (
+                  <X size={22} color={colors.foreground} />
+                )}
+              </Pressable>
+              <Text
+                weight="bold"
+                className="flex-1 text-center text-[18px]"
+                accessibilityRole="header"
+              >
+                {title}
+              </Text>
+              {/* Même largeur à droite qu'à gauche : le titre reste centré. */}
+              <View className="min-w-11 items-end">{headerRight}</View>
+            </View>
+            {subtitle ? (
+              // Le sous-titre fait partie de l'en-tête : la ligne de séparation passe en dessous.
+              <Text size="sm" tone="muted" className="border-b border-border px-6 pb-3 text-center">
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
-          {subtitle ? (
-            // Le sous-titre fait partie de l'en-tête : la ligne de séparation passe en dessous.
-            <Text size="sm" tone="muted" className="border-b border-border px-6 pb-3 text-center">
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
-      ),
+        ),
       [
+        variant,
         backLabel,
         closeLabel,
         colors.border,

@@ -168,8 +168,7 @@ apps/mobile/
   app/(auth)/          Les écrans de connexion (/bienvenue, /inscription, /verification, /connexion…)
   src/features/        Le code des écrans, par fonctionnalité (comme le web) ; app/ ne fait que les réexporter
   src/components/ui/   Composants de base (Button, Input, Card…), équivalents des composants shadcn du site
-  src/components/brand/ Logo Wenzee (SVG), WenzeeLoader (le logo du splash en boucle), logoPaths (tracés partagés),
-                       WenzeeSymbolIcon (le symbole en icône au trait, props d'une icône Lucide : onglet Événements)
+  src/components/brand/ Logo Wenzee (SVG), WenzeeLoader (le logo du splash en boucle), logoPaths (tracés partagés)
   src/lib/cn.ts        cn(), formatRating(), initials()
   src/lib/api/         Le client API de l'app (celui de common) + mockFetch (handlers MSW sans réseau)
   src/lib/demoData.ts  Au démarrage : recharge la base de démo et la session depuis AsyncStorage
@@ -207,7 +206,9 @@ apps/mobile/
                        (ma réservation, annulation), BookingsScreen (/reservations), bookingStatus
   src/features/reviews/ Laisser un avis (M12a) : LeaveReviewScreen (/avis/[id])
   src/features/account/ Compte (M12b) : AccountScreen, AccountInfoScreen (/mon-compte/informations, suppression),
-                       NotificationsScreen (/mon-compte/notifications), ChoiceSheet, useSaveAccount
+                       NotificationsScreen (/mon-compte/notifications), useSaveAccount ; refonte (28/11) :
+                       AccountParts (profil, encart, groupes et lignes), PreferenceSheet (panneau de réglages
+                       réutilisable), AccountSheets (Apparence, Langue, Informations légales, sur AppBottomSheet)
   src/features/pro/    Mode prestataire (M13 à M15) : ProTabsLayout (barre brune, app/pro/(tabs)/), ProOnly (garde),
                        DashboardScreen (/pro), ProRequestDetailScreen (/pro/demande/[id], disponibilité),
                        DeclineRequestSheet, QuoteFormScreen (/pro/devis/[id]), AgendaScreen (/pro/agenda), ProProfileScreen

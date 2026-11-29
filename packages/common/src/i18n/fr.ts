@@ -632,6 +632,7 @@ export const fr = {
     cancelled: 'Annulée',
   },
   account: {
+    screenTitle: 'Mon compte',
     myRequests: 'Mes demandes',
     signIn: 'Connecte-toi pour retrouver ton compte et tes infos.',
     signOut: 'Se déconnecter',
@@ -657,7 +658,7 @@ export const fr = {
     resetKeep: 'Annuler',
     resetDone: 'Les données de démo sont comme au premier jour.',
     themes: {
-      system: 'Automatique',
+      system: 'Système',
       light: 'Clair',
       dark: 'Sombre',
     },
@@ -670,6 +671,20 @@ export const fr = {
       privacy: 'Confidentialité',
       legalNotice: 'Mentions légales',
     },
+    appearanceHint: 'Choisis le thème de l’application.',
+    themeSystemHint: 'Suit le réglage de ton téléphone',
+    languageHint: 'Choisis la langue de l’application.',
+    languageSystemHint: 'La langue de ton téléphone',
+    /** Le nom de chaque langue dans la langue de l'app ; le nom d'origine est dans `languages`. */
+    languageNames: {
+      fr: 'Français',
+      en: 'Anglais',
+    },
+    apply: 'Appliquer',
+    done: 'Terminé',
+    profileHint: 'Ouvre tes informations personnelles',
+    legalTitle: 'Informations légales',
+    legalHint: 'Les pages s’ouvrent sur le site.',
     close: 'Fermer',
     infoTitle: 'Mes informations',
     firstName: 'Prénom',

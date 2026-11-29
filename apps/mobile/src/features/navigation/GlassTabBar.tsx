@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { Heart, House, MessageCircle, Search, UserRound } from 'lucide-react-native';
+import { CalendarDays, Heart, House, MessageCircle, Search, UserRound } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { WenzeeSymbolIcon } from '@/components/brand/WenzeeSymbolIcon';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { useColorSchemeName } from '@/theme/useTheme';
 import { useTabBarStore } from './tabBarStore';
@@ -67,11 +66,11 @@ export type TabIcon = ComponentType<{
   testID?: string;
 }>;
 
-/** L'icône de chaque onglet client (nom du fichier dans app/(tabs)/) ; Événements : le symbole Wenzee. */
+/** L'icône de chaque onglet client (nom du fichier dans app/(tabs)/) ; Événements : un calendrier (28/11/2026). */
 const CLIENT_TAB_ICONS: Record<string, TabIcon> = {
   index: Search,
   favoris: Heart,
-  evenements: WenzeeSymbolIcon,
+  evenements: CalendarDays,
   messages: MessageCircle,
   compte: UserRound,
 };
