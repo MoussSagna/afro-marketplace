@@ -1,6 +1,20 @@
 # Avancement
 
-Dernière mise à jour : 28/11/2026 (app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 28/11/2026 (app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## App mobile : refonte de « Mon compte » (28/11/2026)
+
+Demande de Mouss, d'après une maquette : page en deux blocs avec icônes, profil cliquable, panneaux Apparence et
+Langue sur `@gorhom/bottom-sheet`. Fonctions du compte inchangées. En plus : icône **calendrier** pour l'onglet
+Événements. Branche `feat/mobile-account-refonte` (depuis `dev`), PR vers `dev`. **Choix validés par Mouss le 29/11/2026.**
+Reports : questions-ouvertes n° 39 et 40. Détail, cycles et écarts :
+[`docs/mobile-account-refonte-validation.md`](../docs/mobile-account-refonte-validation.md).
+
+- `AppBottomSheet` : variante `settings` ; `PreferenceSheet` (réglages réutilisable) ; `AccountSheets` (Apparence,
+  Langue, Informations légales) ; `AccountParts` (profil, encart, groupes et lignes). `ChoiceSheet` et
+  `WenzeeSymbolIcon` supprimés (plus utilisés).
+- Thème appliqué en direct + « Terminé » ; langue avec « Appliquer » ; « Automatique » devient « Système ».
+- Tests : `account.test.tsx` (+3, 1 adapté), `tabLabels.test.tsx` adapté ; 418 tests mobiles.
 
 ## App mobile : refonte de la liste des Messages (28/11/2026)
 
