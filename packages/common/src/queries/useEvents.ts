@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EventInput, RequestEventQuotesInput } from '../types';
+import type { EventInput, EventSummary, RequestEventQuotesInput } from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
 
@@ -56,17 +56,26 @@ export function useUpdateEvent(eventId: string) {
 }
 
 /**
- * Supprimer : on marque les événements « à recharger » sans les recharger tout de suite
- * (`refetchType: 'none'`). Le détail affiché n'existe plus : le recharger donnerait une 404
- * avant le retour à la liste, qui, elle, se recharge en s'affichant.
+ * Supprimer : l'événement sort tout de suite de la liste en cache, puis la liste est rechargée. Dans
+ * l'app, l'onglet Événements reste monté sous le détail : il ne se rechargerait pas en se réaffichant.
+ * Le détail, lui, est marqué « à recharger » sans l'être (`refetchType: 'none'`) : il n'existe plus,
+ * le recharger donnerait une 404 avant le retour à la liste.
  */
 export function useDeleteEvent() {
   const api = useApiClient();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (eventId: string) => api.deleteEvent(eventId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.events.all, refetchType: 'none' }),
+    onSuccess: (_result, eventId) => {
+      queryClient.setQueryData<EventSummary[]>(queryKeys.events.list(), (events) =>
+        events?.filter(({ event }) => event.id !== eventId),
+      );
+      void queryClient.invalidateQueries({ queryKey: queryKeys.events.list() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.events.detail(eventId),
+        refetchType: 'none',
+      });
+    },
   });
 }
 

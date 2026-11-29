@@ -1,6 +1,9 @@
 import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import type { ReactElement } from 'react';
+import { Keyboard, StyleSheet } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import ConversationRoute from '../../../app/conversations/[id]';
 import MessagesTab from '../../../app/(tabs)/messages';
 import { useSessionStore } from '@/stores/session';
@@ -35,7 +38,16 @@ function clientConversations(db: MockDb) {
 /** Ouvre une adresse, connecté comme la cliente de démo (ou sans compte). */
 async function open(
   initialUrl: string,
-  { signedIn = true, prepare }: { signedIn?: boolean; prepare?: (db: MockDb) => void } = {},
+  {
+    signedIn = true,
+    prepare,
+    thread = ConversationRoute,
+  }: {
+    signedIn?: boolean;
+    prepare?: (db: MockDb) => void;
+    /** L'écran du fil (pour l'entourer de zones sûres, par exemple). */
+    thread?: () => ReactElement;
+  } = {},
 ) {
   const ctx = demoApi();
   prepare?.(ctx.db);
@@ -43,7 +55,10 @@ async function open(
     const user = ctx.db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!;
     await act(() => useSessionStore.getState().signIn({ user, token: `demo:${user.id}` }));
   }
-  await renderRouter(routes, { initialUrl, wrapper: testProviders(ctx.api) });
+  await renderRouter(
+    { ...routes, 'conversations/[id]': thread },
+    { initialUrl, wrapper: testProviders(ctx.api) },
+  );
   return ctx;
 }
 
@@ -158,6 +173,58 @@ describe('Messagerie (lot M10)', () => {
     expect(screen.queryByRole('tab', { name: 'Tous' })).toBeNull();
     await press('Trouver un prestataire');
     expect(screen).toHavePathname('/');
+  });
+});
+
+describe('Le pied du fil (zone d’écriture)', () => {
+  const bottomPadding = (testID: string) =>
+    (StyleSheet.flatten(screen.getByTestId(testID).props.style) as { paddingBottom: number })
+      .paddingBottom;
+
+  /** Un téléphone avec un indicateur d'accueil (34 pt en bas), et le clavier commandé par le test. */
+  async function openThread(prepare?: (db: MockDb, requestId: string) => void) {
+    // Plusieurs composants écoutent le clavier (ScrollView aussi) : on garde tout le monde.
+    const listeners: Record<string, (() => void)[]> = {};
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, cb: () => void) => {
+      (listeners[event] ??= []).push(cb);
+      return { remove: () => {} };
+    }) as never);
+    const target = clientConversations(demoApi().db).find((c) => c.request.status === 'quoted')!;
+    await open(`/conversations/${target.conversation.id}`, {
+      prepare: (db) => prepare?.(db, target.request.id),
+      thread: () => (
+        <SafeAreaInsetsContext.Provider value={{ top: 47, bottom: 34, left: 0, right: 0 }}>
+          <ConversationRoute />
+        </SafeAreaInsetsContext.Provider>
+      ),
+    });
+    return (event: string) => act(() => listeners[event]!.forEach((cb) => cb()));
+  }
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('descend jusqu’au bord de l’écran, et se colle au clavier quand il s’ouvre', async () => {
+    const keyboard = await openThread();
+    await screen.findByLabelText('Ton message');
+    expect(bottomPadding('message-composer')).toBe(34);
+
+    await keyboard('keyboardWillShow');
+    expect(bottomPadding('message-composer')).toBe(8);
+    await keyboard('keyboardWillHide');
+    expect(bottomPadding('message-composer')).toBe(34);
+    // L'écran ne réserve plus la marge du bas lui-même (sinon : bande beige sous le pied).
+    expect(screen.getByTestId('conversation-screen').props.edges).toMatchObject({
+      top: 'additive',
+      bottom: 'off',
+    });
+  });
+
+  it('conversation close : le bandeau descend aussi jusqu’au bord', async () => {
+    await openThread((db, requestId) => {
+      db.data.quoteRequests.find((r) => r.id === requestId)!.status = 'cancelled';
+    });
+    await screen.findByText('Cette demande est close : la conversation est fermée.');
+    expect(bottomPadding('conversation-closed')).toBe(42); // 34 + un peu d'air
   });
 });
 
