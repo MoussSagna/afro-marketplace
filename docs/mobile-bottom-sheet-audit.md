@@ -8,12 +8,12 @@ Seule la migration « Ajouter à un événement » est faite. **Le reste attend 
 
 Deux systèmes de panneaux cohabitent :
 
-| Système                               | Fichier                              | Construit sur                  | Utilisé par                                                                                                  |
-| ------------------------------------- | ------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| **AppBottomSheet** (le pattern cible) | `src/components/AppBottomSheet.tsx`  | `@gorhom/bottom-sheet` v5      | Filtres de la recherche (#77), **Ajouter à un événement** (cette PR)                                         |
-| **BottomSheet** (ancien)              | `src/components/BottomSheet.tsx`     | `Modal` de React Native, animé | Accepter un devis, Décliner une demande (pro), Apparence / Langue / Mentions, date du formulaire d'événement |
-| **FullScreenModal**                   | `src/components/FullScreenModal.tsx` | `Modal` plein écran            | Recherche plein écran, Signaler un profil, visionneuse de photos                                             |
-| **ConfirmModal**                      | `src/components/ConfirmModal.tsx`    | `Modal` centré                 | Supprimer un événement, retirer un prestataire                                                               |
+| Système                               | Fichier                              | Construit sur                  | Utilisé par                                                                                                              |
+| ------------------------------------- | ------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| **AppBottomSheet** (le pattern cible) | `src/components/AppBottomSheet.tsx`  | `@gorhom/bottom-sheet` v5      | Filtres (#77), **Ajouter à un événement** (cette PR) ; depuis : Apparence / Langue / Mentions (#82), date d’un événement |
+| **BottomSheet** (ancien)              | `src/components/BottomSheet.tsx`     | `Modal` de React Native, animé | Accepter un devis, Décliner une demande (pro)                                                                            |
+| **FullScreenModal**                   | `src/components/FullScreenModal.tsx` | `Modal` plein écran            | Recherche plein écran, Signaler un profil, visionneuse de photos                                                         |
+| **ConfirmModal**                      | `src/components/ConfirmModal.tsx`    | `Modal` centré                 | Supprimer un événement, retirer un prestataire                                                                           |
 
 L'installation de gorhom est complète et unique : dépendance, `GestureHandlerRootView` et **un seul**
 `BottomSheetModalProvider` dans `app/_layout.tsx`, Reanimated 4, Safe Area. Aucun provider à ajouter.

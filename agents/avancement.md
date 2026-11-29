@@ -1,6 +1,23 @@
 # Avancement
 
-Dernière mise à jour : 29/11/2026 (app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 29/11/2026 (app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## App mobile : header dynamique d'un événement et date en panneau du bas (29/11/2026)
+
+Demande de Mouss. Branche `feat/mobile-evenement-header-et-date`, **posée sur**
+`fix/mobile-suppression-evenement-et-chat` (à fusionner avant).
+
+- **`DynamicHeader`** (+ `HeaderButton`) : la partie commune extraite de `DynamicVendorHeader`, avec des actions libres
+  à droite. La fiche prestataire garde le même rendu ; la page d'un événement y met Modifier et Supprimer. Ses boutons
+  carrés deviennent ronds, comme sur la fiche.
+- **`HeaderStatusBar`** : heure et batterie blanches sur la photo, sombres quand le voile clair est là.
+- **Date** (créer et modifier) : `AppBottomSheet` (gorhom, variante `settings`) au lieu de l'ancien panneau `Modal` ;
+  le jour n'est gardé qu'avec « Valider la date », le clavier se ferme avant l'ouverture.
+- Tests : `dynamicHeader.test.tsx` (+3), `events.test.tsx` (+2). Vu sur simulateur (390 × 844, clair) : haut de page,
+  page défilée, panneau de date.
+- **À voir sur téléphone** : couleur de la barre d'état. L'état calculé est juste dans les deux sens, mais la barre du
+  simulateur ne le suit pas de façon fiable (même défaut mesuré avec l'ancienne version). Aussi : Android, sombre,
+  gestes du panneau.
 
 ## App mobile : deux corrections, suppression d'un événement et pied du chat (29/11/2026)
 
