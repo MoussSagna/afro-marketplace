@@ -22,10 +22,15 @@ const SLUG = 'saveurs-de-dakar';
 const PROVIDER_ID = 'prov-saveurs-de-dakar';
 const MESSAGE = 'Bonjour, nous cherchons un traiteur sénégalais pour notre mariage.';
 
-/** Le 14 et le 15 du mois prochain : toujours dans le futur. */
+/**
+ * Le 14 et le 15 du mois qui suit celui de demain : toujours dans le futur. Le calendrier du
+ * devis s'ouvre sur le mois de demain (premier jour possible), donc un « Mois suivant » y mène,
+ * même le dernier jour d'un mois.
+ */
 function nextMonthDays() {
   const now = new Date();
-  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const next = new Date(tomorrow.getFullYear(), tomorrow.getMonth() + 1, 1);
   const day = (d: number) =>
     `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   return { busy: day(14), free: day(15) };

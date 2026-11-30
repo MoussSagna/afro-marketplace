@@ -213,7 +213,8 @@ apps/mobile/
   src/features/account/ Compte (M12b) : AccountScreen, AccountInfoScreen (/mon-compte/informations, suppression),
                        NotificationsScreen (/mon-compte/notifications), useSaveAccount ; refonte (28/11) :
                        AccountParts (profil, encart, groupes et lignes), PreferenceSheet (panneau de réglages
-                       réutilisable), AccountSheets (Apparence, Langue, Informations légales, sur AppBottomSheet)
+                       réutilisable), AccountSheets (Apparence, Langue, Informations légales, sur AppBottomSheet) ;
+                       PasswordScreen (/mon-compte/mot-de-passe, 30/11)
   src/features/pro/    Mode prestataire (M13 à M15) : ProTabsLayout (barre brune, app/pro/(tabs)/), ProOnly (garde),
                        DashboardScreen (/pro), ProRequestDetailScreen (/pro/demande/[id], disponibilité),
                        DeclineRequestSheet, QuoteFormScreen (/pro/devis/[id]), AgendaScreen (/pro/agenda), ProProfileScreen

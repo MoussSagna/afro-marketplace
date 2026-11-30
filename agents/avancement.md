@@ -1,6 +1,23 @@
 # Avancement
 
-Dernière mise à jour : 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## App mobile : report de « Mon compte », 1ʳᵉ partie (30/11/2026)
+
+Demande de Mouss (30/11) : reporter dans l'app la refonte « Mon compte » du site (#87), en petites PR. Celle-ci fait
+les reports **M-1, M-3 et M-4** de [`reports-mobile.md`](reports-mobile.md). Branche `claude/project-thread-m12cxu`,
+PR vers `dev`. Suivantes : M-2 (photo), puis M-5 et M-6 (notifications groupées, alerte avant de quitter).
+
+- **Ville** (M-1) : champ facultatif dans « Mes informations » (80 caractères maximum, erreur traduite).
+- **« Membre depuis mars 2025 »** (M-4) sous l'email, en haut du compte (`monthYear` de `lib/dates.ts`, déjà utilisé
+  pour les avis ; la langue de l'app décide du format).
+- **Mot de passe** (M-3) : nouvelle ligne « Mot de passe » dans le compte → `/mon-compte/mot-de-passe`
+  (`PasswordScreen`) : actuel, nouveau (règles cochées en direct, comme l'inscription), confirmation. Le mauvais mot
+  de passe actuel s'affiche sous son champ. Compte Google / Apple : un message à la place du formulaire. Schéma et
+  hook partagés (`changePasswordFormSchema`, `useChangePassword`).
+- Test corrigé : `quote.test.tsx` échouait le dernier jour du mois (le calendrier du devis s'ouvre sur le mois de
+  demain). Le test vise désormais le mois qui suit celui de demain.
+- Tests : `account.test.tsx` (+5) ; 451 tests mobiles.
 
 ## App mobile : avertissement « ImageBackground is deprecated » supprimé (29/11/2026)
 

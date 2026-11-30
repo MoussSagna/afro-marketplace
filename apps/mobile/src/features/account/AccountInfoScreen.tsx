@@ -13,7 +13,7 @@ import { useThemeColors } from '@/theme/useTheme';
 import { useSaveAccount } from './useSaveAccount';
 
 /**
- * Mes informations (C8) : prénom, nom, téléphone (l'email ne se change pas encore),
+ * Mes informations (C8) : prénom, nom, téléphone, ville (l'email ne se change pas encore),
  * puis « Supprimer mon compte » avec confirmation (anonymisation, voir questions-ouvertes n° 7).
  */
 export function AccountInfoScreen() {
@@ -33,7 +33,7 @@ function InfoForm({ user }: { user: User }) {
   const { fieldError, apiError } = useErrorText();
   const [form, setForm] = useState<AccountFormValues>(() => accountDefaults(user));
   const { save, errors, saved, mutation } = useSaveAccount();
-  const set = (key: 'firstName' | 'lastName' | 'phone', value: string) =>
+  const set = (key: 'firstName' | 'lastName' | 'phone' | 'city', value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   return (
@@ -73,6 +73,15 @@ function InfoForm({ user }: { user: User }) {
           autoComplete="tel"
           hint={t('account.phoneHint')}
           error={fieldError(errors.phone)}
+        />
+        <Input
+          label={t('account.city')}
+          value={form.city}
+          onChangeText={(value) => set('city', value)}
+          autoComplete="postal-address-locality"
+          textContentType="addressCity"
+          hint={t('account.cityHint')}
+          error={fieldError(errors.city)}
         />
         {mutation.isError ? (
           <Text size="sm" tone="destructive" accessibilityRole="alert">
