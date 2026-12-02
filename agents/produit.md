@@ -28,7 +28,7 @@ Concurrence : aucune marketplace multi-catégories de prestataires afro active e
 - **Web** : React 19, TypeScript, Vite, Tailwind v4, **shadcn/ui**, Motion (ex-Framer Motion), React Router, TanStack Query, Zustand, React Hook Form + Zod
 - **Tests** : Vitest (unitaires + fonctionnels avec Testing Library et MSW), Playwright (bout en bout)
 - **Mobile (après le MVP)** : Expo + NativeWind + Moti, en réutilisant `packages/common`
-- **Back-end** : données mockées avec MSW pendant tout le MVP ; **Supabase** recommandé ensuite (lot 10)
+- **Back-end** : données mockées avec MSW pendant tout le MVP ; **Supabase** ensuite : stratégie validée le 02/12/2026, PR S0 → S12 ([`conception/5-back-end-supabase.md`](conception/5-back-end-supabase.md))
 
 ## Périmètre du MVP
 
