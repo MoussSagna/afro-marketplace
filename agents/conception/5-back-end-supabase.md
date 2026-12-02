@@ -107,8 +107,9 @@ comptes de démo, les prestataires et les scénarios sont les mêmes sur le mock
 | `dev` sur Vercel + app Expo                    | Projet Supabase **wenzee-staging** (région Europe) | Tester en vrai, données de démo          |
 | `main` sur Vercel (production)                 | Mock jusqu'au jalon C, puis projet **wenzee-prod** | Le site public                           |
 
-Le choix mock / Supabase se fait par variable d'environnement (le site a déjà `VITE_USE_MOCKS` ; S1 fixe le nom
-définitif et l'équivalent `EXPO_PUBLIC_…` pour l'app). Seule la clé **publique** (« publishable » / anon) va dans le
+Le choix mock / Supabase se fait par variable d'environnement (fixé en S1) : le site garde `VITE_USE_MOCKS`
+(`true` = mocks, sinon Supabase avec `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`) ; l'app aura
+`EXPO_PUBLIC_USE_MOCKS`, `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (branchés en S2). Seule la clé **publique** (« publishable » / anon) va dans le
 site et l'app ; la clé secrète (service role) ne quitte jamais Supabase et les secrets de la CI.
 
 ## 5. Les points clés par domaine
