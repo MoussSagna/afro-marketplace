@@ -85,6 +85,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Mon compte, 1ʳᵉ partie du report (30/11)** : onglet Profil. Sous l'email, « Membre depuis… ». « Mes
       informations » : saisir une ville, « Enregistrer ». « Mot de passe » : essayer un mauvais mot de passe actuel
       (message sous le champ), puis `Wenzee2026` et un nouveau ; se déconnecter et se reconnecter avec le nouveau.
+- [ ] **Mon compte, photo de profil (02/12)** : Profil → « Mes informations » → « Changer la photo ». Choisir une photo,
+      la recadrer : l'aperçu s'affiche. « Enregistrer » : la photo apparaît en haut du compte. Puis « Retirer la
+      photo » et « Enregistrer » : les initiales reviennent. À essayer aussi sur Android.
 
 ## Ouvertes
 
