@@ -141,22 +141,24 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            // Lien de la navbar de l'accueil : page « bientôt disponible » (hors MVP).
+            // Page « bientôt disponible » (hors MVP), retirée de la navbar et du pied de page le 02/12/2026.
             path: 'offres',
             lazy: async () => ({
               Component: (await import('@/features/static/pages/ComingSoonPages')).DealsPage,
             }),
           },
           {
+            // Page « bientôt disponible », retirée du pied de page le 02/12/2026.
             path: 'contact',
             lazy: async () => ({
               Component: (await import('@/features/static/pages/ComingSoonPages')).ContactPage,
             }),
           },
           {
+            // Les prestataires mis en favori (cœur des cartes) : pas besoin d'être connecté.
             path: 'favoris',
             lazy: async () => ({
-              Component: (await import('@/features/static/pages/ComingSoonPages')).FavoritesPage,
+              Component: (await import('@/features/favorites/pages/FavoritesPage')).FavoritesPage,
             }),
           },
           {
