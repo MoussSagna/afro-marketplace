@@ -3,20 +3,33 @@ import {
   NOTIFICATION_CHANNEL_KEYS,
   NOTIFICATION_TOPIC_KEYS,
   type AccountFormValues,
+  type NotificationPrefs,
   type User,
 } from '@afro/common';
-import { CheckCircle2 } from 'lucide-react-native';
+import {
+  CalendarCheck,
+  CheckCircle2,
+  Megaphone,
+  MessageCircle,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackHeader, Button, Card, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
+import { cn } from '@/lib/cn';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
+import { useLeaveGuard } from './useLeaveGuard';
 import { useSaveAccount } from './useSaveAccount';
 
-/** Notifications (C8) : pour chaque sujet, par email, SMS ou notification. Rien n'est envoyé en démo. */
+/**
+ * Notifications (C8) : les sujets regroupés comme sur le site (Messages, Demandes et réservations,
+ * Actualités), chacun avec ce qu'il couvre et ses canaux (email, notification, SMS).
+ * « Annuler » remet les valeurs enregistrées. Rien n'est envoyé en démo.
+ */
 export function NotificationsScreen() {
   const { t } = useTranslation();
   const user = useSessionStore((s) => s.user);
@@ -28,18 +41,41 @@ export function NotificationsScreen() {
   );
 }
 
+/** Les sujets enregistrés (`notificationPrefs`), regroupés comme sur le site. */
+const GROUPS: readonly {
+  id: 'messages' | 'requests' | 'news';
+  icon: LucideIcon;
+  topics: readonly NotificationTopic[];
+}[] = [
+  { id: 'messages', icon: MessageCircle, topics: ['messages'] },
+  { id: 'requests', icon: CalendarCheck, topics: ['quotes', 'bookings'] },
+  { id: 'news', icon: Megaphone, topics: ['marketing'] },
+];
+
+/** Les canaux, dans l'ordre du site : e-mail, notification de l'app, SMS. */
+const CHANNELS: readonly NotificationChannel[] = ['email', 'push', 'sms'];
+
+type NotificationTopic = (typeof NOTIFICATION_TOPIC_KEYS)[number];
+type NotificationChannel = (typeof NOTIFICATION_CHANNEL_KEYS)[number];
+
+/** Vrai si les deux jeux de préférences sont identiques (formulaire « modifié » ou non). */
+function samePrefs(a: NotificationPrefs, b: NotificationPrefs): boolean {
+  return NOTIFICATION_TOPIC_KEYS.every((topic) =>
+    NOTIFICATION_CHANNEL_KEYS.every((channel) => a[topic][channel] === b[topic][channel]),
+  );
+}
+
 function NotificationsForm({ user }: { user: User }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { apiError } = useErrorText();
   const [form, setForm] = useState<AccountFormValues>(() => accountDefaults(user));
   const { save, saved, mutation } = useSaveAccount();
+  // Après « Enregistrer », la session porte les nouvelles valeurs : le formulaire n'est plus « modifié ».
+  const dirty = !samePrefs(form.notificationPrefs, user.notificationPrefs);
+  useLeaveGuard(dirty);
 
-  const toggle = (
-    topic: (typeof NOTIFICATION_TOPIC_KEYS)[number],
-    channel: (typeof NOTIFICATION_CHANNEL_KEYS)[number],
-    on: boolean,
-  ) =>
+  const toggle = (topic: NotificationTopic, channel: NotificationChannel, on: boolean) =>
     setForm((current) => ({
       ...current,
       notificationPrefs: {
@@ -53,23 +89,35 @@ function NotificationsForm({ user }: { user: User }) {
       <Text size="sm" tone="muted">
         {t('account.notificationsHint')}
       </Text>
-      {NOTIFICATION_TOPIC_KEYS.map((topic) => (
-        <Card key={topic} className="gap-1 px-4 py-3">
-          <Text weight="bold">{t(`account.topics.${topic}`)}</Text>
-          {NOTIFICATION_CHANNEL_KEYS.map((channel) => {
-            const label = `${t(`account.topics.${topic}`)}, ${t(`account.channels.${channel}`)}`;
-            return (
-              <View key={channel} className="min-h-touch flex-row items-center justify-between">
-                <Text size="sm">{t(`account.channels.${channel}`)}</Text>
-                <Switch
-                  accessibilityLabel={label}
-                  value={form.notificationPrefs[topic][channel]}
-                  onValueChange={(on) => toggle(topic, channel, on)}
-                  trackColor={{ true: colors.primary, false: colors.input }}
-                />
-              </View>
-            );
-          })}
+      {GROUPS.map(({ id, icon: Icon, topics }) => (
+        <Card key={id} className="gap-3 rounded-3xl px-4 py-4">
+          <View className="flex-row items-center gap-2">
+            <Icon size={20} color={colors.primary} strokeWidth={1.8} />
+            <Text weight="bold" accessibilityRole="header">
+              {t(`account.notificationGroups.${id}`)}
+            </Text>
+          </View>
+          {topics.map((topic, index) => (
+            <View key={topic} className={cn('gap-1', index > 0 && 'border-t border-border pt-3')}>
+              <Text weight="semibold" size="sm">
+                {t(`account.topics.${topic}`)}
+              </Text>
+              <Text size="caption" tone="muted">
+                {t(`account.topicHints.${topic}`)}
+              </Text>
+              {CHANNELS.map((channel) => (
+                <View key={channel} className="min-h-touch flex-row items-center justify-between">
+                  <Text size="sm">{t(`account.channels.${channel}`)}</Text>
+                  <Switch
+                    accessibilityLabel={`${t(`account.topics.${topic}`)}, ${t(`account.channels.${channel}`)}`}
+                    value={form.notificationPrefs[topic][channel]}
+                    onValueChange={(on) => toggle(topic, channel, on)}
+                    trackColor={{ true: colors.primary, false: colors.input }}
+                  />
+                </View>
+              ))}
+            </View>
+          ))}
         </Card>
       ))}
       {mutation.isError ? (
@@ -77,7 +125,7 @@ function NotificationsForm({ user }: { user: User }) {
           {apiError(mutation.error)}
         </Text>
       ) : null}
-      {saved ? (
+      {saved && !dirty ? (
         <View
           accessibilityRole="alert"
           className="flex-row items-center gap-2 rounded-2xl bg-success-muted p-3"
@@ -88,9 +136,23 @@ function NotificationsForm({ user }: { user: User }) {
           </Text>
         </View>
       ) : null}
-      <Button fullWidth loading={mutation.isPending} onPress={() => save(form)}>
-        {t('account.save')}
-      </Button>
+      <View className="flex-row gap-2">
+        <View className="flex-1">
+          <Button
+            variant="outline"
+            fullWidth
+            disabled={!dirty || mutation.isPending}
+            onPress={() => setForm(accountDefaults(user))}
+          >
+            {t('account.cancel')}
+          </Button>
+        </View>
+        <View className="flex-1">
+          <Button fullWidth loading={mutation.isPending} onPress={() => save(form)}>
+            {t('account.save')}
+          </Button>
+        </View>
+      </View>
     </ScrollView>
   );
 }

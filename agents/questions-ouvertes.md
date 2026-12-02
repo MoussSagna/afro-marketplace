@@ -88,6 +88,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Mon compte, photo de profil (02/12)** : Profil → « Mes informations » → « Changer la photo ». Choisir une photo,
       la recadrer : l'aperçu s'affiche. « Enregistrer » : la photo apparaît en haut du compte. Puis « Retirer la
       photo » et « Enregistrer » : les initiales reviennent. À essayer aussi sur Android.
+- [ ] **Mon compte, notifications et départ (02/12)** : Profil → Notifications : 3 groupes, changer un interrupteur
+      puis « Annuler » (il revient). Changer un interrupteur et faire « Retour » (bouton, geste iOS, bouton Android) :
+      « Quitter sans enregistrer ? » ; essayer « Rester » puis « Quitter ». Même chose dans « Mes informations ».
 
 ## Ouvertes
 

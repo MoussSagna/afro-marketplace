@@ -19,6 +19,7 @@ import { PasswordRulesList, RuleLine } from '@/features/auth/components/Password
 import { useErrorText } from '@/i18n/useErrorText';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
+import { useLeaveGuard } from './useLeaveGuard';
 
 const EMPTY: ChangePasswordFormValues = {
   currentPassword: '',
@@ -66,10 +67,11 @@ function ChangePasswordForm() {
   const { apiError } = useErrorText();
   const changePassword = useChangePassword();
   const [done, setDone] = useState(false);
-  const { control, handleSubmit, reset, setError } = useForm<ChangePasswordFormValues>({
+  const { control, handleSubmit, reset, setError, formState } = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordFormSchema),
     defaultValues: EMPTY,
   });
+  useLeaveGuard(formState.isDirty);
   const [newPassword, confirmPassword] = useWatch({
     control,
     name: ['newPassword', 'confirmPassword'],

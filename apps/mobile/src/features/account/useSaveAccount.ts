@@ -3,6 +3,7 @@ import {
   toUpdateMeInput,
   useUpdateMe,
   type AccountFormValues,
+  type User,
 } from '@afro/common';
 import { useState } from 'react';
 import { useSessionStore } from '@/stores/session';
@@ -19,7 +20,8 @@ export function useSaveAccount() {
   const [errors, setErrors] = useState<AccountErrors>({});
   const [saved, setSaved] = useState(false);
 
-  const save = (values: AccountFormValues) => {
+  /** `onSaved` reçoit le compte enregistré (ex. pour remettre le formulaire à ses valeurs nettoyées). */
+  const save = (values: AccountFormValues, onSaved?: (user: User) => void) => {
     setSaved(false);
     const parsed = accountFormSchema.safeParse(values);
     if (!parsed.success) {
@@ -36,6 +38,7 @@ export function useSaveAccount() {
       onSuccess: (user) => {
         setUser(user);
         setSaved(true);
+        onSaved?.(user);
       },
     });
   };

@@ -2,7 +2,7 @@ import { DEMO_CLIENT_ID, DEMO_PASSWORD, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { Linking } from 'react-native';
+import { Alert, Linking, type AlertButton } from 'react-native';
 import AccountTab from '../../../app/(tabs)/compte';
 import RequestsRoute from '../../../app/demandes';
 import InfoRoute from '../../../app/mon-compte/informations';
@@ -255,7 +255,7 @@ describe('Compte (lot M12b)', () => {
 
   it('règle les notifications', async () => {
     const { db } = await open('/mon-compte/notifications');
-    const sms = await screen.findByLabelText('Messages, SMS');
+    const sms = await screen.findByLabelText('Nouveaux messages, SMS');
     const before = db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.notificationPrefs.messages
       .sms;
     await fireEvent(sms, 'valueChange', !before);
@@ -348,5 +348,78 @@ describe('Compte : mot de passe', () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.queryByLabelText('Mot de passe actuel')).toBeNull();
+  });
+});
+
+describe('Compte : notifications regroupées et départ sans enregistrer', () => {
+  /** Simule le choix d'un bouton dans la dernière alerte affichée. */
+  async function answerAlert(alert: jest.SpyInstance, text: string) {
+    const buttons = alert.mock.lastCall?.[2] as AlertButton[];
+    await act(async () => buttons.find((button) => button.text === text)!.onPress?.());
+  }
+
+  it('regroupe les sujets comme le site, et « Annuler » remet les valeurs enregistrées', async () => {
+    await open('/mon-compte/notifications');
+    for (const group of ['Messages', 'Demandes et réservations', 'Actualités']) {
+      expect(await screen.findByRole('header', { name: group })).toBeOnTheScreen();
+    }
+    expect(
+      screen.getByText('Confirmation, modification ou annulation, rappel avant l’événement.'),
+    ).toBeOnTheScreen();
+    const cancel = screen.getByRole('button', { name: 'Annuler' });
+    expect(cancel).toBeDisabled();
+
+    const sms = screen.getByLabelText('Réservations et rappels, SMS');
+    const before = sms.props.value as boolean;
+    await fireEvent(sms, 'valueChange', !before);
+    expect(screen.getByLabelText('Réservations et rappels, SMS').props.value).toBe(!before);
+    expect(cancel).toBeEnabled();
+    await press('Annuler');
+    expect(screen.getByLabelText('Réservations et rappels, SMS').props.value).toBe(before);
+    expect(screen.getByRole('button', { name: 'Annuler' })).toBeDisabled();
+  });
+
+  it('demande avant de quitter « Mes informations » modifiées ; « Rester » puis « Quitter »', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await open('/compte', undefined, { withStack: true });
+    await press('Mes informations');
+    await fireEvent.changeText(await screen.findByLabelText('Prénom'), 'Aïcha');
+    await press('Retour');
+    expect(alert).toHaveBeenCalledWith(
+      'Quitter sans enregistrer ?',
+      'Tes modifications seront perdues.',
+      expect.any(Array),
+    );
+    await answerAlert(alert, 'Rester');
+    expect(screen).toHavePathname('/mon-compte/informations');
+
+    await press('Retour');
+    await answerAlert(alert, 'Quitter');
+    await waitFor(() => expect(screen).toHavePathname('/compte'));
+    expect(useSessionStore.getState().user?.firstName).not.toBe('Aïcha');
+  });
+
+  it('ne demande rien une fois enregistré, même si le serveur a nettoyé la saisie', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await open('/compte', undefined, { withStack: true });
+    await press('Mes informations');
+    await fireEvent.changeText(await screen.findByLabelText('Ville (facultatif)'), '  Bobigny ');
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Ville (facultatif)').props.value).toBe('Bobigny');
+    await press('Retour');
+    await waitFor(() => expect(screen).toHavePathname('/compte'));
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('demande aussi avant de quitter un mot de passe à moitié saisi', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await open('/compte', undefined, { withStack: true });
+    await press('Mot de passe');
+    await fireEvent.changeText(await screen.findByLabelText('Mot de passe actuel'), 'abc');
+    await press('Retour');
+    expect(alert).toHaveBeenCalledTimes(1);
+    await answerAlert(alert, 'Quitter');
+    await waitFor(() => expect(screen).toHavePathname('/compte'));
   });
 });
