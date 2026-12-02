@@ -36,8 +36,24 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 ```
 Écran React → hook (queries/) → ApiClient (api/) → fetch /api/...
    → [aujourd'hui] handler MSW (mocks/handlers/) → mockDb + règles (rules/)
-   → [lot 10]      Supabase (nouvelle implémentation de l'ApiClient, écrans inchangés)
+   → [PR S1 → S12] Supabase (createSupabaseApiClient, écrans inchangés),
+                   voir conception/5-back-end-supabase.md
 ```
+
+### Le client Supabase (depuis S1)
+
+- `api/apiMode.ts` : `resolveApiMode(env)` → `mock` ou `supabase` (+ URL et clé publique) ; erreur claire si la
+  configuration Supabase manque.
+- Point d'entrée séparé **`@afro/common/supabase`** (`api/supabase/`), pour que supabase-js ne soit chargé qu'en mode
+  Supabase : `createSupabase(config)` (client supabase-js), `createSupabaseApiClient(supabase)`, `pingSupabase`.
+- `withNotImplemented(partiel)` : complète l'ApiClient ; une opération pas encore branchée rejette avec
+  `ApiError(501, …, 'not_implemented')`. Chaque PR S2 → S10 y ajoute un domaine.
+- Tests `*.supabase.test.ts` : exclus de `pnpm test`, lancés par `pnpm test:supabase` contre la base locale
+  (`vitest.supabase.config.ts`, adresse et clé fournies par `scripts/with-supabase-env.mjs`).
+- `supabase/` à la racine : `config.jsonc` (généré par le CLI, ignoré par Prettier), `migrations/`, `seed.sql`,
+  `tests/` (pgTAP). Première migration : extension `unaccent` et fonction `ping()`.
+- Site : `apps/web/src/app/apiClient.ts` (`createAppApiClient`) choisit le client au démarrage (`main.tsx`) et le
+  passe à `App` → `AppProviders`. L'app mobile reste sur les mocks jusqu'à S2.
 
 ### Les mocks
 
@@ -157,7 +173,7 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 - `src/components/ui/` : composants shadcn/ui copiés dans le projet (modifiables).
 - `src/test/` : `setup.ts`, `server.ts` (MSW Node), `renderRoute.tsx`.
 - `e2e/` : Playwright (projets `desktop` et `mobile`).
-- MSW actif si `VITE_USE_MOCKS=true` (`.env.development`, `.env.e2e`, et `.env.production` pour le site
+- MSW actif si `VITE_USE_MOCKS=true` ; sinon le site parle à Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) (`.env.development`, `.env.e2e`, et `.env.production` pour le site
   Vercel tant qu'il n'y a pas de back-end).
 - `vercel.json` : réécriture de toutes les URL vers `index.html` (application à page unique).
 

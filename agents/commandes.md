@@ -15,7 +15,30 @@
 | `pnpm --filter @afro/mobile start`         | App mobile : affiche un QR code à scanner avec Expo Go       |
 | `pnpm --filter @afro/mobile test`          | Tests de l'app mobile (jest-expo)                            |
 
+| `pnpm db:start` / `pnpm db:stop` | Démarre / arrête Supabase **local** (Docker requis), voir plus bas |
+| `pnpm db:reset` | Recrée la base locale : migrations puis `supabase/seed.sql` |
+| `pnpm db:test` | Tests SQL (pgTAP) de `supabase/tests/` |
+| `pnpm test:supabase` | Tests du client Supabase (`*.supabase.test.ts`) contre la base locale |
+
 Avant de pousser : `pnpm format && pnpm turbo run lint typecheck test build`, puis `pnpm test:e2e` si un écran a changé.
+
+## Back-end Supabase en local (depuis S1, 02/12/2026)
+
+Stratégie : [`conception/5-back-end-supabase.md`](conception/5-back-end-supabase.md). Le Supabase CLI est une
+dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **Docker** (Docker Desktop sur Mac).
+
+1. `pnpm db:start` : télécharge les images la première fois (quelques minutes), applique
+   `supabase/migrations/` puis `supabase/seed.sql`. Studio, mails et Edge Functions sont désactivés pour aller vite
+   (retire-les de `-x` dans `package.json` si tu veux Studio sur http://127.0.0.1:54323).
+2. `pnpm exec supabase status` : l'adresse (`API_URL`) et la clé publique (`PUBLISHABLE_KEY`) locales.
+3. Site sur Supabase local : dans `apps/web/.env.development.local` (non versionné), `VITE_USE_MOCKS=false`,
+   `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (modèle : `apps/web/.env.example`). Jusqu'à S2, toutes
+   les opérations répondent « pas encore branché » : c'est normal.
+4. Une migration = un fichier `supabase/migrations/<horodatage>_<nom>.sql` (`pnpm exec supabase migration new <nom>`),
+   jamais modifié une fois fusionné : on en ajoute un nouveau. `pnpm db:reset` rejoue tout.
+
+Pièges : dans le conteneur cloud des agents, Docker n'est pas démarré : `sudo dockerd &` d'abord. Le CLI essaie
+d'envoyer des statistiques (refusées par le proxy, sans effet).
 
 ## Versions (choisies au lot 0)
 

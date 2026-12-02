@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { createAppApiClient } from './app/apiClient';
 import './index.css';
 
 /**
@@ -13,10 +14,11 @@ async function enableMocking() {
   await worker.start({ onUnhandledRequest: 'bypass' });
 }
 
-enableMocking().then(() => {
+// Les mocks et le client API sont prêts avant le premier affichage.
+Promise.all([enableMocking(), createAppApiClient(import.meta.env)]).then(([, apiClient]) => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <App apiClient={apiClient} />
     </StrictMode>,
   );
 });

@@ -7,15 +7,18 @@
   "exports": {
     ".": "./src/index.ts",
     "./mocks": "./src/mocks/index.ts",
-    "./i18n": "./src/i18n/index.ts"
+    "./i18n": "./src/i18n/index.ts",
+    "./supabase": "./src/api/supabase/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:supabase": "vitest run --config vitest.supabase.config.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "msw": "^2.11.13",
     "zod": "^4.6.7"
   },

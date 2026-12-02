@@ -1,0 +1,3 @@
+-- Données de démo du Supabase local, rechargées par `pnpm db:reset`.
+-- Vide pour l'instant : à partir de S3, ce fichier sera généré depuis le seed des mocks
+-- (packages/common/src/mocks/seed), pour avoir les mêmes données partout.
