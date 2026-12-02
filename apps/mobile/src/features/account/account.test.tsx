@@ -11,6 +11,7 @@ import PasswordRoute from '../../../app/mon-compte/mot-de-passe';
 import { i18n } from '@/i18n';
 import { useLanguageStore } from '@/i18n/languageStore';
 import { resetDemoData } from '@/lib/demoData';
+import { pickAvatar } from '@/lib/pickAvatar';
 import { siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
@@ -19,6 +20,7 @@ import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
 import { useTabBarStore } from '../navigation/tabBarStore';
 
 jest.mock('@/lib/demoData', () => ({ resetDemoData: jest.fn(() => true) }));
+jest.mock('@/lib/pickAvatar', () => ({ pickAvatar: jest.fn() }));
 
 const Empty = () => null;
 /** La pile racine, comme app/_layout.tsx : « Mes demandes » s'ouvre par-dessus les onglets. */
@@ -188,6 +190,45 @@ describe('Compte (lot M12b)', () => {
       phone: '06 12 34 56 78',
     });
     expect(useSessionStore.getState().user?.firstName).toBe('Aïcha');
+  });
+
+  it('photo : aperçu, puis enregistrée avec « Enregistrer », puis retirée', async () => {
+    const photo = 'data:image/jpeg;base64,AAAA';
+    jest.mocked(pickAvatar).mockResolvedValueOnce(null).mockResolvedValueOnce(photo);
+    const { db } = await open('/mon-compte/informations', (db) => {
+      delete db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.avatarUrl;
+    });
+    const saved = () => db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!;
+    expect(screen.queryByRole('button', { name: 'Retirer la photo' })).toBeNull();
+
+    // Photothèque fermée sans choisir : rien ne change.
+    await press('Changer la photo');
+    expect(screen.queryByText('Aperçu : enregistre pour garder la nouvelle photo.')).toBeNull();
+
+    await press('Changer la photo');
+    expect(
+      await screen.findByText('Aperçu : enregistre pour garder la nouvelle photo.'),
+    ).toBeOnTheScreen();
+    expect(saved().avatarUrl).toBeUndefined();
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    expect(saved().avatarUrl).toBe(photo);
+    expect(useSessionStore.getState().user?.avatarUrl).toBe(photo);
+    expect(screen.queryByText('Aperçu : enregistre pour garder la nouvelle photo.')).toBeNull();
+
+    await press('Retirer la photo');
+    await press('Enregistrer');
+    await waitFor(() => expect(saved().avatarUrl).toBeUndefined());
+    expect(useSessionStore.getState().user?.avatarUrl).toBeUndefined();
+  });
+
+  it('photo : message si l’image ne se lit pas', async () => {
+    jest.mocked(pickAvatar).mockRejectedValueOnce(new Error('Image illisible'));
+    await open('/mon-compte/informations');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Changer la photo' }));
+    expect(
+      await screen.findByText('Impossible de lire cette image. Essaie avec une autre.'),
+    ).toBeOnTheScreen();
   });
 
   it('enregistre la ville, et la garde quand on enregistre autre chose', async () => {

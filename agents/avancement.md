@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 02/12/2026 (back-end : stratégie Supabase validée, plan S0 → S12 ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 02/12/2026 (back-end : stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
 
 ## Back-end Supabase : stratégie validée (02/12/2026)
 
@@ -26,11 +26,26 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 
 Prochaine étape : S1 dès que S0 est fusionnée. Mouss crée le projet `wenzee-staging` avant S2.
 
+## App mobile : report de « Mon compte », 2ᵉ partie, photo de profil (02/12/2026)
+
+Report **M-2** de [`reports-mobile.md`](reports-mobile.md). Branche `claude/project-thread-m12cxu`, PR vers `dev`.
+Suivante : M-5 et M-6 (notifications groupées, alerte avant de quitter).
+
+- « Mes informations » commence par la photo (grand avatar, nouvelle taille `xl` = 96 px), « Changer la photo » et
+  « Retirer la photo ». La nouvelle photo est un **aperçu** : elle part avec « Enregistrer », comme sur le site.
+- `src/lib/pickAvatar.ts` : photothèque du téléphone (`expo-image-picker`, recadrage carré), photo réduite à 400 px
+  (`expo-image-manipulator`), renvoyée en data URL JPEG (comme le site au MVP ; Supabase Storage au lot 10, question
+  n° 4). Pas de demande d'autorisation : la photothèque système n'en a pas besoin. Le plugin `expo-image-picker` est
+  déclaré dans `app.json` (texte d'autorisation des photos, caméra et micro désactivés) pour les builds EAS.
+- Nouvelles dépendances : `expo-image-picker` ~58.0.10 et `expo-image-manipulator` ~58.0.16 (versions de l'Expo SDK 58,
+  toutes deux dans Expo Go).
+- Tests : `account.test.tsx` (+2), `pickAvatar.test.ts` (3) ; 456 tests mobiles.
+
 ## App mobile : report de « Mon compte », 1ʳᵉ partie (30/11/2026)
 
 Demande de Mouss (30/11) : reporter dans l'app la refonte « Mon compte » du site (#87), en petites PR. Celle-ci fait
 les reports **M-1, M-3 et M-4** de [`reports-mobile.md`](reports-mobile.md). Branche `claude/project-thread-m12cxu`,
-PR vers `dev`. Suivantes : M-2 (photo), puis M-5 et M-6 (notifications groupées, alerte avant de quitter).
+PR #90 vers `dev`, fusionnée. Suivantes : M-2 (photo), puis M-5 et M-6 (notifications groupées, alerte avant de quitter).
 
 - **Ville** (M-1) : champ facultatif dans « Mes informations » (80 caractères maximum, erreur traduite).
 - **« Membre depuis mars 2025 »** (M-4) sous l'email, en haut du compte (`monthYear` de `lib/dates.ts`, déjà utilisé
