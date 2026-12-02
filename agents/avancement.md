@@ -12,7 +12,7 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | --- | ---------------------------------------------------------------------- | ----------- | --- |
 | S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93 |
 | S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95 |
-| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | 🔄 en revue |     |
+| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | 🔄 en revue | #96 |
 | S3  | Catalogue et recherche (lecture), seed de démo → SQL                   |             |     |
 | S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      |             |     |
 | S5  | Demandes de devis et messagerie (Realtime)                             |             |     |
