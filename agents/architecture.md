@@ -106,6 +106,8 @@ Pages publiques de contenu (P7) : `/comment-ca-marche`, `/faq`, `/cgu`, `/mentio
   `SearchFilters` (colonne ou panneau mobile), `ViewToggle` (Liste / Grille, store `lib/resultsView.ts`),
   `ProviderCard` (`layout` grid | list, `FavoriteButton`) et `Pagination` (`lib/pageRange.ts`). Les filtres vivent dans
   l'adresse (`lib/useSearchFilters.ts`). Favoris : `src/stores/favorites.ts` (localStorage).
+- `src/features/favorites/` (page `/favoris`) : `FavoritesPage`, `lib/useFavoriteProviders.ts` (recherche par `ids`),
+  `lib/favoritesView.ts` (ordre des cœurs, pastilles par catégorie, filtre ; même logique que l'app mobile).
   Section « Explorez nos univers » : `ExploreCategoriesSection`, `CategoryMosaic`, `CategoryImageCard` ;
   `lib/homeCategories.ts` (les 8 catégories de l'accueil, source unique hero + mosaïque), `lib/categoryMosaic.ts`.
   Section « Deux façons d'utiliser Wenzee » : `UserTypesSection`, `UserTypeCard`, `UserTypeIllustration` ;
