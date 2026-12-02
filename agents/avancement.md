@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 02/12/2026 (site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
 
 ## App mobile : report de « Mon compte », 1ʳᵉ partie (30/11/2026)
 
@@ -128,6 +128,23 @@ Devis, lignes avec photo, catégorie, badge vérifié et non-lus. Fil de discuss
 - Choix validés : tutoiement (« Toi : ») ; « Devis » = devis envoyé ; « Non lus (n) » = conversations non lues ;
   « Nouvelle conversation » → Recherche (masqué côté prestataire). Reports : questions-ouvertes n° 35 à 38.
 - Tests : `conversationList.test.ts` (7), `messaging.test.tsx` (+7), `dates.test.ts` (+1) ; 416 tests mobiles.
+
+## Site : page Favoris à la place d'Offres & Deals et de Contact (02/12/2026)
+
+Demande de Mouss : « pour le moment on retire Contact et Offres & Deals et on les remplace par Favoris dans le web ».
+Branche `claude/project-thread-he4ee5` (depuis `dev`), PR vers `dev`. Captures : `/mnt/project-files/favoris-site/`.
+
+- **Navbar** : « Favoris » (→ `/favoris`) prend la place d'« Offres & Deals » (Accueil, Prestataires, Événements,
+  Favoris, Notre mission), aussi dans le menu du téléphone (l'ancien lien Favoris en double y est retiré).
+- **Pied de page** (`footerContent.ts`) : « Découvrir » montre Favoris au lieu d'Offres & Deals ; « Contactez-nous »
+  est retiré d'« Aide & Support ». Les routes `/offres` et `/contact` restent (pages « bientôt disponible »), sans lien.
+- **Page Favoris** (`features/favorites/`), calquée sur l'écran mobile : `FavoritesPage` (même `ProviderCard` que la
+  recherche, cœur compris ; compteur ; pastilles par catégorie principale quand il y en a plusieurs ; sous chaque carte
+  « Demander un devis » et `AddToEventButton` ; état vide → recherche), `useFavoriteProviders` (recherche existante avec
+  le filtre `ids`, 50 au plus), `favoritesView` (logique pure, copie de celle du mobile). Pas besoin d'être connecté.
+- Tests : `favoritesView.test.ts` (5), `FavoritesPage.test.tsx` (4), `Navbar.test.tsx` et `SiteFooter.test.tsx` mis à
+  jour ; e2e `favorites.spec.ts` (cœur dans la recherche → navbar → page → retrait ; pied de page), ordinateur + téléphone.
+- À plus tard : `favoritesView` est en double (web + mobile) ; à remonter dans `packages/common` si elle évolue.
 
 ## App mobile : écran Favoris (28/11/2026)
 
@@ -789,6 +806,7 @@ Demande de Mouss, d'après sa maquette (image jointe à sa demande, non versionn
   centré (section 7).
 - **Cœur « Favoris » retiré de la navbar** (demande de Mouss, 25/11) : `/favoris` reste accessible depuis le menu mobile.
 - **Pages « bientôt disponible »** : `/evenements`, `/offres`, `/favoris` (`features/static/pages/ComingSoonPages.tsx`).
+  Mise à jour 02/12/2026 : `/favoris` est une vraie page, « Favoris » remplace « Offres & Deals » dans la navbar.
 - **Tests** : `useCarousel.test.ts`, `HeroSection.test.tsx`, `Navbar.test.tsx` ; e2e `hero.spec.ts` ; `HomePage.test.tsx`,
   `auth.test.tsx`, `auth.spec.ts`, `discover.spec.ts`, `home.spec.ts` et `a11y.spec.ts` suivent les nouveaux textes.
 

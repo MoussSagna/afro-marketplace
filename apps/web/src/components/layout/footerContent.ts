@@ -11,7 +11,7 @@ export const FOOTER_DISCOVER: FooterLink[] = [
   { to: '/', label: 'Accueil' },
   { to: '/recherche', label: 'Prestataires' },
   { to: '/evenements', label: 'Événements' },
-  { to: '/offres', label: 'Offres & Deals' },
+  { to: '/favoris', label: 'Favoris' },
   { to: '/comment-ca-marche', label: 'Notre mission' },
 ];
 
@@ -28,7 +28,6 @@ export const FOOTER_PROFILES = [
 
 export const FOOTER_SUPPORT: FooterLink[] = [
   { to: '/comment-ca-marche', label: 'Centre d’aide' },
-  { to: '/contact', label: 'Contactez-nous' },
   { to: '/faq', label: 'FAQ' },
 ];
 
