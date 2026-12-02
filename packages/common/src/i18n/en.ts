@@ -694,15 +694,31 @@ export const en: Translations = {
     socialPassword: 'You sign in with {{provider}}: your Wenzee account has no password to change.',
     topics: {
       quotes: 'Requests and quotes',
-      messages: 'Messages',
+      messages: 'New messages',
       bookings: 'Bookings and reminders',
       marketing: 'News and deals',
+    },
+    topicHints: {
+      quotes: 'A reply to a request, a quote received.',
+      messages: 'A provider writes to you or replies to your request.',
+      bookings: 'Confirmation, change or cancellation, reminder before the event.',
+      marketing: 'Wenzee news, offers and events.',
+    },
+    notificationGroups: {
+      messages: 'Messages',
+      requests: 'Requests and bookings',
+      news: 'News',
     },
     channels: {
       email: 'Email',
       sms: 'SMS',
       push: 'Notification',
     },
+    cancel: 'Cancel',
+    leaveTitle: 'Leave without saving?',
+    leaveHint: 'Your changes will be lost.',
+    leaveStay: 'Stay',
+    leaveDiscard: 'Leave',
   },
   guard: {
     title: 'Sign in',

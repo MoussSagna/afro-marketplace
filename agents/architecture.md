@@ -233,7 +233,8 @@ apps/mobile/
                        AccountParts (profil, encart, groupes et lignes), PreferenceSheet (panneau de réglages
                        réutilisable), AccountSheets (Apparence, Langue, Informations légales, sur AppBottomSheet) ;
                        PasswordScreen (/mon-compte/mot-de-passe, 30/11) ; photo de profil dans AccountInfoScreen
-                       (src/lib/pickAvatar.ts : expo-image-picker + expo-image-manipulator, 02/12)
+                       (src/lib/pickAvatar.ts : expo-image-picker + expo-image-manipulator, 02/12) ; useLeaveGuard
+                       (alerte avant de quitter un écran modifié, sur usePreventRemove, 02/12)
   src/features/pro/    Mode prestataire (M13 à M15) : ProTabsLayout (barre brune, app/pro/(tabs)/), ProOnly (garde),
                        DashboardScreen (/pro), ProRequestDetailScreen (/pro/demande/[id], disponibilité),
                        DeclineRequestSheet, QuoteFormScreen (/pro/devis/[id]), AgendaScreen (/pro/agenda), ProProfileScreen

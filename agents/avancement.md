@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 02/12/2026 (back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 02/12/2026 (app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
 
 ## Back-end Supabase : stratégie validée (02/12/2026)
 
@@ -44,9 +44,25 @@ Branche `claude/project-thread-ys7n06`, PR vers `dev`. Rien ne change pour le si
 
 Prochaine étape : **S2 (comptes)**. Mouss crée le projet `wenzee-staging` avant (voir `questions-ouvertes.md`).
 
+## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
+
+Reports **M-5 et M-6** de [`reports-mobile.md`](reports-mobile.md), dernière PR du report « Mon compte » (M-7 attend
+une vue en liste dans l'app). Branche `claude/project-thread-m12cxu`, PR vers `dev`.
+
+- **Notifications regroupées** (M-5) comme sur le site : Messages, Demandes et réservations, Actualités (icône et
+  titre), chaque sujet avec ce qu'il couvre et ses interrupteurs (email, notification, SMS, ordre du site). Le sujet
+  « Messages » devient « Nouveaux messages ». **Annuler** remet les valeurs enregistrées (grisé tant que rien n'a
+  changé).
+- **Alerte avant de quitter** (M-6) : `useLeaveGuard` (sur `usePreventRemove` d'Expo Router) ouvre « Quitter sans
+  enregistrer ? » (Rester / Quitter) quand on quitte « Mes informations », « Notifications » ou « Mot de passe » avec
+  des modifications non enregistrées : bouton Retour, geste ou bouton Android.
+- « Mes informations » reprend les valeurs nettoyées par le serveur après « Enregistrer » (ex. espaces autour de la
+  ville), sinon l'écran se croyait encore modifié. `useSaveAccount.save` accepte un `onSaved`.
+- Tests : `account.test.tsx` (+4, 1 adapté) ; 460 tests mobiles.
+
 ## App mobile : report de « Mon compte », 2ᵉ partie, photo de profil (02/12/2026)
 
-Report **M-2** de [`reports-mobile.md`](reports-mobile.md). Branche `claude/project-thread-m12cxu`, PR vers `dev`.
+Report **M-2** de [`reports-mobile.md`](reports-mobile.md). Branche `claude/project-thread-m12cxu`, PR #91 vers `dev`, fusionnée.
 Suivante : M-5 et M-6 (notifications groupées, alerte avant de quitter).
 
 - « Mes informations » commence par la photo (grand avatar, nouvelle taille `xl` = 96 px), « Changer la photo » et

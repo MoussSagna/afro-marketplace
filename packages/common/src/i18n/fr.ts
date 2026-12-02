@@ -728,15 +728,33 @@ export const fr = {
       'Tu te connectes avec {{provider}} : ton compte Wenzee n’a pas de mot de passe à modifier.',
     topics: {
       quotes: 'Demandes et devis',
-      messages: 'Messages',
+      messages: 'Nouveaux messages',
       bookings: 'Réservations et rappels',
       marketing: 'Nouveautés et bons plans',
+    },
+    /** Ce que couvre chaque sujet (comme sur le site). */
+    topicHints: {
+      quotes: 'Réponse à une demande, devis reçu.',
+      messages: 'Un prestataire t’écrit ou répond à ta demande.',
+      bookings: 'Confirmation, modification ou annulation, rappel avant l’événement.',
+      marketing: 'Nouveautés Wenzee, offres et événements.',
+    },
+    /** Les sujets regroupés comme sur le site. */
+    notificationGroups: {
+      messages: 'Messages',
+      requests: 'Demandes et réservations',
+      news: 'Actualités',
     },
     channels: {
       email: 'Email',
       sms: 'SMS',
       push: 'Notification',
     },
+    cancel: 'Annuler',
+    leaveTitle: 'Quitter sans enregistrer ?',
+    leaveHint: 'Tes modifications seront perdues.',
+    leaveStay: 'Rester',
+    leaveDiscard: 'Quitter',
   },
   guard: {
     title: 'Connecte-toi',

@@ -11,6 +11,7 @@ import { useErrorText } from '@/i18n/useErrorText';
 import { pickAvatar } from '@/lib/pickAvatar';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
+import { useLeaveGuard } from './useLeaveGuard';
 import { useSaveAccount } from './useSaveAccount';
 
 /**
@@ -28,12 +29,19 @@ export function AccountInfoScreen() {
   );
 }
 
+/** Les champs de cet écran (les notifications ont le leur). */
+const INFO_FIELDS = ['firstName', 'lastName', 'phone', 'city', 'avatarUrl'] as const;
+
 function InfoForm({ user }: { user: User }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { fieldError, apiError } = useErrorText();
   const [form, setForm] = useState<AccountFormValues>(() => accountDefaults(user));
   const { save, errors, saved, mutation } = useSaveAccount();
+  // Comparé au compte de la session, mis à jour après « Enregistrer » : plus « modifié » ensuite.
+  const savedValues = accountDefaults(user);
+  const dirty = INFO_FIELDS.some((key) => form[key] !== savedValues[key]);
+  useLeaveGuard(dirty);
   const set = (key: 'firstName' | 'lastName' | 'phone' | 'city', value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
@@ -106,7 +114,11 @@ function InfoForm({ user }: { user: User }) {
             </Text>
           </View>
         ) : null}
-        <Button fullWidth loading={mutation.isPending} onPress={() => save(form)}>
+        <Button
+          fullWidth
+          loading={mutation.isPending}
+          onPress={() => save(form, (account) => setForm(accountDefaults(account)))}
+        >
           {t('account.save')}
         </Button>
         <DeleteAccount />
