@@ -28,7 +28,7 @@ Stratégie : [`conception/5-back-end-supabase.md`](conception/5-back-end-supabas
 dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **Docker** (Docker Desktop sur Mac).
 
 1. `pnpm db:start` : télécharge les images la première fois (quelques minutes), applique
-   `supabase/migrations/` puis `supabase/seed.sql`. Studio, mails et Edge Functions sont désactivés pour aller vite
+   `supabase/migrations/` puis `supabase/seed.sql`. Studio et Edge Functions sont désactivés pour aller vite
    (retire-les de `-x` dans `package.json` si tu veux Studio sur http://127.0.0.1:54323).
 2. `pnpm exec supabase status` : l'adresse (`API_URL`) et la clé publique (`PUBLISHABLE_KEY`) locales.
 3. Site sur Supabase local : dans `apps/web/.env.development.local` (non versionné), `VITE_USE_MOCKS=false`,
@@ -36,6 +36,10 @@ dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **D
    les opérations répondent « pas encore branché » : c'est normal.
 4. Une migration = un fichier `supabase/migrations/<horodatage>_<nom>.sql` (`pnpm exec supabase migration new <nom>`),
    jamais modifié une fois fusionné : on en ajoute un nouveau. `pnpm db:reset` rejoue tout.
+
+5. Les emails (codes à 6 chiffres) ne partent pas : ils arrivent dans la boîte locale **Mailpit**,
+   http://127.0.0.1:54324. Comptes de démo : mêmes emails et mot de passe que les mocks (`Wenzee2026`).
+6. Le seed SQL est **généré** : on modifie le seed TypeScript des mocks, puis `pnpm db:seed-sql`.
 
 Pièges : dans le conteneur cloud des agents, Docker n'est pas démarré : `sudo dockerd &` d'abord. Le CLI essaie
 d'envoyer des statistiques (refusées par le proxy, sans effet).

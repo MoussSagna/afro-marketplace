@@ -1,3 +1,4 @@
+import { useServerSignOut } from '@afro/common';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import {
@@ -49,6 +50,7 @@ export function AccountScreen() {
   const router = useRouter();
   const user = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
+  const serverSignOut = useServerSignOut();
   const queryClient = useQueryClient();
   const theme = useThemeStore((s) => s.preference);
   const language = useLanguageStore((s) => s.preference);
@@ -68,6 +70,8 @@ export function AccountScreen() {
   const open = (path: string) => void Linking.openURL(siteUrl(path));
 
   function onSignOut() {
+    // Le serveur oublie la session (Supabase) ; on n'attend pas sa réponse.
+    void serverSignOut();
     signOut();
     // Les données en cache étaient celles de ce compte.
     queryClient.clear();

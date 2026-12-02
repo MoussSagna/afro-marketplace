@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, type ApiClient } from '../ApiClient';
+import { accountsApi } from './accounts';
 import { withNotImplemented } from './withNotImplemented';
 
 export interface SupabaseConfig {
@@ -10,20 +11,25 @@ export interface SupabaseConfig {
 }
 
 /** Le client Supabase brut (supabase-js), partagé par toutes les opérations. */
-export function createSupabase({ url, publishableKey }: SupabaseConfig): SupabaseClient {
-  return createClient(url, publishableKey);
+export function createSupabase(
+  { url, publishableKey }: SupabaseConfig,
+  options: { persistSession?: boolean } = {},
+): SupabaseClient {
+  // persistSession : garder la session après un rechargement (true par défaut, false dans les tests).
+  return createClient(url, publishableKey, {
+    auth: { persistSession: options.persistSession ?? true },
+  });
 }
 
 /**
- * L'implémentation Supabase de l'ApiClient.
- *
- * S1 (socle) : aucune opération n'est encore branchée, toutes rejettent avec
- * « not_implemented ». Chaque PR suivante ajoute un domaine ici, par exemple
- * `...authApi(supabase)` en S2. Les écrans, eux, ne changent pas.
+ * L'implémentation Supabase de l'ApiClient, domaine par domaine.
+ * Les opérations pas encore branchées rejettent avec « not_implemented ».
+ * Les écrans, eux, ne changent pas.
  */
 export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
-  void supabase; // utilisé dès S2 par les domaines branchés
-  return withNotImplemented({});
+  return withNotImplemented({
+    ...accountsApi(supabase), // S2 : comptes et connexion
+  });
 }
 
 /**

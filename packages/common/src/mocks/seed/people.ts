@@ -96,9 +96,10 @@ export const seedPeople: SeedPerson[] = [
 
 /**
  * Le mot de passe de TOUS les comptes du jeu de démo (connexion par email, lot M5).
- * Ex. : aissatou.ndiaye@example.com / Wenzee2026.
+ * Ex. : aissatou.ndiaye@example.com / Wenzee2026. Défini dans schemas/auth.ts, car le
+ * client Supabase s'en sert aussi (connexion de démo sur staging).
  */
-export const DEMO_PASSWORD = 'Wenzee2026';
+export { DEMO_PASSWORD } from '../../schemas/auth';
 
 /** Les comptes proposés sur la page de connexion de démo (lot 2). */
 export const seedDemoAccounts: DemoAccount[] = [

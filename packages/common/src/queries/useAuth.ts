@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   ForgotPasswordInput,
@@ -74,6 +75,15 @@ export function useResendOtp() {
 export function useSignIn() {
   const api = useApiClient();
   return useMutation({ mutationFn: (input: SignInInput) => api.signIn(input) });
+}
+
+/**
+ * Ferme la session côté serveur (Supabase oublie le jeton). Ne rejette jamais : l'app se
+ * déconnecte de toute façon (elle vide sa session et son cache), même hors connexion.
+ */
+export function useServerSignOut(): () => Promise<void> {
+  const api = useApiClient();
+  return useCallback(() => api.signOut().catch(() => undefined), [api]);
 }
 
 export function useForgotPassword() {

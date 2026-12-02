@@ -11,8 +11,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | PR  | Sujet                                                                  | État        | PR  |
 | --- | ---------------------------------------------------------------------- | ----------- | --- |
 | S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93 |
-| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | 🔄 en revue | #95 |
-| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  |             |     |
+| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95 |
+| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | 🔄 en revue |     |
 | S3  | Catalogue et recherche (lecture), seed de démo → SQL                   |             |     |
 | S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      |             |     |
 | S5  | Demandes de devis et messagerie (Realtime)                             |             |     |
@@ -42,7 +42,33 @@ Branche `claude/project-thread-ys7n06`, PR vers `dev`. Rien ne change pour le si
 - Tests : `apiMode.test.ts` (3), `withNotImplemented.test.ts` (3), `apiClient.test.ts` du site (3) ;
   `supabase/tests/00_socle.test.sql` (3) ; `createSupabaseApiClient.supabase.test.ts` (3).
 
-Prochaine étape : **S2 (comptes)**. Mouss crée le projet `wenzee-staging` avant (voir `questions-ouvertes.md`).
+### S2 : comptes et connexion (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203090000_comptes.sql`) : table `profiles` (même clé que `auth.users`, colonnes de `userSchema`),
+  créée par un trigger à chaque inscription (prénom lu dans les métadonnées), email recopié si il change. Règles
+  d'accès : chacun lit et modifie **son** profil, et seulement prénom, nom, téléphone, ville, photo, préférences
+  (pas les rôles, le statut ni l'email). Table `demo_accounts` (lisible par tous, vide en production).
+- **Auth locale** (`config.jsonc`) : email à confirmer par **code à 6 chiffres** (modèles `supabase/templates/`),
+  mot de passe de 8 caractères minimum, limite d'envoi d'emails relevée en local.
+- **Seed** : `supabase/seed.sql` est **généré** depuis le seed des mocks (`pnpm db:seed-sql`,
+  `mocks/seedSql.ts`) : les 47 comptes de démo, même mot de passe (`DEMO_PASSWORD`, déplacé dans
+  `schemas/auth.ts`), identifiants uuid stables (`seedUuid`). Un test vérifie que le fichier est à jour.
+- **Client** (`api/supabase/accounts.ts`) : connexion de démo, inscription + code, renvoi du code, connexion,
+  déconnexion, mot de passe oublié (le code vérifié ouvre la session, puis le nouveau mot de passe), Mon compte,
+  changement de mot de passe (vérifié en se reconnectant). Erreurs traduites avec les codes du faux serveur
+  (`errors.ts`), lignes converties et validées par Zod (`mappers.ts`).
+- **Nouvelle opération `signOut`** dans l'ApiClient (faux serveur : ne fait rien) ; hook `useServerSignOut`,
+  appelé par `/deconnexion` (site), « Se déconnecter » et la suppression du compte (app).
+- **Tests de contrat** (`api/contract/`) : 19 scénarios « comptes » joués contre le faux serveur
+  (`accounts.mock.test.ts`) ET Supabase local (`accounts.supabase.test.ts`, codes lus dans la boîte mail locale
+  Mailpit). + compte suspendu (Supabase). Tests SQL `01_comptes.test.sql` (11 : trigger, règles d'accès).
+- **Reporté** : l'app mobile garde les mocks jusqu'à la bascule (S11), où l'on ajoutera supabase-js côté
+  téléphone (session dans AsyncStorage) ; suppression du compte (RGPD) en S10.
+
+Prochaine étape : **S3 (catalogue et recherche)**.
 
 ## App mobile : report de « Mon compte », 2ᵉ partie, photo de profil (02/12/2026)
 

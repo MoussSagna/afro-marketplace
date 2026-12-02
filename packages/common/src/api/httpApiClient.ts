@@ -129,6 +129,7 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       ),
     resendOtp: (input) => request('POST', '/auth/resend-otp', noContent, input),
     signIn: (input) => request('POST', '/auth/sign-in', sessionSchema, input),
+    signOut: () => request('POST', '/auth/sign-out', noContent),
     forgotPassword: (input) => request('POST', '/auth/forgot-password', noContent, input),
     resetPassword: (input) => request('POST', '/auth/reset-password', sessionSchema, input),
 
