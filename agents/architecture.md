@@ -49,8 +49,12 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - `withNotImplemented(partiel)` : complète l'ApiClient ; une opération pas encore branchée rejette avec
   `ApiError(501, …, 'not_implemented')`. Chaque PR S2 → S10 y ajoute un domaine.
 - Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
-  `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`). `errors.ts` traduit les erreurs Supabase en `ApiError` avec les
-  **codes du faux serveur** ; `mappers.ts` convertit les lignes (snake_case) et les valide par Zod.
+  `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`),
+  `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`). `errors.ts` traduit
+  les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
+  (snake_case) et les valide par Zod.
+- **Erreurs métier SQL** : une fonction ou un trigger lève le message avec l'indice `hint = '409:gallery_full'`
+  (statut HTTP et code) ; `fromDbError` le traduit en `ApiError(409, message, 'gallery_full')`.
 - **Tests de contrat** (`api/contract/`) : `<domaine>.contract.ts` décrit les scénarios avec un `ContractHarness`
   (client neuf, ids du seed, dernier code reçu…). Joués par `<domaine>.mock.test.ts` (faux serveur, `mockHarness`)
   et `supabase/<domaine>.supabase.test.ts` (Supabase local, `supabaseHarness` : codes lus dans Mailpit).

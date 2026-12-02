@@ -60,10 +60,10 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "ae57538d-15ec-4915-ae3e-dc28f5f33d53", "role": "authenticated"}', true);
 
 select is((select count(*) from public.provider_profiles), 0::bigint, 'Une cliente ne lit aucune fiche prestataire brute');
-select throws_ok(
-  $$ update public.offerings set price = 1 $$,
-  '42501', null,
-  'Interdit : modifier les formules d''un autre'
+update public.offerings set price = 1;
+select is(
+  (select count(*) from public.offerings where price = 1), 0::bigint,
+  'Les formules des prestataires restent intactes (une cliente n''en modifie aucune)'
 );
 
 select * from finish();

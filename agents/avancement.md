@@ -20,8 +20,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93 |
 | S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95 |
 | S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96 |
-| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | 🔄 en revue |     |
-| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      |             |     |
+| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98 |
+| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | 🔄 en revue |     |
 | S5  | Demandes de devis et messagerie (Realtime)                             |             |     |
 | S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    |             |     |
 | S7  | Avis et signalements                                                   |             |     |
@@ -101,7 +101,32 @@ contre Supabase local.
   serveur, mêmes jours indisponibles pour chaque prestataire publié sur 90 jours. Tests SQL
   `02_catalogue.test.sql` (14 : ce que le public voit ou non, écritures interdites).
 
-Prochaine étape : **S4 (espace prestataire)**.
+### S4 : espace prestataire (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203110000_espace_pro.sql`) : le prestataire connecté modifie **son** profil (seulement les
+  champs du formulaire : pas le statut, le badge, la note ni le prix « à partir de »), ses formules, ses photos et
+  ses dates bloquées à la main. Règles d'accès (RLS) avec `my_provider_id()`.
+- **Fonctions SQL** : `start_provider_onboarding` (brouillon + rôle prestataire, règle n° 1),
+  `submit_my_provider_profile` (règle n° 2, mêmes messages que `getMissingProfileRequirements`),
+  `set_my_provider_paused`.
+- **Triggers** : prix « à partir de » recalculé à chaque formule (comme `computePriceFrom`), première photo en
+  couverture (la suivante la remplace), photos rangées à la suite (20 maximum), adresse (slug) qui suit le nom
+  d'un brouillon, date passée ou déjà bloquée refusée.
+- **Photos** : dossier public `provider-media` dans Supabase Storage, un sous-dossier par prestataire (lui seul
+  peut y déposer ou supprimer). Une photo choisie sur l'appareil (data URL) y est envoyée ; une adresse web
+  (exemples) est gardée telle quelle.
+- **Erreurs métier** : une fonction SQL lève le message pour l'utilisateur avec `hint = '<statut>:<code>'`
+  (ex. `409:gallery_full`) ; `fromDbError` en fait la même `ApiError` que le faux serveur.
+- **Client** (`api/supabase/myProvider.ts`) : les 13 opérations du profil prestataire et de l'agenda.
+- **Tests** : 18 scénarios « espace prestataire » joués contre le faux serveur ET Supabase (comptes neufs ;
+  le prestataire de démo est remis en état après pause et dates bloquées). Tests SQL `03_espace_pro.test.sql`
+  (16 : ce que le prestataire peut modifier ou non, chez lui et chez les autres, Storage compris).
+- **Reporté à S11** : l'envoi de photo depuis l'app mobile (l'app reste sur les mocks).
+
+Prochaine étape : **S5 (demandes de devis et messagerie)**.
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 
