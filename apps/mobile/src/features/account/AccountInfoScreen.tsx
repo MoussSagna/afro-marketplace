@@ -1,4 +1,10 @@
-import { accountDefaults, useDeleteMe, type AccountFormValues, type User } from '@afro/common';
+import {
+  accountDefaults,
+  useDeleteMe,
+  useServerSignOut,
+  type AccountFormValues,
+  type User,
+} from '@afro/common';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Camera, CheckCircle2, Trash2 } from 'lucide-react-native';
@@ -206,12 +212,14 @@ function DeleteAccount() {
   const { apiError } = useErrorText();
   const queryClient = useQueryClient();
   const signOut = useSessionStore((s) => s.signOut);
+  const serverSignOut = useServerSignOut();
   const deleteMe = useDeleteMe();
   const [confirming, setConfirming] = useState(false);
 
   const confirm = () =>
     deleteMe.mutate(undefined, {
       onSuccess: () => {
+        void serverSignOut();
         signOut();
         queryClient.clear();
         router.replace('/');

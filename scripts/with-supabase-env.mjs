@@ -1,5 +1,5 @@
-// Lance une commande avec l'adresse et la clé publique du Supabase LOCAL dans
-// SUPABASE_URL et SUPABASE_PUBLISHABLE_KEY (lues dans `supabase status`).
+// Lance une commande avec l'adresse et les clés du Supabase LOCAL dans des variables
+// SUPABASE_… (lues dans `supabase status`).
 // Exemple : node scripts/with-supabase-env.mjs pnpm --filter @afro/common test:supabase
 import { execFileSync, spawnSync } from 'node:child_process';
 
@@ -27,6 +27,11 @@ const result = spawnSync(command, args, {
     ...process.env,
     SUPABASE_URL: status.API_URL,
     SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
+    // Clé secrète du Supabase LOCAL seulement (valeur publique de démo) : les tests s'en
+    // servent pour préparer des cas (ex. suspendre un compte). Jamais une vraie clé ici.
+    SUPABASE_SECRET_KEY: status.SECRET_KEY,
+    // Boîte mail locale (Mailpit) : les tests y lisent les codes à 6 chiffres.
+    SUPABASE_MAILPIT_URL: status.MAILPIT_URL,
   },
 });
 process.exit(result.status ?? 1);

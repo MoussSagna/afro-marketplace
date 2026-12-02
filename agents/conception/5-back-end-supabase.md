@@ -109,7 +109,7 @@ comptes de démo, les prestataires et les scénarios sont les mêmes sur le mock
 
 Le choix mock / Supabase se fait par variable d'environnement (fixé en S1) : le site garde `VITE_USE_MOCKS`
 (`true` = mocks, sinon Supabase avec `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`) ; l'app aura
-`EXPO_PUBLIC_USE_MOCKS`, `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (branchés en S2). Seule la clé **publique** (« publishable » / anon) va dans le
+`EXPO_PUBLIC_USE_MOCKS`, `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (branchés à la bascule, S11). Seule la clé **publique** (« publishable » / anon) va dans le
 site et l'app ; la clé secrète (service role) ne quitte jamais Supabase et les secrets de la CI.
 
 ## 5. Les points clés par domaine

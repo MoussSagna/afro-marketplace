@@ -26,6 +26,12 @@ export const authMessages = {
 /** Le code reçu « par email » en démo (aucun email n'est envoyé). */
 export const DEMO_OTP_CODE = '123456';
 
+/**
+ * Le mot de passe de tous les comptes de démo (mocks, Supabase local et staging ;
+ * jamais de compte de démo en production). Sert à la connexion « en un clic ».
+ */
+export const DEMO_PASSWORD = 'Wenzee2026';
+
 /** Un email, nettoyé (espaces, majuscules) avant d'être vérifié. */
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email(authMessages.emailInvalid));
 

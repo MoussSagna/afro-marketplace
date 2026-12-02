@@ -100,6 +100,8 @@ export interface ApiClient {
   verifyOtp(input: VerifyOtpInput): Promise<Session | null>;
   resendOtp(input: ResendOtpInput): Promise<void>;
   signIn(input: SignInInput): Promise<Session>;
+  /** Ferme la session côté serveur (Supabase oublie le jeton). Les apps vident aussi leur store. */
+  signOut(): Promise<void>;
   /** Répond toujours pareil, que le compte existe ou non (on ne révèle pas qui est inscrit). */
   forgotPassword(input: ForgotPasswordInput): Promise<void>;
   /** Change le mot de passe (code vérifié) et ouvre la session. */
