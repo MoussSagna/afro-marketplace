@@ -90,7 +90,7 @@ export function searchProviders(
   // Les prestataires « sur devis » (sans prix) vont en fin de liste quand on trie par prix.
   const price = (p: ProviderProfile, missing: number) => p.priceFrom ?? missing;
 
-  const sorted = data.providers.filter(matches).sort((a, b) => {
+  const compare = (a: ProviderProfile, b: ProviderProfile) => {
     switch (filters.sort) {
       case 'price_asc':
         return price(a, Infinity) - price(b, Infinity) || byRating(a, b);
@@ -100,9 +100,13 @@ export function searchProviders(
         return byRating(a, b);
       default:
         // « Pertinence » : la note, pondérée par le nombre d'avis (4,8 sur 30 avis > 5 sur 1 avis).
-        return relevance(b) - relevance(a) || a.displayName.localeCompare(b.displayName, 'fr');
+        return relevance(b) - relevance(a);
     }
-  });
+  };
+  // À égalité, l'ordre alphabétique départage : même ordre que la recherche SQL (Supabase).
+  const sorted = data.providers
+    .filter(matches)
+    .sort((a, b) => compare(a, b) || a.displayName.localeCompare(b.displayName, 'fr'));
 
   return {
     items: sorted.slice((page - 1) * pageSize, page * pageSize).map(toProviderCard),

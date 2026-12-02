@@ -37,7 +37,7 @@ export function setupMockHarness(): ContractHarness {
         },
       }) as ApiClient;
     },
-    userId: (seedUserId) => seedUserId,
+    id: (seedId) => seedId,
     unknownUserId: () => 'user-inconnu',
     // Le faux serveur n'envoie pas d'email : le code est toujours celui de démo.
     lastCode: async () => DEMO_OTP_CODE,

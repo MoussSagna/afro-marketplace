@@ -48,7 +48,8 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   Supabase : `createSupabase(config)` (client supabase-js), `createSupabaseApiClient(supabase)`, `pingSupabase`.
 - `withNotImplemented(partiel)` : complète l'ApiClient ; une opération pas encore branchée rejette avec
   `ApiError(501, …, 'not_implemented')`. Chaque PR S2 → S10 y ajoute un domaine.
-- Un fichier par domaine : `accounts.ts` (S2). `errors.ts` traduit les erreurs Supabase en `ApiError` avec les
+- Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
+  `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`). `errors.ts` traduit les erreurs Supabase en `ApiError` avec les
   **codes du faux serveur** ; `mappers.ts` convertit les lignes (snake_case) et les valide par Zod.
 - **Tests de contrat** (`api/contract/`) : `<domaine>.contract.ts` décrit les scénarios avec un `ContractHarness`
   (client neuf, ids du seed, dernier code reçu…). Joués par `<domaine>.mock.test.ts` (faux serveur, `mockHarness`)
@@ -57,7 +58,9 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - Tests `*.supabase.test.ts` : exclus de `pnpm test`, lancés par `pnpm test:supabase` contre la base locale
   (`vitest.supabase.config.ts`, adresse et clé fournies par `scripts/with-supabase-env.mjs`).
 - `supabase/` à la racine : `config.jsonc` (généré par le CLI, ignoré par Prettier), `migrations/`, `seed.sql`,
-  `tests/` (pgTAP). Première migration : extension `unaccent` et fonction `ping()`.
+  `tests/` (pgTAP). Une migration par PR (socle, comptes, catalogue…).
+- Règle des vues publiques : quand une table contient des colonnes privées (SIRET, motif…), le public la lit par une
+  **vue** qui ne montre que les lignes et colonnes publiques ; la table elle-même reste fermée.
 - Site : `apps/web/src/app/apiClient.ts` (`createAppApiClient`) choisit le client au démarrage (`main.tsx`) et le
   passe à `App` → `AppProviders`. L'app mobile reste sur les mocks jusqu'à la bascule (S11).
 

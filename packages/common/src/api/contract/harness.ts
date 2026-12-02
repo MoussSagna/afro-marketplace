@@ -10,8 +10,8 @@ import type { ApiClient } from '../ApiClient';
 export interface ContractHarness {
   /** Un client neuf, sans session. Il garde la session ouverte par ses propres appels. */
   newClient(): ApiClient;
-  /** L'identifiant d'un compte du jeu de démo, tel que l'API le voit (« user-aissatou » ou un uuid). */
-  userId(seedUserId: string): string;
+  /** L’identifiant d’un élément du jeu de démo, tel que l’API le voit (« user-aissatou » ou un uuid). */
+  id(seedId: string): string;
   /** Un identifiant qui n'existe pas (au bon format pour l'implémentation). */
   unknownUserId(): string;
   /** Le dernier code à 6 chiffres reçu par email à cette adresse. */

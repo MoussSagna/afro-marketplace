@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { accountsApi } from './accounts';
+import { catalogueApi } from './catalogue';
 import { withNotImplemented } from './withNotImplemented';
 
 export interface SupabaseConfig {
@@ -29,6 +30,7 @@ export function createSupabase(
 export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
   return withNotImplemented({
     ...accountsApi(supabase), // S2 : comptes et connexion
+    ...catalogueApi(supabase), // S3 : catalogue et recherche (lecture)
   });
 }
 

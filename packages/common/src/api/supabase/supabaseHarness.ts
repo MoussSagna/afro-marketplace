@@ -26,7 +26,7 @@ export function setupSupabaseHarness(): ContractHarness {
 
   return {
     newClient: () => createSupabaseApiClient(createSupabase(env, { persistSession: false })),
-    userId: seedUuid,
+    id: seedUuid,
     unknownUserId: () => crypto.randomUUID(),
     async lastCode(email) {
       for (let attempt = 0; attempt < 50; attempt++) {
