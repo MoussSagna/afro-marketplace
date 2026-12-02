@@ -39,16 +39,16 @@ export function accountsContract(h: ContractHarness) {
         'Saveurs de Dakar, prestataire',
         'Admin',
       ]);
-      expect(accounts[0]!.userId).toBe(h.userId('user-aissatou'));
+      expect(accounts[0]!.userId).toBe(h.id('user-aissatou'));
     });
 
     it('ouvre une session, et getMe renvoie le compte', async () => {
       const api = h.newClient();
-      const session = await api.signInAsDemo(h.userId('user-aissatou'));
+      const session = await api.signInAsDemo(h.id('user-aissatou'));
       expect(session.user.firstName).toBe('Aïssatou');
       expect(session.token).not.toBe('');
       await expect(api.getMe()).resolves.toMatchObject({
-        id: h.userId('user-aissatou'),
+        id: h.id('user-aissatou'),
         email: AISSATOU_EMAIL,
         roles: ['client'],
       });
@@ -68,7 +68,7 @@ export function accountsContract(h: ContractHarness) {
 
     it('se déconnecter réussit', async () => {
       const api = h.newClient();
-      await api.signInAsDemo(h.userId('user-aissatou'));
+      await api.signInAsDemo(h.id('user-aissatou'));
       await expect(api.signOut()).resolves.toBeUndefined();
     });
   });
@@ -134,7 +134,7 @@ export function accountsContract(h: ContractHarness) {
       const session = await h
         .newClient()
         .signIn({ email: AISSATOU_EMAIL, password: DEMO_PASSWORD });
-      expect(session.user.id).toBe(h.userId('user-aissatou'));
+      expect(session.user.id).toBe(h.id('user-aissatou'));
     });
 
     it('« Email ou mot de passe incorrect » sans dire lequel des deux', async () => {

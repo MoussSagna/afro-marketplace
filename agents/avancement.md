@@ -19,8 +19,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | --- | ---------------------------------------------------------------------- | ----------- | --- |
 | S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93 |
 | S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95 |
-| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | 🔄 en revue | #96 |
-| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   |             |     |
+| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96 |
+| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | 🔄 en revue |     |
 | S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      |             |     |
 | S5  | Demandes de devis et messagerie (Realtime)                             |             |     |
 | S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    |             |     |
@@ -75,7 +75,33 @@ contre Supabase local.
 - **Reporté** : l'app mobile garde les mocks jusqu'à la bascule (S11), où l'on ajoutera supabase-js côté
   téléphone (session dans AsyncStorage) ; suppression du compte (RGPD) en S10.
 
-Prochaine étape : **S3 (catalogue et recherche)**.
+### S3 : catalogue et recherche (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203100000_catalogue.sql`) : tables `categories`, `cultural_origins`, `provider_profiles`,
+  `offerings`, `media`, `unavailabilities`, `reviews` (colonnes des schémas Zod). Écritures interdites à tous pour
+  l'instant (S4 ouvrira l'espace pro, S7 les avis).
+- **Ce que voit le public** : catégories et origines ; vue `public_providers` (prestataires **publiés**, sans SIRET
+  ni motif de refus) ; formules actives et photos des publiés ; vue `public_reviews` (avis publiés, auteur en
+  « prénom + initiale », « Compte supprimé » si supprimé). La table des prestataires, les dates bloquées (et leur
+  motif) et les avis bruts ne sont pas lisibles directement.
+- **Fonctions SQL** : `search_providers` (tous les filtres de la recherche, tri pertinence/note/prix, pagination,
+  total), `provider_unavailable_dates` et `is_provider_available` (règle n° 3 : congés, réservations, capacité),
+  `normalize_text` (recherche sans accents).
+- **Seed** : `seed.sql` contient maintenant tout le catalogue de démo (58 catégories, 37 prestataires dont 33
+  publiés, 59 formules, 138 avis, dates bloquées) ; dates relatives au jour du `db reset`.
+- **Client** (`api/supabase/catalogue.ts`) : catégories, origines, prestataires à la une, recherche, fiche, jours
+  indisponibles, avis.
+- **Faux serveur** : à égalité de tri, l'ordre alphabétique départage (comme la recherche SQL), pour des résultats
+  identiques.
+- **Tests** : 16 scénarios « catalogue » joués contre le faux serveur ET Supabase ; **parité** sur Supabase :
+  12 recherches (filtres, tris, pages) donnent exactement les mêmes prestataires dans le même ordre que le faux
+  serveur, mêmes jours indisponibles pour chaque prestataire publié sur 90 jours. Tests SQL
+  `02_catalogue.test.sql` (14 : ce que le public voit ou non, écritures interdites).
+
+Prochaine étape : **S4 (espace prestataire)**.
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

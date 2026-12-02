@@ -24,6 +24,6 @@ describe('client Supabase (Supabase local)', () => {
 
   it('les opérations pas encore branchées rejettent avec « not_implemented »', async () => {
     const api = createSupabaseApiClient(supabase);
-    await expect(api.listCategories()).rejects.toBeInstanceOf(ApiError);
+    await expect(api.createQuoteRequest({} as never)).rejects.toBeInstanceOf(ApiError);
   });
 });

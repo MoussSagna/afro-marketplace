@@ -1,4 +1,13 @@
-import type { User } from '../types';
+import type {
+  Category,
+  CulturalOrigin,
+  Media,
+  Offering,
+  ProviderProfile,
+  Review,
+  Unavailability,
+  User,
+} from '../types';
 import { buildSeed } from './seed/buildSeed';
 import { DEMO_PASSWORD, seedDemoAccounts } from './seed/people';
 
@@ -8,7 +17,8 @@ import { DEMO_PASSWORD, seedDemoAccounts } from './seed/people';
  * `pnpm db:seed-sql` régénère le fichier SQL. Un test vérifie qu'il est à jour.
  *
  * S2 : les comptes (auth.users + profils) et les comptes de démo.
- * S3 et suivantes ajouteront le catalogue, les demandes, etc.
+ * S3 : le catalogue (catégories, origines, prestataires, formules, photos, dates bloquées, avis).
+ * Les PR suivantes ajouteront les demandes, devis, réservations, messages…
  *
  * Ce fichier n'est PAS exporté par `@afro/common/mocks` : il ne sert qu'au script et au test.
  */
@@ -58,6 +68,151 @@ export function sqlTimestamp(iso: string): string {
   const seconds = Math.round((Date.parse(iso) - SEED_SQL_REFERENCE_DATE.getTime()) / 1000);
   if (seconds === 0) return 'now()';
   return `now() ${seconds < 0 ? '-' : '+'} interval '${Math.abs(seconds)} seconds'`;
+}
+
+/** Un jour « AAAA-MM-JJ » du seed → `current_date + N` (relatif, comme les dates-heures). */
+export function sqlDate(isoDay: string): string {
+  const reference = Date.parse(`${SEED_SQL_REFERENCE_DATE.toISOString().slice(0, 10)}T00:00:00Z`);
+  const days = Math.round((Date.parse(`${isoDay}T00:00:00Z`) - reference) / 86_400_000);
+  if (days === 0) return 'current_date';
+  return `current_date ${days < 0 ? '-' : '+'} ${Math.abs(days)}`;
+}
+
+const sqlId = (id: string) => sqlText(seedUuid(id));
+const sqlNullableId = (id: string | undefined) => (id === undefined ? 'null' : sqlId(id));
+const sqlNumber = (value: number | undefined) => (value === undefined ? 'null' : String(value));
+const sqlUuidArray = (ids: readonly string[]) =>
+  ids.length ? `array[${ids.map(sqlId).join(', ')}]::uuid[]` : `'{}'::uuid[]`;
+const sqlTextArray = (values: readonly string[] | undefined) =>
+  values === undefined
+    ? 'null'
+    : values.length
+      ? `array[${values.map(sqlText).join(', ')}]`
+      : `'{}'::text[]`;
+const sqlJson = (value: unknown) => (value === undefined ? 'null' : sqlText(JSON.stringify(value)));
+
+/** Un `insert` de plusieurs lignes (valeurs déjà écrites en SQL), colonnes dans l'ordre de la 1re. */
+function insertRows(table: string, rows: Record<string, string>[]): string {
+  if (!rows.length) return `-- ${table} : aucune ligne`;
+  const columns = Object.keys(rows[0]!);
+  const values = rows.map((row) => `  (${columns.map((c) => row[c]).join(', ')})`);
+  return `insert into ${table} (${columns.join(', ')}) values\n${values.join(',\n')};`;
+}
+
+function categoryRow(c: Category) {
+  return {
+    id: sqlId(c.id),
+    name: sqlText(c.name),
+    slug: sqlText(c.slug),
+    parent_id: sqlNullableId(c.parentId),
+    icon: sqlNullableText(c.icon),
+    position: String(c.order),
+  };
+}
+
+function originRow(o: CulturalOrigin) {
+  return {
+    id: sqlId(o.id),
+    name: sqlText(o.name),
+    slug: sqlText(o.slug),
+    region: sqlNullableText(o.region),
+  };
+}
+
+function providerRow(p: ProviderProfile) {
+  return {
+    id: sqlId(p.id),
+    user_id: sqlId(p.userId),
+    display_name: sqlText(p.displayName),
+    slug: sqlText(p.slug),
+    bio: sqlText(p.bio),
+    cover_url: sqlNullableText(p.coverUrl),
+    legal_type: sqlText(p.legalType),
+    siret: sqlNullableText(p.siret),
+    is_pro_verified: String(p.isProVerified),
+    category_ids: sqlUuidArray(p.categoryIds),
+    cultural_origin_ids: sqlUuidArray(p.culturalOriginIds),
+    languages: sqlTextArray(p.languages),
+    city: sqlText(p.city),
+    postal_code: sqlText(p.postalCode),
+    lat: sqlNumber(p.location?.lat),
+    lng: sqlNumber(p.location?.lng),
+    travel_radius_km: String(p.travelRadiusKm),
+    price_from: sqlNumber(p.priceFrom),
+    max_bookings_per_day: String(p.maxBookingsPerDay),
+    cancellation_policy: sqlText(p.cancellationPolicy),
+    status: sqlText(p.status),
+    rejection_reason: sqlNullableText(p.rejectionReason),
+    onboarding_step: String(p.onboardingStep),
+    rating_average: String(p.ratingAverage),
+    rating_count: String(p.ratingCount),
+    response_time_hours: sqlNumber(p.responseTimeHours),
+    featured_until: p.featuredUntil ? sqlTimestamp(p.featuredUntil) : 'null',
+    created_at: sqlTimestamp(p.createdAt),
+    updated_at: sqlTimestamp(p.updatedAt),
+  };
+}
+
+function offeringRow(o: Offering) {
+  return {
+    id: sqlId(o.id),
+    provider_id: sqlId(o.providerId),
+    category_id: sqlId(o.categoryId),
+    title: sqlText(o.title),
+    description: sqlText(o.description),
+    pricing_type: sqlText(o.pricingType),
+    price: sqlNumber(o.price),
+    duration_minutes: sqlNumber(o.durationMinutes),
+    min_guests: sqlNumber(o.minGuests),
+    max_guests: sqlNumber(o.maxGuests),
+    is_active: String(o.isActive),
+    created_at: sqlTimestamp(o.createdAt),
+    updated_at: sqlTimestamp(o.updatedAt),
+  };
+}
+
+function mediaRow(m: Media) {
+  return {
+    id: sqlId(m.id),
+    provider_id: sqlId(m.providerId),
+    type: sqlText(m.type),
+    url: sqlText(m.url),
+    thumbnail_url: sqlNullableText(m.thumbnailUrl),
+    caption: sqlNullableText(m.caption),
+    position: String(m.order),
+    created_at: sqlTimestamp(m.createdAt),
+    updated_at: sqlTimestamp(m.updatedAt),
+  };
+}
+
+function unavailabilityRow(u: Unavailability) {
+  return {
+    id: sqlId(u.id),
+    provider_id: sqlId(u.providerId),
+    date: sqlDate(u.date),
+    reason: sqlText(u.reason),
+    booking_id: sqlNullableId(u.bookingId),
+    created_at: sqlTimestamp(u.createdAt),
+    updated_at: sqlTimestamp(u.updatedAt),
+  };
+}
+
+function reviewRow(r: Review) {
+  return {
+    id: sqlId(r.id),
+    booking_id: sqlId(r.bookingId),
+    author_id: sqlId(r.authorId),
+    provider_id: sqlId(r.providerId),
+    rating: String(r.rating),
+    sub_ratings: sqlJson(r.subRatings),
+    comment: sqlNullableText(r.comment),
+    photos: sqlTextArray(r.photos),
+    provider_reply: sqlNullableText(r.providerReply),
+    provider_replied_at: r.providerRepliedAt ? sqlTimestamp(r.providerRepliedAt) : 'null',
+    status: sqlText(r.status),
+    created_at: sqlTimestamp(r.createdAt),
+    updated_at: sqlTimestamp(r.updatedAt),
+  };
 }
 
 function sqlRoles(roles: readonly string[]): string {
@@ -117,6 +272,18 @@ alter table public.profiles disable trigger profiles_set_updated_at;`,
       return `insert into public.demo_accounts (user_id, email, label, description, roles, position)
 values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase())}, ${sqlText(account.label)}, ${sqlText(account.description)}, ${sqlRoles(account.roles)}, ${position});`;
     }),
+    '-- ------------------------------------------------------------ Catalogue (S3)',
+    // Les groupes avant leurs sous-catégories (clé étrangère parent_id).
+    insertRows('public.categories', [
+      ...data.categories.filter((c) => !c.parentId).map(categoryRow),
+      ...data.categories.filter((c) => c.parentId).map(categoryRow),
+    ]),
+    insertRows('public.cultural_origins', data.culturalOrigins.map(originRow)),
+    insertRows('public.provider_profiles', data.providers.map(providerRow)),
+    insertRows('public.offerings', data.offerings.map(offeringRow)),
+    insertRows('public.media', data.media.map(mediaRow)),
+    insertRows('public.unavailabilities', data.unavailabilities.map(unavailabilityRow)),
+    insertRows('public.reviews', data.reviews.map(reviewRow)),
     'alter table public.profiles enable trigger profiles_set_updated_at;',
   ];
   return `${sections.join('\n\n')}\n`;
