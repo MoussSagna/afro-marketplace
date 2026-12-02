@@ -82,6 +82,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Typo Nunito (#75)** : ouvrir l'app, vérifier que tout le texte est en Nunito (lettres arrondies comme le
       logo) : titres de la Recherche, cartes, barre d'onglets, formulaire de devis. Aucun écran ne doit retomber sur la
       police du système. Vérifier en clair et en sombre.
+- [ ] **Mon compte, 1ʳᵉ partie du report (30/11)** : onglet Profil. Sous l'email, « Membre depuis… ». « Mes
+      informations » : saisir une ville, « Enregistrer ». « Mot de passe » : essayer un mauvais mot de passe actuel
+      (message sous le champ), puis `Wenzee2026` et un nouveau ; se déconnecter et se reconnecter avec le nouveau.
 
 ## Ouvertes
 

@@ -7,6 +7,7 @@ import {
   Database,
   FileText,
   Globe,
+  LockKeyhole,
   LogOut,
   Moon,
   UserRound,
@@ -18,6 +19,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
 import { Button, Card, Heading, Text } from '@/components/ui';
 import { useLanguageStore, type LanguagePreference } from '@/i18n/languageStore';
+import { useLanguage } from '@/i18n/useLanguage';
+import { monthYear } from '@/lib/dates';
 import { resetDemoData } from '@/lib/demoData';
 import { SITE_PAGES, siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
@@ -36,7 +39,8 @@ import { AppearanceSheet, LanguageSheet, LegalSheet } from './AccountSheets';
  * L'onglet Compte, connecté (C8, lot M12b ; refonte du 28/11/2026 d'après la maquette) :
  * - qui je suis (la ligne ouvre « Mes informations »), et l'encart brun : « Devenir pro »
  *   (l'inscription pro se fait sur le site), ou « Passer en mode pro » pour un prestataire (lot M13) ;
- * - bloc principal : mes demandes, mes informations, notifications, apparence, langue, aide ;
+ * - bloc principal : mes demandes, mes informations, mot de passe, notifications, apparence,
+ *   langue, aide ;
  * - bloc secondaire : pages légales, « Réinitialiser les données de démo », « Se déconnecter ».
  * Apparence, Langue et pages légales s'ouvrent dans des panneaux du bas (@gorhom/bottom-sheet).
  */
@@ -48,6 +52,7 @@ export function AccountScreen() {
   const queryClient = useQueryClient();
   const theme = useThemeStore((s) => s.preference);
   const language = useLanguageStore((s) => s.preference);
+  const { locale } = useLanguage();
   const { toPro } = useSwitchMode();
   const appearanceSheet = useRef<AppBottomSheetRef>(null);
   const languageSheet = useRef<AppBottomSheetRef>(null);
@@ -90,6 +95,7 @@ export function AccountScreen() {
           name={name}
           email={user.email}
           avatarUrl={user.avatarUrl}
+          memberSince={t('account.memberSince', { date: monthYear(user.createdAt, locale) })}
           hint={t('account.profileHint')}
           onPress={() => router.push('/mon-compte/informations')}
         />
@@ -121,6 +127,11 @@ export function AccountScreen() {
             icon={UserRound}
             label={t('account.info')}
             onPress={() => router.push('/mon-compte/informations')}
+          />
+          <AccountSettingsItem
+            icon={LockKeyhole}
+            label={t('account.password')}
+            onPress={() => router.push('/mon-compte/mot-de-passe')}
           />
           <AccountSettingsItem
             icon={Bell}

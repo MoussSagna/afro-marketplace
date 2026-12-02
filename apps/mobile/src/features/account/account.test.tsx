@@ -1,4 +1,4 @@
-import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
+import { DEMO_CLIENT_ID, DEMO_PASSWORD, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
@@ -7,6 +7,7 @@ import AccountTab from '../../../app/(tabs)/compte';
 import RequestsRoute from '../../../app/demandes';
 import InfoRoute from '../../../app/mon-compte/informations';
 import NotificationsRoute from '../../../app/mon-compte/notifications';
+import PasswordRoute from '../../../app/mon-compte/mot-de-passe';
 import { i18n } from '@/i18n';
 import { useLanguageStore } from '@/i18n/languageStore';
 import { resetDemoData } from '@/lib/demoData';
@@ -33,6 +34,7 @@ const routes = {
   '(tabs)/compte': AccountTab,
   'mon-compte/informations': InfoRoute,
   'mon-compte/notifications': NotificationsRoute,
+  'mon-compte/mot-de-passe': PasswordRoute,
 };
 
 async function open(
@@ -143,6 +145,16 @@ describe('Compte (lot M12b)', () => {
     expect(screen.queryByRole('header', { name: 'Informations légales' })).toBeNull();
   });
 
+  it('affiche « Membre depuis » sous le nom, en français et en anglais', async () => {
+    const { user } = await open('/compte', (db) => {
+      db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.createdAt = '2025-03-10T09:00:00.000Z';
+    });
+    expect(await screen.findByText('Membre depuis mars 2025')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: new RegExp(user.email) })).toBeOnTheScreen();
+    await act(() => i18n.changeLanguage('en'));
+    expect(await screen.findByText('Member since March 2025')).toBeOnTheScreen();
+  });
+
   it('la ligne du profil ouvre « Mes informations »', async () => {
     const { user } = await open('/compte');
     await fireEvent.press(await screen.findByRole('button', { name: new RegExp(user.email) }));
@@ -176,6 +188,28 @@ describe('Compte (lot M12b)', () => {
       phone: '06 12 34 56 78',
     });
     expect(useSessionStore.getState().user?.firstName).toBe('Aïcha');
+  });
+
+  it('enregistre la ville, et la garde quand on enregistre autre chose', async () => {
+    const { db } = await open('/mon-compte/informations');
+    const city = await screen.findByLabelText('Ville (facultatif)');
+    await fireEvent.changeText(city, 'x'.repeat(81));
+    await press('Enregistrer');
+    expect(screen.getByText('80 caractères maximum')).toBeOnTheScreen();
+
+    await fireEvent.changeText(city, '  Montreuil ');
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    const saved = () => db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!;
+    expect(saved().city).toBe('Montreuil');
+    expect(useSessionStore.getState().user?.city).toBe('Montreuil');
+
+    // Les notifications repartent du compte enregistré : la ville n'est pas effacée.
+    await act(() => screen.unmount());
+    await open('/mon-compte/notifications');
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    expect(saved().city).toBe('Montreuil');
   });
 
   it('règle les notifications', async () => {
@@ -217,5 +251,61 @@ describe('Compte (lot M12b)', () => {
     await waitFor(() => expect(useSessionStore.getState().user).toBeNull());
     expect(db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.status).toBe('deleted');
     expect(screen).toHavePathname('/');
+  });
+});
+
+describe('Compte : mot de passe', () => {
+  const credential = (db: MockDb) =>
+    db.data.credentials.find((c) => c.userId === DEMO_CLIENT_ID)!.password;
+
+  it('s’ouvre depuis le compte', async () => {
+    await open('/compte');
+    await press('Mot de passe');
+    expect(screen).toHavePathname('/mon-compte/mot-de-passe');
+    expect(await screen.findByLabelText('Mot de passe actuel')).toBeOnTheScreen();
+  });
+
+  it('refuse un mauvais mot de passe actuel, puis change le mot de passe', async () => {
+    const { db } = await open('/mon-compte/mot-de-passe');
+    const current = await screen.findByLabelText('Mot de passe actuel');
+    const next = screen.getByLabelText('Nouveau mot de passe');
+    const confirm = screen.getByLabelText('Confirme le nouveau mot de passe');
+
+    // Règles et confirmation vérifiées avant l'envoi.
+    await fireEvent.changeText(current, DEMO_PASSWORD);
+    await fireEvent.changeText(next, 'court');
+    await fireEvent.changeText(confirm, 'autre');
+    await press('Modifier le mot de passe');
+    expect(
+      await screen.findByText('Les deux mots de passe ne sont pas identiques'),
+    ).toBeOnTheScreen();
+    expect(credential(db)).toBe(DEMO_PASSWORD);
+
+    await fireEvent.changeText(current, 'PasLeBon1');
+    await fireEvent.changeText(next, 'NouveauMdp2027');
+    await fireEvent.changeText(confirm, 'NouveauMdp2027');
+    expect(screen.getByText('Les deux mots de passe sont identiques')).toBeOnTheScreen();
+    await press('Modifier le mot de passe');
+    expect(await screen.findByText('Mot de passe actuel incorrect.')).toBeOnTheScreen();
+    expect(credential(db)).toBe(DEMO_PASSWORD);
+
+    await fireEvent.changeText(current, DEMO_PASSWORD);
+    await press('Modifier le mot de passe');
+    expect(await screen.findByText('Mot de passe modifié.')).toBeOnTheScreen();
+    expect(credential(db)).toBe('NouveauMdp2027');
+    // Le formulaire est vidé.
+    expect(screen.getByLabelText('Mot de passe actuel').props.value).toBe('');
+  });
+
+  it('explique qu’un compte Google n’a pas de mot de passe', async () => {
+    await open('/mon-compte/mot-de-passe', (db) => {
+      db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.authProvider = 'google';
+    });
+    expect(
+      await screen.findByText(
+        'Tu te connectes avec Google : ton compte Wenzee n’a pas de mot de passe à modifier.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Mot de passe actuel')).toBeNull();
   });
 });

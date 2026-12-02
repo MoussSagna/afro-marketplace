@@ -7,7 +7,7 @@ import {
 import { useState } from 'react';
 import { useSessionStore } from '@/stores/session';
 
-export type AccountErrors = Partial<Record<'firstName' | 'lastName' | 'phone', string>>;
+export type AccountErrors = Partial<Record<'firstName' | 'lastName' | 'phone' | 'city', string>>;
 
 /**
  * Enregistre le compte (infos et notifications partagent le même envoi, comme sur le site) :
