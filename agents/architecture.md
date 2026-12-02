@@ -36,7 +36,8 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 ```
 Écran React → hook (queries/) → ApiClient (api/) → fetch /api/...
    → [aujourd'hui] handler MSW (mocks/handlers/) → mockDb + règles (rules/)
-   → [lot 10]      Supabase (nouvelle implémentation de l'ApiClient, écrans inchangés)
+   → [PR S1 → S12] Supabase (createSupabaseApiClient, écrans inchangés),
+                   voir conception/5-back-end-supabase.md
 ```
 
 ### Les mocks

@@ -1,6 +1,30 @@
 # Avancement
 
-Dernière mise à jour : 02/12/2026 (site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 02/12/2026 (back-end : stratégie Supabase validée, plan S0 → S12 ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## Back-end Supabase : stratégie validée (02/12/2026)
+
+Mouss donne le feu vert au back-end (02/12) et valide la stratégie : [`conception/5-back-end-supabase.md`](conception/5-back-end-supabase.md).
+Une deuxième implémentation de l'`ApiClient` (`createSupabaseApiClient`), écrans inchangés ; mocks gardés pour les
+tests et la démo ; tests de contrat lancés sur les deux implémentations. Remplace le « lot 10 ».
+
+| PR  | Sujet                                                                  | État        | PR  |
+| --- | ---------------------------------------------------------------------- | ----------- | --- |
+| S0  | Docs : stratégie, plan, questions ouvertes                             | 🔄 en revue |     |
+| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide |             |     |
+| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  |             |     |
+| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   |             |     |
+| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      |             |     |
+| S5  | Demandes de devis et messagerie (Realtime)                             |             |     |
+| S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    |             |     |
+| S7  | Avis et signalements                                                   |             |     |
+| S8  | Planificateur d'événements                                             |             |     |
+| S9  | Admin                                                                  |             |     |
+| S10 | Compte : photo, suppression RGPD, favoris en base                      |             |     |
+| S11 | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |     |
+| S12 | Connexion Google                                                       |             |     |
+
+Prochaine étape : S1 dès que S0 est fusionnée. Mouss crée le projet `wenzee-staging` avant S2.
 
 ## App mobile : report de « Mon compte », 1ʳᵉ partie (30/11/2026)
 
@@ -654,19 +678,20 @@ démarrait pas (les appels `/api` partaient vers un serveur qui n'existe pas).
 
 ## Lots
 
-| Lot     | Sujet                                                                               | État        | PR  |
-| ------- | ----------------------------------------------------------------------------------- | ----------- | --- |
-| 0       | Socle du monorepo + CI                                                              | ✅ fusionné | #1  |
-| 1       | Cœur partagé : schémas, règles, base mockée, dossier `agents/`                      | ✅ fusionné | #2  |
-| 2       | Design system, layouts, connexion de démo                                           | ✅ fusionné | #3  |
-| 3       | Découvrir : accueil, recherche, catégories, profil                                  | ✅ fusionné | #4  |
-| 4       | Demander un devis + messagerie                                                      | ✅ fusionné | #5  |
-| 5       | Devis et réservation → **jalon A** (démo cliquable, s'arrêter pour que Mouss teste) | ✅ fusionné | #6  |
-| 6       | Avis : laisser un avis (C6), avis reçus (S8)                                        | ✅ fusionné | #7  |
-| 7       | Devenir prestataire (P6), onboarding en étapes (S1), modifier mon profil (S7)       | ✅ fusionné | #8  |
-| 8       | Admin minimal : profils à valider, signalements, utilisateurs                       | ✅ fusionné | #9  |
-| 9       | Mon compte (C8), pages de contenu (P7), SEO, accessibilité → **jalon B**            | ✅ fusionné | #10 |
-| 10 – 11 | Supabase, emails + bêta → jalon C                                                   |             |     |
+| Lot | Sujet                                                                               | État        | PR  |
+| --- | ----------------------------------------------------------------------------------- | ----------- | --- |
+| 0   | Socle du monorepo + CI                                                              | ✅ fusionné | #1  |
+| 1   | Cœur partagé : schémas, règles, base mockée, dossier `agents/`                      | ✅ fusionné | #2  |
+| 2   | Design system, layouts, connexion de démo                                           | ✅ fusionné | #3  |
+| 3   | Découvrir : accueil, recherche, catégories, profil                                  | ✅ fusionné | #4  |
+| 4   | Demander un devis + messagerie                                                      | ✅ fusionné | #5  |
+| 5   | Devis et réservation → **jalon A** (démo cliquable, s'arrêter pour que Mouss teste) | ✅ fusionné | #6  |
+| 6   | Avis : laisser un avis (C6), avis reçus (S8)                                        | ✅ fusionné | #7  |
+| 7   | Devenir prestataire (P6), onboarding en étapes (S1), modifier mon profil (S7)       | ✅ fusionné | #8  |
+| 8   | Admin minimal : profils à valider, signalements, utilisateurs                       | ✅ fusionné | #9  |
+| 9   | Mon compte (C8), pages de contenu (P7), SEO, accessibilité → **jalon B**            | ✅ fusionné | #10 |
+| 10  | Supabase : remplacé par les PR S0 → S12 (voir « Back-end Supabase » plus haut)      | 🔄 en cours |     |
+| 11  | Emails + bêta → jalon C                                                             |             |     |
 
 ## Application mobile (en préparation)
 
