@@ -14,10 +14,16 @@
     "test:e2e": "turbo run test:e2e",
     "check": "turbo run lint typecheck test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:start": "supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,mailpit",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "test:supabase": "node scripts/with-supabase-env.mjs pnpm --filter @afro/common test:supabase"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
+    "supabase": "^3.5.0",
     "turbo": "^2.11.13"
   }
 }

@@ -2,6 +2,10 @@
 
 interface ImportMetaEnv {
   readonly VITE_USE_MOCKS?: string;
+  /** Mode Supabase : l'adresse du projet (ex. http://127.0.0.1:54321 en local). */
+  readonly VITE_SUPABASE_URL?: string;
+  /** Mode Supabase : la clé PUBLIQUE du projet (jamais la clé secrète). */
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
 }
 
 interface ImportMeta {

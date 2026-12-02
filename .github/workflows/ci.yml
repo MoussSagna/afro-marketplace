@@ -47,3 +47,26 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report
           retention-days: 7
+
+  supabase:
+    name: Back-end Supabase (base locale)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Démarre Supabase en local (Docker est déjà installé sur les machines GitHub) et applique
+      # les migrations de supabase/migrations, puis supabase/seed.sql.
+      - name: Démarrer Supabase local
+        run: pnpm db:start
+      - name: Tests SQL (pgTAP)
+        run: pnpm db:test
+      - name: Tests du client Supabase
+        run: pnpm test:supabase
+      - name: Arrêter Supabase
+        if: always()
+        run: pnpm db:stop

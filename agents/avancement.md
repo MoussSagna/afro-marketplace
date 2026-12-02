@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 02/12/2026 (back-end : stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 02/12/2026 (back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
 
 ## Back-end Supabase : stratégie validée (02/12/2026)
 
@@ -10,8 +10,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 
 | PR  | Sujet                                                                  | État        | PR  |
 | --- | ---------------------------------------------------------------------- | ----------- | --- |
-| S0  | Docs : stratégie, plan, questions ouvertes                             | 🔄 en revue |     |
-| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide |             |     |
+| S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93 |
+| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | 🔄 en revue |     |
 | S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  |             |     |
 | S3  | Catalogue et recherche (lecture), seed de démo → SQL                   |             |     |
 | S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      |             |     |
@@ -24,7 +24,25 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S11 | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |     |
 | S12 | Connexion Google                                                       |             |     |
 
-Prochaine étape : S1 dès que S0 est fusionnée. Mouss crée le projet `wenzee-staging` avant S2.
+### S1 : socle (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Rien ne change pour le site en ligne ni pour l'app
+(toujours les mocks).
+
+- **Supabase CLI** en dépendance du dépôt (`supabase` 3.5), `supabase init` → `supabase/config.jsonc`
+  (`project_id` : `wenzee`). Scripts `db:start`, `db:stop`, `db:reset`, `db:test`, `test:supabase`
+  (voir [`commandes.md`](commandes.md)).
+- **Première migration** `20261202210000_socle.sql` : extension `unaccent` (recherche sans accents, S3) et fonction
+  `ping()`. `seed.sql` vide (généré depuis le seed des mocks à partir de S3).
+- **`@afro/common`** : `resolveApiMode`, entrée `@afro/common/supabase` (`createSupabase`,
+  `createSupabaseApiClient`, `pingSupabase`, `withNotImplemented`). Dépendance `@supabase/supabase-js`.
+- **Site** : `createAppApiClient` choisit mocks ou Supabase au démarrage ; supabase-js dans un fichier à part,
+  téléchargé seulement en mode Supabase. `.env.example` documente les variables.
+- **CI** : nouveau job « Back-end Supabase (base locale) » : démarre Supabase dans Docker, tests pgTAP, tests du client.
+- Tests : `apiMode.test.ts` (3), `withNotImplemented.test.ts` (3), `apiClient.test.ts` du site (3) ;
+  `supabase/tests/00_socle.test.sql` (3) ; `createSupabaseApiClient.supabase.test.ts` (3).
+
+Prochaine étape : **S2 (comptes)**. Mouss crée le projet `wenzee-staging` avant (voir `questions-ouvertes.md`).
 
 ## App mobile : report de « Mon compte », 2ᵉ partie, photo de profil (02/12/2026)
 
