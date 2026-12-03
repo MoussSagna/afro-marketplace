@@ -15,7 +15,7 @@ describe('createAppApiClient', () => {
       VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
       VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
     });
-    await expect(api.createQuoteRequest({} as never)).rejects.toMatchObject({
+    await expect(api.createQuote({} as never)).rejects.toMatchObject({
       status: 501,
       code: 'not_implemented',
     });

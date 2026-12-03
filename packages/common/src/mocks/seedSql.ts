@@ -1,4 +1,7 @@
 import type {
+  Conversation,
+  Message,
+  QuoteRequest,
   Category,
   CulturalOrigin,
   Media,
@@ -215,6 +218,58 @@ function reviewRow(r: Review) {
   };
 }
 
+function quoteRequestRow(r: QuoteRequest) {
+  return {
+    id: sqlId(r.id),
+    client_id: sqlId(r.clientId),
+    provider_id: sqlId(r.providerId),
+    offering_id: sqlNullableId(r.offeringId),
+    client_type: sqlText(r.clientType),
+    event_type: sqlText(r.eventType),
+    event_date: sqlDate(r.eventDate),
+    event_city: sqlText(r.eventCity),
+    event_postal_code: sqlText(r.eventPostalCode),
+    guest_count: sqlNumber(r.guestCount),
+    budget_min: sqlNumber(r.budgetMin),
+    budget_max: sqlNumber(r.budgetMax),
+    message: sqlText(r.message),
+    status: sqlText(r.status),
+    decline_reason: sqlNullableText(r.declineReason),
+    expires_at: sqlTimestamp(r.expiresAt),
+    created_at: sqlTimestamp(r.createdAt),
+    updated_at: sqlTimestamp(r.updatedAt),
+  };
+}
+
+function conversationRow(c: Conversation) {
+  return {
+    id: sqlId(c.id),
+    quote_request_id: sqlId(c.quoteRequestId),
+    client_id: sqlId(c.clientId),
+    provider_user_id: sqlId(c.providerUserId),
+    last_message_at: sqlTimestamp(c.lastMessageAt),
+    unread_count_client: String(c.unreadCountClient),
+    unread_count_provider: String(c.unreadCountProvider),
+    created_at: sqlTimestamp(c.createdAt),
+    updated_at: sqlTimestamp(c.updatedAt),
+  };
+}
+
+function messageRow(m: Message) {
+  return {
+    id: sqlId(m.id),
+    conversation_id: sqlId(m.conversationId),
+    sender_id: sqlId(m.senderId),
+    kind: sqlText(m.kind),
+    body: sqlText(m.body),
+    attachments: sqlJson(m.attachments),
+    has_masked_content: String(m.hasMaskedContent),
+    read_at: m.readAt ? sqlTimestamp(m.readAt) : 'null',
+    created_at: sqlTimestamp(m.createdAt),
+    updated_at: sqlTimestamp(m.updatedAt),
+  };
+}
+
 function sqlRoles(roles: readonly string[]): string {
   return `array[${roles.map(sqlText).join(', ')}]::public.user_role[]`;
 }
@@ -284,6 +339,10 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     insertRows('public.media', data.media.map(mediaRow)),
     insertRows('public.unavailabilities', data.unavailabilities.map(unavailabilityRow)),
     insertRows('public.reviews', data.reviews.map(reviewRow)),
+    '-- ------------------------------------------------------------ Demandes et messagerie (S5)',
+    insertRows('public.quote_requests', data.quoteRequests.map(quoteRequestRow)),
+    insertRows('public.conversations', data.conversations.map(conversationRow)),
+    insertRows('public.messages', data.messages.map(messageRow)),
     'alter table public.profiles enable trigger profiles_set_updated_at;',
   ];
   return `${sections.join('\n\n')}\n`;

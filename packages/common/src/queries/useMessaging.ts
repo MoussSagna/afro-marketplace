@@ -1,23 +1,47 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import type { Side } from '../api';
 import type { CreateReportInput, Message, SendMessageInput } from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
 
 /**
- * Fréquence de rafraîchissement de la messagerie : pas de temps réel au MVP,
- * on redemande simplement au serveur toutes les 7 secondes (« polling »).
- * Le vrai temps réel (Supabase Realtime) arrivera au lot 10.
+ * Fréquence de rafraîchissement de la messagerie quand le serveur ne sait pas prévenir
+ * (faux serveur) : on redemande toutes les 7 secondes (« polling »).
+ * Avec Supabase, les messages arrivent en direct (Realtime) : plus besoin de redemander.
  */
 export const MESSAGING_REFRESH_MS = 7_000;
 
-/** Les conversations d'un côté (C4 / S5), rafraîchies régulièrement. */
+/**
+ * Temps réel : tant que l'écran est affiché, chaque message ajouté ou lu dans mes
+ * conversations fait recharger la messagerie. Renvoie la fréquence de rafraîchissement à
+ * donner à React Query : aucune en temps réel, 7 secondes sinon (faux serveur).
+ */
+export function useMessagingLive(): () => number | false {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  const live = useRef(false);
+  useEffect(() => {
+    const unsubscribe = api.subscribeToMessaging(() => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all });
+    });
+    live.current = unsubscribe !== null;
+    return () => {
+      live.current = false;
+      unsubscribe?.();
+    };
+  }, [api, queryClient]);
+  return () => (live.current ? false : MESSAGING_REFRESH_MS);
+}
+
+/** Les conversations d'un côté (C4 / S5), tenues à jour. */
 export function useConversations(side: Side) {
   const api = useApiClient();
+  const refetchInterval = useMessagingLive();
   return useQuery({
     queryKey: queryKeys.conversations.list(side),
     queryFn: () => api.listConversations(side),
-    refetchInterval: MESSAGING_REFRESH_MS,
+    refetchInterval,
   });
 }
 
@@ -27,13 +51,14 @@ export function useUnreadCount(side: Side) {
   return data?.reduce((total, c) => total + c.unreadCount, 0) ?? 0;
 }
 
-/** Les messages d'une conversation, rafraîchis régulièrement. */
+/** Les messages d'une conversation, tenus à jour. */
 export function useMessages(conversationId: string) {
   const api = useApiClient();
+  const refetchInterval = useMessagingLive();
   return useQuery({
     queryKey: queryKeys.conversations.messages(conversationId),
     queryFn: () => api.listMessages(conversationId),
-    refetchInterval: MESSAGING_REFRESH_MS,
+    refetchInterval,
   });
 }
 
