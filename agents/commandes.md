@@ -44,6 +44,35 @@ dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **D
 Pièges : dans le conteneur cloud des agents, Docker n'est pas démarré : `sudo dockerd &` d'abord. Le CLI essaie
 d'envoyer des statistiques (refusées par le proxy, sans effet).
 
+## Mettre `dev` sur Supabase staging (S11, 03/12/2026)
+
+Le site `dev` (Vercel) lit la base **wenzee-staging** ; `main` (production) reste sur les mocks. Les réglages se
+font une seule fois, par Mouss, dans les interfaces de GitHub, Supabase et Vercel. **Jamais** le mot de passe de la
+base ni la clé secrète dans le dépôt ou dans un message.
+
+1. **GitHub** (dépôt → Settings → Secrets and variables → Actions) :
+   - onglet _Variables_ : `SUPABASE_STAGING_REF` = l'identifiant du projet (dans son adresse `https://<ref>.supabase.co`) ;
+   - onglet _Secrets_ : `SUPABASE_ACCESS_TOKEN` (supabase.com → Account → Access Tokens → Generate) et
+     `SUPABASE_STAGING_DB_PASSWORD` (le mot de passe de la base, choisi à la création du projet).
+2. **Remplir la base** : GitHub → Actions → « Base staging » → _Run workflow_, case « données de démo » cochée,
+   **une seule fois** (base vide). Ensuite, chaque fusion dans `dev` qui ajoute une migration l'applique toute seule.
+3. **Supabase** (projet wenzee-staging) :
+   - Authentication → Sign In / Providers → Email : « Confirm email » activé, longueur du code (OTP) = **6** ;
+   - Authentication → Emails → Templates : recopier le sujet et le contenu de `supabase/templates/confirmation.html`
+     (« Confirm sign up ») et `recovery.html` (« Reset password ») ;
+   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel.
+4. **Vercel** (projet → Settings → Environment Variables), environnement _Preview_, branche **`dev`** seulement :
+   `VITE_USE_MOCKS` = `false`, `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`,
+   `VITE_SUPABASE_PUBLISHABLE_KEY` = la clé **publique** (Project Settings → API Keys → _Publishable key_).
+   Puis redéployer `dev` (Deployments → … → Redeploy).
+
+Les **tâches de nuit** (`pg_cron`, migration `taches_planifiees`) tournent dans la base : réservations passées
+terminées, demandes sans réponse expirées, événements supprimés depuis 30 jours effacés. Limite du plan gratuit :
+un projet sans activité pendant une semaine se met en pause (relance en un clic dans Supabase).
+
+Tests de bout en bout contre Supabase local : `pnpm test:e2e:supabase` (Supabase local démarré ; le site est
+construit en mode Supabase dans `apps/web/dist-supabase`).
+
 ## Versions (choisies au lot 0)
 
 React 19, React Router 8, Vite 8, Tailwind v4 (thème en CSS dans `packages/config/tailwind/theme.css`),
