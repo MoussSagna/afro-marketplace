@@ -4,8 +4,10 @@ import {
   mediaSchema,
   offeringSchema,
   providerCardSchema,
+  providerProfileSchema,
   publicProviderProfileSchema,
   reviewWithAuthorSchema,
+  unavailabilitySchema,
   userSchema,
 } from '../../schemas';
 import type { ProviderCard, User } from '../../types';
@@ -279,4 +281,46 @@ export const toReviewWithAuthor = (row: PublicReviewRow) =>
       lastNameInitial: row.author_last_initial,
       avatarUrl: optional(row.author_avatar_url),
     },
+  });
+
+/** Une ligne complète de provider_profiles (lue par son propriétaire, ou renvoyée par une fonction SQL). */
+export interface ProviderProfileRow extends PublicProviderRow {
+  siret: string | null;
+  rejection_reason: string | null;
+  onboarding_step: number;
+  featured_until: string | null;
+  stripe_account_id: string | null;
+}
+
+/** Le profil complet, champs internes compris (onboarding, motif de refus…). */
+export function toProviderProfile(row: ProviderProfileRow) {
+  return providerProfileSchema.parse({
+    ...toPublicProviderProfile(row),
+    siret: optional(row.siret),
+    rejectionReason: optional(row.rejection_reason),
+    onboardingStep: row.onboarding_step,
+    featuredUntil: row.featured_until ? toIso(row.featured_until) : undefined,
+    stripeAccountId: optional(row.stripe_account_id),
+  });
+}
+
+export interface UnavailabilityRow {
+  id: string;
+  provider_id: string;
+  date: string;
+  reason: string;
+  booking_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const toUnavailability = (row: UnavailabilityRow) =>
+  unavailabilitySchema.parse({
+    id: row.id,
+    providerId: row.provider_id,
+    date: row.date,
+    reason: row.reason,
+    bookingId: optional(row.booking_id),
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
   });

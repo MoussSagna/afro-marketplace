@@ -71,6 +71,10 @@ export function fromAuthError(error: AuthError): ApiError {
 
 /** Une erreur de la base (requête refusée, contrainte…) → ApiError. */
 export function fromDbError(error: PostgrestError): ApiError {
+  // Erreur « métier » levée par une fonction SQL : hint = « <statut>:<code> » (voir la
+  // migration de l'espace pro), le message est déjà rédigé pour l'utilisateur.
+  const business = /^(\d{3}):([a-z_]+)$/.exec(error.hint ?? '');
+  if (business) return new ApiError(Number(business[1]), error.message, business[2]);
   // 42501 : refusé par les droits ou les règles d'accès (RLS).
   if (error.code === '42501') {
     return new ApiError(403, 'Action non autorisée.', 'forbidden');
