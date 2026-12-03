@@ -31,11 +31,14 @@ Il faut **Docker Desktop** lancé.
 - [ ] `pnpm install` à la racine, puis `pnpm db:start` (la 1re fois, quelques minutes de téléchargement).
       **Attendu** : la commande finit sans erreur et affiche des adresses (`API URL`, `Mailpit URL`…).
 - [ ] `pnpm exec supabase status` : note `API_URL` (http://127.0.0.1:54321) et `PUBLISHABLE_KEY` (`sb_publishable_…`).
-- [ ] Crée `apps/web/.env.development.local` avec :
-      `     VITE_USE_MOCKS=false
-    VITE_SUPABASE_URL=http://127.0.0.1:54321
-    VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...   (la clé notée plus haut)
-    `
+- [ ] Crée `apps/web/.env.development.local` avec ces trois lignes (la clé : celle notée plus haut) :
+
+```
+VITE_USE_MOCKS=false
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
 - [ ] `pnpm --filter @afro/web dev`, ouvre le site.
       **Attendu** : l'accueil affiche les prestataires de démo (photos, notes) ; pas de page vide ni d'erreur rouge.
 - [ ] Ouvre **Mailpit** : http://127.0.0.1:54324. C'est la boîte mail locale : les codes à 6 chiffres y arrivent
