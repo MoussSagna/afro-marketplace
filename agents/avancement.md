@@ -30,8 +30,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S10  | Compte : photo de profil, suppression RGPD                                | ✅ fusionné | #105 |
 | S10b | Favoris en base (liés au compte, plus au navigateur)                      | ✅ fusionné | #106 |
 | S11a | Base staging (déploiement), tâches de nuit `pg_cron`, Playwright Supabase | ✅ fusionné | #107 |
-| S11b | L'app mobile sur Supabase (session dans le téléphone, photos)             |             |      |
-| S12  | Connexion Google                                                          |             |      |
+| S11b | L'app mobile sur Supabase (session dans le téléphone, photos)             | ✅ fusionné | #108 |
+| S12  | Connexion Google                                                          | 🔄 en revue |      |
 
 ### S1 : socle (02/12/2026)
 
@@ -326,6 +326,29 @@ Branche `claude/project-thread-ys7n06`, PR vers `dev`.
   `commandes.md`).
 
 Prochaine étape : **S12** (connexion Google, site + app).
+
+### S12 : connexion avec Google (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Dernière PR du plan Supabase S0 → S12.
+
+- **API** : `startGoogleSignIn({ redirectTo })` renvoie l'adresse de la page Google ; `completeGoogleSignIn({ code })`
+  échange le code du retour contre une session (compte créé la 1re fois). Erreur : 400 `google_sign_in_failed`.
+- **Supabase** : `signInWithOAuth` (flux **PKCE** pour tout le client : le retour porte `?code=…`) puis
+  `exchangeCodeForSession`. Migration `connexion_google` : le profil prend prénom, nom et photo du compte Google.
+- **Faux serveur** : Google simulé, retour immédiat avec un code de démo (`demo-google`) qui ouvre le compte
+  « Awa Google » (`google.demo@example.com`) : le parcours se teste sans vrai Google.
+- **Site** : « Continuer avec Google » part vers Google ; retour sur `/connexion/google` (`GoogleCallbackPage`),
+  puis la page demandée (`?retour=`). `lib/leavePage.ts` : quitter le site (remplacé dans les tests).
+- **App** : la page Google s'ouvre dans un navigateur intégré (`expo-web-browser`, ajouté), retour sur
+  `wenzee://connexion/google` (`exp://…` dans Expo Go). Sur la démo, pas de navigateur.
+- **Apple** : toujours « bientôt disponible » (lot M16).
+- **Réglages par Mouss** : Google Cloud + Supabase + adresses de retour, guide dans `commandes.md`
+  (« Connexion avec Google »).
+- **Tests** : 3 scénarios joués contre le faux serveur ET Supabase (+ parcours simulé complet, adresse PKCE vers
+  Google), `12_connexion_google.test.sql` (4), pages web (5), écran mobile, Playwright (démo).
+
+Prochaine étape : le plan Supabase est terminé. Tests manuels par Mouss (`tests-manuels-back-end.md`), puis le
+lot 11 (emails transactionnels, suivi des erreurs, projet de production) vers la bêta.
 
 ### Tests manuels du back-end (03/12/2026)
 

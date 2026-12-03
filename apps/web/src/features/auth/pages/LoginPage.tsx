@@ -22,9 +22,8 @@ import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
 /**
  * Connexion (P8), dans le gabarit `AuthLayout` (photo à gauche, formulaire à droite).
  *
- * Tout reste **simulé** (faux serveur MSW, pas de fournisseur externe) :
  * - email + mot de passe → `useSignIn` (les comptes de démo ont le mot de passe `Wenzee2026`) ;
- * - Google / Apple → message « bientôt disponible » ;
+ * - Google → page Google, puis retour sur `/connexion/google` (S12) ; Apple → « bientôt disponible » ;
  * - les comptes de démo en un clic, sous le formulaire.
  * Après la connexion : la page demandée (`?retour=`) ou l'accueil de l'espace du compte.
  */

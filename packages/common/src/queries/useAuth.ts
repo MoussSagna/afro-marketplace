@@ -1,7 +1,9 @@
 import { useCallback } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
+  CompleteGoogleSignInInput,
   ForgotPasswordInput,
+  StartGoogleSignInInput,
   ResendOtpInput,
   ChangePasswordInput,
   ResetPasswordInput,
@@ -75,6 +77,22 @@ export function useResendOtp() {
 export function useSignIn() {
   const api = useApiClient();
   return useMutation({ mutationFn: (input: SignInInput) => api.signIn(input) });
+}
+
+/** S12 : « Continuer avec Google » renvoie l'adresse de la page Google à ouvrir. */
+export function useStartGoogleSignIn() {
+  const api = useApiClient();
+  return useMutation({
+    mutationFn: (input: StartGoogleSignInInput) => api.startGoogleSignIn(input),
+  });
+}
+
+/** S12 : au retour de Google, échange le code contre une session (à ranger côté application). */
+export function useCompleteGoogleSignIn() {
+  const api = useApiClient();
+  return useMutation({
+    mutationFn: (input: CompleteGoogleSignInInput) => api.completeGoogleSignIn(input),
+  });
 }
 
 /**

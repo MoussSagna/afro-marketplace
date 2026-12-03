@@ -2,10 +2,14 @@ import { authMessages } from '@afro/common';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { leavePage } from '@/lib/leavePage';
 import { useSessionStore } from '@/stores/session';
 import { renderRoute } from '@/test/renderRoute';
 import { server } from '@/test/server';
+
+// Partir vers la page Google : on note l'adresse au lieu de quitter la page (jsdom).
+vi.mock('@/lib/leavePage', () => ({ leavePage: vi.fn() }));
 
 /** Le mot de passe des comptes de démo (voir agents/donnees-demo.md). */
 const DEMO_PASSWORD = 'Wenzee2026';
@@ -120,16 +124,26 @@ describe('Connexion par email (simulée)', () => {
     expect(input).toHaveAttribute('type', 'password');
   });
 
-  it('Google et Apple restent simulés : un message, pas de connexion', async () => {
+  it('Apple reste simulé : un message, pas de connexion', async () => {
     renderRoute('/connexion');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Continuer avec Google' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuer avec Apple' }));
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Bientôt disponible : la connexion avec Google',
+      'Bientôt disponible : la connexion avec Apple',
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Continuer avec Apple' }));
-    expect(screen.getByRole('status')).toHaveTextContent('la connexion avec Apple');
     expect(useSessionStore.getState().user).toBeNull();
+  });
+
+  it('« Continuer avec Google » part vers Google, avec le retour vers la page demandée', async () => {
+    renderRoute('/connexion?retour=%2Ffavoris');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuer avec Google' }));
+    await waitFor(() => expect(leavePage).toHaveBeenCalled());
+    // Le faux serveur revient tout de suite sur la page de retour, avec un code de démo.
+    const url = new URL(vi.mocked(leavePage).mock.calls.at(-1)![0]);
+    expect(url.pathname).toBe('/connexion/google');
+    expect(url.searchParams.get('retour')).toBe('/favoris');
+    expect(url.searchParams.get('code')).toBe('demo-google');
   });
 
   it('mène à la création de compte et au mot de passe oublié en gardant ?retour=', async () => {
@@ -260,5 +274,36 @@ describe('Mot de passe oublié (simulé)', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
     expect(useSessionStore.getState().token).toBe('demo:user-aissatou');
+  });
+});
+
+describe('Retour de Google (S12)', () => {
+  it('échange le code contre une session puis va à la page demandée', async () => {
+    const { router } = renderRoute('/connexion/google?retour=%2Fespace%2Fcompte&code=demo-google');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/compte'));
+    expect(useSessionStore.getState().user).toMatchObject({
+      email: 'google.demo@example.com',
+      authProvider: 'google',
+    });
+  });
+
+  it('explique l’échec si la personne a annulé chez Google', async () => {
+    renderRoute('/connexion/google?error=access_denied');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('annulée ou a échoué');
+    expect(screen.getByRole('link', { name: 'Revenir à la connexion' })).toHaveAttribute(
+      'href',
+      '/connexion',
+    );
+    expect(useSessionStore.getState().user).toBeNull();
+  });
+
+  it('un code faux : le message du serveur', async () => {
+    renderRoute('/connexion/google?code=faux');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'La connexion avec Google a échoué. Réessaie.',
+    );
   });
 });

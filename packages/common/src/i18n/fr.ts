@@ -1235,6 +1235,7 @@ export const fr = {
   apiErrors: {
     email_taken: 'Un compte existe déjà avec cet email. Connecte-toi.',
     invalid_code: 'Code incorrect. Vérifie le code reçu par email.',
+    google_sign_in_failed: 'La connexion avec Google a échoué. Réessaie.',
     no_pending_sign_up: 'Inscription introuvable : recommence.',
     invalid_credentials: 'Email ou mot de passe incorrect.',
     account_inactive: 'Ce compte est suspendu.',

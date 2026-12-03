@@ -78,6 +78,28 @@ démarrage). Sans ce fichier, l'app reste sur les données de démo du télépho
 Tests de bout en bout contre Supabase local : `pnpm test:e2e:supabase` (Supabase local démarré ; le site est
 construit en mode Supabase dans `apps/web/dist-supabase`).
 
+## Connexion avec Google (S12, 03/12/2026)
+
+À faire une fois par Mouss, après « Mettre `dev` sur Supabase staging ». **Jamais** le secret Google dans le dépôt
+ni dans un message : il ne va que dans Supabase.
+
+1. **Google Cloud Console** (console.cloud.google.com) : créer un projet « Wenzee », puis _APIs & Services_ →
+   _OAuth consent screen_ : type **External**, nom « Wenzee », email de contact.
+2. _Credentials_ → _Create credentials_ → _OAuth client ID_ → type **Web application** :
+   - _Authorized JavaScript origins_ : l'adresse du site `dev` (Vercel) ;
+   - _Authorized redirect URIs_ : `https://<ref>.supabase.co/auth/v1/callback` (Supabase → Authentication →
+     Sign In / Providers → Google l'affiche).
+     Google donne un **Client ID** et un **Client secret**.
+3. **Supabase** (wenzee-staging) → Authentication → Sign In / Providers → **Google** : activer, coller le Client ID et
+   le Client secret, enregistrer.
+4. **Supabase** → Authentication → URL Configuration → _Redirect URLs_ : ajouter
+   `https://<adresse du site dev>/connexion/google`, `wenzee://**` et `exp://**` (l'app dans Expo Go).
+5. Essai : sur le site `dev`, « Continuer avec Google » → choisir son compte → retour connecté. Le profil prend le
+   prénom, le nom et la photo du compte Google.
+
+Tant que l'écran de consentement est « en test » chez Google, seuls les comptes ajoutés comme _Test users_ peuvent
+se connecter : ajoute ton adresse Gmail (et celles des testeurs).
+
 ## Versions (choisies au lot 0)
 
 React 19, React Router 8, Vite 8, Tailwind v4 (thème en CSS dans `packages/config/tailwind/theme.css`),

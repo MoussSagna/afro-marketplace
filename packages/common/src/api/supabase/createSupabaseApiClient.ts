@@ -40,6 +40,9 @@ export function createSupabase(
   return createClient(url, publishableKey, {
     auth: {
       persistSession: options.persistSession ?? true,
+      // PKCE : au retour de Google, l'adresse porte un code (?code=…) que l'app échange
+      // contre une session (completeGoogleSignIn), au lieu d'un jeton visible dans l'adresse.
+      flowType: 'pkce',
       ...(options.storage && {
         storage: options.storage,
         // Pas d'adresse de page à lire sur un téléphone (liens de connexion du navigateur).

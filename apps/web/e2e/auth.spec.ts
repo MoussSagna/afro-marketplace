@@ -48,6 +48,18 @@ test.describe('connexion de démo', () => {
   });
 });
 
+test('« Continuer avec Google » (démo) : retour sur la page demandée, connecté', async ({
+  page,
+}) => {
+  await page.goto('/connexion?retour=%2Ffavoris');
+  await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+  // Le faux serveur simule Google : retour immédiat sur /connexion/google, puis la page demandée.
+  await expect(page).toHaveURL('/favoris');
+  // Le compte Google de démo (Awa) est connecté.
+  await page.goto('/espace/compte');
+  await expect(page.getByRole('button', { name: 'Menu de Awa' })).toBeVisible();
+});
+
 test.describe('page de connexion (refonte du 27/11/2026)', () => {
   test('écran partagé : photo sur toute la hauteur à gauche, formulaire à droite', async ({
     page,

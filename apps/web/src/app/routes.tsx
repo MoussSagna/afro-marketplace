@@ -66,6 +66,14 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            // S12 : le retour de Google (code échangé contre une session).
+            path: 'connexion/google',
+            lazy: async () => ({
+              Component: (await import('@/features/auth/pages/GoogleCallbackPage'))
+                .GoogleCallbackPage,
+            }),
+          },
+          {
             path: 'inscription',
             lazy: async () => ({
               Component: (await import('@/features/auth/pages/SignUpPage')).SignUpPage,
