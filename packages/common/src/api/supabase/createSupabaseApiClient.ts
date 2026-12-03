@@ -3,6 +3,7 @@ import { ApiError, type ApiClient } from '../ApiClient';
 import { accountsApi } from './accounts';
 import { catalogueApi } from './catalogue';
 import { myProviderApi } from './myProvider';
+import { requestsApi } from './requests';
 import { withNotImplemented } from './withNotImplemented';
 
 export interface SupabaseConfig {
@@ -33,6 +34,7 @@ export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
     ...accountsApi(supabase), // S2 : comptes et connexion
     ...catalogueApi(supabase), // S3 : catalogue et recherche (lecture)
     ...myProviderApi(supabase), // S4 : espace prestataire (profil, formules, photos, agenda)
+    ...requestsApi(supabase), // S5 : demandes de devis et messagerie (temps réel)
   });
 }
 

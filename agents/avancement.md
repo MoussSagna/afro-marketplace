@@ -21,8 +21,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95 |
 | S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96 |
 | S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98 |
-| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | 🔄 en revue |     |
-| S5  | Demandes de devis et messagerie (Realtime)                             |             |     |
+| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99 |
+| S5  | Demandes de devis et messagerie (Realtime)                             | 🔄 en revue |     |
 | S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    |             |     |
 | S7  | Avis et signalements                                                   |             |     |
 | S8  | Planificateur d'événements                                             |             |     |
@@ -126,7 +126,34 @@ contre Supabase local.
   (16 : ce que le prestataire peut modifier ou non, chez lui et chez les autres, Storage compris).
 - **Reporté à S11** : l'envoi de photo depuis l'app mobile (l'app reste sur les mocks).
 
-Prochaine étape : **S5 (demandes de devis et messagerie)**.
+### S5 : demandes de devis et messagerie (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203120000_demandes_messagerie.sql`) : tables `quote_requests`, `conversations`, `messages`.
+  Chacun lit SES demandes (client ou prestataire), SES conversations et leurs messages ; aucune écriture directe.
+- **Fonctions SQL** : `create_quote_request` (règles n° 3 et 4, mêmes refus que `canSendQuoteRequest`, crée la
+  conversation et son premier message), `decline_quote_request`, `cancel_quote_request`, `send_message` (conversation
+  fermée si la demande est close ; une réponse du prestataire relance le délai de 7 jours),
+  `mark_conversation_read`, `expire_stale_quote_requests` (appelée avant chaque lecture des demandes, comme le faux
+  serveur ; tâche planifiée en S11). Fonction interne `post_message` : masquage et compteurs de non-lus.
+- **Masquage (règle n° 7)** dans la base : `mask_contact_details`, mêmes expressions que `rules/contactMasking.ts`
+  (un test compare les deux sur des exemples). Tant qu'il n'y a pas de réservations (S6), on masque toujours.
+- **Vues prêtes à afficher** : `my_quote_requests` et `my_conversations` (prestataire, autre personne en « prénom +
+  initiale », dernier message, non-lus de mon côté).
+- **Temps réel** : nouvelle opération `subscribeToMessaging(onChange)` dans l'ApiClient. Supabase prévient à chaque
+  message ajouté ou lu (Realtime, filtré par les règles d'accès) ; le faux serveur renvoie `null` et les écrans
+  gardent le rafraîchissement toutes les 7 s. Hook `useMessagingLive` (utilisé par `useConversations` et
+  `useMessages`).
+- **Seed** : demandes, conversations et messages de démo ajoutés à `seed.sql`.
+- **Tests** : 12 scénarios « demandes et messagerie » joués contre le faux serveur ET Supabase ; sur Supabase :
+  masquage identique au code TypeScript (8 exemples), expiration à 7 jours, message reçu en direct. Tests SQL
+  `04_demandes_messagerie.test.sql` (14). Test du hook `useMessagingLive` (site).
+- **Reporté à S6** : devis et réservation dans le détail d'une demande (`quotes`, `booking`, `latestQuote` vides
+  d'ici là), levée du masquage après une réservation confirmée. Signalements (`createReport`) en S7.
+
+Prochaine étape : **S6 (devis et réservations)**.
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

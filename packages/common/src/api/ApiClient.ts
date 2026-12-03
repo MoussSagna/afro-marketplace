@@ -129,6 +129,12 @@ export interface ApiClient {
   listMessages(conversationId: string): Promise<Message[]>;
   sendMessage(conversationId: string, input: SendMessageInput): Promise<Message>;
   markConversationRead(conversationId: string): Promise<void>;
+  /**
+   * Prévient (onChange) dès qu'un message arrive ou est lu dans mes conversations.
+   * Renvoie la fonction pour se désabonner, ou null si le serveur ne sait pas faire
+   * (faux serveur : les écrans redemandent alors toutes les 7 secondes).
+   */
+  subscribeToMessaging(onChange: () => void): (() => void) | null;
 
   // --- Devis et réservations (lot 5)
   createQuote(input: CreateQuoteInput): Promise<Quote>;

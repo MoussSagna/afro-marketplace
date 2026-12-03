@@ -1,5 +1,9 @@
 import {
   categorySchema,
+  conversationSchema,
+  messageSchema,
+  publicUserSchema,
+  quoteRequestSchema,
   culturalOriginSchema,
   mediaSchema,
   offeringSchema,
@@ -321,6 +325,119 @@ export const toUnavailability = (row: UnavailabilityRow) =>
     date: row.date,
     reason: row.reason,
     bookingId: optional(row.booking_id),
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+// ------------------------------------------------------------ Demandes et messagerie (S5)
+
+export interface QuoteRequestRow {
+  id: string;
+  client_id: string;
+  provider_id: string;
+  offering_id: string | null;
+  client_type: string;
+  event_type: string;
+  event_date: string;
+  event_city: string;
+  event_postal_code: string;
+  guest_count: number | null;
+  budget_min: number | null;
+  budget_max: number | null;
+  message: string;
+  status: string;
+  decline_reason: string | null;
+  expires_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const toQuoteRequest = (row: QuoteRequestRow) =>
+  quoteRequestSchema.parse({
+    id: row.id,
+    clientId: row.client_id,
+    providerId: row.provider_id,
+    offeringId: optional(row.offering_id),
+    clientType: row.client_type,
+    eventType: row.event_type,
+    eventDate: row.event_date,
+    eventCity: row.event_city,
+    eventPostalCode: row.event_postal_code,
+    guestCount: optional(row.guest_count),
+    budgetMin: optional(row.budget_min),
+    budgetMax: optional(row.budget_max),
+    message: row.message,
+    status: row.status,
+    declineReason: optional(row.decline_reason),
+    expiresAt: toIso(row.expires_at),
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+/** Un compte vu par les autres (fonction SQL public_user_json). */
+export interface PublicUserJson {
+  id: string;
+  first_name: string;
+  last_name_initial: string;
+  avatar_url: string | null;
+}
+
+export const toPublicUser = (row: PublicUserJson) =>
+  publicUserSchema.parse({
+    id: row.id,
+    firstName: row.first_name,
+    lastNameInitial: row.last_name_initial,
+    avatarUrl: optional(row.avatar_url),
+  });
+
+export interface ConversationRow {
+  id: string;
+  quote_request_id: string;
+  client_id: string;
+  provider_user_id: string;
+  last_message_at: string;
+  unread_count_client: number;
+  unread_count_provider: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export const toConversation = (row: ConversationRow) =>
+  conversationSchema.parse({
+    id: row.id,
+    quoteRequestId: row.quote_request_id,
+    clientId: row.client_id,
+    providerUserId: row.provider_user_id,
+    lastMessageAt: toIso(row.last_message_at),
+    unreadCountClient: row.unread_count_client,
+    unreadCountProvider: row.unread_count_provider,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+export interface MessageRow {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  kind: string;
+  body: string;
+  attachments: unknown;
+  has_masked_content: boolean;
+  read_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const toMessage = (row: MessageRow) =>
+  messageSchema.parse({
+    id: row.id,
+    conversationId: row.conversation_id,
+    senderId: row.sender_id,
+    kind: row.kind,
+    body: row.body,
+    attachments: row.attachments ?? undefined,
+    hasMaskedContent: row.has_masked_content,
+    readAt: row.read_at ? toIso(row.read_at) : undefined,
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   });
