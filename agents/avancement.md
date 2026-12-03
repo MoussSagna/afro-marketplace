@@ -15,21 +15,21 @@ Mouss donne le feu vert au back-end (02/12) et valide la stratégie : [`concepti
 Une deuxième implémentation de l'`ApiClient` (`createSupabaseApiClient`), écrans inchangés ; mocks gardés pour les
 tests et la démo ; tests de contrat lancés sur les deux implémentations. Remplace le « lot 10 ».
 
-| PR  | Sujet                                                                  | État        | PR  |
-| --- | ---------------------------------------------------------------------- | ----------- | --- |
-| S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93 |
-| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95 |
-| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96 |
-| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98 |
-| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99 |
-| S5  | Demandes de devis et messagerie (Realtime)                             | 🔄 en revue |     |
-| S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    |             |     |
-| S7  | Avis et signalements                                                   |             |     |
-| S8  | Planificateur d'événements                                             |             |     |
-| S9  | Admin                                                                  |             |     |
-| S10 | Compte : photo, suppression RGPD, favoris en base                      |             |     |
-| S11 | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |     |
-| S12 | Connexion Google                                                       |             |     |
+| PR  | Sujet                                                                  | État        | PR   |
+| --- | ---------------------------------------------------------------------- | ----------- | ---- |
+| S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93  |
+| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95  |
+| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96  |
+| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98  |
+| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99  |
+| S5  | Demandes de devis et messagerie (Realtime)                             | ✅ fusionné | #100 |
+| S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    | 🔄 en revue |      |
+| S7  | Avis et signalements                                                   |             |      |
+| S8  | Planificateur d'événements                                             |             |      |
+| S9  | Admin                                                                  |             |      |
+| S10 | Compte : photo, suppression RGPD, favoris en base                      |             |      |
+| S11 | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |      |
+| S12 | Connexion Google                                                       |             |      |
 
 ### S1 : socle (02/12/2026)
 
@@ -153,7 +153,31 @@ contre Supabase local.
 - **Reporté à S6** : devis et réservation dans le détail d'une demande (`quotes`, `booking`, `latestQuote` vides
   d'ici là), levée du masquage après une réservation confirmée. Signalements (`createReport`) en S7.
 
-Prochaine étape : **S6 (devis et réservations)**.
+### S6 : devis et réservations (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203130000_devis_reservations.sql`) : tables `quotes`, `quote_lines`, `bookings` ; clés étrangères
+  des dates bloquées et des avis vers les réservations (annoncées en S3). Lecture par le client et le prestataire
+  concernés seulement, aucune écriture directe.
+- **Fonctions SQL** : `create_quote` (total recalculé par la base, nouvelle version qui remplace la précédente),
+  `accept_quote` (règle n° 5 : réservation + date bloquée + autres versions remplacées + demande acceptée + message,
+  en une seule transaction, profil du prestataire verrouillé pour éviter deux réservations sur la dernière place),
+  `decline_quote`, `cancel_booking` (règle n° 9 : remboursement annoncé selon la politique, date libérée),
+  `complete_past_bookings` (avant chaque lecture, comme le faux serveur ; tâche planifiée en S11).
+- **Règle n° 7** : le masquage s'arrête dès qu'une réservation est confirmée (`should_mask_contact_details`).
+- **Messages identiques au faux serveur** : `format_price` reproduit `formatPrice` (espaces insécables comprises),
+  `cancellation_refund_percent` reproduit `computeCancellationRefund` (tests de comparaison).
+- **Vues** : `my_bookings` (réservation, prestataire, client, avis) ; `my_quote_requests` gagne le dernier devis.
+- **Client** (`api/supabase/bookings.ts`) : devis, acceptation, refus, réservations, annulation, tableau de bord ;
+  le détail d'une demande montre maintenant ses devis et sa réservation.
+- **Seed** : devis, lignes et réservations de démo ; ordre des insertions revu pour les clés étrangères.
+- **Tests** : 10 scénarios « devis et réservations » joués contre le faux serveur ET Supabase ; sur Supabase :
+  `format_price` (9 montants) et remboursements (72 cas) identiques au TypeScript. Tests SQL
+  `05_devis_reservations.test.sql` (13) ; `03_espace_pro` ne dépend plus du nombre de réservations.
+
+Prochaine étape : **S7 (avis et signalements)**.
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

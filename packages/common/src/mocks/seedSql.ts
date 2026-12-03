@@ -1,4 +1,6 @@
 import type {
+  Booking,
+  Quote,
   Conversation,
   Message,
   QuoteRequest,
@@ -270,6 +272,55 @@ function messageRow(m: Message) {
   };
 }
 
+function quoteRow(q: Quote) {
+  return {
+    id: sqlId(q.id),
+    quote_request_id: sqlId(q.quoteRequestId),
+    version: String(q.version),
+    total_amount: String(q.totalAmount),
+    deposit_rate: String(q.depositRate),
+    valid_until: sqlDate(q.validUntil),
+    conditions: sqlNullableText(q.conditions),
+    status: sqlText(q.status),
+    created_at: sqlTimestamp(q.createdAt),
+    updated_at: sqlTimestamp(q.updatedAt),
+  };
+}
+
+function quoteLineRows(q: Quote) {
+  return q.lines.map((line, position) => ({
+    id: sqlId(line.id),
+    quote_id: sqlId(q.id),
+    position: String(position),
+    label: sqlText(line.label),
+    quantity: String(line.quantity),
+    unit_price: String(line.unitPrice),
+  }));
+}
+
+function bookingRow(b: Booking) {
+  return {
+    id: sqlId(b.id),
+    quote_id: sqlId(b.quoteId),
+    quote_request_id: sqlId(b.quoteRequestId),
+    client_id: sqlId(b.clientId),
+    provider_id: sqlId(b.providerId),
+    event_date: sqlDate(b.eventDate),
+    event_address: sqlText(b.eventAddress),
+    total_amount: String(b.totalAmount),
+    deposit_amount: String(b.depositAmount),
+    payment_mode: sqlText(b.paymentMode),
+    commission_rate: String(b.commissionRate),
+    cancellation_policy: sqlText(b.cancellationPolicy),
+    status: sqlText(b.status),
+    cancelled_by: sqlNullableText(b.cancelledBy),
+    cancel_reason: sqlNullableText(b.cancelReason),
+    cancelled_at: b.cancelledAt ? sqlTimestamp(b.cancelledAt) : 'null',
+    created_at: sqlTimestamp(b.createdAt),
+    updated_at: sqlTimestamp(b.updatedAt),
+  };
+}
+
 function sqlRoles(roles: readonly string[]): string {
   return `array[${roles.map(sqlText).join(', ')}]::public.user_role[]`;
 }
@@ -337,12 +388,17 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     insertRows('public.provider_profiles', data.providers.map(providerRow)),
     insertRows('public.offerings', data.offerings.map(offeringRow)),
     insertRows('public.media', data.media.map(mediaRow)),
-    insertRows('public.unavailabilities', data.unavailabilities.map(unavailabilityRow)),
-    insertRows('public.reviews', data.reviews.map(reviewRow)),
     '-- ------------------------------------------------------------ Demandes et messagerie (S5)',
     insertRows('public.quote_requests', data.quoteRequests.map(quoteRequestRow)),
     insertRows('public.conversations', data.conversations.map(conversationRow)),
     insertRows('public.messages', data.messages.map(messageRow)),
+    '-- ------------------------------------------------------------ Devis et réservations (S6)',
+    insertRows('public.quotes', data.quotes.map(quoteRow)),
+    insertRows('public.quote_lines', data.quotes.flatMap(quoteLineRows)),
+    insertRows('public.bookings', data.bookings.map(bookingRow)),
+    '-- ------------------------------------------------------------ Agenda et avis (S3)',
+    insertRows('public.unavailabilities', data.unavailabilities.map(unavailabilityRow)),
+    insertRows('public.reviews', data.reviews.map(reviewRow)),
     'alter table public.profiles enable trigger profiles_set_updated_at;',
   ];
   return `${sections.join('\n\n')}\n`;
