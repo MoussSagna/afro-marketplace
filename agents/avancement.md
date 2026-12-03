@@ -327,6 +327,12 @@ Branche `claude/project-thread-ys7n06`, PR vers `dev`.
 
 Prochaine étape : **S12** (connexion Google, site + app).
 
+### Tests manuels du back-end (03/12/2026)
+
+Mouss n'avait rien testé à la main depuis S1 : [`tests-manuels-back-end.md`](tests-manuels-back-end.md) liste
+tous les essais à faire (réglages local et staging, puis domaine par domaine, app mobile comprise), avec le
+résultat attendu et une case à cocher.
+
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 
 Reports **M-5 et M-6** de [`reports-mobile.md`](reports-mobile.md), dernière PR du report « Mon compte » (M-7 attend
