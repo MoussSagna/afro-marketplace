@@ -15,22 +15,23 @@ Mouss donne le feu vert au back-end (02/12) et valide la stratégie : [`concepti
 Une deuxième implémentation de l'`ApiClient` (`createSupabaseApiClient`), écrans inchangés ; mocks gardés pour les
 tests et la démo ; tests de contrat lancés sur les deux implémentations. Remplace le « lot 10 ».
 
-| PR   | Sujet                                                                  | État        | PR   |
-| ---- | ---------------------------------------------------------------------- | ----------- | ---- |
-| S0   | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93  |
-| S1   | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95  |
-| S2   | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96  |
-| S3   | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98  |
-| S4   | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99  |
-| S5   | Demandes de devis et messagerie (Realtime)                             | ✅ fusionné | #100 |
-| S6   | Devis et réservations (`accept_quote`, annulation), tableau de bord    | ✅ fusionné | #101 |
-| S7   | Avis et signalements                                                   | ✅ fusionné | #102 |
-| S8   | Planificateur d'événements                                             | ✅ fusionné | #103 |
-| S9   | Admin                                                                  | ✅ fusionné | #104 |
-| S10  | Compte : photo de profil, suppression RGPD                             | ✅ fusionné | #105 |
-| S10b | Favoris en base (liés au compte, plus au navigateur)                   | 🔄 en revue |      |
-| S11  | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |      |
-| S12  | Connexion Google                                                       |             |      |
+| PR   | Sujet                                                                     | État        | PR   |
+| ---- | ------------------------------------------------------------------------- | ----------- | ---- |
+| S0   | Docs : stratégie, plan, questions ouvertes                                | ✅ fusionné | #93  |
+| S1   | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide    | ✅ fusionné | #95  |
+| S2   | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo     | ✅ fusionné | #96  |
+| S3   | Catalogue et recherche (lecture), seed de démo → SQL                      | ✅ fusionné | #98  |
+| S4   | Espace prestataire : onboarding, profil, formules, photos, agenda         | ✅ fusionné | #99  |
+| S5   | Demandes de devis et messagerie (Realtime)                                | ✅ fusionné | #100 |
+| S6   | Devis et réservations (`accept_quote`, annulation), tableau de bord       | ✅ fusionné | #101 |
+| S7   | Avis et signalements                                                      | ✅ fusionné | #102 |
+| S8   | Planificateur d'événements                                                | ✅ fusionné | #103 |
+| S9   | Admin                                                                     | ✅ fusionné | #104 |
+| S10  | Compte : photo de profil, suppression RGPD                                | ✅ fusionné | #105 |
+| S10b | Favoris en base (liés au compte, plus au navigateur)                      | ✅ fusionné | #106 |
+| S11a | Base staging (déploiement), tâches de nuit `pg_cron`, Playwright Supabase | 🔄 en revue |      |
+| S11b | L'app mobile sur Supabase (session dans le téléphone, photos)             |             |      |
+| S12  | Connexion Google                                                          |             |      |
 
 ### S1 : socle (02/12/2026)
 
@@ -286,6 +287,26 @@ Branche `claude/project-thread-ys7n06`, PR vers `dev` (questions ouvertes n° 23
   hors ligne), tests SQL `10_favoris.test.sql` (9).
 
 Prochaine étape : **S11** (bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright).
+
+### S11a : base staging, tâches de nuit, parcours contre Supabase (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. S11 est coupée en deux : **S11a** (site `dev` et base
+staging) puis **S11b** (l'app mobile sur Supabase).
+
+- **Tâches de nuit** (`pg_cron`, migration `taches_planifiees`) : réservations passées terminées, demandes sans
+  réponse expirées (en plus des appels avant chaque lecture), et nouvelle **purge** des événements supprimés depuis
+  plus de 30 jours (`purge_deleted_events`, interdite aux comptes).
+- **Déploiement de la base** : workflow GitHub « Base staging » (`.github/workflows/staging.yml`) : à chaque fusion
+  dans `dev` qui touche `supabase/migrations/`, `supabase db push` sur wenzee-staging ; lancé à la main une fois
+  avec les données de démo. Sauté tant que les réglages GitHub ne sont pas posés.
+- **Playwright contre Supabase local** : `apps/web/playwright.supabase.config.ts` + `e2e-supabase/` (site construit
+  en mode Supabase) : comptes de démo, et inscription avec le vrai code (lu dans Mailpit) → demande de devis →
+  devis du prestataire → réservation. Lancé dans la CI (job Supabase) et par `pnpm test:e2e:supabase`.
+- **Réglages par Mouss** (une fois) : guide pas à pas dans `commandes.md`, « Mettre `dev` sur Supabase staging ».
+  Le site `dev` passe sur staging dès que les variables Vercel (Preview, branche `dev`) sont posées.
+- **Tests** : `11_taches_planifiees.test.sql` (6), 2 parcours Playwright Supabase.
+
+Prochaine étape : **S11b** (l'app mobile sur Supabase), puis S12 (connexion Google).
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

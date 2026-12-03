@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 dist
+dist-supabase
 coverage
 playwright-report
 test-results

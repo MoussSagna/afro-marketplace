@@ -68,6 +68,10 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - **Tests de contrat** (`api/contract/`) : `<domaine>.contract.ts` décrit les scénarios avec un `ContractHarness`
   (client neuf, ids du seed, dernier code reçu, `backdateBooking` / `deleteReview` pour tester les avis…). Joués par `<domaine>.mock.test.ts` (faux serveur, `mockHarness`)
   et `supabase/<domaine>.supabase.test.ts` (Supabase local, `supabaseHarness` : codes lus dans Mailpit).
+- **Tâches de nuit** : `pg_cron` dans la base (migration `taches_planifiees`, S11a). **Déploiement** : le workflow
+  « Base staging » applique les migrations sur wenzee-staging à chaque fusion dans `dev`.
+- **Playwright contre Supabase** : `apps/web/playwright.supabase.config.ts` (dossier `e2e-supabase/`, build dans
+  `dist-supabase/`), à côté des tests Playwright sur les mocks (`e2e/`).
 - `mocks/seedSql.ts` (non exporté) : génère `supabase/seed.sql` depuis `buildSeed` (`pnpm db:seed-sql`).
 - Tests `*.supabase.test.ts` : exclus de `pnpm test`, lancés par `pnpm test:supabase` contre la base locale
   (`vitest.supabase.config.ts`, adresse et clé fournies par `scripts/with-supabase-env.mjs`).
