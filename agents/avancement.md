@@ -15,21 +15,22 @@ Mouss donne le feu vert au back-end (02/12) et valide la stratégie : [`concepti
 Une deuxième implémentation de l'`ApiClient` (`createSupabaseApiClient`), écrans inchangés ; mocks gardés pour les
 tests et la démo ; tests de contrat lancés sur les deux implémentations. Remplace le « lot 10 ».
 
-| PR  | Sujet                                                                  | État        | PR   |
-| --- | ---------------------------------------------------------------------- | ----------- | ---- |
-| S0  | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93  |
-| S1  | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95  |
-| S2  | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96  |
-| S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98  |
-| S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99  |
-| S5  | Demandes de devis et messagerie (Realtime)                             | ✅ fusionné | #100 |
-| S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    | ✅ fusionné | #101 |
-| S7  | Avis et signalements                                                   | ✅ fusionné | #102 |
-| S8  | Planificateur d'événements                                             | ✅ fusionné | #103 |
-| S9  | Admin                                                                  | 🔄 en revue |      |
-| S10 | Compte : photo, suppression RGPD, favoris en base                      |             |      |
-| S11 | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |      |
-| S12 | Connexion Google                                                       |             |      |
+| PR   | Sujet                                                                  | État        | PR   |
+| ---- | ---------------------------------------------------------------------- | ----------- | ---- |
+| S0   | Docs : stratégie, plan, questions ouvertes                             | ✅ fusionné | #93  |
+| S1   | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide | ✅ fusionné | #95  |
+| S2   | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo  | ✅ fusionné | #96  |
+| S3   | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98  |
+| S4   | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99  |
+| S5   | Demandes de devis et messagerie (Realtime)                             | ✅ fusionné | #100 |
+| S6   | Devis et réservations (`accept_quote`, annulation), tableau de bord    | ✅ fusionné | #101 |
+| S7   | Avis et signalements                                                   | ✅ fusionné | #102 |
+| S8   | Planificateur d'événements                                             | ✅ fusionné | #103 |
+| S9   | Admin                                                                  | ✅ fusionné | #104 |
+| S10  | Compte : photo de profil, suppression RGPD                             | 🔄 en revue |      |
+| S10b | Favoris en base (liés au compte, plus au navigateur)                   |             |      |
+| S11  | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |      |
+| S12  | Connexion Google                                                       |             |      |
 
 ### S1 : socle (02/12/2026)
 
@@ -250,7 +251,25 @@ contre Supabase local.
 - **Reporté** (questions ouvertes n° 45) : recherche des comptes en SQL quand il y en aura beaucoup, couper la
   session d'un compte suspendu, supprimer le fichier d'une photo masquée.
 
-Prochaine étape : **S10 (compte : photo, suppression RGPD, favoris en base)**.
+### S10 : photo de profil et suppression du compte (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Les favoris en base sont sortis dans une PR à part (S10b) :
+ils demandent de nouvelles opérations et de toucher au site et à l'app, alors que S10 ne change aucun écran.
+
+- **Photo de profil** : dossier public `avatars` dans Supabase Storage, un sous-dossier par compte (seul son
+  propriétaire y dépose ou efface). `updateMe` y range la photo choisie (data URL) et efface l'ancienne quand elle
+  est remplacée ou retirée.
+- **Supprimer son compte** (`delete_my_account`, règles du faux serveur) : refusé s'il reste une réservation à
+  venir (409) ou pour un admin (422) ; sinon le compte est **anonymisé** (nom, email, téléphone, photo), ses
+  demandes ouvertes annulées, son profil prestataire retiré du site avec ses photos. Côté connexion : email
+  anonymisé, identités et sessions effacées, compte bloqué. Le client efface ensuite ses fichiers dans Storage.
+- **Toutes les opérations de l'ApiClient sont branchées sur Supabase** : un test le vérifie
+  (`supabaseOperations`). `withNotImplemented` reste comme filet pour une future opération.
+- **Code** : `api/supabase/storage.ts` regroupe le dépôt de photos (prestataires et comptes).
+- **Tests** : 4 scénarios « mon compte » joués contre le faux serveur ET Supabase, plus 2 vérifications
+  Supabase (fichiers effacés, connexion anonymisée). Tests SQL `09_compte_rgpd.test.sql` (9).
+
+Prochaine étape : **S10b (favoris en base)**, puis S11 (bascule de `dev` sur staging).
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

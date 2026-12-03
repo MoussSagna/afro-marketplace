@@ -23,6 +23,11 @@ import {
   unauthenticated,
 } from './errors';
 import { PROFILE_COLUMNS, toUser, type ProfileRow } from './mappers';
+import { PROVIDER_MEDIA_BUCKET } from './myProvider';
+import { emptyFolder, storagePath, storePhoto } from './storage';
+
+/** Les photos de profil : un dossier par compte dans ce dossier public de Storage. */
+export const AVATARS_BUCKET = 'avatars';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -32,6 +37,7 @@ export type AccountsApi = Pick<
   | 'signInAsDemo'
   | 'getMe'
   | 'updateMe'
+  | 'deleteMe'
   | 'changePassword'
   | 'signUp'
   | 'verifyOtp'
@@ -213,6 +219,11 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
         updateMeInputSchema,
         input,
       );
+      const before = await loadProfile(userId);
+      // Une photo choisie dans le formulaire (data URL) va dans Storage, dossier du compte.
+      const avatar = avatarUrl
+        ? await storePhoto(supabase, AVATARS_BUCKET, userId, avatarUrl)
+        : null;
       const { data, error } = await supabase
         .from('profiles')
         .update({
@@ -221,7 +232,7 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
           // Un champ facultatif absent est RETIRÉ du compte (comme le faux serveur).
           phone: phone ?? null,
           city: city ?? null,
-          avatar_url: avatarUrl ?? null,
+          avatar_url: avatar,
           notification_prefs: notificationPrefs,
         })
         .eq('id', userId)
@@ -229,7 +240,30 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
         .maybeSingle<ProfileRow>();
       if (error) throw fromDbError(error);
       if (!data) throw unauthenticated();
+      // L'ancienne photo, remplacée ou retirée, est effacée de Storage.
+      const oldPath = before.avatarUrl && storagePath(AVATARS_BUCKET, before.avatarUrl);
+      if (oldPath && before.avatarUrl !== avatar) {
+        await supabase.storage.from(AVATARS_BUCKET).remove([oldPath]);
+      }
       return toUser(data);
+    },
+
+    /*
+     * Supprimer son compte (RGPD) : la base anonymise tout d'un coup (delete_my_account),
+     * puis on efface ses fichiers (photo de profil, photos du profil prestataire) et la session.
+     */
+    async deleteMe() {
+      const userId = await currentUserId();
+      const { data: provider } = await supabase
+        .from('provider_profiles')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle<{ id: string }>();
+      const { error } = await supabase.rpc('delete_my_account');
+      if (error) throw fromDbError(error);
+      await emptyFolder(supabase, AVATARS_BUCKET, userId);
+      if (provider) await emptyFolder(supabase, PROVIDER_MEDIA_BUCKET, provider.id);
+      await supabase.auth.signOut({ scope: 'local' });
     },
 
     async changePassword(input) {

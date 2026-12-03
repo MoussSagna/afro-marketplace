@@ -9,17 +9,14 @@ describe('createAppApiClient', () => {
     expect(categories.length).toBeGreaterThan(0);
   });
 
-  it('en mode Supabase, renvoie le client Supabase (une opération pas encore branchée répond 501)', async () => {
+  it('en mode Supabase, renvoie le client Supabase (sans session : 401)', async () => {
     const api = await createAppApiClient({
       VITE_USE_MOCKS: 'false',
       VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
       VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
     });
-    await expect(api.deleteMe()).rejects.toMatchObject({
-      status: 501,
-      code: 'not_implemented',
-    });
     await expect(api.getMe()).rejects.toBeInstanceOf(ApiError);
+    await expect(api.deleteMe()).rejects.toMatchObject({ status: 401, code: 'unauthenticated' });
   });
 
   it('refuse de démarrer en mode Supabase sans URL ni clé', async () => {

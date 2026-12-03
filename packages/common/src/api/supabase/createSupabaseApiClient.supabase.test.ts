@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../ApiClient';
 import { createSupabase, createSupabaseApiClient, pingSupabase } from './createSupabaseApiClient';
 import { supabaseTestConfig } from './testConfig';
 
@@ -22,8 +21,10 @@ describe('client Supabase (Supabase local)', () => {
     });
   });
 
-  it('les opérations pas encore branchées rejettent avec « not_implemented »', async () => {
-    const api = createSupabaseApiClient(supabase);
-    await expect(api.deleteMe()).rejects.toBeInstanceOf(ApiError);
+  it('sans session, le client répond 401 (pas 501 : tout est branché)', async () => {
+    const api = createSupabaseApiClient(
+      createSupabase(supabaseTestConfig(), { persistSession: false }),
+    );
+    await expect(api.deleteMe()).rejects.toMatchObject({ status: 401 });
   });
 });
