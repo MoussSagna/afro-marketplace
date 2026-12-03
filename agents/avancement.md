@@ -29,7 +29,7 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S9   | Admin                                                                     | ✅ fusionné | #104 |
 | S10  | Compte : photo de profil, suppression RGPD                                | ✅ fusionné | #105 |
 | S10b | Favoris en base (liés au compte, plus au navigateur)                      | ✅ fusionné | #106 |
-| S11a | Base staging (déploiement), tâches de nuit `pg_cron`, Playwright Supabase | 🔄 en revue |      |
+| S11a | Base staging (déploiement), tâches de nuit `pg_cron`, Playwright Supabase | ✅ fusionné | #107 |
 | S11b | L'app mobile sur Supabase (session dans le téléphone, photos)             |             |      |
 | S12  | Connexion Google                                                          |             |      |
 
@@ -126,7 +126,7 @@ contre Supabase local.
 - **Tests** : 18 scénarios « espace prestataire » joués contre le faux serveur ET Supabase (comptes neufs ;
   le prestataire de démo est remis en état après pause et dates bloquées). Tests SQL `03_espace_pro.test.sql`
   (16 : ce que le prestataire peut modifier ou non, chez lui et chez les autres, Storage compris).
-- **Reporté à S11** : l'envoi de photo depuis l'app mobile (l'app reste sur les mocks).
+- **Reporté à S11** : l'envoi de photo depuis l'app mobile (fait en S11b).
 
 ### S5 : demandes de devis et messagerie (03/12/2026)
 
@@ -307,6 +307,25 @@ staging) puis **S11b** (l'app mobile sur Supabase).
 - **Tests** : `11_taches_planifiees.test.sql` (6), 2 parcours Playwright Supabase.
 
 Prochaine étape : **S11b** (l'app mobile sur Supabase), puis S12 (connexion Google).
+
+### S11b : l'app mobile sur Supabase (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`.
+
+- **Choix de la source** (`apps/mobile/src/lib/api/client.ts`) : `EXPO_PUBLIC_USE_MOCKS` (`true` par défaut, rien à
+  régler pour garder la démo), sinon Supabase avec `EXPO_PUBLIC_SUPABASE_URL` et la clé **publique**
+  (`apps/mobile/.env.example`). Les écrans ne changent pas : c'est le même `ApiClient`.
+- **Session** : gardée dans le téléphone (AsyncStorage, nouvelle option `storage` de `createSupabase`), renouvelée
+  seulement quand l'app est à l'écran (conseil de Supabase).
+- **Données de démo** : en mode Supabase, la base de démo du téléphone n'est plus chargée et « Réinitialiser les
+  données de démo » est caché (`usesDemoData`). Les comptes de démo restent (ils viennent de la base).
+- **Photos** (reporté de S4) : envoyées en `ArrayBuffer`, accepté aussi par le téléphone.
+- **Vérifié** : l'app se construit en mode Supabase (`expo export`), variables bien intégrées. Test Supabase :
+  la session gardée dans un stockage asynchrone survit à un nouveau client (l'app relancée).
+- **Pas encore** : essai sur un vrai téléphone contre staging (après les réglages de S11a, guide dans
+  `commandes.md`).
+
+Prochaine étape : **S12** (connexion Google, site + app).
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

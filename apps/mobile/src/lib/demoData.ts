@@ -1,6 +1,7 @@
 import { DEFAULT_STORAGE_KEY, mockDb } from '@afro/common/mocks';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguageStore } from '@/i18n/languageStore';
+import { usesDemoData } from '@/lib/api/client';
 import { useFavoritesStore } from '@/stores/favorites';
 import { useModeStore } from '@/stores/mode';
 import { useSessionStore } from '@/stores/session';
@@ -15,8 +16,11 @@ import { createPreloadedStorage } from './storage/preloadedStorage';
  * Ensuite, chaque modification de la base est sauvegardée dans AsyncStorage.
  */
 export async function prepareDemoData(): Promise<void> {
-  const storage = await createPreloadedStorage(AsyncStorage, [DEFAULT_STORAGE_KEY]);
-  mockDb.enablePersistence(storage);
+  // Sur Supabase (S11b), la base est en ligne : rien à recharger dans le téléphone.
+  if (usesDemoData) {
+    const storage = await createPreloadedStorage(AsyncStorage, [DEFAULT_STORAGE_KEY]);
+    mockDb.enablePersistence(storage);
+  }
   await Promise.all([
     useSessionStore.persist.rehydrate(),
     useThemeStore.persist.rehydrate(),

@@ -72,6 +72,10 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   « Base staging » applique les migrations sur wenzee-staging à chaque fusion dans `dev`.
 - **Playwright contre Supabase** : `apps/web/playwright.supabase.config.ts` (dossier `e2e-supabase/`, build dans
   `dist-supabase/`), à côté des tests Playwright sur les mocks (`e2e/`).
+- **App mobile** (S11b) : `apps/mobile/src/lib/api/client.ts` choisit la source comme le site
+  (`EXPO_PUBLIC_USE_MOCKS`, `true` par défaut ; sinon `EXPO_PUBLIC_SUPABASE_URL` + clé publique). En mode Supabase,
+  la session est gardée dans AsyncStorage (`createSupabase(config, { storage })`) et se renouvelle quand l'app est à
+  l'écran ; `usesDemoData` cache « Réinitialiser les données de démo ». Les photos partent en `ArrayBuffer`.
 - `mocks/seedSql.ts` (non exporté) : génère `supabase/seed.sql` depuis `buildSeed` (`pnpm db:seed-sql`).
 - Tests `*.supabase.test.ts` : exclus de `pnpm test`, lancés par `pnpm test:supabase` contre la base locale
   (`vitest.supabase.config.ts`, adresse et clé fournies par `scripts/with-supabase-env.mjs`).
@@ -80,7 +84,7 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - Règle des vues publiques : quand une table contient des colonnes privées (SIRET, motif…), le public la lit par une
   **vue** qui ne montre que les lignes et colonnes publiques ; la table elle-même reste fermée.
 - Site : `apps/web/src/app/apiClient.ts` (`createAppApiClient`) choisit le client au démarrage (`main.tsx`) et le
-  passe à `App` → `AppProviders`. L'app mobile reste sur les mocks jusqu'à la bascule (S11).
+  passe à `App` → `AppProviders`. L'app mobile passe sur Supabase avec `EXPO_PUBLIC_USE_MOCKS=false` (S11b).
 
 ### Les mocks
 
