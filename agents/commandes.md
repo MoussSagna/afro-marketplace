@@ -52,6 +52,10 @@ base ni la clé secrète dans le dépôt ou dans un message.
 
 1. **GitHub** (dépôt → Settings → Secrets and variables → Actions) :
    - onglet _Variables_ : `SUPABASE_STAGING_REF` = l'identifiant du projet (dans son adresse `https://<ref>.supabase.co`) ;
+     `SUPABASE_STAGING_POOLER_HOST` = l'hôte du _Session pooler_ (Supabase → bouton **Connect** → _Session pooler_, par
+     ex. `aws-0-eu-west-3.pooler.supabase.com`). Le plan gratuit n'ouvre l'adresse directe de la base qu'en IPv6, et
+     les machines de GitHub n'ont que l'IPv4 : le workflow passe donc par le pooler (erreur
+     « IPv6 is not supported » sinon, constatée le 03/12/2026) ;
    - onglet _Secrets_ : `SUPABASE_ACCESS_TOKEN` (supabase.com → Account → Access Tokens → Generate) et
      `SUPABASE_STAGING_DB_PASSWORD` (le mot de passe de la base, choisi à la création du projet).
 2. **Remplir la base** : GitHub → Actions → « Base staging » → _Run workflow_, case « données de démo » cochée,

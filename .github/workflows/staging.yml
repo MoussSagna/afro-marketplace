@@ -6,7 +6,10 @@ name: Base staging
 # À poser une fois dans GitHub (Settings → Secrets and variables → Actions), jamais dans le dépôt :
 # - variable SUPABASE_STAGING_REF : l'identifiant du projet (dans son adresse, https://<ref>.supabase.co) ;
 # - secret SUPABASE_ACCESS_TOKEN : un jeton d'accès Supabase (Account → Access Tokens) ;
-# - secret SUPABASE_STAGING_DB_PASSWORD : le mot de passe de la base staging.
+# - secret SUPABASE_STAGING_DB_PASSWORD : le mot de passe de la base staging ;
+# - variable SUPABASE_STAGING_POOLER_HOST : l'hôte du « Session pooler » (Dashboard → Connect → Session pooler,
+#   par ex. aws-0-eu-west-3.pooler.supabase.com). Sur le plan gratuit, l'adresse directe de la base
+#   (db.<ref>.supabase.co) n'existe qu'en IPv6, et les machines de GitHub n'ont que l'IPv4 : on passe par le pooler.
 # Tant que la variable n'existe pas, le travail est sauté (rien ne casse).
 
 on:
@@ -30,11 +33,13 @@ concurrency:
 jobs:
   migrate:
     name: Migrations sur wenzee-staging
-    if: vars.SUPABASE_STAGING_REF != ''
+    if: vars.SUPABASE_STAGING_REF != '' && vars.SUPABASE_STAGING_POOLER_HOST != ''
     runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_STAGING_DB_PASSWORD }}
+      STAGING_REF: ${{ vars.SUPABASE_STAGING_REF }}
+      POOLER_HOST: ${{ vars.SUPABASE_STAGING_POOLER_HOST }}
       # Les commandes sur un projet en ligne demandent une confirmation : on la donne ici.
       SUPABASE_YES: 'true'
     steps:
@@ -45,12 +50,16 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # L'adresse de connexion par le pooler (IPv4). Le mot de passe est encodé pour l'adresse
+      # (caractères spéciaux) et masqué dans les journaux.
+      - name: Adresse de la base
+        run: |
+          ENCODED=$(node -e 'process.stdout.write(encodeURIComponent(process.env.SUPABASE_DB_PASSWORD))')
+          echo "::add-mask::$ENCODED"
+          echo "DB_URL=postgresql://postgres.${STAGING_REF}:${ENCODED}@${POOLER_HOST}:5432/postgres" >> "$GITHUB_ENV"
       - name: Migrations à appliquer
-        run: >-
-          pnpm exec supabase db push --dry-run --skip-vault
-          --remote="${{ vars.SUPABASE_STAGING_REF }}" --password "$SUPABASE_DB_PASSWORD"
+        run: pnpm exec supabase db push --dry-run --skip-vault --remote="$DB_URL"
       - name: Appliquer
         run: >-
-          pnpm exec supabase db push --skip-vault
-          --remote="${{ vars.SUPABASE_STAGING_REF }}" --password "$SUPABASE_DB_PASSWORD"
+          pnpm exec supabase db push --skip-vault --remote="$DB_URL"
           ${{ inputs.seed && '--include-seed' || '' }}
