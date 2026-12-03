@@ -1,0 +1,270 @@
+import { describe, expect, it } from 'vitest';
+import { DEMO_PASSWORD } from '../../schemas';
+import { HIDDEN_MESSAGE } from '../../utils/adminViews';
+import { addDays } from '../../utils/dates';
+import { ApiError, type ApiClient } from '../ApiClient';
+import { freshEmail, type ContractHarness } from './harness';
+
+async function errorOf(promise: Promise<unknown>): Promise<ApiError> {
+  const error = await promise.catch((e: unknown) => e);
+  expect(error).toBeInstanceOf(ApiError);
+  return error as ApiError;
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Administration (S9). L'admin de démo agit seulement sur des comptes et des profils NEUFS,
+ * créés par chaque scénario : les données de démo ne bougent pas.
+ */
+export function adminContract(h: ContractHarness) {
+  async function signedUp(firstName = 'Awa') {
+    const api = h.newClient();
+    const email = freshEmail('admin');
+    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
+    return { api, email, me: await api.getMe() };
+  }
+
+  async function demo(seedUserId: string): Promise<ApiClient> {
+    const api = h.newClient();
+    await api.signInAsDemo(h.id(seedUserId));
+    return api;
+  }
+  const admin = () => demo('user-admin');
+
+  /** Un profil prestataire neuf, complet et envoyé en validation. */
+  async function submittedProvider() {
+    const owner = await signedUp('Fatou');
+    const api = owner.api;
+    await api.startProviderOnboarding();
+    const categoryId = (await api.listCategories()).find((c) => c.parentId)!.id;
+    await api.updateMyProviderProfile({ categoryIds: [categoryId], city: 'Paris' });
+    for (const n of [1, 2, 3]) {
+      await api.addMedia({ type: 'image', url: `https://picsum.photos/seed/admin-${n}/1200/800` });
+    }
+    await api.createOffering({
+      categoryId,
+      title: 'Buffet',
+      description: '',
+      pricingType: 'per_person',
+      price: 1_500,
+      minGuests: 20,
+      isActive: true,
+    });
+    const profile = await api.submitMyProviderProfile();
+    return { ...owner, profile };
+  }
+
+  describe('accès', () => {
+    it('réservé aux comptes admin', async () => {
+      const { api } = await signedUp();
+      for (const attempt of [
+        () => api.getAdminOverview(),
+        () => api.getAdminActivity(),
+        () => api.listProvidersToReview(),
+        () => api.listReports(),
+        () => api.listUsers({}),
+        () => api.setUserStatus(h.id('user-aissatou'), { status: 'banned', note: 'Pirate !' }),
+      ]) {
+        expect(await errorOf(attempt())).toMatchObject({ status: 403, code: 'forbidden' });
+      }
+      const anonymous = await errorOf(h.newClient().getAdminOverview());
+      expect(anonymous).toMatchObject({ status: 401, code: 'unauthenticated' });
+    });
+  });
+
+  describe('vue d’ensemble et activité (A1)', () => {
+    it('les chiffres correspondent aux listes', async () => {
+      const api = await admin();
+      const [overview, toReview, open, users] = await Promise.all([
+        api.getAdminOverview(),
+        api.listProvidersToReview(),
+        api.listReports('open'),
+        api.listUsers({}),
+      ]);
+      expect(overview.providersToReview).toBe(toReview.length);
+      expect(overview.openReports).toBe(open.length);
+      expect(overview.users).toBe(users.total);
+      expect(overview.publishedProviders).toBeGreaterThan(0);
+    });
+
+    it('l’activité est triée de la plus récente à la plus ancienne', async () => {
+      await signedUp('Zéphyrine');
+      const api = await admin();
+      const latest = await api.getAdminActivity();
+      expect(latest).toHaveLength(10);
+      expect(latest[0]).toMatchObject({ type: 'account_created', subject: 'Zéphyrine' });
+      const dates = latest.map((item) => item.at);
+      expect([...dates].sort().reverse()).toEqual(dates);
+      expect(await api.getAdminActivity({ limit: 3 })).toHaveLength(3);
+    });
+  });
+
+  describe('valider les profils (A2)', () => {
+    it('demander des corrections, puis valider ; tout est inscrit au journal', async () => {
+      const owner = await submittedProvider();
+      const api = await admin();
+      expect((await api.listProvidersToReview()).map((p) => p.id)).toContain(owner.profile.id);
+
+      const details = await api.getAdminProvider(owner.profile.id);
+      expect(details).toMatchObject({
+        profile: { id: owner.profile.id, status: 'pending_review' },
+        owner: { id: owner.me.id, email: owner.email },
+        history: [],
+      });
+      expect(details.offerings).toHaveLength(1);
+      expect(details.media).toHaveLength(3);
+
+      const changes = await api.moderateProvider(owner.profile.id, {
+        decision: 'request_changes',
+        reason: 'Ajoute une photo de tes plats, merci.',
+      });
+      expect(changes).toMatchObject({
+        status: 'changes_requested',
+        rejectionReason: 'Ajoute une photo de tes plats, merci.',
+      });
+      const twice = await errorOf(
+        api.moderateProvider(owner.profile.id, { decision: 'validate', isProVerified: true }),
+      );
+      expect(twice).toMatchObject({ status: 409, code: 'invalid_status' });
+
+      await owner.api.submitMyProviderProfile();
+      const validated = await api.moderateProvider(owner.profile.id, {
+        decision: 'validate',
+        isProVerified: true,
+      });
+      // Pas de SIRET : pas de badge « Pro vérifié ».
+      expect(validated).toMatchObject({ status: 'published', isProVerified: false });
+      expect(validated.rejectionReason).toBeUndefined();
+
+      const { history } = await api.getAdminProvider(owner.profile.id);
+      expect(history.map((a) => a.action)).toEqual(['validate_profile', 'request_changes']);
+      expect(history[1]).toMatchObject({ note: 'Ajoute une photo de tes plats, merci.' });
+
+      // On remet le profil hors de la recherche (les données de démo ne bougent pas).
+      await owner.api.setMyProviderProfilePaused(true);
+      const unknown = await errorOf(api.getAdminProvider(h.unknownUserId()));
+      expect(unknown).toMatchObject({ status: 404, code: 'provider_not_found' });
+    });
+  });
+
+  describe('signalements (A3)', () => {
+    it('classer sans suite, puis suspendre le compte signalé', async () => {
+      const reporter = await signedUp('Grace');
+      const target = await signedUp('Moussa');
+      const api = await admin();
+      const report = async (details: string) =>
+        reporter.api.createReport({
+          targetType: 'user',
+          targetId: target.me.id,
+          reason: 'fraud',
+          details,
+        });
+
+      const first = await report('Il demande des paiements hors plateforme.');
+      const listed = (await api.listReports('open')).find((r) => r.id === first.id);
+      expect(listed).toMatchObject({
+        reporter: { id: reporter.me.id, firstName: 'Grace' },
+        target: { label: 'Compte de Moussa', ownerId: target.me.id, hidden: false },
+      });
+
+      const dismissed = await api.resolveReport(first.id, { outcome: 'dismiss', note: 'RAS' });
+      expect(dismissed).toMatchObject({ id: first.id, status: 'dismissed' });
+      const again = await errorOf(api.resolveReport(first.id, { outcome: 'dismiss' }));
+      expect(again).toMatchObject({ status: 409, code: 'already_resolved' });
+
+      const second = await report('Encore des paiements hors plateforme.');
+      const resolved = await api.resolveReport(second.id, { outcome: 'suspend_user' });
+      expect(resolved.status).toBe('resolved');
+      const { items } = await api.listUsers({ q: target.email });
+      expect(items).toMatchObject([{ id: target.me.id, status: 'suspended' }]);
+      const blocked = await errorOf(
+        h.newClient().signIn({ email: target.email, password: DEMO_PASSWORD }),
+      );
+      expect(blocked).toMatchObject({ status: 403, code: 'account_inactive' });
+    });
+
+    it('masquer un message ; on ne suspend pas un admin', async () => {
+      const client = await signedUp('Awa');
+      const dakar = await demo('user-saveurs-de-dakar');
+      const providerId = (await dakar.getMyProviderProfile()).profile.id;
+      const request = await client.api.createQuoteRequest({
+        providerId,
+        clientType: 'individual',
+        eventType: 'birthday',
+        eventDate: addDays(today(), 200 + Math.floor(Math.random() * 300)),
+        eventCity: 'Paris',
+        eventPostalCode: '75019',
+        guestCount: 30,
+        message: 'Bonjour, un buffet pour un anniversaire, merci beaucoup !',
+      });
+      const { conversationId } = await client.api.getQuoteRequest(request.id);
+      const rude = await dakar.sendMessage(conversationId, { body: 'Message très impoli.' });
+      const reported = await client.api.createReport({
+        targetType: 'message',
+        targetId: rude.id,
+        reason: 'inappropriate',
+      });
+
+      const api = await admin();
+      const listed = (await api.listReports('open')).find((r) => r.id === reported.id);
+      expect(listed?.target).toMatchObject({
+        excerpt: 'Message très impoli.',
+        hidden: false,
+      });
+      await api.resolveReport(reported.id, { outcome: 'hide_content' });
+      const messages = await client.api.listMessages(conversationId);
+      expect(messages.find((m) => m.id === rude.id)?.body).toBe(HIDDEN_MESSAGE);
+      const after = (await api.listReports('resolved')).find((r) => r.id === reported.id);
+      expect(after?.target.hidden).toBe(true);
+
+      const adminMe = await api.getMe();
+      const aboutAdmin = await client.api.createReport({
+        targetType: 'user',
+        targetId: adminMe.id,
+        reason: 'other',
+      });
+      const refused = await errorOf(api.resolveReport(aboutAdmin.id, { outcome: 'suspend_user' }));
+      expect(refused).toMatchObject({ status: 422, code: 'cannot_suspend_admin' });
+      await api.resolveReport(aboutAdmin.id, { outcome: 'dismiss' });
+    });
+  });
+
+  describe('comptes (A4)', () => {
+    it('recherche sans accents ; bannir puis réactiver, avec le journal', async () => {
+      const target = await signedUp('Éloïse');
+      const api = await admin();
+      const found = await api.listUsers({ q: 'eloise' });
+      expect(found.items.map((u) => u.id)).toContain(target.me.id);
+      expect(found).toMatchObject({ page: 1, pageSize: 20 });
+
+      const banned = await api.setUserStatus(target.me.id, {
+        status: 'banned',
+        note: 'Faux profil.',
+      });
+      expect(banned).toMatchObject({ id: target.me.id, status: 'banned' });
+      const reactivated = await api.setUserStatus(target.me.id, {
+        status: 'active',
+        note: 'Erreur de ma part.',
+      });
+      expect(reactivated.status).toBe('active');
+
+      const activity = await api.getAdminActivity({ limit: 5 });
+      expect(activity.slice(0, 2)).toMatchObject([
+        { type: 'moderation', action: 'reactivate_user', subject: 'Éloïse' },
+        { type: 'moderation', action: 'ban_user', subject: 'Éloïse' },
+      ]);
+
+      const adminMe = await api.getMe();
+      const self = await errorOf(
+        api.setUserStatus(adminMe.id, { status: 'suspended', note: 'Test' }),
+      );
+      expect(self).toMatchObject({ status: 422, code: 'cannot_suspend_admin' });
+      const unknown = await errorOf(
+        api.setUserStatus(h.unknownUserId(), { status: 'suspended', note: 'Test' }),
+      );
+      expect(unknown).toMatchObject({ status: 404, code: 'user_not_found' });
+    });
+  });
+}

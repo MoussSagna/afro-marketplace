@@ -3498,6 +3498,46 @@ insert into public.reports (id, reporter_id, target_type, target_id, reason, det
   ('83b10730-5529-4608-a9e3-b02d4b6f7272', '50bfdf06-fdfd-44e6-a03f-67a37e535664', 'provider', '7a4a6cd9-878d-4bad-8668-a814eace9daf', 'other', 'Le prestataire ne répond plus depuis que j’ai demandé une facture.', 'open', now() - interval '93600 seconds', now() - interval '93600 seconds'),
   ('2aeba8c9-1621-456d-a531-213c3264255f', '5faffc6a-66aa-4c26-8070-45b743f90438', 'provider', 'ab015584-2535-4d9c-93b1-d5890957ab26', 'spam', null, 'dismissed', now() - interval '2599200 seconds', now() - interval '2512800 seconds');
 
+-- ------------------------------------------------------------ Journal de modération (S9)
+
+insert into public.moderation_actions (id, admin_id, action, target_type, target_id, note, created_at) values
+  ('e0fd1aee-851a-4852-9e7b-9e33d1ff176c', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '4b1c53a7-bc62-4957-8c03-3bbac013d761', null, now() - interval '34135200 seconds'),
+  ('64004e4d-350d-4f19-bec5-ba1848301613', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '2511a0e5-594f-40b9-84db-e7a071b3854b', null, now() - interval '33703200 seconds'),
+  ('7e1f2f54-18c6-40c4-b585-d4b94dbf0336', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '5e9871a4-357f-4a48-82d4-bf69ba832a06', null, now() - interval '33271200 seconds'),
+  ('e7d42d73-ea4c-4723-b88f-e19e58e4800d', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '38e84880-4679-4e7c-90d8-ea25cd312b42', null, now() - interval '32839200 seconds'),
+  ('fa49d642-6613-4456-8d05-81e724263a10', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '860b3a92-6ad5-441e-82f4-418f972f7fc0', null, now() - interval '32407200 seconds'),
+  ('c353b681-6b00-459d-b74f-1c1c3848d097', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '8f72f3c3-faf1-4783-a019-0f4e5b5c09bd', null, now() - interval '31975200 seconds'),
+  ('b9a3dc08-7afd-47f8-aec8-6b0d3281068a', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'f25027cf-3664-45c3-b0ce-46a2c2853149', null, now() - interval '31543200 seconds'),
+  ('71c679a7-0359-4d87-8039-be0287534361', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '7a4a6cd9-878d-4bad-8668-a814eace9daf', null, now() - interval '31111200 seconds'),
+  ('6475ea06-cd31-442a-9ef7-46fb153d8144', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '76484c88-19c6-41b4-a64d-ad6508ce674a', null, now() - interval '30679200 seconds'),
+  ('bad6e82c-3627-4b7c-a3fc-4359058858ee', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '3d6dc5ab-64de-4d6b-b042-147615abe2e5', null, now() - interval '30247200 seconds'),
+  ('0b38a545-9ff9-4331-aec5-a9b889739ceb', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '35d8d91a-ee94-4f4e-8639-02ef6ed948e8', null, now() - interval '29815200 seconds'),
+  ('4b5c5966-c3d4-444a-9591-cf53dff5e2e4', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'ab015584-2535-4d9c-93b1-d5890957ab26', null, now() - interval '29383200 seconds'),
+  ('7ec93a87-5474-4c27-b438-091a151f2701', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'a2a40ff0-9a4d-4718-8020-5a1587cf3a52', null, now() - interval '28951200 seconds'),
+  ('3e164260-22f5-4610-813b-bfadc57c8622', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '410605ff-5a43-4c0b-b47b-0c72d46ae439', null, now() - interval '28519200 seconds'),
+  ('9fa46239-e83b-4dd5-bc89-30bcb81ebc4f', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '2246b6df-2d9b-4fe3-81ae-6d0a68fca219', null, now() - interval '28087200 seconds'),
+  ('400c88ba-967b-406e-bf04-a587f0c51aa8', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '96fe8b92-a1d4-46ca-a5e0-842f72c6b280', null, now() - interval '27655200 seconds'),
+  ('a7abd38b-efa8-415b-8733-d4be409786c5', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'd5bf9d75-3a6a-4e1d-a5c0-d5f8dbaa979b', null, now() - interval '27223200 seconds'),
+  ('da725fb4-d0c7-4e64-9460-2581d4e59f56', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '7758d9dd-389c-4239-8716-47d80affc103', null, now() - interval '26791200 seconds'),
+  ('ea38982d-9ab7-42b9-9fa1-7200c2e0bb33', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '7f021bfe-27a0-4742-863e-951b96d86b5c', null, now() - interval '26359200 seconds'),
+  ('7c23af6d-d672-41dd-a7c1-f5f054cbd273', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '44fbcde2-4e59-4dc6-afb1-e4af0b24cfb0', null, now() - interval '25927200 seconds'),
+  ('6c5d76f4-e66f-4438-95c5-72b166d0b696', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'c612b582-f7bd-4cf2-b115-4ad7d62d2f10', null, now() - interval '25495200 seconds'),
+  ('338803ef-55be-4363-9269-ef526f229ee9', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '7dfb6037-37bf-4627-8b6a-c772738e32b1', null, now() - interval '25063200 seconds'),
+  ('fac1358e-d185-4096-a09b-3c8bf98e784c', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '496974f6-bfbb-4666-8226-81b3c673ecd4', null, now() - interval '24631200 seconds'),
+  ('66bff321-a07f-4b59-9109-dd7430678b77', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '9f9bcc5d-13e6-4d2d-8686-35186b4cfea3', null, now() - interval '24199200 seconds'),
+  ('b1e1df28-8438-4d04-8186-b285f9591f6a', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '73fd53fa-8fb4-4ce6-ae5f-c6670af5b568', null, now() - interval '23767200 seconds'),
+  ('b02b3a93-4ba3-49af-9e84-edb648d75a6d', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'acf3ccdf-fc02-43ff-90d2-4722960dae19', null, now() - interval '23335200 seconds'),
+  ('49da6ee2-f08c-4492-a686-cdff3e6dd0f0', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'a2c7f723-f9df-49b3-bb44-f9a68e48723d', null, now() - interval '22903200 seconds'),
+  ('9d23bc85-9119-4b75-8757-57a81b5eb42b', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'e58e232e-8a11-46da-a7a9-fb13007b798c', null, now() - interval '22471200 seconds'),
+  ('4cc1ff6c-c5df-4730-8e52-52899773702e', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '5c8efc6d-f2fa-4695-84a0-af403b49d953', null, now() - interval '22039200 seconds'),
+  ('053b067e-6934-4542-bea9-0ffb108fb97c', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'cd487680-935b-4f20-b4eb-b2653c4ea602', null, now() - interval '21607200 seconds'),
+  ('6d9c805f-1eb1-471f-9feb-87025d256b99', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '19686455-8019-486d-81cd-8e100bc42ddb', null, now() - interval '21175200 seconds'),
+  ('4da9d024-ec29-47f4-96a7-2b61a55c5c06', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'b0fe3461-135b-4b2d-95cd-367c79d20a57', null, now() - interval '20743200 seconds'),
+  ('9836275d-68d5-4d89-84c4-ece06137df23', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', '8750be94-5bf2-40f4-aa70-d3815e701036', null, now() - interval '20311200 seconds'),
+  ('cdfa1dd2-e883-4346-9ff2-c0af16dbf2a0', '61e91c19-97ac-428d-99fe-05a4395f324f', 'request_changes', 'provider', '04cd0519-4090-49ed-add5-0d4c0f8fba2f', 'Merci d’ajouter des photos de vos plats : celles envoyées sont floues.', now() - interval '352800 seconds'),
+  ('b75ece43-c04c-4b53-bca2-a0262717fa5d', '61e91c19-97ac-428d-99fe-05a4395f324f', 'validate_profile', 'provider', 'f5892eac-ff30-4ff8-93a7-99099dd457ae', null, now() - interval '19015200 seconds'),
+  ('bb1e7b98-60ff-4a68-b5c2-10b57a8ba01a', '61e91c19-97ac-428d-99fe-05a4395f324f', 'dismiss_report', 'report', '2aeba8c9-1621-456d-a531-213c3264255f', 'Aucun élément de spam constaté.', now() - interval '2512800 seconds');
+
 -- ------------------------------------------------------------ Événements (S8)
 
 insert into public.events (id, client_id, type, name, date, city, postal_code, guest_count, budget, description, deleted_at, created_at, updated_at) values
