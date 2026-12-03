@@ -3,6 +3,7 @@ import { ApiError, type ApiClient } from '../ApiClient';
 import { accountsApi } from './accounts';
 import { bookingsApi } from './bookings';
 import { catalogueApi } from './catalogue';
+import { eventsApi } from './events';
 import { myProviderApi } from './myProvider';
 import { requestsApi } from './requests';
 import { reviewsApi } from './reviews';
@@ -39,6 +40,7 @@ export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
     ...requestsApi(supabase), // S5 : demandes de devis et messagerie (temps réel)
     ...bookingsApi(supabase), // S6 : devis, réservations, tableau de bord
     ...reviewsApi(supabase), // S7 : avis et signalements
+    ...eventsApi(supabase), // S8 : planificateur d'événements
   });
 }
 

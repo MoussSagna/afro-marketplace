@@ -24,8 +24,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99  |
 | S5  | Demandes de devis et messagerie (Realtime)                             | ✅ fusionné | #100 |
 | S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    | ✅ fusionné | #101 |
-| S7  | Avis et signalements                                                   | 🔄 en revue |      |
-| S8  | Planificateur d'événements                                             |             |      |
+| S7  | Avis et signalements                                                   | ✅ fusionné | #102 |
+| S8  | Planificateur d'événements                                             | 🔄 en revue |      |
 | S9  | Admin                                                                  |             |      |
 | S10 | Compte : photo, suppression RGPD, favoris en base                      |             |      |
 | S11 | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |      |
@@ -199,7 +199,32 @@ contre Supabase local.
   maintenant « faire passer » une réservation (`backdateBooking`) et supprimer un avis de test (`deleteReview`),
   pour que la note de démo ne bouge pas. Tests SQL `06_avis_signalements.test.sql` (17).
 
-Prochaine étape : **S8 (planificateur d'événements)**.
+### S8 : planificateur d'événements (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203150000_evenements.sql`) :
+  - Tables `events` (suppression « douce » avec `deleted_at`, restaurable) et `event_providers` (un prestataire
+    au plus une fois par événement, demande de devis liée, « retenu »).
+  - Le client gère ses événements directement (droits par ligne) ; personne d'autre ne les voit, pas même les
+    prestataires qui y figurent. Date passée refusée par la base (422 `date_in_past`).
+  - Ajouter un prestataire : publié, pas le sien, pas deux fois (trigger, mêmes codes que le faux serveur).
+  - `request_event_quote` : vérifie le statut (« Ajouté » ou « Sans suite ») puis crée une vraie demande avec
+    `create_quote_request` (mêmes règles que C1) et la lie au prestataire, en une transaction.
+  - `set_event_provider_retained` : retenir exige un devis reçu, et plus une fois le devis accepté.
+  - `event_provider_status` reproduit `computeEventProviderStatus` (test de comparaison sur les 14 cas).
+  - Vue `my_events` : l'événement, ses prestataires (lien, statut de la demande, carte).
+- **Client** (`api/supabase/events.ts`) : les 10 opérations. Les statuts et compteurs sont calculés avec les
+  règles TypeScript (`computeEventStatus`, `countEventProviders`) ; le type, le budget et le message de la
+  demande aussi (`toQuoteEventType`, `budgetRangeOf`, `buildEventQuoteMessage`).
+- **Seed** : les deux événements de démo d'Aïssatou et leurs prestataires.
+- **Tests** : 7 scénarios « événements » joués contre le faux serveur ET Supabase. Tests SQL
+  `07_evenements.test.sql` (18).
+- **Pas encore** : les événements supprimés ne sont jamais effacés pour de bon (comme le faux serveur) ; une
+  purge pourra venir avec `pg_cron` (S11).
+
+Prochaine étape : **S9 (admin)**.
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

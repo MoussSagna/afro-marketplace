@@ -1,4 +1,6 @@
 import type {
+  EventProvider,
+  PlannedEvent,
   Report,
   Booking,
   Quote,
@@ -24,7 +26,7 @@ import { DEMO_PASSWORD, seedDemoAccounts } from './seed/people';
  *
  * S2 : les comptes (auth.users + profils) et les comptes de démo.
  * S3 : le catalogue (catégories, origines, prestataires, formules, photos, dates bloquées, avis).
- * Les PR suivantes ajouteront les demandes, devis, réservations, messages…
+ * S5 → S8 : demandes, messages, devis, réservations, signalements, événements.
  *
  * Ce fichier n'est PAS exporté par `@afro/common/mocks` : il ne sert qu'au script et au test.
  */
@@ -336,6 +338,36 @@ function reportRow(r: Report) {
   };
 }
 
+function eventRow(e: PlannedEvent) {
+  return {
+    id: sqlId(e.id),
+    client_id: sqlId(e.clientId),
+    type: sqlText(e.type),
+    name: sqlText(e.name),
+    date: sqlDate(e.date),
+    city: sqlText(e.city),
+    postal_code: sqlText(e.postalCode),
+    guest_count: String(e.guestCount),
+    budget: sqlNullableText(e.budget),
+    description: sqlText(e.description),
+    deleted_at: e.deletedAt ? sqlTimestamp(e.deletedAt) : 'null',
+    created_at: sqlTimestamp(e.createdAt),
+    updated_at: sqlTimestamp(e.updatedAt),
+  };
+}
+
+function eventProviderRow(l: EventProvider) {
+  return {
+    id: sqlId(l.id),
+    event_id: sqlId(l.eventId),
+    provider_id: sqlId(l.providerId),
+    quote_request_id: sqlNullableId(l.quoteRequestId),
+    retained: String(l.retained),
+    created_at: sqlTimestamp(l.createdAt),
+    updated_at: sqlTimestamp(l.updatedAt),
+  };
+}
+
 function sqlRoles(roles: readonly string[]): string {
   return `array[${roles.map(sqlText).join(', ')}]::public.user_role[]`;
 }
@@ -416,6 +448,12 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     insertRows('public.reviews', data.reviews.map(reviewRow)),
     '-- ------------------------------------------------------------ Signalements (S7)',
     insertRows('public.reports', data.reports.map(reportRow)),
+    '-- ------------------------------------------------------------ Événements (S8)',
+    insertRows('public.events', data.events.map(eventRow)),
+    // Le trigger vérifie que l'événement est celui du compte connecté : pas de compte pendant le seed.
+    'alter table public.event_providers disable trigger event_providers_check;',
+    insertRows('public.event_providers', data.eventProviders.map(eventProviderRow)),
+    'alter table public.event_providers enable trigger event_providers_check;',
     'alter table public.profiles enable trigger profiles_set_updated_at;',
   ];
   return `${sections.join('\n\n')}\n`;

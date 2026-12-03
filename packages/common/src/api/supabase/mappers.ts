@@ -8,6 +8,8 @@ import {
   publicUserSchema,
   quoteRequestSchema,
   culturalOriginSchema,
+  eventProviderSchema,
+  eventSchema,
   mediaSchema,
   offeringSchema,
   providerCardSchema,
@@ -559,3 +561,59 @@ export const toReview = (row: ReviewRow) =>
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   });
+
+export interface EventRow {
+  id: string;
+  client_id: string;
+  type: string;
+  name: string;
+  date: string;
+  city: string;
+  postal_code: string;
+  guest_count: number;
+  budget: string | null;
+  description: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function toEvent(row: EventRow) {
+  return eventSchema.parse({
+    id: row.id,
+    clientId: row.client_id,
+    type: row.type,
+    name: row.name,
+    date: row.date,
+    city: row.city,
+    postalCode: row.postal_code,
+    guestCount: row.guest_count,
+    budget: optional(row.budget),
+    description: row.description,
+    deletedAt: row.deleted_at ? toIso(row.deleted_at) : undefined,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+}
+
+export interface EventProviderRow {
+  id: string;
+  event_id: string;
+  provider_id: string;
+  quote_request_id: string | null;
+  retained: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export function toEventProvider(row: EventProviderRow) {
+  return eventProviderSchema.parse({
+    id: row.id,
+    eventId: row.event_id,
+    providerId: row.provider_id,
+    quoteRequestId: optional(row.quote_request_id),
+    retained: row.retained,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+}
