@@ -5,15 +5,17 @@ interface FavoritesState {
   /** Identifiants des prestataires mis en favori, du plus récent au plus ancien. */
   ids: string[];
   toggle(providerId: string): void;
+  /** Remplace toute la liste (synchronisation avec le compte, useFavoritesSync). */
+  setIds(ids: string[]): void;
   clear(): void;
 }
 
 /**
  * Les prestataires mis en favori (le cœur des cartes de résultats).
  *
- * Pas d'API « favoris » au MVP : on les garde dans le navigateur (localStorage), comme la session.
- * Quand le back-end en aura une, ce store sera remplacé par un hook TanStack Query,
- * sans toucher aux cartes (elles n'utilisent que `useIsFavorite` et `toggle`).
+ * Gardés dans le navigateur (localStorage) pour que le cœur réponde tout de suite, même sans compte.
+ * Une fois connecté, `FavoritesSync` (app/) les relie au compte : fusion à la connexion,
+ * chaque clic envoyé ensuite, liste vidée à la déconnexion (S10b).
  */
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
@@ -25,6 +27,7 @@ export const useFavoritesStore = create<FavoritesState>()(
             ? ids.filter((id) => id !== providerId)
             : [providerId, ...ids],
         })),
+      setIds: (ids) => set({ ids }),
       clear: () => set({ ids: [] }),
     }),
     {

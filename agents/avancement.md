@@ -27,8 +27,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S7   | Avis et signalements                                                   | ✅ fusionné | #102 |
 | S8   | Planificateur d'événements                                             | ✅ fusionné | #103 |
 | S9   | Admin                                                                  | ✅ fusionné | #104 |
-| S10  | Compte : photo de profil, suppression RGPD                             | 🔄 en revue |      |
-| S10b | Favoris en base (liés au compte, plus au navigateur)                   |             |      |
+| S10  | Compte : photo de profil, suppression RGPD                             | ✅ fusionné | #105 |
+| S10b | Favoris en base (liés au compte, plus au navigateur)                   | 🔄 en revue |      |
 | S11  | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |      |
 | S12  | Connexion Google                                                       |             |      |
 
@@ -269,7 +269,23 @@ ils demandent de nouvelles opérations et de toucher au site et à l'app, alors 
 - **Tests** : 4 scénarios « mon compte » joués contre le faux serveur ET Supabase, plus 2 vérifications
   Supabase (fichiers effacés, connexion anonymisée). Tests SQL `09_compte_rgpd.test.sql` (9).
 
-Prochaine étape : **S10b (favoris en base)**, puis S11 (bascule de `dev` sur staging).
+### S10b : favoris liés au compte (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev` (questions ouvertes n° 23 traitée).
+
+- **API** : `listFavorites` (du plus récent au plus ancien), `addFavorite` (prestataire publié seulement, sinon
+  404 `provider_not_found` ; sans effet s'il y est déjà), `removeFavorite` (sans effet s'il n'y est pas).
+  Faux serveur : `GET/PUT/DELETE /api/me/favorites[/:id]`, nouvelle collection `favorites`.
+- **Base** : table `favorites` (compte + prestataire), règles d'accès : chacun lit, ajoute et retire les siens.
+  Supprimer son compte (S10) efface ses favoris (déclencheur, et faux serveur).
+- **Site et app** : les cartes gardent le store local (le cœur répond tout de suite, même sans compte).
+  `FavoritesSync` (monté dans `AppProviders`) utilise le hook commun `useFavoritesSync` : à la connexion, les
+  favoris ajoutés sans compte partent sur le compte puis le store reçoit la liste du compte ; ensuite chaque clic
+  est envoyé ; à la déconnexion, le store est vidé. « Vider mes favoris » (Mon compte) vide aussi le compte.
+- **Tests** : 2 scénarios joués contre le faux serveur ET Supabase, 3 tests de `FavoritesSync` (fusion, clics,
+  hors ligne), tests SQL `10_favoris.test.sql` (9).
+
+Prochaine étape : **S11** (bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright).
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

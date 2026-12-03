@@ -46,7 +46,7 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   configuration Supabase manque.
 - Point d'entrée séparé **`@afro/common/supabase`** (`api/supabase/`), pour que supabase-js ne soit chargé qu'en mode
   Supabase : `createSupabase(config)` (client supabase-js), `createSupabaseApiClient(supabase)`, `pingSupabase`.
-- `supabaseOperations(supabase)` assemble les domaines (S2 → S10) ; un test vérifie que **toutes** les opérations
+- `supabaseOperations(supabase)` assemble les domaines (S2 → S10b) ; un test vérifie que **toutes** les opérations
   de l'ApiClient y sont. `withNotImplemented` complète l'ApiClient : une opération future pas encore branchée
   rejetterait avec `ApiError(501, …, 'not_implemented')`.
 - `storage.ts` : les photos (data URL des formulaires) déposées dans Storage, dossiers `provider-media/<profil>` et
@@ -58,7 +58,9 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
   `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger), `events.ts` (S8 : planificateur,
   vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL
-  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur). `errors.ts` traduit
+  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur), `favorites.ts` (S10b :
+  favoris du compte, table `favorites`). Côté écrans, `queries/useFavoritesSync.ts` relie le store local des
+  favoris (site et app) au compte connecté ; il est monté par `FavoritesSync` dans `AppProviders`. `errors.ts` traduit
   les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
   (snake_case) et les valide par Zod.
 - **Erreurs métier SQL** : une fonction ou un trigger lève le message avec l'indice `hint = '409:gallery_full'`

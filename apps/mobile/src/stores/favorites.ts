@@ -6,6 +6,8 @@ interface FavoritesState {
   /** Identifiants des prestataires mis en favori, du plus récent au plus ancien. */
   ids: string[];
   toggle(providerId: string): void;
+  /** Remplace toute la liste (synchronisation avec le compte, useFavoritesSync). */
+  setIds(ids: string[]): void;
   clear(): void;
 }
 
@@ -15,9 +17,9 @@ export const FAVORITES_STORAGE_KEY = 'wenzee:favorites';
  * Les prestataires mis en favori (le cœur des cartes de la Recherche), comme sur le site
  * (`apps/web/src/stores/favorites.ts`).
  *
- * Pas d'API « favoris » pour l'instant : on les garde sur le téléphone (AsyncStorage).
- * Quand le back-end en aura une, ce store sera remplacé par un hook TanStack Query,
- * sans toucher aux cartes (elles n'utilisent que `useIsFavorite` et `toggle`). Voir questions-ouvertes n° 23.
+ * Gardés sur le téléphone (AsyncStorage) pour que le cœur réponde tout de suite, même sans compte.
+ * Une fois connecté, `FavoritesSync` (providers/) les relie au compte : fusion à la connexion,
+ * chaque clic envoyé ensuite, liste vidée à la déconnexion (S10b, questions-ouvertes n° 23).
  */
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
@@ -29,6 +31,7 @@ export const useFavoritesStore = create<FavoritesState>()(
             ? ids.filter((id) => id !== providerId)
             : [providerId, ...ids],
         })),
+      setIds: (ids) => set({ ids }),
       clear: () => set({ ids: [] }),
     }),
     {

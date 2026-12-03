@@ -4,6 +4,7 @@ import { authHandlers } from './auth';
 import { bookingHandlers } from './bookings';
 import { catalogueHandlers } from './catalogue';
 import { eventHandlers } from './events';
+import { favoriteHandlers } from './favorites';
 import { messagingHandlers } from './messaging';
 import { myProviderHandlers } from './myProvider';
 import { providerHandlers } from './providers';
@@ -35,5 +36,6 @@ export function createHandlers(db: MockDb) {
     ...myProviderHandlers(db),
     ...adminHandlers(db),
     ...eventHandlers(db),
+    ...favoriteHandlers(db),
   ];
 }
