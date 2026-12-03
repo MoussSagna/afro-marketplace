@@ -46,8 +46,11 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   configuration Supabase manque.
 - Point d'entrée séparé **`@afro/common/supabase`** (`api/supabase/`), pour que supabase-js ne soit chargé qu'en mode
   Supabase : `createSupabase(config)` (client supabase-js), `createSupabaseApiClient(supabase)`, `pingSupabase`.
-- `withNotImplemented(partiel)` : complète l'ApiClient ; une opération pas encore branchée rejette avec
-  `ApiError(501, …, 'not_implemented')`. Chaque PR S2 → S10 y ajoute un domaine.
+- `supabaseOperations(supabase)` assemble les domaines (S2 → S10) ; un test vérifie que **toutes** les opérations
+  de l'ApiClient y sont. `withNotImplemented` complète l'ApiClient : une opération future pas encore branchée
+  rejetterait avec `ApiError(501, …, 'not_implemented')`.
+- `storage.ts` : les photos (data URL des formulaires) déposées dans Storage, dossiers `provider-media/<profil>` et
+  `avatars/<compte>`.
 - Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
   `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`),
   `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`), `requests.ts` (S5 :

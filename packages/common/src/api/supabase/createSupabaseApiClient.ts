@@ -28,13 +28,9 @@ export function createSupabase(
   });
 }
 
-/**
- * L'implémentation Supabase de l'ApiClient, domaine par domaine.
- * Les opérations pas encore branchées rejettent avec « not_implemented ».
- * Les écrans, eux, ne changent pas.
- */
-export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
-  return withNotImplemented({
+/** Les opérations écrites pour Supabase, domaine par domaine (une PR S2 → S10 chacune). */
+export function supabaseOperations(supabase: SupabaseClient): Partial<ApiClient> {
+  return {
     ...accountsApi(supabase), // S2 : comptes et connexion
     ...catalogueApi(supabase), // S3 : catalogue et recherche (lecture)
     ...myProviderApi(supabase), // S4 : espace prestataire (profil, formules, photos, agenda)
@@ -43,7 +39,16 @@ export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
     ...reviewsApi(supabase), // S7 : avis et signalements
     ...eventsApi(supabase), // S8 : planificateur d'événements
     ...adminApi(supabase), // S9 : administration
-  });
+  };
+}
+
+/**
+ * L'implémentation Supabase de l'ApiClient. Depuis S10, toutes les opérations sont écrites
+ * (un test le vérifie) ; une opération ajoutée plus tard à l'ApiClient rejetterait avec
+ * « not_implemented » tant qu'elle n'est pas branchée. Les écrans, eux, ne changent pas.
+ */
+export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
+  return withNotImplemented(supabaseOperations(supabase));
 }
 
 /**

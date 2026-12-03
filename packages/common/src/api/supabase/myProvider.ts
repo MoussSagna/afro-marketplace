@@ -7,6 +7,7 @@ import {
 } from '../../schemas';
 import type { MediaInput, OfferingInput, UpdateProviderProfileInput } from '../../types';
 import { ApiError, type ApiClient } from '../ApiClient';
+import { storagePath as storagePathIn, storePhoto } from './storage';
 import { fromDbError, parseInput, unauthenticated } from './errors';
 import {
   toMedia,
@@ -48,18 +49,6 @@ const notProvider = () => new ApiError(403, 'Réservé aux prestataires.', 'not_
 const offeringNotFound = () => new ApiError(404, 'Formule introuvable.', 'offering_not_found');
 const mediaNotFound = () => new ApiError(404, 'Photo introuvable.', 'media_not_found');
 const unknownCategory = () => new ApiError(400, 'Catégorie inconnue.', 'invalid_input');
-
-/** La photo choisie dans le formulaire arrive en « data URL » : on la transforme en fichier. */
-function dataUrlToFile(dataUrl: string): { bytes: Uint8Array; contentType: string; ext: string } {
-  const match = /^data:([^;,]+);base64,(.*)$/s.exec(dataUrl);
-  if (!match) throw new ApiError(400, 'Photo illisible.', 'invalid_input');
-  const contentType = match[1]!;
-  const binary = atob(match[2]!);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') ?? 'bin';
-  return { bytes, contentType, ext };
-}
 
 /**
  * S4 : l'espace du prestataire connecté. Profil (onboarding, modification), envoi en
@@ -136,23 +125,9 @@ export function myProviderApi(supabase: SupabaseClient): MyProviderApi {
   }
 
   /** Dépose la photo dans Storage (si c'est un fichier) et renvoie son adresse publique. */
-  async function storeFile(providerId: string, url: string): Promise<string> {
-    if (!url.startsWith('data:')) return url;
-    const { bytes, contentType, ext } = dataUrlToFile(url);
-    const path = `${providerId}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage
-      .from(PROVIDER_MEDIA_BUCKET)
-      .upload(path, bytes, { contentType });
-    if (error) throw new ApiError(400, 'L’envoi de la photo a échoué.', 'upload_failed');
-    return supabase.storage.from(PROVIDER_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
-  }
-
-  /** Le chemin du fichier dans Storage, si la photo y est rangée (sinon null). */
-  function storagePath(url: string): string | null {
-    const marker = `/storage/v1/object/public/${PROVIDER_MEDIA_BUCKET}/`;
-    const at = url.indexOf(marker);
-    return at === -1 ? null : decodeURIComponent(url.slice(at + marker.length));
-  }
+  const storeFile = (providerId: string, url: string) =>
+    storePhoto(supabase, PROVIDER_MEDIA_BUCKET, providerId, url);
+  const storagePath = (url: string) => storagePathIn(PROVIDER_MEDIA_BUCKET, url);
 
   return {
     async getMyProviderProfile() {
