@@ -1,5 +1,8 @@
 import {
+  bookingSchema,
   categorySchema,
+  quoteSchema,
+  reviewSchema,
   conversationSchema,
   messageSchema,
   publicUserSchema,
@@ -438,6 +441,121 @@ export const toMessage = (row: MessageRow) =>
     attachments: row.attachments ?? undefined,
     hasMaskedContent: row.has_masked_content,
     readAt: row.read_at ? toIso(row.read_at) : undefined,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+// ------------------------------------------------------------ Devis et réservations (S6)
+
+export interface QuoteLineRow {
+  id: string;
+  quote_id: string;
+  position: number;
+  label: string;
+  quantity: number;
+  unit_price: number;
+}
+
+/** Un devis avec ses lignes (fonction SQL quote_json, ou select avec quote_lines). */
+export interface QuoteRow {
+  id: string;
+  quote_request_id: string;
+  version: number;
+  total_amount: number;
+  deposit_rate: number;
+  valid_until: string;
+  conditions: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  lines: QuoteLineRow[];
+}
+
+export const toQuote = (row: QuoteRow) =>
+  quoteSchema.parse({
+    id: row.id,
+    quoteRequestId: row.quote_request_id,
+    version: row.version,
+    lines: [...row.lines]
+      .sort((a, b) => a.position - b.position)
+      .map((line) => ({
+        id: line.id,
+        quoteId: line.quote_id,
+        label: line.label,
+        quantity: line.quantity,
+        unitPrice: line.unit_price,
+      })),
+    totalAmount: row.total_amount,
+    depositRate: row.deposit_rate,
+    validUntil: row.valid_until,
+    conditions: optional(row.conditions),
+    status: row.status,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+export interface BookingRow {
+  id: string;
+  quote_id: string;
+  quote_request_id: string;
+  client_id: string;
+  provider_id: string;
+  event_date: string;
+  event_address: string;
+  total_amount: number;
+  deposit_amount: number;
+  payment_mode: string;
+  commission_rate: number | string;
+  cancellation_policy: string;
+  status: string;
+  cancelled_by: string | null;
+  cancel_reason: string | null;
+  cancelled_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const toBooking = (row: BookingRow) =>
+  bookingSchema.parse({
+    id: row.id,
+    quoteId: row.quote_id,
+    quoteRequestId: row.quote_request_id,
+    clientId: row.client_id,
+    providerId: row.provider_id,
+    eventDate: row.event_date,
+    eventAddress: row.event_address,
+    totalAmount: row.total_amount,
+    depositAmount: row.deposit_amount,
+    paymentMode: row.payment_mode,
+    commissionRate: Number(row.commission_rate),
+    cancellationPolicy: row.cancellation_policy,
+    status: row.status,
+    cancelledBy: optional(row.cancelled_by),
+    cancelReason: optional(row.cancel_reason),
+    cancelledAt: row.cancelled_at ? toIso(row.cancelled_at) : undefined,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+/** Une ligne brute de la table reviews (sans l'auteur). */
+export type ReviewRow = Omit<
+  PublicReviewRow,
+  'author_first_name' | 'author_last_initial' | 'author_avatar_url'
+>;
+
+export const toReview = (row: ReviewRow) =>
+  reviewSchema.parse({
+    id: row.id,
+    bookingId: row.booking_id,
+    authorId: row.author_id,
+    providerId: row.provider_id,
+    rating: row.rating,
+    subRatings: row.sub_ratings ?? undefined,
+    comment: optional(row.comment),
+    photos: optional(row.photos),
+    providerReply: optional(row.provider_reply),
+    providerRepliedAt: row.provider_replied_at ? toIso(row.provider_replied_at) : undefined,
+    status: row.status,
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   });

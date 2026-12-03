@@ -51,7 +51,8 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
   `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`),
   `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`), `requests.ts` (S5 :
-  demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`). `errors.ts` traduit
+  demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`), `bookings.ts` (S6 : devis,
+  réservations, tableau de bord, vue `my_bookings`). `errors.ts` traduit
   les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
   (snake_case) et les valide par Zod.
 - **Erreurs métier SQL** : une fonction ou un trigger lève le message avec l'indice `hint = '409:gallery_full'`

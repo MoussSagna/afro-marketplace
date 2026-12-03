@@ -8,16 +8,20 @@ import type { ConversationSummary, QuoteRequestSummary } from '../../types';
 import { ApiError, type ApiClient, type Side } from '../ApiClient';
 import { fromDbError, parseInput, unauthenticated } from './errors';
 import {
+  toBooking,
   toConversation,
   toMessage,
+  toQuote,
   toProviderCard,
   toPublicUser,
   toQuoteRequest,
+  type BookingRow,
   type CardRow,
   type ConversationRow,
   type MessageRow,
   type PublicUserJson,
   type QuoteRequestRow,
+  type QuoteRow,
 } from './mappers';
 
 export type RequestsApi = Pick<
@@ -48,6 +52,7 @@ interface MyQuoteRequestRow {
   provider: CardRow;
   client: PublicUserJson;
   conversation_id: string;
+  latest_quote: QuoteRow | null;
 }
 
 /** Une ligne de la vue my_conversations. */
@@ -66,8 +71,7 @@ function toSummary(row: MyQuoteRequestRow): QuoteRequestSummary {
     request: toQuoteRequest(row.request),
     provider: toProviderCard(row.provider),
     client: toPublicUser(row.client),
-    // Les devis arrivent avec S6.
-    latestQuote: undefined,
+    latestQuote: row.latest_quote ? toQuote(row.latest_quote) : undefined,
     conversationId: row.conversation_id,
   };
 }
@@ -94,10 +98,17 @@ export function requestsApi(supabase: SupabaseClient): RequestsApi {
     return data.session;
   }
 
-  /** Les demandes sans réponse depuis 7 jours expirent (comme le faux serveur, à chaque lecture). */
+  /**
+   * Comme le faux serveur, à chaque lecture : les demandes sans réponse depuis 7 jours
+   * expirent et les réservations passées sont terminées (pg_cron le fera aussi en S11).
+   */
   async function expireStale() {
-    const { error } = await supabase.rpc('expire_stale_quote_requests');
-    if (error) throw fromDbError(error);
+    const [expired, completed] = await Promise.all([
+      supabase.rpc('expire_stale_quote_requests'),
+      supabase.rpc('complete_past_bookings'),
+    ]);
+    if (expired.error) throw fromDbError(expired.error);
+    if (completed.error) throw fromDbError(completed.error);
   }
 
   async function callRequestFunction(name: string, args: Record<string, unknown>) {
@@ -162,8 +173,21 @@ export function requestsApi(supabase: SupabaseClient): RequestsApi {
       if (error) throw fromDbError(error);
       // 404 aussi quand la demande existe mais n'est pas à toi : on ne dit pas qu'elle existe.
       if (!data) throw requestNotFound();
-      // Les devis et la réservation arrivent avec S6.
-      return { ...toSummary(data), quotes: [], booking: undefined };
+      const [quotes, booking] = await Promise.all([
+        supabase
+          .from('quotes')
+          .select('*, lines:quote_lines(*)')
+          .eq('quote_request_id', id)
+          .order('version'),
+        supabase.from('bookings').select('*').eq('quote_request_id', id).maybeSingle<BookingRow>(),
+      ]);
+      if (quotes.error) throw fromDbError(quotes.error);
+      if (booking.error) throw fromDbError(booking.error);
+      return {
+        ...toSummary(data),
+        quotes: (quotes.data as QuoteRow[]).map(toQuote),
+        booking: booking.data ? toBooking(booking.data) : undefined,
+      };
     },
 
     async declineQuoteRequest(id, input) {

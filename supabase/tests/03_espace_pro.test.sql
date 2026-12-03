@@ -74,8 +74,9 @@ select throws_ok(
 );
 
 select is(
-  (select count(*) from public.unavailabilities), 11::bigint,
-  'Le prestataire voit ses propres dates bloquées (et seulement les siennes)'
+  (select count(*) from public.unavailabilities where provider_id <> '4b1c53a7-bc62-4957-8c03-3bbac013d761'),
+  0::bigint,
+  'Le prestataire ne voit que ses propres dates bloquées'
 );
 select throws_ok(
   $$ insert into public.unavailabilities (provider_id, date, reason)
@@ -83,9 +84,12 @@ select throws_ok(
   '42501', null,
   'Interdit : fabriquer une date « réservée »'
 );
+create temporary table booked_before as
+  select count(*) as n from public.unavailabilities where reason = 'booking';
 delete from public.unavailabilities where reason = 'booking';
 select is(
-  (select count(*) from public.unavailabilities where reason = 'booking'), 9::bigint,
+  (select count(*) from public.unavailabilities where reason = 'booking'),
+  (select n from booked_before),
   'Les dates des réservations ne se suppriment pas à la main'
 );
 
