@@ -52,13 +52,14 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`),
   `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`), `requests.ts` (S5 :
   demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`), `bookings.ts` (S6 : devis,
-  réservations, tableau de bord, vue `my_bookings`). `errors.ts` traduit
+  réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
+  `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger). `errors.ts` traduit
   les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
   (snake_case) et les valide par Zod.
 - **Erreurs métier SQL** : une fonction ou un trigger lève le message avec l'indice `hint = '409:gallery_full'`
   (statut HTTP et code) ; `fromDbError` le traduit en `ApiError(409, message, 'gallery_full')`.
 - **Tests de contrat** (`api/contract/`) : `<domaine>.contract.ts` décrit les scénarios avec un `ContractHarness`
-  (client neuf, ids du seed, dernier code reçu…). Joués par `<domaine>.mock.test.ts` (faux serveur, `mockHarness`)
+  (client neuf, ids du seed, dernier code reçu, `backdateBooking` / `deleteReview` pour tester les avis…). Joués par `<domaine>.mock.test.ts` (faux serveur, `mockHarness`)
   et `supabase/<domaine>.supabase.test.ts` (Supabase local, `supabaseHarness` : codes lus dans Mailpit).
 - `mocks/seedSql.ts` (non exporté) : génère `supabase/seed.sql` depuis `buildSeed` (`pnpm db:seed-sql`).
 - Tests `*.supabase.test.ts` : exclus de `pnpm test`, lancés par `pnpm test:supabase` contre la base locale

@@ -3491,4 +3491,11 @@ insert into public.reviews (id, booking_id, author_id, provider_id, rating, sub_
   ('9adc9867-19f7-41db-a101-eb22b3dddfe1', '9cacde21-f6ba-4439-82b3-134cefa5bbd7', 'f65b126c-45fb-4c84-91de-17319b415bee', 'f5892eac-ff30-4ff8-93a7-99099dd457ae', 5, '{"quality":5,"punctuality":5,"value":5}', 'Très professionnel, ponctuel et chaleureux. Je recommande à 100 %.', null, null, null, 'published', now() - interval '1353600 seconds', now() - interval '1353600 seconds'),
   ('e2b9fac8-fb16-4ee4-baf7-d0ad5f0ba30a', '13345ba6-f27e-41ee-b88f-85ebcc9a6c84', 'f2a28c4a-acba-4d92-a9af-459f6d902af8', 'f5892eac-ff30-4ff8-93a7-99099dd457ae', 5, '{"quality":5,"punctuality":5,"value":5}', 'Tout était parfait, merci pour cette belle journée.', null, null, null, 'published', now() - interval '4118400 seconds', now() - interval '4118400 seconds');
 
+-- ------------------------------------------------------------ Signalements (S7)
+
+insert into public.reports (id, reporter_id, target_type, target_id, reason, details, status, created_at, updated_at) values
+  ('e24342db-9bba-4173-afdb-c53eac890c95', 'ebd69786-9801-40ae-bbac-a933d7efa664', 'review', '8064734e-424c-47a2-826d-e3bb0fc2f64c', 'fake_review', 'Je ne reconnais pas cette cliente, je pense que c’est un faux avis.', 'open', now() - interval '162000 seconds', now() - interval '162000 seconds'),
+  ('83b10730-5529-4608-a9e3-b02d4b6f7272', '50bfdf06-fdfd-44e6-a03f-67a37e535664', 'provider', '7a4a6cd9-878d-4bad-8668-a814eace9daf', 'other', 'Le prestataire ne répond plus depuis que j’ai demandé une facture.', 'open', now() - interval '93600 seconds', now() - interval '93600 seconds'),
+  ('2aeba8c9-1621-456d-a531-213c3264255f', '5faffc6a-66aa-4c26-8070-45b743f90438', 'provider', 'ab015584-2535-4d9c-93b1-d5890957ab26', 'spam', null, 'dismissed', now() - interval '2599200 seconds', now() - interval '2512800 seconds');
+
 alter table public.profiles enable trigger profiles_set_updated_at;

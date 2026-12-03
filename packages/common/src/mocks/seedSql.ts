@@ -1,4 +1,5 @@
 import type {
+  Report,
   Booking,
   Quote,
   Conversation,
@@ -321,6 +322,20 @@ function bookingRow(b: Booking) {
   };
 }
 
+function reportRow(r: Report) {
+  return {
+    id: sqlId(r.id),
+    reporter_id: sqlId(r.reporterId),
+    target_type: sqlText(r.targetType),
+    target_id: sqlId(r.targetId),
+    reason: sqlText(r.reason),
+    details: sqlNullableText(r.details),
+    status: sqlText(r.status),
+    created_at: sqlTimestamp(r.createdAt),
+    updated_at: sqlTimestamp(r.updatedAt),
+  };
+}
+
 function sqlRoles(roles: readonly string[]): string {
   return `array[${roles.map(sqlText).join(', ')}]::public.user_role[]`;
 }
@@ -399,6 +414,8 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     '-- ------------------------------------------------------------ Agenda et avis (S3)',
     insertRows('public.unavailabilities', data.unavailabilities.map(unavailabilityRow)),
     insertRows('public.reviews', data.reviews.map(reviewRow)),
+    '-- ------------------------------------------------------------ Signalements (S7)',
+    insertRows('public.reports', data.reports.map(reportRow)),
     'alter table public.profiles enable trigger profiles_set_updated_at;',
   ];
   return `${sections.join('\n\n')}\n`;
