@@ -36,10 +36,13 @@ dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **D
    les opérations répondent « pas encore branché » : c'est normal.
 4. Une migration = un fichier `supabase/migrations/<horodatage>_<nom>.sql` (`pnpm exec supabase migration new <nom>`),
    jamais modifié une fois fusionné : on en ajoute un nouveau. `pnpm db:reset` rejoue tout.
-
-5. Les emails (codes à 6 chiffres) ne partent pas : ils arrivent dans la boîte locale **Mailpit**,
+5. **Droits des rôles de l'API** : la migration `20261202200000_droits_api.sql` ouvre les nouvelles tables, séquences et
+   fonctions à `anon`, `authenticated` et `service_role` ; chaque migration retire ensuite ce qui est en trop
+   (`revoke`) et la RLS filtre les lignes. `auto_expose_new_tables` est à `false` dans `config.jsonc`, comme sur
+   staging : une base où cette migration manquerait répond « permission denied for table … » (vu le 03/12/2026).
+6. Les emails (codes à 6 chiffres) ne partent pas : ils arrivent dans la boîte locale **Mailpit**,
    http://127.0.0.1:54324. Comptes de démo : mêmes emails et mot de passe que les mocks (`Wenzee2026`).
-6. Le seed SQL est **généré** : on modifie le seed TypeScript des mocks, puis `pnpm db:seed-sql`.
+7. Le seed SQL est **généré** : on modifie le seed TypeScript des mocks, puis `pnpm db:seed-sql`.
 
 Pièges : dans le conteneur cloud des agents, Docker n'est pas démarré : `sudo dockerd &` d'abord. Le CLI essaie
 d'envoyer des statistiques (refusées par le proxy, sans effet).
