@@ -3,12 +3,18 @@ import {
   createReportInputSchema,
   createReviewInputSchema,
   replyToReviewInputSchema,
-  reportSchema,
   reviewWithAuthorSchema,
 } from '../../schemas';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { fromDbError, parseInput, unauthenticated } from './errors';
-import { toIso, toPublicUser, toReview, type PublicUserJson, type ReviewRow } from './mappers';
+import {
+  toPublicUser,
+  toReport,
+  toReview,
+  type PublicUserJson,
+  type ReportRow,
+  type ReviewRow,
+} from './mappers';
 
 export type ReviewsApi = Pick<
   ApiClient,
@@ -16,18 +22,6 @@ export type ReviewsApi = Pick<
 >;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-interface ReportRow {
-  id: string;
-  reporter_id: string;
-  target_type: string;
-  target_id: string;
-  reason: string;
-  details: string | null;
-  status: string;
-  created_at: string;
-  updated_at: string;
-}
 
 /**
  * S7 : avis et signalements. Laisser un avis (règle n° 6) et y répondre sont des fonctions
@@ -104,17 +98,7 @@ export function reviewsApi(supabase: SupabaseClient): ReviewsApi {
         .select('*')
         .single<ReportRow>();
       if (error) throw fromDbError(error);
-      return reportSchema.parse({
-        id: row.id,
-        reporterId: row.reporter_id,
-        targetType: row.target_type,
-        targetId: row.target_id,
-        reason: row.reason,
-        details: row.details ?? undefined,
-        status: row.status,
-        createdAt: toIso(row.created_at),
-        updatedAt: toIso(row.updated_at),
-      });
+      return toReport(row);
     },
   };
 }

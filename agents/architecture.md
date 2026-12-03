@@ -54,7 +54,8 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`), `bookings.ts` (S6 : devis,
   réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
   `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger), `events.ts` (S8 : planificateur,
-  vue `my_events`, statuts calculés par les règles TypeScript). `errors.ts` traduit
+  vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL
+  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur). `errors.ts` traduit
   les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
   (snake_case) et les valide par Zod.
 - **Erreurs métier SQL** : une fonction ou un trigger lève le message avec l'indice `hint = '409:gallery_full'`

@@ -1,5 +1,6 @@
 import type {
   EventProvider,
+  ModerationAction,
   PlannedEvent,
   Report,
   Booking,
@@ -26,7 +27,7 @@ import { DEMO_PASSWORD, seedDemoAccounts } from './seed/people';
  *
  * S2 : les comptes (auth.users + profils) et les comptes de démo.
  * S3 : le catalogue (catégories, origines, prestataires, formules, photos, dates bloquées, avis).
- * S5 → S8 : demandes, messages, devis, réservations, signalements, événements.
+ * S5 → S9 : demandes, messages, devis, réservations, signalements, événements, journal d'admin.
  *
  * Ce fichier n'est PAS exporté par `@afro/common/mocks` : il ne sert qu'au script et au test.
  */
@@ -338,6 +339,18 @@ function reportRow(r: Report) {
   };
 }
 
+function moderationActionRow(a: ModerationAction) {
+  return {
+    id: sqlId(a.id),
+    admin_id: sqlId(a.adminId),
+    action: sqlText(a.action),
+    target_type: sqlText(a.targetType),
+    target_id: sqlId(a.targetId),
+    note: sqlNullableText(a.note),
+    created_at: sqlTimestamp(a.createdAt),
+  };
+}
+
 function eventRow(e: PlannedEvent) {
   return {
     id: sqlId(e.id),
@@ -448,6 +461,8 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     insertRows('public.reviews', data.reviews.map(reviewRow)),
     '-- ------------------------------------------------------------ Signalements (S7)',
     insertRows('public.reports', data.reports.map(reportRow)),
+    '-- ------------------------------------------------------------ Journal de modération (S9)',
+    insertRows('public.moderation_actions', data.moderationActions.map(moderationActionRow)),
     '-- ------------------------------------------------------------ Événements (S8)',
     insertRows('public.events', data.events.map(eventRow)),
     // Le trigger vérifie que l'événement est celui du compte connecté : pas de compte pendant le seed.

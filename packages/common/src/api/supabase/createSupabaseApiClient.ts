@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { accountsApi } from './accounts';
+import { adminApi } from './admin';
 import { bookingsApi } from './bookings';
 import { catalogueApi } from './catalogue';
 import { eventsApi } from './events';
@@ -41,6 +42,7 @@ export function createSupabaseApiClient(supabase: SupabaseClient): ApiClient {
     ...bookingsApi(supabase), // S6 : devis, réservations, tableau de bord
     ...reviewsApi(supabase), // S7 : avis et signalements
     ...eventsApi(supabase), // S8 : planificateur d'événements
+    ...adminApi(supabase), // S9 : administration
   });
 }
 

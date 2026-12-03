@@ -2,6 +2,7 @@ import {
   bookingSchema,
   categorySchema,
   quoteSchema,
+  reportSchema,
   reviewSchema,
   conversationSchema,
   messageSchema,
@@ -11,6 +12,7 @@ import {
   eventProviderSchema,
   eventSchema,
   mediaSchema,
+  moderationActionSchema,
   offeringSchema,
   providerCardSchema,
   providerProfileSchema,
@@ -617,3 +619,49 @@ export function toEventProvider(row: EventProviderRow) {
     updatedAt: toIso(row.updated_at),
   });
 }
+
+export interface ReportRow {
+  id: string;
+  reporter_id: string;
+  target_type: string;
+  target_id: string;
+  reason: string;
+  details: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const toReport = (row: ReportRow) =>
+  reportSchema.parse({
+    id: row.id,
+    reporterId: row.reporter_id,
+    targetType: row.target_type,
+    targetId: row.target_id,
+    reason: row.reason,
+    details: optional(row.details),
+    status: row.status,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+export interface ModerationActionRow {
+  id: string;
+  admin_id: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  note: string | null;
+  created_at: string;
+}
+
+export const toModerationAction = (row: ModerationActionRow) =>
+  moderationActionSchema.parse({
+    id: row.id,
+    adminId: row.admin_id,
+    action: row.action,
+    targetType: row.target_type,
+    targetId: row.target_id,
+    note: optional(row.note),
+    createdAt: toIso(row.created_at),
+  });

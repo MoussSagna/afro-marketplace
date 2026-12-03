@@ -25,8 +25,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S5  | Demandes de devis et messagerie (Realtime)                             | ✅ fusionné | #100 |
 | S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    | ✅ fusionné | #101 |
 | S7  | Avis et signalements                                                   | ✅ fusionné | #102 |
-| S8  | Planificateur d'événements                                             | 🔄 en revue |      |
-| S9  | Admin                                                                  |             |      |
+| S8  | Planificateur d'événements                                             | ✅ fusionné | #103 |
+| S9  | Admin                                                                  | 🔄 en revue |      |
 | S10 | Compte : photo, suppression RGPD, favoris en base                      |             |      |
 | S11 | Bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright |             |      |
 | S12 | Connexion Google                                                       |             |      |
@@ -224,7 +224,33 @@ contre Supabase local.
 - **Pas encore** : les événements supprimés ne sont jamais effacés pour de bon (comme le faux serveur) ; une
   purge pourra venir avec `pg_cron` (S11).
 
-Prochaine étape : **S9 (admin)**.
+### S9 : administration (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203160000_admin.sql`) :
+  - `is_admin()` (compte admin **actif**) ; les fonctions d'admin répondent 401 sans session, 403 sinon.
+  - Journal `moderation_actions` : écrit seulement par les fonctions d'admin, lu par les admins, jamais modifié.
+  - Lecture : des règles d'accès dédiées laissent les admins lire comptes, profils, formules, photos, avis et
+    signalements. Les **messages restent privés** : l'admin ne lit que ceux qui ont été signalés.
+  - Décisions : `admin_moderate_provider` (A2 : valider, demander des corrections, refuser ; badge « Pro vérifié »
+    seulement avec un SIRET), `admin_resolve_report` (A3 : classer, masquer le contenu selon son type, suspendre
+    son auteur), `admin_set_user_status` (A4 : suspendre, bannir, réactiver ; le profil publié sort de la
+    recherche), `admin_overview` (A1). Toujours avec une ligne au journal.
+  - `can_change_provider_status` reproduit `canChangeProviderStatus` (test de comparaison sur les 49 cas).
+  - Renfort trouvé à la relecture : `quote_json` (S6) ne répond plus que pour un devis dont on fait partie.
+- **Code partagé** (`utils/adminViews.ts`) : l'activité (A1), l'aperçu des contenus signalés (A3) et la
+  recherche des comptes (A4) sortent du faux serveur ; le client Supabase utilise exactement les mêmes fonctions.
+- **Client** (`api/supabase/admin.ts`) : les 9 opérations d'admin.
+- **Seed** : le journal de modération de démo.
+- **Tests** : 7 scénarios « administration » joués contre le faux serveur ET Supabase (sur des comptes et profils
+  neufs : la démo ne bouge pas) ; libellés des signalements de démo identiques au faux serveur. Tests SQL
+  `08_admin.test.sql` (16).
+- **Reporté** (questions ouvertes n° 45) : recherche des comptes en SQL quand il y en aura beaucoup, couper la
+  session d'un compte suspendu, supprimer le fichier d'une photo masquée.
+
+Prochaine étape : **S10 (compte : photo, suppression RGPD, favoris en base)**.
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

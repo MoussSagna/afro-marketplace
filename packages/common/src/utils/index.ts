@@ -14,3 +14,4 @@ export * from './summarize';
 export * from './authForms';
 export * from './eventForm';
 export * from './eventPlanning';
+export * from './adminViews';
