@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   eventDetailsSchema,
+  idSchema,
   eventProviderSchema,
   eventSchema,
   eventSummarySchema,
@@ -212,6 +213,11 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
 
     // Signalements
     createReport: (input) => request('POST', '/reports', reportSchema, input),
+
+    // Favoris
+    listFavorites: () => request('GET', '/me/favorites', z.array(idSchema)),
+    addFavorite: (providerId) => request('PUT', `/me/favorites/${id(providerId)}`, noContent),
+    removeFavorite: (providerId) => request('DELETE', `/me/favorites/${id(providerId)}`, noContent),
 
     // Planificateur d'événements
     listEvents: () => get('/events', z.array(eventSummarySchema)),

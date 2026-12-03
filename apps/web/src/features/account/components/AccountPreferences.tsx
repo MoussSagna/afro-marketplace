@@ -17,7 +17,7 @@ const VIEWS: readonly { value: ResultsView; label: string; icon: typeof List }[]
 
 /**
  * « Préférences » : seulement des réglages qui ont un effet réel aujourd'hui.
- * Affichage des résultats et favoris sont gardés dans ce navigateur (stores existants) ;
+ * L'affichage des résultats est gardé dans ce navigateur ; les favoris suivent le compte (S10b) ;
  * la langue est indiquée (le site n'est pas encore traduit), sans faux sélecteur.
  */
 export function AccountPreferences() {
@@ -72,7 +72,7 @@ export function AccountPreferences() {
           description={
             favoritesCount === 0
               ? 'Aucun prestataire en favori. Touchez le cœur d’une carte pour en ajouter.'
-              : `${favoritesCount} prestataire${favoritesCount > 1 ? 's' : ''} en favori sur cet appareil.`
+              : `${favoritesCount} prestataire${favoritesCount > 1 ? 's' : ''} en favori.`
           }
         >
           <Button
@@ -116,7 +116,7 @@ export function AccountPreferences() {
         onOpenChange={setConfirmClear}
         icon={HeartOff}
         title="Vider vos favoris ?"
-        description="Les prestataires mis en favori sur cet appareil seront retirés de la liste."
+        description="Les prestataires mis en favori seront retirés de la liste, sur tous vos appareils."
         confirmLabel="Vider"
         onConfirm={() => {
           clearFavorites();

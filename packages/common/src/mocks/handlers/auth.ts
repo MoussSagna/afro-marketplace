@@ -260,6 +260,8 @@ export function authHandlers(db: MockDb) {
         });
         delete user.phone;
         delete user.avatarUrl;
+        // Ses favoris sont effacés (S10b).
+        data.favorites = data.favorites.filter((f) => f.userId !== user.id);
         // Les demandes encore ouvertes sont annulées.
         for (const request of data.quoteRequests) {
           const mine = request.clientId === user.id || request.providerId === provider?.id;

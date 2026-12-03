@@ -172,6 +172,14 @@ export interface ApiClient {
   // --- Signalements (lots 4 et 6)
   createReport(input: CreateReportInput): Promise<Report>;
 
+  // --- Favoris du compte connecté (S10b ; avant : dans le navigateur ou le téléphone)
+  /** Les prestataires mis en favori, du plus récent au plus ancien (leurs identifiants). */
+  listFavorites(): Promise<string[]>;
+  /** Ajoute un prestataire publié aux favoris (sans effet s'il y est déjà). */
+  addFavorite(providerId: string): Promise<void>;
+  /** Retire un prestataire des favoris (sans effet s'il n'y est pas). */
+  removeFavorite(providerId: string): Promise<void>;
+
   // --- Planificateur d'événements (page « Événements », 27/11/2026)
   listEvents(): Promise<EventSummary[]>;
   getEvent(eventId: string): Promise<EventDetails>;

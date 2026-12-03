@@ -5,6 +5,7 @@ import { adminApi } from './admin';
 import { bookingsApi } from './bookings';
 import { catalogueApi } from './catalogue';
 import { eventsApi } from './events';
+import { favoritesApi } from './favorites';
 import { myProviderApi } from './myProvider';
 import { requestsApi } from './requests';
 import { reviewsApi } from './reviews';
@@ -39,6 +40,7 @@ export function supabaseOperations(supabase: SupabaseClient): Partial<ApiClient>
     ...reviewsApi(supabase), // S7 : avis et signalements
     ...eventsApi(supabase), // S8 : planificateur d'événements
     ...adminApi(supabase), // S9 : administration
+    ...favoritesApi(supabase), // S10b : favoris du compte
   };
 }
 
