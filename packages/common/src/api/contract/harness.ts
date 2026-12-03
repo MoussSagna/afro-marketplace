@@ -18,6 +18,13 @@ export interface ContractHarness {
   lastCode(email: string): Promise<string>;
   /** À appeler avant de redemander un code (Supabase limite un envoi par seconde). */
   beforeResend(): Promise<void>;
+  /**
+   * Fait « passer » la date d'une réservation (la veille), comme si l'événement avait eu lieu :
+   * c'est la seule façon de tester un avis sans attendre. Hors API (accès direct à la base).
+   */
+  backdateBooking(bookingId: string): Promise<void>;
+  /** Supprime un avis de test (la note du prestataire redevient celle de la démo). Hors API. */
+  deleteReview(reviewId: string): Promise<void>;
 }
 
 /** Une adresse jamais utilisée, pour créer un compte de test. */

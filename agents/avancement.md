@@ -23,8 +23,8 @@ tests et la démo ; tests de contrat lancés sur les deux implémentations. Remp
 | S3  | Catalogue et recherche (lecture), seed de démo → SQL                   | ✅ fusionné | #98  |
 | S4  | Espace prestataire : onboarding, profil, formules, photos, agenda      | ✅ fusionné | #99  |
 | S5  | Demandes de devis et messagerie (Realtime)                             | ✅ fusionné | #100 |
-| S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    | 🔄 en revue |      |
-| S7  | Avis et signalements                                                   |             |      |
+| S6  | Devis et réservations (`accept_quote`, annulation), tableau de bord    | ✅ fusionné | #101 |
+| S7  | Avis et signalements                                                   | 🔄 en revue |      |
 | S8  | Planificateur d'événements                                             |             |      |
 | S9  | Admin                                                                  |             |      |
 | S10 | Compte : photo, suppression RGPD, favoris en base                      |             |      |
@@ -177,7 +177,29 @@ contre Supabase local.
   `format_price` (9 montants) et remboursements (72 cas) identiques au TypeScript. Tests SQL
   `05_devis_reservations.test.sql` (13) ; `03_espace_pro` ne dépend plus du nombre de réservations.
 
-Prochaine étape : **S7 (avis et signalements)**.
+### S7 : avis et signalements (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203140000_avis_signalements.sql`) :
+  - **Règle n° 8** : un trigger recalcule `rating_average` (moyenne des avis publiés, au dixième) et
+    `rating_count` à chaque avis créé, supprimé, ou dont la note ou le statut change (un avis masqué par l'admin
+    ne compte plus).
+  - **Règle n° 6** : `create_review` refuse comme `canReviewBooking` (pas ta réservation, pas encore terminée,
+    déjà notée). Aucune écriture directe dans `reviews`.
+  - `reply_to_review` : une seule réponse publique, par le prestataire concerné.
+  - Lecture de la table `reviews` : l'auteur et le prestataire concerné. Vue `my_received_reviews` (avis reçus,
+    masqués compris, avec l'auteur).
+  - Table `reports` : chacun signale en son nom (l'auteur est rempli par la base) et relit ses signalements ;
+    le traitement est réservé à l'admin (S9).
+- **Client** (`api/supabase/reviews.ts`) : `createReview`, `replyToReview`, `listMyReviews`, `createReport`.
+- **Seed** : les signalements de démo.
+- **Tests** : 5 scénarios « avis et signalements » joués contre le faux serveur ET Supabase. Le harnais sait
+  maintenant « faire passer » une réservation (`backdateBooking`) et supprimer un avis de test (`deleteReview`),
+  pour que la note de démo ne bouge pas. Tests SQL `06_avis_signalements.test.sql` (17).
+
+Prochaine étape : **S8 (planificateur d'événements)**.
 
 ## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
 

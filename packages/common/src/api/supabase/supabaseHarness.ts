@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { seedUuid } from '../../mocks/seedSql';
+import { addDays } from '../../utils/dates';
 import type { ContractHarness } from '../contract/harness';
 import { createSupabase, createSupabaseApiClient } from './createSupabaseApiClient';
 import { supabaseTestEnv } from './testConfig';
@@ -45,6 +46,19 @@ export function setupSupabaseHarness(): ContractHarness {
     },
     // Supabase local n'envoie pas deux emails à la même adresse dans la même seconde.
     beforeResend: () => new Promise((resolve) => setTimeout(resolve, 1100)),
+    async backdateBooking(bookingId) {
+      const yesterday = addDays(new Date().toISOString().slice(0, 10), -1);
+      const { error } = await supabaseAdminForTests()
+        .from('bookings')
+        .update({ event_date: yesterday })
+        .eq('id', bookingId);
+      if (error) throw new Error(error.message);
+    },
+    async deleteReview(reviewId) {
+      // Le trigger recalcule la note du prestataire (règle n° 8).
+      const { error } = await supabaseAdminForTests().from('reviews').delete().eq('id', reviewId);
+      if (error) throw new Error(error.message);
+    },
   };
 }
 

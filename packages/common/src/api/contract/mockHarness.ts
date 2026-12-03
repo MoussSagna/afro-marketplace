@@ -2,6 +2,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { handlers, mockDb } from '../../mocks';
 import { DEMO_OTP_CODE } from '../../schemas';
+import { addDays } from '../../utils/dates';
 import type { ApiClient } from '../ApiClient';
 import { createHttpApiClient } from '../httpApiClient';
 import type { ContractHarness } from './harness';
@@ -42,5 +43,12 @@ export function setupMockHarness(): ContractHarness {
     // Le faux serveur n'envoie pas d'email : le code est toujours celui de démo.
     lastCode: async () => DEMO_OTP_CODE,
     beforeResend: async () => {},
+    async backdateBooking(bookingId) {
+      const booking = mockDb.data.bookings.find((b) => b.id === bookingId)!;
+      booking.eventDate = addDays(mockDb.now().toISOString().slice(0, 10), -1);
+      mockDb.save();
+    },
+    // Le faux serveur est remis à zéro après chaque test : rien à nettoyer.
+    deleteReview: async () => {},
   };
 }
