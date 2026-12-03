@@ -17,6 +17,7 @@ import {
   conversationSummarySchema,
   culturalOriginSchema,
   demoAccountSchema,
+  googleSignInStartSchema,
   isoDateSchema,
   mediaSchema,
   messageSchema,
@@ -133,6 +134,9 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     signOut: () => request('POST', '/auth/sign-out', noContent),
     forgotPassword: (input) => request('POST', '/auth/forgot-password', noContent, input),
     resetPassword: (input) => request('POST', '/auth/reset-password', sessionSchema, input),
+    startGoogleSignIn: (input) =>
+      request('POST', '/auth/google/start', googleSignInStartSchema, input),
+    completeGoogleSignIn: (input) => request('POST', '/auth/google/complete', sessionSchema, input),
 
     // Catalogue et recherche
     listCategories: () => get('/categories', z.array(categorySchema)),

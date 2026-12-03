@@ -1226,6 +1226,7 @@ export const en: Translations = {
   apiErrors: {
     email_taken: 'An account already exists with this email. Sign in.',
     invalid_code: 'Wrong code. Check the code you received by email.',
+    google_sign_in_failed: 'Signing in with Google failed. Please try again.',
     no_pending_sign_up: 'Sign-up not found: please start again.',
     invalid_credentials: 'Wrong email or password.',
     account_inactive: 'This account is suspended.',

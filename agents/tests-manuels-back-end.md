@@ -222,8 +222,22 @@ Compte **Admin**.
 
 ---
 
+## 14. Connexion avec Google (S12)
+
+Sans réglage (données de démo ou Supabase local), Google est **simulé** : le bouton connecte directement le compte
+de démo « Awa Google ». Pour le vrai Google, fais d'abord le guide « Connexion avec Google » de
+[`commandes.md`](commandes.md) (staging).
+
+- [ ] Démo : `/connexion?retour=/favoris` → « Continuer avec Google ». **Attendu** : connecté (Awa), arrivée sur `/favoris`.
+- [ ] Staging : « Continuer avec Google » → la page Google s'ouvre → choisis ton compte. **Attendu** : retour sur le
+      site, connecté ; ton prénom, ton nom et ta photo Google dans le menu du compte.
+- [ ] Déconnecte-toi puis reconnecte-toi avec Google. **Attendu** : le même compte (pas un doublon dans `/admin/utilisateurs`).
+- [ ] Annule sur la page Google. **Attendu** : « La connexion avec Google a été annulée ou a échoué », lien pour revenir.
+- [ ] Mon compte → Sécurité : **Attendu** : « Vous vous connectez avec Google » (pas de mot de passe à changer).
+- [ ] App (staging, `.env.local`) : « Continuer avec Google » → navigateur intégré → compte → retour dans l'app, connecté.
+
 ## Ce qui n'est pas à tester maintenant
 
-- Connexion **Google** et **Apple** : boutons encore « bientôt disponibles » (Google arrive avec S12).
+- Connexion **Apple** : bouton encore « bientôt disponible » (lot M16).
 - Le site de **production** (`main`) reste sur les données fictives jusqu'à la bêta : c'est normal.
 - Paiement, emails transactionnels (confirmation de réservation…) : lot 11, après le back-end.

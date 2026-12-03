@@ -1,12 +1,14 @@
 import type { Session as AuthSession, SupabaseClient } from '@supabase/supabase-js';
 import {
   changePasswordInputSchema,
+  completeGoogleSignInInputSchema,
   DEMO_PASSWORD,
   forgotPasswordInputSchema,
   resendOtpInputSchema,
   resetPasswordInputSchema,
   signInInputSchema,
   signUpInputSchema,
+  startGoogleSignInInputSchema,
   updateMeInputSchema,
   userRoleSchema,
   verifyOtpInputSchema,
@@ -46,6 +48,8 @@ export type AccountsApi = Pick<
   | 'signOut'
   | 'forgotPassword'
   | 'resetPassword'
+  | 'startGoogleSignIn'
+  | 'completeGoogleSignIn'
 >;
 
 /**
@@ -206,6 +210,32 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
       const { data: current } = await supabase.auth.getSession();
       if (current.session?.user.id !== data.user.id) throw unauthenticated();
       return toSession(current.session);
+    },
+
+    // ------------------------------------------------------------ Connexion avec Google (S12)
+    async startGoogleSignIn(input) {
+      const { redirectTo } = parseInput(startGoogleSignInInputSchema, input);
+      // skipBrowserRedirect : on renvoie l'adresse, chaque app l'ouvre à sa façon (page du
+      // navigateur sur le site, navigateur intégré sur le téléphone).
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo, skipBrowserRedirect: true },
+      });
+      if (error) throw fromAuthError(error);
+      return { url: data.url };
+    },
+
+    async completeGoogleSignIn(input) {
+      const { code } = parseInput(completeGoogleSignInInputSchema, input);
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) {
+        throw new ApiError(
+          400,
+          'La connexion avec Google a échoué. Réessaie.',
+          'google_sign_in_failed',
+        );
+      }
+      return toSession(data.session);
     },
 
     // ------------------------------------------------------------ Mon compte

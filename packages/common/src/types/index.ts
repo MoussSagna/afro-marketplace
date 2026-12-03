@@ -28,6 +28,9 @@ export type VerifyOtpInput = z.input<typeof s.verifyOtpInputSchema>;
 export type ResendOtpInput = z.input<typeof s.resendOtpInputSchema>;
 export type SignInInput = z.input<typeof s.signInInputSchema>;
 export type ForgotPasswordInput = z.input<typeof s.forgotPasswordInputSchema>;
+export type StartGoogleSignInInput = z.input<typeof s.startGoogleSignInInputSchema>;
+export type GoogleSignInStart = z.infer<typeof s.googleSignInStartSchema>;
+export type CompleteGoogleSignInInput = z.input<typeof s.completeGoogleSignInInputSchema>;
 export type ResetPasswordInput = z.input<typeof s.resetPasswordInputSchema>;
 export type ChangePasswordInput = z.input<typeof s.changePasswordInputSchema>;
 

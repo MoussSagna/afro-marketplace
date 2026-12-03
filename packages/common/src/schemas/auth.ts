@@ -94,6 +94,13 @@ export const signInInputSchema = z.object({
 
 export const forgotPasswordInputSchema = z.object({ email: emailSchema });
 
+/** S12 : « Continuer avec Google ». La page où Google renvoie la personne une fois connectée. */
+export const startGoogleSignInInputSchema = z.object({ redirectTo: z.string().min(1) });
+/** S12 : l'adresse de la page Google à ouvrir. */
+export const googleSignInStartSchema = z.object({ url: z.string().min(1) });
+/** S12 : au retour de Google, le code reçu dans l'adresse (« ?code=… »), échangé contre une session. */
+export const completeGoogleSignInInputSchema = z.object({ code: z.string().min(1) });
+
 /** « Mon compte › Sécurité » : changer son mot de passe en donnant l'actuel. */
 export const changePasswordInputSchema = z.object({
   currentPassword: z.string().min(1, authMessages.passwordRequired),

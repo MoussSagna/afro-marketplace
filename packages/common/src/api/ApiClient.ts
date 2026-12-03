@@ -55,6 +55,9 @@ import type {
   Session,
   SetUserStatusInput,
   SignInInput,
+  StartGoogleSignInInput,
+  GoogleSignInStart,
+  CompleteGoogleSignInInput,
   SignUpInput,
   SignUpResult,
   Unavailability,
@@ -106,6 +109,15 @@ export interface ApiClient {
   forgotPassword(input: ForgotPasswordInput): Promise<void>;
   /** Change le mot de passe (code vérifié) et ouvre la session. */
   resetPassword(input: ResetPasswordInput): Promise<Session>;
+
+  // --- Connexion avec Google (S12)
+  /**
+   * L'adresse de la page Google à ouvrir. Une fois connectée, la personne revient sur
+   * `redirectTo` avec un code dans l'adresse (`?code=…`), à passer à completeGoogleSignIn.
+   */
+  startGoogleSignIn(input: StartGoogleSignInInput): Promise<GoogleSignInStart>;
+  /** Échange le code reçu au retour de Google contre une session (le compte est créé la 1re fois). */
+  completeGoogleSignIn(input: CompleteGoogleSignInInput): Promise<Session>;
 
   // --- Catalogue et recherche (lots 0 et 3)
   listCategories(): Promise<Category[]>;

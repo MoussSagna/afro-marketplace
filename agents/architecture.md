@@ -76,6 +76,9 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   (`EXPO_PUBLIC_USE_MOCKS`, `true` par défaut ; sinon `EXPO_PUBLIC_SUPABASE_URL` + clé publique). En mode Supabase,
   la session est gardée dans AsyncStorage (`createSupabase(config, { storage })`) et se renouvelle quand l'app est à
   l'écran ; `usesDemoData` cache « Réinitialiser les données de démo ». Les photos partent en `ArrayBuffer`.
+- **Connexion Google** (S12) : `startGoogleSignIn` / `completeGoogleSignIn` (flux PKCE de Supabase : le retour porte
+  `?code=…`). Site : `GoogleCallbackPage` sur `/connexion/google` ; app : `expo-web-browser` et
+  `wenzee://connexion/google`. Le faux serveur simule Google (code `demo-google`, compte « Awa Google »).
 - `mocks/seedSql.ts` (non exporté) : génère `supabase/seed.sql` depuis `buildSeed` (`pnpm db:seed-sql`).
 - Tests `*.supabase.test.ts` : exclus de `pnpm test`, lancés par `pnpm test:supabase` contre la base locale
   (`vitest.supabase.config.ts`, adresse et clé fournies par `scripts/with-supabase-env.mjs`).
