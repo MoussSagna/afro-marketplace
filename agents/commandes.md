@@ -70,6 +70,11 @@ Les **tâches de nuit** (`pg_cron`, migration `taches_planifiees`) tournent dans
 terminées, demandes sans réponse expirées, événements supprimés depuis 30 jours effacés. Limite du plan gratuit :
 un projet sans activité pendant une semaine se met en pause (relance en un clic dans Supabase).
 
+**L'app mobile sur staging** (S11b) : dans `apps/mobile/.env.local` (non versionné, modèle `.env.example`),
+`EXPO_PUBLIC_USE_MOCKS=false`, `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (les mêmes
+valeurs que Vercel), puis relancer `pnpm --filter @afro/mobile start -- --clear` (Expo lit ces variables au
+démarrage). Sans ce fichier, l'app reste sur les données de démo du téléphone.
+
 Tests de bout en bout contre Supabase local : `pnpm test:e2e:supabase` (Supabase local démarré ; le site est
 construit en mode Supabase dans `apps/web/dist-supabase`).
 

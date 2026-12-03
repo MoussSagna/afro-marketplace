@@ -33,7 +33,10 @@ export async function storePhoto(
   if (!url.startsWith('data:')) return url;
   const { bytes, contentType, ext } = dataUrlToFile(url);
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from(bucket).upload(path, bytes, { contentType });
+  // Un ArrayBuffer (et non le Uint8Array) : c'est ce que l'envoi accepte aussi sur le téléphone (S11b).
+  const { error } = await supabase.storage
+    .from(bucket)
+    .upload(path, bytes.buffer as ArrayBuffer, { contentType });
   if (error) throw new ApiError(400, 'L’envoi de la photo a échoué.', 'upload_failed');
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }

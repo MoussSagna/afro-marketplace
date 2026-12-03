@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSupabase, createSupabaseApiClient, pingSupabase } from './createSupabaseApiClient';
+import { seedUuid } from '../../mocks/seedSql';
 import { supabaseTestConfig } from './testConfig';
 
 /**
@@ -26,5 +27,23 @@ describe('client Supabase (Supabase local)', () => {
       createSupabase(supabaseTestConfig(), { persistSession: false }),
     );
     await expect(api.deleteMe()).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('garde la session dans le stockage donné (AsyncStorage sur le téléphone, S11b)', async () => {
+    // Un stockage asynchrone, comme AsyncStorage.
+    const saved = new Map<string, string>();
+    const storage = {
+      getItem: async (key: string) => saved.get(key) ?? null,
+      setItem: async (key: string, value: string) => void saved.set(key, value),
+      removeItem: async (key: string) => void saved.delete(key),
+    };
+    const first = createSupabaseApiClient(createSupabase(supabaseTestConfig(), { storage }));
+    await first.signInAsDemo(seedUuid('user-aissatou'));
+    expect(saved.size).toBeGreaterThan(0);
+
+    // L'app relancée : un nouveau client relit la session et reste connecté.
+    const reopened = createSupabaseApiClient(createSupabase(supabaseTestConfig(), { storage }));
+    expect((await reopened.getMe()).firstName).toBe('Aïssatou');
+    await reopened.signOut();
   });
 });

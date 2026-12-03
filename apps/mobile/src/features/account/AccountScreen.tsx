@@ -22,6 +22,7 @@ import { Button, Card, Heading, Text } from '@/components/ui';
 import { useLanguageStore, type LanguagePreference } from '@/i18n/languageStore';
 import { useLanguage } from '@/i18n/useLanguage';
 import { monthYear } from '@/lib/dates';
+import { usesDemoData } from '@/lib/api/client';
 import { resetDemoData } from '@/lib/demoData';
 import { SITE_PAGES, siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
@@ -168,14 +169,17 @@ export function AccountScreen() {
             label={t('account.legal')}
             onPress={() => legalSheet.current?.present()}
           />
-          <AccountSettingsItem
-            icon={Database}
-            label={t('account.resetDemo')}
-            onPress={() => {
-              setResetDone(false);
-              setResetting(true);
-            }}
-          />
+          {/* Sur Supabase (S11b), la base est en ligne : pas de données de démo à remettre à zéro. */}
+          {usesDemoData ? (
+            <AccountSettingsItem
+              icon={Database}
+              label={t('account.resetDemo')}
+              onPress={() => {
+                setResetDone(false);
+                setResetting(true);
+              }}
+            />
+          ) : null}
           <AccountSettingsItem
             icon={LogOut}
             label={t('account.signOut')}

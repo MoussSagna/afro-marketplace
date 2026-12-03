@@ -18,14 +18,34 @@ export interface SupabaseConfig {
   publishableKey: string;
 }
 
+/** Où garder la session : le localStorage du navigateur par défaut, AsyncStorage sur le téléphone. */
+export interface SessionStorage {
+  getItem(key: string): string | null | Promise<string | null>;
+  setItem(key: string, value: string): void | Promise<void>;
+  removeItem(key: string): void | Promise<void>;
+}
+
+export interface CreateSupabaseOptions {
+  /** Garder la session après un rechargement (true par défaut, false dans les tests). */
+  persistSession?: boolean;
+  /** L'app mobile passe AsyncStorage (S11b) ; le site garde le localStorage. */
+  storage?: SessionStorage;
+}
+
 /** Le client Supabase brut (supabase-js), partagé par toutes les opérations. */
 export function createSupabase(
   { url, publishableKey }: SupabaseConfig,
-  options: { persistSession?: boolean } = {},
+  options: CreateSupabaseOptions = {},
 ): SupabaseClient {
-  // persistSession : garder la session après un rechargement (true par défaut, false dans les tests).
   return createClient(url, publishableKey, {
-    auth: { persistSession: options.persistSession ?? true },
+    auth: {
+      persistSession: options.persistSession ?? true,
+      ...(options.storage && {
+        storage: options.storage,
+        // Pas d'adresse de page à lire sur un téléphone (liens de connexion du navigateur).
+        detectSessionInUrl: false,
+      }),
+    },
   });
 }
 
