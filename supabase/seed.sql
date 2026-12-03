@@ -3498,4 +3498,23 @@ insert into public.reports (id, reporter_id, target_type, target_id, reason, det
   ('83b10730-5529-4608-a9e3-b02d4b6f7272', '50bfdf06-fdfd-44e6-a03f-67a37e535664', 'provider', '7a4a6cd9-878d-4bad-8668-a814eace9daf', 'other', 'Le prestataire ne répond plus depuis que j’ai demandé une facture.', 'open', now() - interval '93600 seconds', now() - interval '93600 seconds'),
   ('2aeba8c9-1621-456d-a531-213c3264255f', '5faffc6a-66aa-4c26-8070-45b743f90438', 'provider', 'ab015584-2535-4d9c-93b1-d5890957ab26', 'spam', null, 'dismissed', now() - interval '2599200 seconds', now() - interval '2512800 seconds');
 
+-- ------------------------------------------------------------ Événements (S8)
+
+insert into public.events (id, client_id, type, name, date, city, postal_code, guest_count, budget, description, deleted_at, created_at, updated_at) values
+  ('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'wedding', 'Mariage de Aïssatou', current_date + 75, 'Paris', '75011', 150, 'over_20000', 'Mariage traditionnel et moderne. Nous souhaitons une ambiance afro-chic avec des prestataires expérimentés.', null, now() - interval '874800 seconds', now() - interval '874800 seconds'),
+  ('72047550-16c2-4838-b52c-761d505e2e52', 'ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'birthday', 'Anniversaire 30 ans', current_date + 178, 'Saint-Denis', '93200', 80, '3000_5000', '', null, now() - interval '237600 seconds', now() - interval '237600 seconds');
+
+alter table public.event_providers disable trigger event_providers_check;
+
+insert into public.event_providers (id, event_id, provider_id, quote_request_id, retained, created_at, updated_at) values
+  ('90fb2e65-57d7-4ce5-a607-d988555f934b', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '4b1c53a7-bc62-4957-8c03-3bbac013d761', '96d40b89-24f8-4419-8aff-f8fc1340b1bf', false, now() - interval '874800 seconds', now() - interval '874800 seconds'),
+  ('182f7406-c1d0-403e-b9f5-cd6319a7afc4', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '2511a0e5-594f-40b9-84db-e7a071b3854b', '1fee38bd-78e8-4e09-a7f5-f070177a22e3', false, now() - interval '874800 seconds', now() - interval '874800 seconds'),
+  ('258003a7-bc7d-4d6b-bd12-dfea8bbd71e1', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '7758d9dd-389c-4239-8716-47d80affc103', null, false, now() - interval '874800 seconds', now() - interval '874800 seconds'),
+  ('4b7e3980-02cf-498c-88b2-f8fdbe1a1f02', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'cd487680-935b-4f20-b4eb-b2653c4ea602', null, false, now() - interval '874800 seconds', now() - interval '874800 seconds'),
+  ('7a981559-f802-4501-8acc-dccc6f424a2f', '72047550-16c2-4838-b52c-761d505e2e52', '5e9871a4-357f-4a48-82d4-bf69ba832a06', null, false, now() - interval '237600 seconds', now() - interval '237600 seconds'),
+  ('6a19c05a-75e6-43da-9ca4-c7975c660b88', '72047550-16c2-4838-b52c-761d505e2e52', '38e84880-4679-4e7c-90d8-ea25cd312b42', null, false, now() - interval '237600 seconds', now() - interval '237600 seconds'),
+  ('e6252a2b-5f04-42f7-9b5e-db4e9f7bb2a5', '72047550-16c2-4838-b52c-761d505e2e52', '19686455-8019-486d-81cd-8e100bc42ddb', null, false, now() - interval '237600 seconds', now() - interval '237600 seconds');
+
+alter table public.event_providers enable trigger event_providers_check;
+
 alter table public.profiles enable trigger profiles_set_updated_at;
