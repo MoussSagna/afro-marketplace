@@ -1,10 +1,13 @@
 node_modules/
 dist/
+dist-supabase/
 .turbo/
 coverage/
 playwright-report/
 test-results/
 *.local
 .env*.local
+# Les secrets de chaque poste (mot de passe de la base, clés, jetons) : jamais dans le dépôt.
+.env
 .DS_Store
 *.tsbuildinfo

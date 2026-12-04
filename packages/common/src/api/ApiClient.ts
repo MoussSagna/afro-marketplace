@@ -55,6 +55,9 @@ import type {
   Session,
   SetUserStatusInput,
   SignInInput,
+  StartGoogleSignInInput,
+  GoogleSignInStart,
+  CompleteGoogleSignInInput,
   SignUpInput,
   SignUpResult,
   Unavailability,
@@ -100,10 +103,21 @@ export interface ApiClient {
   verifyOtp(input: VerifyOtpInput): Promise<Session | null>;
   resendOtp(input: ResendOtpInput): Promise<void>;
   signIn(input: SignInInput): Promise<Session>;
+  /** Ferme la session côté serveur (Supabase oublie le jeton). Les apps vident aussi leur store. */
+  signOut(): Promise<void>;
   /** Répond toujours pareil, que le compte existe ou non (on ne révèle pas qui est inscrit). */
   forgotPassword(input: ForgotPasswordInput): Promise<void>;
   /** Change le mot de passe (code vérifié) et ouvre la session. */
   resetPassword(input: ResetPasswordInput): Promise<Session>;
+
+  // --- Connexion avec Google (S12)
+  /**
+   * L'adresse de la page Google à ouvrir. Une fois connectée, la personne revient sur
+   * `redirectTo` avec un code dans l'adresse (`?code=…`), à passer à completeGoogleSignIn.
+   */
+  startGoogleSignIn(input: StartGoogleSignInInput): Promise<GoogleSignInStart>;
+  /** Échange le code reçu au retour de Google contre une session (le compte est créé la 1re fois). */
+  completeGoogleSignIn(input: CompleteGoogleSignInInput): Promise<Session>;
 
   // --- Catalogue et recherche (lots 0 et 3)
   listCategories(): Promise<Category[]>;
@@ -127,6 +141,12 @@ export interface ApiClient {
   listMessages(conversationId: string): Promise<Message[]>;
   sendMessage(conversationId: string, input: SendMessageInput): Promise<Message>;
   markConversationRead(conversationId: string): Promise<void>;
+  /**
+   * Prévient (onChange) dès qu'un message arrive ou est lu dans mes conversations.
+   * Renvoie la fonction pour se désabonner, ou null si le serveur ne sait pas faire
+   * (faux serveur : les écrans redemandent alors toutes les 7 secondes).
+   */
+  subscribeToMessaging(onChange: () => void): (() => void) | null;
 
   // --- Devis et réservations (lot 5)
   createQuote(input: CreateQuoteInput): Promise<Quote>;
@@ -163,6 +183,14 @@ export interface ApiClient {
 
   // --- Signalements (lots 4 et 6)
   createReport(input: CreateReportInput): Promise<Report>;
+
+  // --- Favoris du compte connecté (S10b ; avant : dans le navigateur ou le téléphone)
+  /** Les prestataires mis en favori, du plus récent au plus ancien (leurs identifiants). */
+  listFavorites(): Promise<string[]>;
+  /** Ajoute un prestataire publié aux favoris (sans effet s'il y est déjà). */
+  addFavorite(providerId: string): Promise<void>;
+  /** Retire un prestataire des favoris (sans effet s'il n'y est pas). */
+  removeFavorite(providerId: string): Promise<void>;
 
   // --- Planificateur d'événements (page « Événements », 27/11/2026)
   listEvents(): Promise<EventSummary[]>;

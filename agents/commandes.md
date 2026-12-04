@@ -15,7 +15,99 @@
 | `pnpm --filter @afro/mobile start`         | App mobile : affiche un QR code à scanner avec Expo Go       |
 | `pnpm --filter @afro/mobile test`          | Tests de l'app mobile (jest-expo)                            |
 
+| `pnpm db:start` / `pnpm db:stop` | Démarre / arrête Supabase **local** (Docker requis), voir plus bas |
+| `pnpm db:reset` | Recrée la base locale : migrations puis `supabase/seed.sql` |
+| `pnpm db:test` | Tests SQL (pgTAP) de `supabase/tests/` |
+| `pnpm test:supabase` | Tests du client Supabase (`*.supabase.test.ts`) contre la base locale |
+
 Avant de pousser : `pnpm format && pnpm turbo run lint typecheck test build`, puis `pnpm test:e2e` si un écran a changé.
+
+## Back-end Supabase en local (depuis S1, 02/12/2026)
+
+Stratégie : [`conception/5-back-end-supabase.md`](conception/5-back-end-supabase.md). Le Supabase CLI est une
+dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **Docker** (Docker Desktop sur Mac).
+
+1. `pnpm db:start` : télécharge les images la première fois (quelques minutes), applique
+   `supabase/migrations/` puis `supabase/seed.sql`. Studio et Edge Functions sont désactivés pour aller vite
+   (retire-les de `-x` dans `package.json` si tu veux Studio sur http://127.0.0.1:54323).
+2. `pnpm exec supabase status` : l'adresse (`API_URL`) et la clé publique (`PUBLISHABLE_KEY`) locales.
+3. Site sur Supabase local : dans `apps/web/.env.development.local` (non versionné), `VITE_USE_MOCKS=false`,
+   `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (modèle : `apps/web/.env.example`). Jusqu'à S2, toutes
+   les opérations répondent « pas encore branché » : c'est normal.
+4. Une migration = un fichier `supabase/migrations/<horodatage>_<nom>.sql` (`pnpm exec supabase migration new <nom>`),
+   jamais modifié une fois fusionné : on en ajoute un nouveau. `pnpm db:reset` rejoue tout.
+5. **Droits des rôles de l'API** : la migration `20261202200000_droits_api.sql` ouvre les nouvelles tables, séquences et
+   fonctions à `anon`, `authenticated` et `service_role` ; chaque migration retire ensuite ce qui est en trop
+   (`revoke`) et la RLS filtre les lignes. `auto_expose_new_tables` est à `false` dans `config.jsonc`, comme sur
+   staging : une base où cette migration manquerait répond « permission denied for table … » (vu le 03/12/2026).
+6. Les emails (codes à 6 chiffres) ne partent pas : ils arrivent dans la boîte locale **Mailpit**,
+   http://127.0.0.1:54324. Comptes de démo : mêmes emails et mot de passe que les mocks (`Wenzee2026`).
+   Juste après `pnpm db:start`, les emails peuvent arriver **sans code** pendant une dizaine de secondes (modèle
+   par défaut, le temps que Kong démarre) : `pnpm test:supabase` attend tout seul (`vitest.supabase.setup.ts`).
+7. Le seed SQL est **généré** : on modifie le seed TypeScript des mocks, puis `pnpm db:seed-sql`.
+
+Pièges : dans le conteneur cloud des agents, Docker n'est pas démarré : `sudo dockerd &` d'abord. Le CLI essaie
+d'envoyer des statistiques (refusées par le proxy, sans effet).
+
+## Mettre `dev` sur Supabase staging (S11, 03/12/2026)
+
+Le site `dev` (Vercel) lit la base **wenzee-staging** ; `main` (production) reste sur les mocks. Les réglages se
+font une seule fois, par Mouss, dans les interfaces de GitHub, Supabase et Vercel. **Jamais** le mot de passe de la
+base ni la clé secrète dans le dépôt ou dans un message.
+
+1. **GitHub** (dépôt → Settings → Secrets and variables → Actions) :
+   - onglet _Variables_ : `SUPABASE_STAGING_REF` = l'identifiant du projet (dans son adresse `https://<ref>.supabase.co`) ;
+     `SUPABASE_STAGING_POOLER_HOST` = l'hôte du _Session pooler_ (Supabase → bouton **Connect** → _Session pooler_, par
+     ex. `aws-0-eu-west-3.pooler.supabase.com`). Le plan gratuit n'ouvre l'adresse directe de la base qu'en IPv6, et
+     les machines de GitHub n'ont que l'IPv4 : le workflow passe donc par le pooler (erreur
+     « IPv6 is not supported » sinon, constatée le 03/12/2026) ;
+   - onglet _Secrets_ : `SUPABASE_ACCESS_TOKEN` (supabase.com → Account → Access Tokens → Generate) et
+     `SUPABASE_STAGING_DB_PASSWORD` (le mot de passe de la base, choisi à la création du projet).
+2. **Remplir la base** : GitHub → Actions → « Base staging » → _Run workflow_, case « données de démo » cochée,
+   **une seule fois** (base vide). Ensuite, chaque fusion dans `dev` qui ajoute une migration l'applique toute seule.
+3. **Supabase** (projet wenzee-staging) :
+   - Authentication → Sign In / Providers → Email : « Confirm email » activé, longueur du code (OTP) = **6** ;
+   - Authentication → Emails → Templates : recopier le sujet et le contenu de `supabase/templates/confirmation.html`
+     (« Confirm sign up ») et `recovery.html` (« Reset password ») ;
+   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel.
+4. **Vercel** (projet → Settings → Environment Variables), environnement _Preview_, branche **`dev`** seulement :
+   `VITE_USE_MOCKS` = `false`, `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`,
+   `VITE_SUPABASE_PUBLISHABLE_KEY` = la clé **publique** (Project Settings → API Keys → _Publishable key_).
+   Puis redéployer `dev` (Deployments → … → Redeploy).
+
+Les **tâches de nuit** (`pg_cron`, migration `taches_planifiees`) tournent dans la base : réservations passées
+terminées, demandes sans réponse expirées, événements supprimés depuis 30 jours effacés. Limite du plan gratuit :
+un projet sans activité pendant une semaine se met en pause (relance en un clic dans Supabase).
+
+**L'app mobile sur staging** (S11b) : dans `apps/mobile/.env.local` (non versionné, modèle `.env.example`),
+`EXPO_PUBLIC_USE_MOCKS=false`, `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (les mêmes
+valeurs que Vercel), puis relancer `pnpm --filter @afro/mobile start -- --clear` (Expo lit ces variables au
+démarrage). Sans ce fichier, l'app reste sur les données de démo du téléphone.
+
+Tests de bout en bout contre Supabase local : `pnpm test:e2e:supabase` (Supabase local démarré ; le site est
+construit en mode Supabase dans `apps/web/dist-supabase`).
+
+## Connexion avec Google (S12, 03/12/2026)
+
+À faire une fois par Mouss, après « Mettre `dev` sur Supabase staging ». **Jamais** le secret Google dans le dépôt
+ni dans un message : il ne va que dans Supabase.
+
+1. **Google Cloud Console** (console.cloud.google.com) : créer un projet « Wenzee », puis _APIs & Services_ →
+   _OAuth consent screen_ : type **External**, nom « Wenzee », email de contact.
+2. _Credentials_ → _Create credentials_ → _OAuth client ID_ → type **Web application** :
+   - _Authorized JavaScript origins_ : l'adresse du site `dev` (Vercel) ;
+   - _Authorized redirect URIs_ : `https://<ref>.supabase.co/auth/v1/callback` (Supabase → Authentication →
+     Sign In / Providers → Google l'affiche).
+     Google donne un **Client ID** et un **Client secret**.
+3. **Supabase** (wenzee-staging) → Authentication → Sign In / Providers → **Google** : activer, coller le Client ID et
+   le Client secret, enregistrer.
+4. **Supabase** → Authentication → URL Configuration → _Redirect URLs_ : ajouter
+   `https://<adresse du site dev>/connexion/google`, `wenzee://**` et `exp://**` (l'app dans Expo Go).
+5. Essai : sur le site `dev`, « Continuer avec Google » → choisir son compte → retour connecté. Le profil prend le
+   prénom, le nom et la photo du compte Google.
+
+Tant que l'écran de consentement est « en test » chez Google, seuls les comptes ajoutés comme _Test users_ peuvent
+se connecter : ajoute ton adresse Gmail (et celles des testeurs).
 
 ## Versions (choisies au lot 0)
 
@@ -48,6 +140,9 @@ Toujours relancer `pnpm install` : un lot peut ajouter une dépendance (ex. `zod
   **asynchrones** : toujours `await`. Sans `await fireEvent…`, l'état ne se met pas à jour dans le test.
 - Mobile : `render` (Testing Library React Native 14) et `renderRouter` (Expo Router) sont **asynchrones** :
   toujours `await render(...)`, sinon « `render` function has not been called ».
+- Modifier une dépendance : `pnpm patch <paquet>@<version> --edit-dir <dossier>`, éditer, puis
+  `pnpm patch-commit <dossier>` (crée `patches/…` et l'entrée `patchedDependencies` de `pnpm-workspace.yaml`,
+  **en effaçant les commentaires du fichier** : les remettre). Patch actuel : NativeWind / `ImageBackground`.
 - Mobile : un paquet de `node_modules` écrit en ESM fait planter Jest (« Must use import to load ES Module ») ?
   Ajoute son nom à `transformIgnorePatterns` dans `apps/mobile/jest.config.js` (ex. `standard-navigation`,
   `until-async`). Les fichiers `.mjs` (dépendances de MSW) sont déjà tous compilés (`transform` + motif).

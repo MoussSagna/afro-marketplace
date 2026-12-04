@@ -29,7 +29,15 @@
           "backgroundColor": "#7A1F0E"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Wenzee utilise tes photos pour ta photo de profil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

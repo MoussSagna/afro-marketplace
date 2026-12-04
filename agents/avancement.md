@@ -1,6 +1,467 @@
 # Avancement
 
-Dernière mise à jour : 29/11/2026 (question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## Tests Supabase : attendre les modèles d'emails (04/12/2026)
+
+La CI « Back-end Supabase (base locale) » échouait au hasard (3 fois le 03/12, puis sur la PR #113 de mise en
+production) : « Pas de code dans l'email ». Cause reproduite en local : au démarrage, le service d'authentification
+télécharge nos modèles d'emails (`supabase/templates/`) auprès de Kong ; si Kong n'est pas encore prêt
+(« connection refused »), il garde le modèle **par défaut** (un lien, sans code) pendant environ 10 secondes. Les
+tests lancés dans cette fenêtre recevaient donc un email sans code.
+
+Correctif : `packages/common/vitest.supabase.setup.ts` (globalSetup de `vitest.supabase.config.ts`) appelle
+`waitForEmailTemplates` avant les tests. Un compte « sonde » s'inscrit (puis demande un mot de passe oublié)
+jusqu'à recevoir un email avec un code ; la sonde et ses emails sont ensuite effacés. Vérifié en recréant la panne
+(Kong arrêté pendant le redémarrage de l'authentification) : sans le correctif, échec ; avec, 280 tests sur 280.
+Branche `claude/project-thread-uv9e5w`, PR vers `dev`.
+
+Le même jour, vérification du site avant de le faire tester : `main` et `dev` construits comme sur Vercel,
+19 pages et les parcours clés sans erreur sur ordinateur et téléphone. Lien public : la production
+(https://afromarket-delta.vercel.app, mode démo) ; la preview `dev` est protégée par Vercel.
+
+## Base staging : droits des rôles de l'API (03/12/2026)
+
+Après le premier remplissage de wenzee-staging (13 migrations + données de démo), le site recevait
+« permission denied for table categories ». Le projet a l'option « exposer automatiquement les nouvelles tables »
+désactivée, alors que les migrations comptaient sur elle (elles ne font que retirer des droits). Nouvelle migration
+en tête, `20261202200000_droits_api.sql` (droits par défaut de `postgres` sur `public`), et
+`auto_expose_new_tables: false` en local pour que la CI teste la même chose. Staging remis à zéro puis rejoué
+(migrations + démo). Branche `fix/staging-droits-api`, PR vers `dev`.
+
+## Workflow « Base staging » par le pooler IPv4 (03/12/2026)
+
+Premier lancement du workflow : échec « IPv6 is not supported ». Sur le plan gratuit, `db.<ref>.supabase.co` n'existe
+qu'en IPv6, et GitHub n'a que l'IPv4. Le workflow se connecte maintenant par le _Session pooler_ (nouvelle variable
+GitHub `SUPABASE_STAGING_POOLER_HOST`, mot de passe encodé et masqué dans les journaux). Branche `fix/staging-pooler`,
+PR vers `dev`. La base staging était encore vide (diagnostic du 03/12/2026) : à remplir avec « données de démo »
+après la fusion.
+
+## App mobile : mise à jour corrective d'Expo (02/12/2026)
+
+Demande de Mouss. Branche `chore/mobile-expo-58.1.1` (depuis `dev`), PR vers `dev`. `expo` 58.1.0 → 58.1.1,
+`expo-router` 58.0.33 → 58.0.34, `@expo/metro-runtime` 58.0.17 → 58.0.18 ; `pnpm-lock.yaml` régénéré sur `dev` à jour.
+Aucun changement de code. Vérifié : lint, types, tests (460 mobiles), build, assemblage Metro iOS (`expo export`).
+Pas encore vu dans Expo Go sur téléphone.
+
+## Back-end Supabase : stratégie validée (02/12/2026)
+
+Mouss donne le feu vert au back-end (02/12) et valide la stratégie : [`conception/5-back-end-supabase.md`](conception/5-back-end-supabase.md).
+Une deuxième implémentation de l'`ApiClient` (`createSupabaseApiClient`), écrans inchangés ; mocks gardés pour les
+tests et la démo ; tests de contrat lancés sur les deux implémentations. Remplace le « lot 10 ».
+
+| PR   | Sujet                                                                     | État        | PR   |
+| ---- | ------------------------------------------------------------------------- | ----------- | ---- |
+| S0   | Docs : stratégie, plan, questions ouvertes                                | ✅ fusionné | #93  |
+| S1   | Socle : Supabase CLI, `supabase/`, CI avec Supabase local, client vide    | ✅ fusionné | #95  |
+| S2   | Comptes et connexion (code à 6 chiffres), Mon compte, comptes de démo     | ✅ fusionné | #96  |
+| S3   | Catalogue et recherche (lecture), seed de démo → SQL                      | ✅ fusionné | #98  |
+| S4   | Espace prestataire : onboarding, profil, formules, photos, agenda         | ✅ fusionné | #99  |
+| S5   | Demandes de devis et messagerie (Realtime)                                | ✅ fusionné | #100 |
+| S6   | Devis et réservations (`accept_quote`, annulation), tableau de bord       | ✅ fusionné | #101 |
+| S7   | Avis et signalements                                                      | ✅ fusionné | #102 |
+| S8   | Planificateur d'événements                                                | ✅ fusionné | #103 |
+| S9   | Admin                                                                     | ✅ fusionné | #104 |
+| S10  | Compte : photo de profil, suppression RGPD                                | ✅ fusionné | #105 |
+| S10b | Favoris en base (liés au compte, plus au navigateur)                      | ✅ fusionné | #106 |
+| S11a | Base staging (déploiement), tâches de nuit `pg_cron`, Playwright Supabase | ✅ fusionné | #107 |
+| S11b | L'app mobile sur Supabase (session dans le téléphone, photos)             | ✅ fusionné | #108 |
+| S12  | Connexion Google                                                          | ✅ fusionné | #110 |
+
+### S1 : socle (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Rien ne change pour le site en ligne ni pour l'app
+(toujours les mocks).
+
+- **Supabase CLI** en dépendance du dépôt (`supabase` 3.5), `supabase init` → `supabase/config.jsonc`
+  (`project_id` : `wenzee`). Scripts `db:start`, `db:stop`, `db:reset`, `db:test`, `test:supabase`
+  (voir [`commandes.md`](commandes.md)).
+- **Première migration** `20261202210000_socle.sql` : extension `unaccent` (recherche sans accents, S3) et fonction
+  `ping()`. `seed.sql` vide (généré depuis le seed des mocks à partir de S3).
+- **`@afro/common`** : `resolveApiMode`, entrée `@afro/common/supabase` (`createSupabase`,
+  `createSupabaseApiClient`, `pingSupabase`, `withNotImplemented`). Dépendance `@supabase/supabase-js`.
+- **Site** : `createAppApiClient` choisit mocks ou Supabase au démarrage ; supabase-js dans un fichier à part,
+  téléchargé seulement en mode Supabase. `.env.example` documente les variables.
+- **CI** : nouveau job « Back-end Supabase (base locale) » : démarre Supabase dans Docker, tests pgTAP, tests du client.
+- Tests : `apiMode.test.ts` (3), `withNotImplemented.test.ts` (3), `apiClient.test.ts` du site (3) ;
+  `supabase/tests/00_socle.test.sql` (3) ; `createSupabaseApiClient.supabase.test.ts` (3).
+
+### S2 : comptes et connexion (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203090000_comptes.sql`) : table `profiles` (même clé que `auth.users`, colonnes de `userSchema`),
+  créée par un trigger à chaque inscription (prénom lu dans les métadonnées), email recopié si il change. Règles
+  d'accès : chacun lit et modifie **son** profil, et seulement prénom, nom, téléphone, ville, photo, préférences
+  (pas les rôles, le statut ni l'email). Table `demo_accounts` (lisible par tous, vide en production).
+- **Auth locale** (`config.jsonc`) : email à confirmer par **code à 6 chiffres** (modèles `supabase/templates/`),
+  mot de passe de 8 caractères minimum, limite d'envoi d'emails relevée en local.
+- **Seed** : `supabase/seed.sql` est **généré** depuis le seed des mocks (`pnpm db:seed-sql`,
+  `mocks/seedSql.ts`) : les 47 comptes de démo, même mot de passe (`DEMO_PASSWORD`, déplacé dans
+  `schemas/auth.ts`), identifiants uuid stables (`seedUuid`). Un test vérifie que le fichier est à jour.
+- **Client** (`api/supabase/accounts.ts`) : connexion de démo, inscription + code, renvoi du code, connexion,
+  déconnexion, mot de passe oublié (le code vérifié ouvre la session, puis le nouveau mot de passe), Mon compte,
+  changement de mot de passe (vérifié en se reconnectant). Erreurs traduites avec les codes du faux serveur
+  (`errors.ts`), lignes converties et validées par Zod (`mappers.ts`).
+- **Nouvelle opération `signOut`** dans l'ApiClient (faux serveur : ne fait rien) ; hook `useServerSignOut`,
+  appelé par `/deconnexion` (site), « Se déconnecter » et la suppression du compte (app).
+- **Tests de contrat** (`api/contract/`) : 19 scénarios « comptes » joués contre le faux serveur
+  (`accounts.mock.test.ts`) ET Supabase local (`accounts.supabase.test.ts`, codes lus dans la boîte mail locale
+  Mailpit). + compte suspendu (Supabase). Tests SQL `01_comptes.test.sql` (11 : trigger, règles d'accès).
+- **Reporté** : l'app mobile garde les mocks jusqu'à la bascule (S11), où l'on ajoutera supabase-js côté
+  téléphone (session dans AsyncStorage) ; suppression du compte (RGPD) en S10.
+
+### S3 : catalogue et recherche (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203100000_catalogue.sql`) : tables `categories`, `cultural_origins`, `provider_profiles`,
+  `offerings`, `media`, `unavailabilities`, `reviews` (colonnes des schémas Zod). Écritures interdites à tous pour
+  l'instant (S4 ouvrira l'espace pro, S7 les avis).
+- **Ce que voit le public** : catégories et origines ; vue `public_providers` (prestataires **publiés**, sans SIRET
+  ni motif de refus) ; formules actives et photos des publiés ; vue `public_reviews` (avis publiés, auteur en
+  « prénom + initiale », « Compte supprimé » si supprimé). La table des prestataires, les dates bloquées (et leur
+  motif) et les avis bruts ne sont pas lisibles directement.
+- **Fonctions SQL** : `search_providers` (tous les filtres de la recherche, tri pertinence/note/prix, pagination,
+  total), `provider_unavailable_dates` et `is_provider_available` (règle n° 3 : congés, réservations, capacité),
+  `normalize_text` (recherche sans accents).
+- **Seed** : `seed.sql` contient maintenant tout le catalogue de démo (58 catégories, 37 prestataires dont 33
+  publiés, 59 formules, 138 avis, dates bloquées) ; dates relatives au jour du `db reset`.
+- **Client** (`api/supabase/catalogue.ts`) : catégories, origines, prestataires à la une, recherche, fiche, jours
+  indisponibles, avis.
+- **Faux serveur** : à égalité de tri, l'ordre alphabétique départage (comme la recherche SQL), pour des résultats
+  identiques.
+- **Tests** : 16 scénarios « catalogue » joués contre le faux serveur ET Supabase ; **parité** sur Supabase :
+  12 recherches (filtres, tris, pages) donnent exactement les mêmes prestataires dans le même ordre que le faux
+  serveur, mêmes jours indisponibles pour chaque prestataire publié sur 90 jours. Tests SQL
+  `02_catalogue.test.sql` (14 : ce que le public voit ou non, écritures interdites).
+
+### S4 : espace prestataire (02/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203110000_espace_pro.sql`) : le prestataire connecté modifie **son** profil (seulement les
+  champs du formulaire : pas le statut, le badge, la note ni le prix « à partir de »), ses formules, ses photos et
+  ses dates bloquées à la main. Règles d'accès (RLS) avec `my_provider_id()`.
+- **Fonctions SQL** : `start_provider_onboarding` (brouillon + rôle prestataire, règle n° 1),
+  `submit_my_provider_profile` (règle n° 2, mêmes messages que `getMissingProfileRequirements`),
+  `set_my_provider_paused`.
+- **Triggers** : prix « à partir de » recalculé à chaque formule (comme `computePriceFrom`), première photo en
+  couverture (la suivante la remplace), photos rangées à la suite (20 maximum), adresse (slug) qui suit le nom
+  d'un brouillon, date passée ou déjà bloquée refusée.
+- **Photos** : dossier public `provider-media` dans Supabase Storage, un sous-dossier par prestataire (lui seul
+  peut y déposer ou supprimer). Une photo choisie sur l'appareil (data URL) y est envoyée ; une adresse web
+  (exemples) est gardée telle quelle.
+- **Erreurs métier** : une fonction SQL lève le message pour l'utilisateur avec `hint = '<statut>:<code>'`
+  (ex. `409:gallery_full`) ; `fromDbError` en fait la même `ApiError` que le faux serveur.
+- **Client** (`api/supabase/myProvider.ts`) : les 13 opérations du profil prestataire et de l'agenda.
+- **Tests** : 18 scénarios « espace prestataire » joués contre le faux serveur ET Supabase (comptes neufs ;
+  le prestataire de démo est remis en état après pause et dates bloquées). Tests SQL `03_espace_pro.test.sql`
+  (16 : ce que le prestataire peut modifier ou non, chez lui et chez les autres, Storage compris).
+- **Reporté à S11** : l'envoi de photo depuis l'app mobile (fait en S11b).
+
+### S5 : demandes de devis et messagerie (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203120000_demandes_messagerie.sql`) : tables `quote_requests`, `conversations`, `messages`.
+  Chacun lit SES demandes (client ou prestataire), SES conversations et leurs messages ; aucune écriture directe.
+- **Fonctions SQL** : `create_quote_request` (règles n° 3 et 4, mêmes refus que `canSendQuoteRequest`, crée la
+  conversation et son premier message), `decline_quote_request`, `cancel_quote_request`, `send_message` (conversation
+  fermée si la demande est close ; une réponse du prestataire relance le délai de 7 jours),
+  `mark_conversation_read`, `expire_stale_quote_requests` (appelée avant chaque lecture des demandes, comme le faux
+  serveur ; tâche planifiée en S11). Fonction interne `post_message` : masquage et compteurs de non-lus.
+- **Masquage (règle n° 7)** dans la base : `mask_contact_details`, mêmes expressions que `rules/contactMasking.ts`
+  (un test compare les deux sur des exemples). Tant qu'il n'y a pas de réservations (S6), on masque toujours.
+- **Vues prêtes à afficher** : `my_quote_requests` et `my_conversations` (prestataire, autre personne en « prénom +
+  initiale », dernier message, non-lus de mon côté).
+- **Temps réel** : nouvelle opération `subscribeToMessaging(onChange)` dans l'ApiClient. Supabase prévient à chaque
+  message ajouté ou lu (Realtime, filtré par les règles d'accès) ; le faux serveur renvoie `null` et les écrans
+  gardent le rafraîchissement toutes les 7 s. Hook `useMessagingLive` (utilisé par `useConversations` et
+  `useMessages`).
+- **Seed** : demandes, conversations et messages de démo ajoutés à `seed.sql`.
+- **Tests** : 12 scénarios « demandes et messagerie » joués contre le faux serveur ET Supabase ; sur Supabase :
+  masquage identique au code TypeScript (8 exemples), expiration à 7 jours, message reçu en direct. Tests SQL
+  `04_demandes_messagerie.test.sql` (14). Test du hook `useMessagingLive` (site).
+- **Reporté à S6** : devis et réservation dans le détail d'une demande (`quotes`, `booking`, `latestQuote` vides
+  d'ici là), levée du masquage après une réservation confirmée. Signalements (`createReport`) en S7.
+
+### S6 : devis et réservations (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203130000_devis_reservations.sql`) : tables `quotes`, `quote_lines`, `bookings` ; clés étrangères
+  des dates bloquées et des avis vers les réservations (annoncées en S3). Lecture par le client et le prestataire
+  concernés seulement, aucune écriture directe.
+- **Fonctions SQL** : `create_quote` (total recalculé par la base, nouvelle version qui remplace la précédente),
+  `accept_quote` (règle n° 5 : réservation + date bloquée + autres versions remplacées + demande acceptée + message,
+  en une seule transaction, profil du prestataire verrouillé pour éviter deux réservations sur la dernière place),
+  `decline_quote`, `cancel_booking` (règle n° 9 : remboursement annoncé selon la politique, date libérée),
+  `complete_past_bookings` (avant chaque lecture, comme le faux serveur ; tâche planifiée en S11).
+- **Règle n° 7** : le masquage s'arrête dès qu'une réservation est confirmée (`should_mask_contact_details`).
+- **Messages identiques au faux serveur** : `format_price` reproduit `formatPrice` (espaces insécables comprises),
+  `cancellation_refund_percent` reproduit `computeCancellationRefund` (tests de comparaison).
+- **Vues** : `my_bookings` (réservation, prestataire, client, avis) ; `my_quote_requests` gagne le dernier devis.
+- **Client** (`api/supabase/bookings.ts`) : devis, acceptation, refus, réservations, annulation, tableau de bord ;
+  le détail d'une demande montre maintenant ses devis et sa réservation.
+- **Seed** : devis, lignes et réservations de démo ; ordre des insertions revu pour les clés étrangères.
+- **Tests** : 10 scénarios « devis et réservations » joués contre le faux serveur ET Supabase ; sur Supabase :
+  `format_price` (9 montants) et remboursements (72 cas) identiques au TypeScript. Tests SQL
+  `05_devis_reservations.test.sql` (13) ; `03_espace_pro` ne dépend plus du nombre de réservations.
+
+### S7 : avis et signalements (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203140000_avis_signalements.sql`) :
+  - **Règle n° 8** : un trigger recalcule `rating_average` (moyenne des avis publiés, au dixième) et
+    `rating_count` à chaque avis créé, supprimé, ou dont la note ou le statut change (un avis masqué par l'admin
+    ne compte plus).
+  - **Règle n° 6** : `create_review` refuse comme `canReviewBooking` (pas ta réservation, pas encore terminée,
+    déjà notée). Aucune écriture directe dans `reviews`.
+  - `reply_to_review` : une seule réponse publique, par le prestataire concerné.
+  - Lecture de la table `reviews` : l'auteur et le prestataire concerné. Vue `my_received_reviews` (avis reçus,
+    masqués compris, avec l'auteur).
+  - Table `reports` : chacun signale en son nom (l'auteur est rempli par la base) et relit ses signalements ;
+    le traitement est réservé à l'admin (S9).
+- **Client** (`api/supabase/reviews.ts`) : `createReview`, `replyToReview`, `listMyReviews`, `createReport`.
+- **Seed** : les signalements de démo.
+- **Tests** : 5 scénarios « avis et signalements » joués contre le faux serveur ET Supabase. Le harnais sait
+  maintenant « faire passer » une réservation (`backdateBooking`) et supprimer un avis de test (`deleteReview`),
+  pour que la note de démo ne bouge pas. Tests SQL `06_avis_signalements.test.sql` (17).
+
+### S8 : planificateur d'événements (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203150000_evenements.sql`) :
+  - Tables `events` (suppression « douce » avec `deleted_at`, restaurable) et `event_providers` (un prestataire
+    au plus une fois par événement, demande de devis liée, « retenu »).
+  - Le client gère ses événements directement (droits par ligne) ; personne d'autre ne les voit, pas même les
+    prestataires qui y figurent. Date passée refusée par la base (422 `date_in_past`).
+  - Ajouter un prestataire : publié, pas le sien, pas deux fois (trigger, mêmes codes que le faux serveur).
+  - `request_event_quote` : vérifie le statut (« Ajouté » ou « Sans suite ») puis crée une vraie demande avec
+    `create_quote_request` (mêmes règles que C1) et la lie au prestataire, en une transaction.
+  - `set_event_provider_retained` : retenir exige un devis reçu, et plus une fois le devis accepté.
+  - `event_provider_status` reproduit `computeEventProviderStatus` (test de comparaison sur les 14 cas).
+  - Vue `my_events` : l'événement, ses prestataires (lien, statut de la demande, carte).
+- **Client** (`api/supabase/events.ts`) : les 10 opérations. Les statuts et compteurs sont calculés avec les
+  règles TypeScript (`computeEventStatus`, `countEventProviders`) ; le type, le budget et le message de la
+  demande aussi (`toQuoteEventType`, `budgetRangeOf`, `buildEventQuoteMessage`).
+- **Seed** : les deux événements de démo d'Aïssatou et leurs prestataires.
+- **Tests** : 7 scénarios « événements » joués contre le faux serveur ET Supabase. Tests SQL
+  `07_evenements.test.sql` (18).
+- **Pas encore** : les événements supprimés ne sont jamais effacés pour de bon (comme le faux serveur) ; une
+  purge pourra venir avec `pg_cron` (S11).
+
+### S9 : administration (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Le site et l'app restent sur les mocks ; tout est testé
+contre Supabase local.
+
+- **Base** (`20261203160000_admin.sql`) :
+  - `is_admin()` (compte admin **actif**) ; les fonctions d'admin répondent 401 sans session, 403 sinon.
+  - Journal `moderation_actions` : écrit seulement par les fonctions d'admin, lu par les admins, jamais modifié.
+  - Lecture : des règles d'accès dédiées laissent les admins lire comptes, profils, formules, photos, avis et
+    signalements. Les **messages restent privés** : l'admin ne lit que ceux qui ont été signalés.
+  - Décisions : `admin_moderate_provider` (A2 : valider, demander des corrections, refuser ; badge « Pro vérifié »
+    seulement avec un SIRET), `admin_resolve_report` (A3 : classer, masquer le contenu selon son type, suspendre
+    son auteur), `admin_set_user_status` (A4 : suspendre, bannir, réactiver ; le profil publié sort de la
+    recherche), `admin_overview` (A1). Toujours avec une ligne au journal.
+  - `can_change_provider_status` reproduit `canChangeProviderStatus` (test de comparaison sur les 49 cas).
+  - Renfort trouvé à la relecture : `quote_json` (S6) ne répond plus que pour un devis dont on fait partie.
+- **Code partagé** (`utils/adminViews.ts`) : l'activité (A1), l'aperçu des contenus signalés (A3) et la
+  recherche des comptes (A4) sortent du faux serveur ; le client Supabase utilise exactement les mêmes fonctions.
+- **Client** (`api/supabase/admin.ts`) : les 9 opérations d'admin.
+- **Seed** : le journal de modération de démo.
+- **Tests** : 7 scénarios « administration » joués contre le faux serveur ET Supabase (sur des comptes et profils
+  neufs : la démo ne bouge pas) ; libellés des signalements de démo identiques au faux serveur. Tests SQL
+  `08_admin.test.sql` (16).
+- **Reporté** (questions ouvertes n° 45) : recherche des comptes en SQL quand il y en aura beaucoup, couper la
+  session d'un compte suspendu, supprimer le fichier d'une photo masquée.
+
+### S10 : photo de profil et suppression du compte (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Les favoris en base sont sortis dans une PR à part (S10b) :
+ils demandent de nouvelles opérations et de toucher au site et à l'app, alors que S10 ne change aucun écran.
+
+- **Photo de profil** : dossier public `avatars` dans Supabase Storage, un sous-dossier par compte (seul son
+  propriétaire y dépose ou efface). `updateMe` y range la photo choisie (data URL) et efface l'ancienne quand elle
+  est remplacée ou retirée.
+- **Supprimer son compte** (`delete_my_account`, règles du faux serveur) : refusé s'il reste une réservation à
+  venir (409) ou pour un admin (422) ; sinon le compte est **anonymisé** (nom, email, téléphone, photo), ses
+  demandes ouvertes annulées, son profil prestataire retiré du site avec ses photos. Côté connexion : email
+  anonymisé, identités et sessions effacées, compte bloqué. Le client efface ensuite ses fichiers dans Storage.
+- **Toutes les opérations de l'ApiClient sont branchées sur Supabase** : un test le vérifie
+  (`supabaseOperations`). `withNotImplemented` reste comme filet pour une future opération.
+- **Code** : `api/supabase/storage.ts` regroupe le dépôt de photos (prestataires et comptes).
+- **Tests** : 4 scénarios « mon compte » joués contre le faux serveur ET Supabase, plus 2 vérifications
+  Supabase (fichiers effacés, connexion anonymisée). Tests SQL `09_compte_rgpd.test.sql` (9).
+
+### S10b : favoris liés au compte (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev` (questions ouvertes n° 23 traitée).
+
+- **API** : `listFavorites` (du plus récent au plus ancien), `addFavorite` (prestataire publié seulement, sinon
+  404 `provider_not_found` ; sans effet s'il y est déjà), `removeFavorite` (sans effet s'il n'y est pas).
+  Faux serveur : `GET/PUT/DELETE /api/me/favorites[/:id]`, nouvelle collection `favorites`.
+- **Base** : table `favorites` (compte + prestataire), règles d'accès : chacun lit, ajoute et retire les siens.
+  Supprimer son compte (S10) efface ses favoris (déclencheur, et faux serveur).
+- **Site et app** : les cartes gardent le store local (le cœur répond tout de suite, même sans compte).
+  `FavoritesSync` (monté dans `AppProviders`) utilise le hook commun `useFavoritesSync` : à la connexion, les
+  favoris ajoutés sans compte partent sur le compte puis le store reçoit la liste du compte ; ensuite chaque clic
+  est envoyé ; à la déconnexion, le store est vidé. « Vider mes favoris » (Mon compte) vide aussi le compte.
+- **Tests** : 2 scénarios joués contre le faux serveur ET Supabase, 3 tests de `FavoritesSync` (fusion, clics,
+  hors ligne), tests SQL `10_favoris.test.sql` (9).
+
+Prochaine étape : **S11** (bascule de `dev` et de l'app sur wenzee-staging, `pg_cron`, Playwright).
+
+### S11a : base staging, tâches de nuit, parcours contre Supabase (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. S11 est coupée en deux : **S11a** (site `dev` et base
+staging) puis **S11b** (l'app mobile sur Supabase).
+
+- **Tâches de nuit** (`pg_cron`, migration `taches_planifiees`) : réservations passées terminées, demandes sans
+  réponse expirées (en plus des appels avant chaque lecture), et nouvelle **purge** des événements supprimés depuis
+  plus de 30 jours (`purge_deleted_events`, interdite aux comptes).
+- **Déploiement de la base** : workflow GitHub « Base staging » (`.github/workflows/staging.yml`) : à chaque fusion
+  dans `dev` qui touche `supabase/migrations/`, `supabase db push` sur wenzee-staging ; lancé à la main une fois
+  avec les données de démo. Sauté tant que les réglages GitHub ne sont pas posés.
+- **Playwright contre Supabase local** : `apps/web/playwright.supabase.config.ts` + `e2e-supabase/` (site construit
+  en mode Supabase) : comptes de démo, et inscription avec le vrai code (lu dans Mailpit) → demande de devis →
+  devis du prestataire → réservation. Lancé dans la CI (job Supabase) et par `pnpm test:e2e:supabase`.
+- **Réglages par Mouss** (une fois) : guide pas à pas dans `commandes.md`, « Mettre `dev` sur Supabase staging ».
+  Le site `dev` passe sur staging dès que les variables Vercel (Preview, branche `dev`) sont posées.
+- **Tests** : `11_taches_planifiees.test.sql` (6), 2 parcours Playwright Supabase.
+
+Prochaine étape : **S11b** (l'app mobile sur Supabase), puis S12 (connexion Google).
+
+### S11b : l'app mobile sur Supabase (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`.
+
+- **Choix de la source** (`apps/mobile/src/lib/api/client.ts`) : `EXPO_PUBLIC_USE_MOCKS` (`true` par défaut, rien à
+  régler pour garder la démo), sinon Supabase avec `EXPO_PUBLIC_SUPABASE_URL` et la clé **publique**
+  (`apps/mobile/.env.example`). Les écrans ne changent pas : c'est le même `ApiClient`.
+- **Session** : gardée dans le téléphone (AsyncStorage, nouvelle option `storage` de `createSupabase`), renouvelée
+  seulement quand l'app est à l'écran (conseil de Supabase).
+- **Données de démo** : en mode Supabase, la base de démo du téléphone n'est plus chargée et « Réinitialiser les
+  données de démo » est caché (`usesDemoData`). Les comptes de démo restent (ils viennent de la base).
+- **Photos** (reporté de S4) : envoyées en `ArrayBuffer`, accepté aussi par le téléphone.
+- **Vérifié** : l'app se construit en mode Supabase (`expo export`), variables bien intégrées. Test Supabase :
+  la session gardée dans un stockage asynchrone survit à un nouveau client (l'app relancée).
+- **Pas encore** : essai sur un vrai téléphone contre staging (après les réglages de S11a, guide dans
+  `commandes.md`).
+
+Prochaine étape : **S12** (connexion Google, site + app).
+
+### S12 : connexion avec Google (03/12/2026)
+
+Branche `claude/project-thread-ys7n06`, PR vers `dev`. Dernière PR du plan Supabase S0 → S12.
+
+- **API** : `startGoogleSignIn({ redirectTo })` renvoie l'adresse de la page Google ; `completeGoogleSignIn({ code })`
+  échange le code du retour contre une session (compte créé la 1re fois). Erreur : 400 `google_sign_in_failed`.
+- **Supabase** : `signInWithOAuth` (flux **PKCE** pour tout le client : le retour porte `?code=…`) puis
+  `exchangeCodeForSession`. Migration `connexion_google` : le profil prend prénom, nom et photo du compte Google.
+- **Faux serveur** : Google simulé, retour immédiat avec un code de démo (`demo-google`) qui ouvre le compte
+  « Awa Google » (`google.demo@example.com`) : le parcours se teste sans vrai Google.
+- **Site** : « Continuer avec Google » part vers Google ; retour sur `/connexion/google` (`GoogleCallbackPage`),
+  puis la page demandée (`?retour=`). `lib/leavePage.ts` : quitter le site (remplacé dans les tests).
+- **App** : la page Google s'ouvre dans un navigateur intégré (`expo-web-browser`, ajouté), retour sur
+  `wenzee://connexion/google` (`exp://…` dans Expo Go). Sur la démo, pas de navigateur.
+- **Apple** : toujours « bientôt disponible » (lot M16).
+- **Réglages par Mouss** : Google Cloud + Supabase + adresses de retour, guide dans `commandes.md`
+  (« Connexion avec Google »).
+- **Tests** : 3 scénarios joués contre le faux serveur ET Supabase (+ parcours simulé complet, adresse PKCE vers
+  Google), `12_connexion_google.test.sql` (4), pages web (5), écran mobile, Playwright (démo).
+
+Prochaine étape : le plan Supabase est terminé. Tests manuels par Mouss (`tests-manuels-back-end.md`), puis le
+lot 11 (emails transactionnels, suivi des erreurs, projet de production) vers la bêta.
+
+### Tests manuels du back-end (03/12/2026)
+
+Mouss n'avait rien testé à la main depuis S1 : [`tests-manuels-back-end.md`](tests-manuels-back-end.md) liste
+tous les essais à faire (réglages local et staging, puis domaine par domaine, app mobile comprise), avec le
+résultat attendu et une case à cocher.
+
+## App mobile : report de « Mon compte », 3ᵉ partie, notifications et départ sans enregistrer (02/12/2026)
+
+Reports **M-5 et M-6** de [`reports-mobile.md`](reports-mobile.md), dernière PR du report « Mon compte » (M-7 attend
+une vue en liste dans l'app). Branche `claude/project-thread-m12cxu`, PR vers `dev`.
+
+- **Notifications regroupées** (M-5) comme sur le site : Messages, Demandes et réservations, Actualités (icône et
+  titre), chaque sujet avec ce qu'il couvre et ses interrupteurs (email, notification, SMS, ordre du site). Le sujet
+  « Messages » devient « Nouveaux messages ». **Annuler** remet les valeurs enregistrées (grisé tant que rien n'a
+  changé).
+- **Alerte avant de quitter** (M-6) : `useLeaveGuard` (sur `usePreventRemove` d'Expo Router) ouvre « Quitter sans
+  enregistrer ? » (Rester / Quitter) quand on quitte « Mes informations », « Notifications » ou « Mot de passe » avec
+  des modifications non enregistrées : bouton Retour, geste ou bouton Android.
+- « Mes informations » reprend les valeurs nettoyées par le serveur après « Enregistrer » (ex. espaces autour de la
+  ville), sinon l'écran se croyait encore modifié. `useSaveAccount.save` accepte un `onSaved`.
+- Tests : `account.test.tsx` (+4, 1 adapté) ; 460 tests mobiles.
+
+## App mobile : report de « Mon compte », 2ᵉ partie, photo de profil (02/12/2026)
+
+Report **M-2** de [`reports-mobile.md`](reports-mobile.md). Branche `claude/project-thread-m12cxu`, PR #91 vers `dev`, fusionnée.
+Suivante : M-5 et M-6 (notifications groupées, alerte avant de quitter).
+
+- « Mes informations » commence par la photo (grand avatar, nouvelle taille `xl` = 96 px), « Changer la photo » et
+  « Retirer la photo ». La nouvelle photo est un **aperçu** : elle part avec « Enregistrer », comme sur le site.
+- `src/lib/pickAvatar.ts` : photothèque du téléphone (`expo-image-picker`, recadrage carré), photo réduite à 400 px
+  (`expo-image-manipulator`), renvoyée en data URL JPEG (comme le site au MVP ; Supabase Storage au lot 10, question
+  n° 4). Pas de demande d'autorisation : la photothèque système n'en a pas besoin. Le plugin `expo-image-picker` est
+  déclaré dans `app.json` (texte d'autorisation des photos, caméra et micro désactivés) pour les builds EAS.
+- Nouvelles dépendances : `expo-image-picker` ~58.0.10 et `expo-image-manipulator` ~58.0.16 (versions de l'Expo SDK 58,
+  toutes deux dans Expo Go).
+- Tests : `account.test.tsx` (+2), `pickAvatar.test.ts` (3) ; 456 tests mobiles.
+
+## App mobile : report de « Mon compte », 1ʳᵉ partie (30/11/2026)
+
+Demande de Mouss (30/11) : reporter dans l'app la refonte « Mon compte » du site (#87), en petites PR. Celle-ci fait
+les reports **M-1, M-3 et M-4** de [`reports-mobile.md`](reports-mobile.md). Branche `claude/project-thread-m12cxu`,
+PR #90 vers `dev`, fusionnée. Suivantes : M-2 (photo), puis M-5 et M-6 (notifications groupées, alerte avant de quitter).
+
+- **Ville** (M-1) : champ facultatif dans « Mes informations » (80 caractères maximum, erreur traduite).
+- **« Membre depuis mars 2025 »** (M-4) sous l'email, en haut du compte (`monthYear` de `lib/dates.ts`, déjà utilisé
+  pour les avis ; la langue de l'app décide du format).
+- **Mot de passe** (M-3) : nouvelle ligne « Mot de passe » dans le compte → `/mon-compte/mot-de-passe`
+  (`PasswordScreen`) : actuel, nouveau (règles cochées en direct, comme l'inscription), confirmation. Le mauvais mot
+  de passe actuel s'affiche sous son champ. Compte Google / Apple : un message à la place du formulaire. Schéma et
+  hook partagés (`changePasswordFormSchema`, `useChangePassword`).
+- Test corrigé : `quote.test.tsx` échouait le dernier jour du mois (le calendrier du devis s'ouvre sur le mois de
+  demain). Le test vise désormais le mois qui suit celui de demain.
+- Tests : `account.test.tsx` (+5) ; 451 tests mobiles.
+
+## App mobile : avertissement « ImageBackground is deprecated » supprimé (29/11/2026)
+
+Signalé par Mouss (avertissement jaune dans Metro). Branche `claude/project-thread-fuoa9v`, PR #88 vers `dev`.
+
+- **Cause** : l'app n'utilise pas `ImageBackground`. C'est NativeWind (`react-native-css-interop` 0.2.7, dernière
+  version) qui le lisait au démarrage pour lui brancher `className`. Depuis React Native 0.88, la simple lecture de
+  `ImageBackground` sur `react-native` affiche l'avertissement.
+- **Correctif** : `pnpm patch` (`patches/react-native-css-interop@0.2.7.patch`, déclaré dans `pnpm-workspace.yaml`)
+  qui retire ce branchement. Aucun changement de rendu : aucun écran ne s'en sert.
+- Test : `src/test/deprecations.test.ts` échoue si le runtime NativeWind relit `ImageBackground`.
+- **À retirer** quand NativeWind publiera une version corrigée (sinon `pnpm install` refusera le patch au changement
+  de version, ce qui le signalera).
+
+## App mobile : grille « Explore nos catégories » (29/11/2026)
+
+Demande de Mouss, d'après une maquette. Branche `feat/mobile-categories-grille` (depuis `dev`), PR vers `dev`.
+Détail, mesures et écarts :
+[`docs/mobile-home-categories-validation.md`](../docs/mobile-home-categories-validation.md).
+
+- `CategoriesSection` et `categoryTiles.ts` (`features/search/`) : 8 tuiles illustrées, 4 colonnes (2 si le texte ne tient
+  pas), noms entiers, « Tout voir → ». Navigation et filtres inchangés.
+- **Choix de Mouss** : noms et ordre de la maquette sur la grille seulement (`home.categoryTiles`, fr / en) ;
+  illustrations détourées de la maquette. Suite : questions-ouvertes n° 42.
 
 ## Question ouverte : librairies de calendrier React Native (29/11/2026)
 
@@ -87,6 +548,23 @@ Devis, lignes avec photo, catégorie, badge vérifié et non-lus. Fil de discuss
 - Choix validés : tutoiement (« Toi : ») ; « Devis » = devis envoyé ; « Non lus (n) » = conversations non lues ;
   « Nouvelle conversation » → Recherche (masqué côté prestataire). Reports : questions-ouvertes n° 35 à 38.
 - Tests : `conversationList.test.ts` (7), `messaging.test.tsx` (+7), `dates.test.ts` (+1) ; 416 tests mobiles.
+
+## Site : page Favoris à la place d'Offres & Deals et de Contact (02/12/2026)
+
+Demande de Mouss : « pour le moment on retire Contact et Offres & Deals et on les remplace par Favoris dans le web ».
+Branche `claude/project-thread-he4ee5` (depuis `dev`), PR vers `dev`. Captures : `/mnt/project-files/favoris-site/`.
+
+- **Navbar** : « Favoris » (→ `/favoris`) prend la place d'« Offres & Deals » (Accueil, Prestataires, Événements,
+  Favoris, Notre mission), aussi dans le menu du téléphone (l'ancien lien Favoris en double y est retiré).
+- **Pied de page** (`footerContent.ts`) : « Découvrir » montre Favoris au lieu d'Offres & Deals ; « Contactez-nous »
+  est retiré d'« Aide & Support ». Les routes `/offres` et `/contact` restent (pages « bientôt disponible »), sans lien.
+- **Page Favoris** (`features/favorites/`), calquée sur l'écran mobile : `FavoritesPage` (même `ProviderCard` que la
+  recherche, cœur compris ; compteur ; pastilles par catégorie principale quand il y en a plusieurs ; sous chaque carte
+  « Demander un devis » et `AddToEventButton` ; état vide → recherche), `useFavoriteProviders` (recherche existante avec
+  le filtre `ids`, 50 au plus), `favoritesView` (logique pure, copie de celle du mobile). Pas besoin d'être connecté.
+- Tests : `favoritesView.test.ts` (5), `FavoritesPage.test.tsx` (4), `Navbar.test.tsx` et `SiteFooter.test.tsx` mis à
+  jour ; e2e `favorites.spec.ts` (cœur dans la recherche → navbar → page → retrait ; pied de page), ordinateur + téléphone.
+- À plus tard : `favoritesView` est en double (web + mobile) ; à remonter dans `packages/common` si elle évolue.
 
 ## App mobile : écran Favoris (28/11/2026)
 
@@ -596,19 +1074,20 @@ démarrait pas (les appels `/api` partaient vers un serveur qui n'existe pas).
 
 ## Lots
 
-| Lot     | Sujet                                                                               | État        | PR  |
-| ------- | ----------------------------------------------------------------------------------- | ----------- | --- |
-| 0       | Socle du monorepo + CI                                                              | ✅ fusionné | #1  |
-| 1       | Cœur partagé : schémas, règles, base mockée, dossier `agents/`                      | ✅ fusionné | #2  |
-| 2       | Design system, layouts, connexion de démo                                           | ✅ fusionné | #3  |
-| 3       | Découvrir : accueil, recherche, catégories, profil                                  | ✅ fusionné | #4  |
-| 4       | Demander un devis + messagerie                                                      | ✅ fusionné | #5  |
-| 5       | Devis et réservation → **jalon A** (démo cliquable, s'arrêter pour que Mouss teste) | ✅ fusionné | #6  |
-| 6       | Avis : laisser un avis (C6), avis reçus (S8)                                        | ✅ fusionné | #7  |
-| 7       | Devenir prestataire (P6), onboarding en étapes (S1), modifier mon profil (S7)       | ✅ fusionné | #8  |
-| 8       | Admin minimal : profils à valider, signalements, utilisateurs                       | ✅ fusionné | #9  |
-| 9       | Mon compte (C8), pages de contenu (P7), SEO, accessibilité → **jalon B**            | ✅ fusionné | #10 |
-| 10 – 11 | Supabase, emails + bêta → jalon C                                                   |             |     |
+| Lot | Sujet                                                                               | État        | PR  |
+| --- | ----------------------------------------------------------------------------------- | ----------- | --- |
+| 0   | Socle du monorepo + CI                                                              | ✅ fusionné | #1  |
+| 1   | Cœur partagé : schémas, règles, base mockée, dossier `agents/`                      | ✅ fusionné | #2  |
+| 2   | Design system, layouts, connexion de démo                                           | ✅ fusionné | #3  |
+| 3   | Découvrir : accueil, recherche, catégories, profil                                  | ✅ fusionné | #4  |
+| 4   | Demander un devis + messagerie                                                      | ✅ fusionné | #5  |
+| 5   | Devis et réservation → **jalon A** (démo cliquable, s'arrêter pour que Mouss teste) | ✅ fusionné | #6  |
+| 6   | Avis : laisser un avis (C6), avis reçus (S8)                                        | ✅ fusionné | #7  |
+| 7   | Devenir prestataire (P6), onboarding en étapes (S1), modifier mon profil (S7)       | ✅ fusionné | #8  |
+| 8   | Admin minimal : profils à valider, signalements, utilisateurs                       | ✅ fusionné | #9  |
+| 9   | Mon compte (C8), pages de contenu (P7), SEO, accessibilité → **jalon B**            | ✅ fusionné | #10 |
+| 10  | Supabase : remplacé par les PR S0 → S12 (voir « Back-end Supabase » plus haut)      | 🔄 en cours |     |
+| 11  | Emails + bêta → jalon C                                                             |             |     |
 
 ## Application mobile (en préparation)
 
@@ -748,6 +1227,7 @@ Demande de Mouss, d'après sa maquette (image jointe à sa demande, non versionn
   centré (section 7).
 - **Cœur « Favoris » retiré de la navbar** (demande de Mouss, 25/11) : `/favoris` reste accessible depuis le menu mobile.
 - **Pages « bientôt disponible »** : `/evenements`, `/offres`, `/favoris` (`features/static/pages/ComingSoonPages.tsx`).
+  Mise à jour 02/12/2026 : `/favoris` est une vraie page, « Favoris » remplace « Offres & Deals » dans la navbar.
 - **Tests** : `useCarousel.test.ts`, `HeroSection.test.tsx`, `Navbar.test.tsx` ; e2e `hero.spec.ts` ; `HomePage.test.tsx`,
   `auth.test.tsx`, `auth.spec.ts`, `discover.spec.ts`, `home.spec.ts` et `a11y.spec.ts` suivent les nouveaux textes.
 

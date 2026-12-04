@@ -115,6 +115,12 @@ export function authHandlers(db: MockDb) {
       return sessionFor(user);
     }),
 
+    // Le jeton de démo n'expire jamais : rien à oublier côté serveur.
+    http.post('*/api/auth/sign-out', async () => {
+      await delay();
+      return new HttpResponse(null, { status: 204 });
+    }),
+
     http.post('*/api/auth/forgot-password', async ({ request }) => {
       await delay();
       const parsed = forgotPasswordInputSchema.safeParse(await request.json().catch(() => null));
@@ -254,6 +260,8 @@ export function authHandlers(db: MockDb) {
         });
         delete user.phone;
         delete user.avatarUrl;
+        // Ses favoris sont effacés (S10b).
+        data.favorites = data.favorites.filter((f) => f.userId !== user.id);
         // Les demandes encore ouvertes sont annulées.
         for (const request of data.quoteRequests) {
           const mine = request.clientId === user.id || request.providerId === provider?.id;

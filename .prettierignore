@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 dist
+dist-supabase
 coverage
 playwright-report
 test-results
@@ -7,3 +8,7 @@ apps/web/public/mockServiceWorker.js
 # Généré et réécrit par Expo à chaque démarrage
 apps/mobile/expo-env.d.ts
 apps/mobile/.expo
+
+# Généré par le Supabase CLI (supabase init) : on le garde tel quel.
+supabase/config.jsonc
+supabase/.temp

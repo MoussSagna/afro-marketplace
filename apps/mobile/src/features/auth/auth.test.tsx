@@ -3,6 +3,7 @@ import { DEMO_PASSWORD, seedDemoAccounts } from '@afro/common/mocks';
 import { act, fireEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import * as WebBrowser from 'expo-web-browser';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { ComingSoonScreen } from '../coming-soon/ComingSoonScreen';
@@ -17,6 +18,8 @@ import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
 import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 import { SignInScreen } from './screens/SignInScreen';
 import { SignUpScreen } from './screens/SignUpScreen';
+
+jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
 import { VerifiedScreen } from './screens/VerifiedScreen';
 import { RESEND_DELAY_S, VerifyCodeScreen } from './screens/VerifyCodeScreen';
 import { SignInRequired } from './SignInRequired';
@@ -194,10 +197,22 @@ describe('Connexion', () => {
     expect(useSessionStore.getState().user?.id).toBe(user.id);
   });
 
-  it('Google et Apple : bientôt disponibles', async () => {
+  it('Apple : bientôt disponible', async () => {
     await open('/connexion');
     await press('Continuer avec Apple');
     expect(screen.getByText(/Bientôt disponible : la connexion avec Apple/)).toBeOnTheScreen();
+  });
+
+  it('Google (S12) : sur la démo, connecté tout de suite avec le compte Google de démo', async () => {
+    await open('/connexion');
+    await press('Continuer avec Google');
+    expect(await screen.findByTestId('search-state-home')).toBeOnTheScreen();
+    expect(useSessionStore.getState().user).toMatchObject({
+      email: 'google.demo@example.com',
+      authProvider: 'google',
+    });
+    // Le faux serveur revient directement : pas de navigateur ouvert.
+    expect(WebBrowser.openAuthSessionAsync).not.toHaveBeenCalled();
   });
 
   it('se connecte en un geste avec un compte de démo', async () => {

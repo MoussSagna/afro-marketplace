@@ -29,11 +29,14 @@ import { cn } from '@/lib/utils';
 import { SPACE_HOME, useSessionStore } from '@/stores/session';
 import { UserMenu } from './UserMenu';
 
-/** Les liens principaux (« Prestataires » est un menu, inséré en 2ᵉ position). */
+/**
+ * Les liens principaux (« Prestataires » est un menu, inséré en 2ᵉ position).
+ * « Offres & Deals » (page pas encore construite) a laissé sa place à « Favoris » (02/12/2026).
+ */
 const LINKS_BEFORE = [{ to: '/', label: 'Accueil', end: true }];
 const LINKS_AFTER = [
   { to: '/evenements', label: 'Événements', end: false },
-  { to: '/offres', label: 'Offres & Deals', end: false },
+  { to: '/favoris', label: 'Favoris', end: false },
   { to: '/comment-ca-marche', label: 'Notre mission', end: false },
 ];
 
@@ -397,11 +400,6 @@ function MobileMenu({
             </NavLink>
           </li>
         ))}
-        <li>
-          <NavLink to="/favoris" className={itemClass} onClick={onNavigate}>
-            Favoris
-          </NavLink>
-        </li>
       </ul>
       <div className="mt-auto flex flex-col gap-3">
         {signedIn ? (

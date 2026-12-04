@@ -93,6 +93,12 @@ export const fr = {
   home: {
     categoriesStart: 'Explore nos',
     categoriesAccent: 'catégories',
+    /** Les noms propres aux tuiles de l'accueil mobile ; les autres tuiles prennent `categories`. */
+    categoryTiles: {
+      'deco-location': 'Décoration & location',
+      'beaute-soins': 'Beauté & bien-être',
+      'services-evenementiels': 'Autres prestations',
+    },
     loadingCategories: 'Chargement des catégories',
     featuredBadge: 'Prestataire à la une',
     reviews_one: '{{count}} avis',
@@ -683,6 +689,7 @@ export const fr = {
     apply: 'Appliquer',
     done: 'Terminé',
     profileHint: 'Ouvre tes informations personnelles',
+    memberSince: 'Membre depuis {{date}}',
     legalTitle: 'Informations légales',
     legalHint: 'Les pages s’ouvrent sur le site.',
     close: 'Fermer',
@@ -693,6 +700,12 @@ export const fr = {
     emailHint: 'L’email ne se change pas pour l’instant.',
     phone: 'Téléphone (facultatif)',
     phoneHint: 'Partagé avec un prestataire seulement après une réservation.',
+    city: 'Ville (facultatif)',
+    changePhoto: 'Changer la photo',
+    removePhoto: 'Retirer la photo',
+    photoPreview: 'Aperçu : enregistre pour garder la nouvelle photo.',
+    photoError: 'Impossible de lire cette image. Essaie avec une autre.',
+    cityHint: 'Pour te proposer des prestataires près de chez toi.',
     save: 'Enregistrer',
     saved: 'C’est enregistré.',
     deleteAccount: 'Supprimer mon compte',
@@ -703,17 +716,45 @@ export const fr = {
     deleteKeep: 'Garder mon compte',
     notificationsTitle: 'Notifications',
     notificationsHint: 'Choisis comment être prévenu. En démo, rien n’est envoyé.',
+    password: 'Mot de passe',
+    passwordTitle: 'Mot de passe',
+    passwordHint: 'Choisis un mot de passe que tu n’utilises nulle part ailleurs.',
+    currentPassword: 'Mot de passe actuel',
+    newPassword: 'Nouveau mot de passe',
+    confirmPassword: 'Confirme le nouveau mot de passe',
+    changePassword: 'Modifier le mot de passe',
+    passwordChanged: 'Mot de passe modifié.',
+    socialPassword:
+      'Tu te connectes avec {{provider}} : ton compte Wenzee n’a pas de mot de passe à modifier.',
     topics: {
       quotes: 'Demandes et devis',
-      messages: 'Messages',
+      messages: 'Nouveaux messages',
       bookings: 'Réservations et rappels',
       marketing: 'Nouveautés et bons plans',
+    },
+    /** Ce que couvre chaque sujet (comme sur le site). */
+    topicHints: {
+      quotes: 'Réponse à une demande, devis reçu.',
+      messages: 'Un prestataire t’écrit ou répond à ta demande.',
+      bookings: 'Confirmation, modification ou annulation, rappel avant l’événement.',
+      marketing: 'Nouveautés Wenzee, offres et événements.',
+    },
+    /** Les sujets regroupés comme sur le site. */
+    notificationGroups: {
+      messages: 'Messages',
+      requests: 'Demandes et réservations',
+      news: 'Actualités',
     },
     channels: {
       email: 'Email',
       sms: 'SMS',
       push: 'Notification',
     },
+    cancel: 'Annuler',
+    leaveTitle: 'Quitter sans enregistrer ?',
+    leaveHint: 'Tes modifications seront perdues.',
+    leaveStay: 'Rester',
+    leaveDiscard: 'Quitter',
   },
   guard: {
     title: 'Connecte-toi',
@@ -1194,6 +1235,7 @@ export const fr = {
   apiErrors: {
     email_taken: 'Un compte existe déjà avec cet email. Connecte-toi.',
     invalid_code: 'Code incorrect. Vérifie le code reçu par email.',
+    google_sign_in_failed: 'La connexion avec Google a échoué. Réessaie.',
     no_pending_sign_up: 'Inscription introuvable : recommence.',
     invalid_credentials: 'Email ou mot de passe incorrect.',
     account_inactive: 'Ce compte est suspendu.',

@@ -1,15 +1,17 @@
-import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
+import { DEMO_CLIENT_ID, DEMO_PASSWORD, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { Linking } from 'react-native';
+import { Alert, Linking, type AlertButton } from 'react-native';
 import AccountTab from '../../../app/(tabs)/compte';
 import RequestsRoute from '../../../app/demandes';
 import InfoRoute from '../../../app/mon-compte/informations';
 import NotificationsRoute from '../../../app/mon-compte/notifications';
+import PasswordRoute from '../../../app/mon-compte/mot-de-passe';
 import { i18n } from '@/i18n';
 import { useLanguageStore } from '@/i18n/languageStore';
 import { resetDemoData } from '@/lib/demoData';
+import { pickAvatar } from '@/lib/pickAvatar';
 import { siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
@@ -18,6 +20,7 @@ import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
 import { useTabBarStore } from '../navigation/tabBarStore';
 
 jest.mock('@/lib/demoData', () => ({ resetDemoData: jest.fn(() => true) }));
+jest.mock('@/lib/pickAvatar', () => ({ pickAvatar: jest.fn() }));
 
 const Empty = () => null;
 /** La pile racine, comme app/_layout.tsx : « Mes demandes » s'ouvre par-dessus les onglets. */
@@ -33,6 +36,7 @@ const routes = {
   '(tabs)/compte': AccountTab,
   'mon-compte/informations': InfoRoute,
   'mon-compte/notifications': NotificationsRoute,
+  'mon-compte/mot-de-passe': PasswordRoute,
 };
 
 async function open(
@@ -143,6 +147,16 @@ describe('Compte (lot M12b)', () => {
     expect(screen.queryByRole('header', { name: 'Informations légales' })).toBeNull();
   });
 
+  it('affiche « Membre depuis » sous le nom, en français et en anglais', async () => {
+    const { user } = await open('/compte', (db) => {
+      db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.createdAt = '2025-03-10T09:00:00.000Z';
+    });
+    expect(await screen.findByText('Membre depuis mars 2025')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: new RegExp(user.email) })).toBeOnTheScreen();
+    await act(() => i18n.changeLanguage('en'));
+    expect(await screen.findByText('Member since March 2025')).toBeOnTheScreen();
+  });
+
   it('la ligne du profil ouvre « Mes informations »', async () => {
     const { user } = await open('/compte');
     await fireEvent.press(await screen.findByRole('button', { name: new RegExp(user.email) }));
@@ -178,9 +192,70 @@ describe('Compte (lot M12b)', () => {
     expect(useSessionStore.getState().user?.firstName).toBe('Aïcha');
   });
 
+  it('photo : aperçu, puis enregistrée avec « Enregistrer », puis retirée', async () => {
+    const photo = 'data:image/jpeg;base64,AAAA';
+    jest.mocked(pickAvatar).mockResolvedValueOnce(null).mockResolvedValueOnce(photo);
+    const { db } = await open('/mon-compte/informations', (db) => {
+      delete db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.avatarUrl;
+    });
+    const saved = () => db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!;
+    expect(screen.queryByRole('button', { name: 'Retirer la photo' })).toBeNull();
+
+    // Photothèque fermée sans choisir : rien ne change.
+    await press('Changer la photo');
+    expect(screen.queryByText('Aperçu : enregistre pour garder la nouvelle photo.')).toBeNull();
+
+    await press('Changer la photo');
+    expect(
+      await screen.findByText('Aperçu : enregistre pour garder la nouvelle photo.'),
+    ).toBeOnTheScreen();
+    expect(saved().avatarUrl).toBeUndefined();
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    expect(saved().avatarUrl).toBe(photo);
+    expect(useSessionStore.getState().user?.avatarUrl).toBe(photo);
+    expect(screen.queryByText('Aperçu : enregistre pour garder la nouvelle photo.')).toBeNull();
+
+    await press('Retirer la photo');
+    await press('Enregistrer');
+    await waitFor(() => expect(saved().avatarUrl).toBeUndefined());
+    expect(useSessionStore.getState().user?.avatarUrl).toBeUndefined();
+  });
+
+  it('photo : message si l’image ne se lit pas', async () => {
+    jest.mocked(pickAvatar).mockRejectedValueOnce(new Error('Image illisible'));
+    await open('/mon-compte/informations');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Changer la photo' }));
+    expect(
+      await screen.findByText('Impossible de lire cette image. Essaie avec une autre.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('enregistre la ville, et la garde quand on enregistre autre chose', async () => {
+    const { db } = await open('/mon-compte/informations');
+    const city = await screen.findByLabelText('Ville (facultatif)');
+    await fireEvent.changeText(city, 'x'.repeat(81));
+    await press('Enregistrer');
+    expect(screen.getByText('80 caractères maximum')).toBeOnTheScreen();
+
+    await fireEvent.changeText(city, '  Montreuil ');
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    const saved = () => db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!;
+    expect(saved().city).toBe('Montreuil');
+    expect(useSessionStore.getState().user?.city).toBe('Montreuil');
+
+    // Les notifications repartent du compte enregistré : la ville n'est pas effacée.
+    await act(() => screen.unmount());
+    await open('/mon-compte/notifications');
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    expect(saved().city).toBe('Montreuil');
+  });
+
   it('règle les notifications', async () => {
     const { db } = await open('/mon-compte/notifications');
-    const sms = await screen.findByLabelText('Messages, SMS');
+    const sms = await screen.findByLabelText('Nouveaux messages, SMS');
     const before = db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.notificationPrefs.messages
       .sms;
     await fireEvent(sms, 'valueChange', !before);
@@ -217,5 +292,134 @@ describe('Compte (lot M12b)', () => {
     await waitFor(() => expect(useSessionStore.getState().user).toBeNull());
     expect(db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.status).toBe('deleted');
     expect(screen).toHavePathname('/');
+  });
+});
+
+describe('Compte : mot de passe', () => {
+  const credential = (db: MockDb) =>
+    db.data.credentials.find((c) => c.userId === DEMO_CLIENT_ID)!.password;
+
+  it('s’ouvre depuis le compte', async () => {
+    await open('/compte');
+    await press('Mot de passe');
+    expect(screen).toHavePathname('/mon-compte/mot-de-passe');
+    expect(await screen.findByLabelText('Mot de passe actuel')).toBeOnTheScreen();
+  });
+
+  it('refuse un mauvais mot de passe actuel, puis change le mot de passe', async () => {
+    const { db } = await open('/mon-compte/mot-de-passe');
+    const current = await screen.findByLabelText('Mot de passe actuel');
+    const next = screen.getByLabelText('Nouveau mot de passe');
+    const confirm = screen.getByLabelText('Confirme le nouveau mot de passe');
+
+    // Règles et confirmation vérifiées avant l'envoi.
+    await fireEvent.changeText(current, DEMO_PASSWORD);
+    await fireEvent.changeText(next, 'court');
+    await fireEvent.changeText(confirm, 'autre');
+    await press('Modifier le mot de passe');
+    expect(
+      await screen.findByText('Les deux mots de passe ne sont pas identiques'),
+    ).toBeOnTheScreen();
+    expect(credential(db)).toBe(DEMO_PASSWORD);
+
+    await fireEvent.changeText(current, 'PasLeBon1');
+    await fireEvent.changeText(next, 'NouveauMdp2027');
+    await fireEvent.changeText(confirm, 'NouveauMdp2027');
+    expect(screen.getByText('Les deux mots de passe sont identiques')).toBeOnTheScreen();
+    await press('Modifier le mot de passe');
+    expect(await screen.findByText('Mot de passe actuel incorrect.')).toBeOnTheScreen();
+    expect(credential(db)).toBe(DEMO_PASSWORD);
+
+    await fireEvent.changeText(current, DEMO_PASSWORD);
+    await press('Modifier le mot de passe');
+    expect(await screen.findByText('Mot de passe modifié.')).toBeOnTheScreen();
+    expect(credential(db)).toBe('NouveauMdp2027');
+    // Le formulaire est vidé.
+    expect(screen.getByLabelText('Mot de passe actuel').props.value).toBe('');
+  });
+
+  it('explique qu’un compte Google n’a pas de mot de passe', async () => {
+    await open('/mon-compte/mot-de-passe', (db) => {
+      db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.authProvider = 'google';
+    });
+    expect(
+      await screen.findByText(
+        'Tu te connectes avec Google : ton compte Wenzee n’a pas de mot de passe à modifier.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Mot de passe actuel')).toBeNull();
+  });
+});
+
+describe('Compte : notifications regroupées et départ sans enregistrer', () => {
+  /** Simule le choix d'un bouton dans la dernière alerte affichée. */
+  async function answerAlert(alert: jest.SpyInstance, text: string) {
+    const buttons = alert.mock.lastCall?.[2] as AlertButton[];
+    await act(async () => buttons.find((button) => button.text === text)!.onPress?.());
+  }
+
+  it('regroupe les sujets comme le site, et « Annuler » remet les valeurs enregistrées', async () => {
+    await open('/mon-compte/notifications');
+    for (const group of ['Messages', 'Demandes et réservations', 'Actualités']) {
+      expect(await screen.findByRole('header', { name: group })).toBeOnTheScreen();
+    }
+    expect(
+      screen.getByText('Confirmation, modification ou annulation, rappel avant l’événement.'),
+    ).toBeOnTheScreen();
+    const cancel = screen.getByRole('button', { name: 'Annuler' });
+    expect(cancel).toBeDisabled();
+
+    const sms = screen.getByLabelText('Réservations et rappels, SMS');
+    const before = sms.props.value as boolean;
+    await fireEvent(sms, 'valueChange', !before);
+    expect(screen.getByLabelText('Réservations et rappels, SMS').props.value).toBe(!before);
+    expect(cancel).toBeEnabled();
+    await press('Annuler');
+    expect(screen.getByLabelText('Réservations et rappels, SMS').props.value).toBe(before);
+    expect(screen.getByRole('button', { name: 'Annuler' })).toBeDisabled();
+  });
+
+  it('demande avant de quitter « Mes informations » modifiées ; « Rester » puis « Quitter »', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await open('/compte', undefined, { withStack: true });
+    await press('Mes informations');
+    await fireEvent.changeText(await screen.findByLabelText('Prénom'), 'Aïcha');
+    await press('Retour');
+    expect(alert).toHaveBeenCalledWith(
+      'Quitter sans enregistrer ?',
+      'Tes modifications seront perdues.',
+      expect.any(Array),
+    );
+    await answerAlert(alert, 'Rester');
+    expect(screen).toHavePathname('/mon-compte/informations');
+
+    await press('Retour');
+    await answerAlert(alert, 'Quitter');
+    await waitFor(() => expect(screen).toHavePathname('/compte'));
+    expect(useSessionStore.getState().user?.firstName).not.toBe('Aïcha');
+  });
+
+  it('ne demande rien une fois enregistré, même si le serveur a nettoyé la saisie', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await open('/compte', undefined, { withStack: true });
+    await press('Mes informations');
+    await fireEvent.changeText(await screen.findByLabelText('Ville (facultatif)'), '  Bobigny ');
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Ville (facultatif)').props.value).toBe('Bobigny');
+    await press('Retour');
+    await waitFor(() => expect(screen).toHavePathname('/compte'));
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('demande aussi avant de quitter un mot de passe à moitié saisi', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await open('/compte', undefined, { withStack: true });
+    await press('Mot de passe');
+    await fireEvent.changeText(await screen.findByLabelText('Mot de passe actuel'), 'abc');
+    await press('Retour');
+    expect(alert).toHaveBeenCalledTimes(1);
+    await answerAlert(alert, 'Quitter');
+    await waitFor(() => expect(screen).toHavePathname('/compte'));
   });
 });

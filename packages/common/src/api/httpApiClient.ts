@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   eventDetailsSchema,
+  idSchema,
   eventProviderSchema,
   eventSchema,
   eventSummarySchema,
@@ -16,6 +17,7 @@ import {
   conversationSummarySchema,
   culturalOriginSchema,
   demoAccountSchema,
+  googleSignInStartSchema,
   isoDateSchema,
   mediaSchema,
   messageSchema,
@@ -129,8 +131,12 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       ),
     resendOtp: (input) => request('POST', '/auth/resend-otp', noContent, input),
     signIn: (input) => request('POST', '/auth/sign-in', sessionSchema, input),
+    signOut: () => request('POST', '/auth/sign-out', noContent),
     forgotPassword: (input) => request('POST', '/auth/forgot-password', noContent, input),
     resetPassword: (input) => request('POST', '/auth/reset-password', sessionSchema, input),
+    startGoogleSignIn: (input) =>
+      request('POST', '/auth/google/start', googleSignInStartSchema, input),
+    completeGoogleSignIn: (input) => request('POST', '/auth/google/complete', sessionSchema, input),
 
     // Catalogue et recherche
     listCategories: () => get('/categories', z.array(categorySchema)),
@@ -167,6 +173,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       request('POST', `/conversations/${id(conversationId)}/messages`, messageSchema, input),
     markConversationRead: (conversationId) =>
       request('POST', `/conversations/${id(conversationId)}/read`, noContent),
+    // Pas de temps réel avec le faux serveur : les écrans redemandent régulièrement.
+    subscribeToMessaging: () => null,
 
     // Devis et réservations
     createQuote: (input) => request('POST', '/quotes', quoteSchema, input),
@@ -209,6 +217,11 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
 
     // Signalements
     createReport: (input) => request('POST', '/reports', reportSchema, input),
+
+    // Favoris
+    listFavorites: () => request('GET', '/me/favorites', z.array(idSchema)),
+    addFavorite: (providerId) => request('PUT', `/me/favorites/${id(providerId)}`, noContent),
+    removeFavorite: (providerId) => request('DELETE', `/me/favorites/${id(providerId)}`, noContent),
 
     // Planificateur d'événements
     listEvents: () => get('/events', z.array(eventSummarySchema)),

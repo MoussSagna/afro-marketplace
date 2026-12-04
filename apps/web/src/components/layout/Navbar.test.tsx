@@ -26,16 +26,13 @@ describe("Navbar de l'accueil", () => {
       'href',
       '/evenements',
     );
-    expect(within(nav).getByRole('link', { name: 'Offres & Deals' })).toHaveAttribute(
-      'href',
-      '/offres',
-    );
+    // « Favoris » a remplacé « Offres & Deals » (02/12/2026).
+    expect(within(nav).getByRole('link', { name: 'Favoris' })).toHaveAttribute('href', '/favoris');
+    expect(within(nav).queryByRole('link', { name: 'Offres & Deals' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Notre mission' })).toHaveAttribute(
       'href',
       '/comment-ca-marche',
     );
-    // Pas de cœur « Favoris » dans la barre (retiré à la demande de Mouss) : seulement dans le menu mobile.
-    expect(within(header).queryByRole('link', { name: 'Favoris' })).not.toBeInTheDocument();
     expect(within(header).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
       'href',
       '/connexion',

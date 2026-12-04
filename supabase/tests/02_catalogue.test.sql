@@ -1,0 +1,70 @@
+-- Tests SQL (pgTAP) du catalogue (S3) : ce que le public voit, et ce qu'il ne voit pas.
+-- Jeu de démo (seed.sql) : 37 prestataires dont 33 publiés ; « Saveurs du Bénin » est en brouillon.
+begin;
+select plan(14);
+
+-- ------------------------------------------------ Non connecté (anon)
+set local role anon;
+
+select is((select count(*) from public.categories), 58::bigint, 'Les catégories sont publiques');
+select is((select count(*) from public.public_providers), 33::bigint, 'Seuls les prestataires publiés sont visibles');
+select is(
+  (select count(*) from public.public_providers where slug = 'saveurs-du-benin'),
+  0::bigint,
+  'Un prestataire en brouillon n''apparaît pas'
+);
+select throws_ok(
+  'select * from public.provider_profiles', '42501', null,
+  'La table des prestataires (SIRET, motif de refus…) n''est pas lisible directement'
+);
+select is(
+  (select count(*) from public.offerings), 56::bigint,
+  'Formules : seulement les actives des prestataires publiés'
+);
+select is(
+  (select count(*) from public.media), 198::bigint,
+  'Photos : seulement celles des prestataires publiés'
+);
+select is(
+  (select count(*) from public.unavailabilities), 0::bigint,
+  'Les dates bloquées (et leur motif) restent privées'
+);
+select throws_ok(
+  'select * from public.reviews', '42501', null,
+  'Les avis bruts ne sont pas lisibles directement'
+);
+select is(
+  (select count(*) from public.public_reviews where author_last_initial !~ '^.\.$' and author_first_name <> 'Compte supprimé'),
+  0::bigint,
+  'Avis publics : l''auteur n''est montré qu''avec son prénom et son initiale'
+);
+select is(
+  (select total from public.search_providers(p_page_size => 1)),
+  33::bigint,
+  'La recherche ne compte que les prestataires publiés'
+);
+select is(
+  (select count(*) from public.provider_unavailable_dates(
+    '64590a98-ba51-41f8-a1c6-36ddceaaf21a', current_date, current_date + 30)),
+  0::bigint,
+  'Aucune date révélée pour un prestataire non publié'
+);
+select throws_ok(
+  $$ insert into public.categories (slug, name) values ('pirate', 'Pirate') $$,
+  '42501', null,
+  'Interdit : créer une catégorie'
+);
+
+-- ------------------------------------------------ Connecté en cliente (Aïssatou)
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub": "ae57538d-15ec-4915-ae3e-dc28f5f33d53", "role": "authenticated"}', true);
+
+select is((select count(*) from public.provider_profiles), 0::bigint, 'Une cliente ne lit aucune fiche prestataire brute');
+update public.offerings set price = 1;
+select is(
+  (select count(*) from public.offerings where price = 1), 0::bigint,
+  'Les formules des prestataires restent intactes (une cliente n''en modifie aucune)'
+);
+
+select * from finish();
+rollback;

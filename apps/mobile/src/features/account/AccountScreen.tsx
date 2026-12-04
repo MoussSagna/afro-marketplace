@@ -1,3 +1,4 @@
+import { useServerSignOut } from '@afro/common';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import {
@@ -7,6 +8,7 @@ import {
   Database,
   FileText,
   Globe,
+  LockKeyhole,
   LogOut,
   Moon,
   UserRound,
@@ -18,6 +20,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
 import { Button, Card, Heading, Text } from '@/components/ui';
 import { useLanguageStore, type LanguagePreference } from '@/i18n/languageStore';
+import { useLanguage } from '@/i18n/useLanguage';
+import { monthYear } from '@/lib/dates';
+import { usesDemoData } from '@/lib/api/client';
 import { resetDemoData } from '@/lib/demoData';
 import { SITE_PAGES, siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
@@ -36,7 +41,8 @@ import { AppearanceSheet, LanguageSheet, LegalSheet } from './AccountSheets';
  * L'onglet Compte, connecté (C8, lot M12b ; refonte du 28/11/2026 d'après la maquette) :
  * - qui je suis (la ligne ouvre « Mes informations »), et l'encart brun : « Devenir pro »
  *   (l'inscription pro se fait sur le site), ou « Passer en mode pro » pour un prestataire (lot M13) ;
- * - bloc principal : mes demandes, mes informations, notifications, apparence, langue, aide ;
+ * - bloc principal : mes demandes, mes informations, mot de passe, notifications, apparence,
+ *   langue, aide ;
  * - bloc secondaire : pages légales, « Réinitialiser les données de démo », « Se déconnecter ».
  * Apparence, Langue et pages légales s'ouvrent dans des panneaux du bas (@gorhom/bottom-sheet).
  */
@@ -45,9 +51,11 @@ export function AccountScreen() {
   const router = useRouter();
   const user = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
+  const serverSignOut = useServerSignOut();
   const queryClient = useQueryClient();
   const theme = useThemeStore((s) => s.preference);
   const language = useLanguageStore((s) => s.preference);
+  const { locale } = useLanguage();
   const { toPro } = useSwitchMode();
   const appearanceSheet = useRef<AppBottomSheetRef>(null);
   const languageSheet = useRef<AppBottomSheetRef>(null);
@@ -63,6 +71,8 @@ export function AccountScreen() {
   const open = (path: string) => void Linking.openURL(siteUrl(path));
 
   function onSignOut() {
+    // Le serveur oublie la session (Supabase) ; on n'attend pas sa réponse.
+    void serverSignOut();
     signOut();
     // Les données en cache étaient celles de ce compte.
     queryClient.clear();
@@ -90,6 +100,7 @@ export function AccountScreen() {
           name={name}
           email={user.email}
           avatarUrl={user.avatarUrl}
+          memberSince={t('account.memberSince', { date: monthYear(user.createdAt, locale) })}
           hint={t('account.profileHint')}
           onPress={() => router.push('/mon-compte/informations')}
         />
@@ -123,6 +134,11 @@ export function AccountScreen() {
             onPress={() => router.push('/mon-compte/informations')}
           />
           <AccountSettingsItem
+            icon={LockKeyhole}
+            label={t('account.password')}
+            onPress={() => router.push('/mon-compte/mot-de-passe')}
+          />
+          <AccountSettingsItem
             icon={Bell}
             label={t('account.notifications')}
             onPress={() => router.push('/mon-compte/notifications')}
@@ -153,14 +169,17 @@ export function AccountScreen() {
             label={t('account.legal')}
             onPress={() => legalSheet.current?.present()}
           />
-          <AccountSettingsItem
-            icon={Database}
-            label={t('account.resetDemo')}
-            onPress={() => {
-              setResetDone(false);
-              setResetting(true);
-            }}
-          />
+          {/* Sur Supabase (S11b), la base est en ligne : pas de données de démo à remettre à zéro. */}
+          {usesDemoData ? (
+            <AccountSettingsItem
+              icon={Database}
+              label={t('account.resetDemo')}
+              onPress={() => {
+                setResetDone(false);
+                setResetting(true);
+              }}
+            />
+          ) : null}
           <AccountSettingsItem
             icon={LogOut}
             label={t('account.signOut')}

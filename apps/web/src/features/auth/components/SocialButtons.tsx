@@ -1,4 +1,8 @@
+import { ApiError, useStartGoogleSignIn } from '@afro/common';
+import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { leavePage } from '@/lib/leavePage';
 
 const PROVIDERS = ['Google', 'Apple'] as const;
 type Provider = (typeof PROVIDERS)[number];
@@ -39,24 +43,43 @@ function AppleIcon() {
 const ICONS: Record<Provider, () => React.JSX.Element> = { Google: GoogleIcon, Apple: AppleIcon };
 
 /**
- * « Continuer avec Google / Apple » : présents pour la maquette, mais **simulés**.
- * Pas d'OAuth avant le vrai back-end (lot 10) : un clic explique que ça arrive bientôt,
- * exactement comme dans l'app mobile (`SocialButtons` de `apps/mobile`).
+ * « Continuer avec Google / Apple ».
+ * - Google (S12) : on demande l'adresse de la page Google, puis on y part. Google renvoie ensuite
+ *   sur `/connexion/google` (GoogleCallbackPage), en gardant la page demandée (`?retour=`).
+ *   Sur les données de démo, le faux serveur revient tout de suite avec un compte Google de démo.
+ * - Apple : pas encore (avec le lot M16), un clic explique que ça arrive bientôt.
  */
 export function SocialButtons() {
   const [tapped, setTapped] = useState<Provider | null>(null);
+  const startGoogle = useStartGoogleSignIn();
+  const [searchParams] = useSearchParams();
+
+  function onClick(provider: Provider) {
+    if (provider === 'Apple') {
+      setTapped(provider);
+      return;
+    }
+    setTapped(null);
+    const retour = searchParams.get('retour');
+    const back = new URL('/connexion/google', window.location.origin);
+    if (retour) back.searchParams.set('retour', retour);
+    startGoogle.mutate({ redirectTo: back.toString() }, { onSuccess: ({ url }) => leavePage(url) });
+  }
+
   return (
     <div className="flex w-full flex-col gap-4">
       {PROVIDERS.map((provider) => {
         const Icon = ICONS[provider];
+        const busy = provider === 'Google' && (startGoogle.isPending || startGoogle.isSuccess);
         return (
           <button
             key={provider}
             type="button"
-            onClick={() => setTapped(provider)}
-            className="flex h-14 w-full items-center justify-center gap-3 rounded-full border bg-card text-base font-semibold text-foreground shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
+            onClick={() => onClick(provider)}
+            disabled={busy}
+            className="flex h-14 w-full items-center justify-center gap-3 rounded-full border bg-card text-base font-semibold text-foreground shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60"
           >
-            <Icon />
+            {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Icon />}
             Continuer avec {provider}
           </button>
         );
@@ -64,6 +87,10 @@ export function SocialButtons() {
       <p role="status" className="min-h-0 text-center text-sm text-muted-foreground empty:hidden">
         {tapped &&
           `Bientôt disponible : la connexion avec ${tapped} arrive avec la vraie version. En attendant, utilisez votre e-mail.`}
+        {startGoogle.isError &&
+          (startGoogle.error instanceof ApiError
+            ? startGoogle.error.message
+            : 'La connexion avec Google a échoué. Réessayez dans un instant.')}
       </p>
     </div>
   );

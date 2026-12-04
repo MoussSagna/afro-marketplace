@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { apiClient as defaultApiClient } from '@/lib/api/client';
 import { createQueryClient } from '@/lib/queryClient';
 import { ThemeRoot } from '@/theme/ThemeRoot';
+import { FavoritesSync } from './FavoritesSync';
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -26,6 +27,8 @@ export function AppProviders({
   return (
     <QueryClientProvider client={client}>
       <ApiClientProvider client={apiClient}>
+        {/* Les favoris du téléphone suivent le compte connecté (S10b). */}
+        <FavoritesSync />
         <ThemeRoot>{children}</ThemeRoot>
       </ApiClientProvider>
     </QueryClientProvider>

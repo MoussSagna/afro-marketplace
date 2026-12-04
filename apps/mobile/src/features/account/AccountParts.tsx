@@ -5,17 +5,23 @@ import { Avatar, Button, Card, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 
-/** Le haut de Mon compte : avatar (ou initiales), nom, email ; toute la ligne ouvre « Mes informations ». */
+/**
+ * Le haut de Mon compte : avatar (ou initiales), nom, email et « Membre depuis… » ;
+ * toute la ligne ouvre « Mes informations ».
+ */
 export function AccountProfile({
   name,
   email,
   avatarUrl,
+  memberSince,
   hint,
   onPress,
 }: {
   name: string;
   email: string;
   avatarUrl?: string;
+  /** « Membre depuis mars 2025 », déjà traduit. */
+  memberSince?: string;
   hint: string;
   onPress(): void;
 }) {
@@ -23,7 +29,7 @@ export function AccountProfile({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${email}`}
+      accessibilityLabel={[name, email, memberSince].filter(Boolean).join(', ')}
       accessibilityHint={hint}
       onPress={onPress}
       className="flex-row items-center gap-4 rounded-2xl py-1 active:opacity-70"
@@ -36,6 +42,11 @@ export function AccountProfile({
         <Text size="sm" tone="muted" numberOfLines={1}>
           {email}
         </Text>
+        {memberSince ? (
+          <Text size="caption" tone="muted" numberOfLines={1}>
+            {memberSince}
+          </Text>
+        ) : null}
       </View>
       <ChevronRight size={22} color={colors['muted-foreground']} />
     </Pressable>

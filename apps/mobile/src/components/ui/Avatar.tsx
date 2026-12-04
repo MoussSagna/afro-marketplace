@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 import { cn, initials } from '@/lib/cn';
 import { Text } from './Text';
 
-const sizes = { sm: 36, md: 44, lg: 64 } as const;
+const sizes = { sm: 36, md: 44, lg: 64, xl: 96 } as const;
 
 type AvatarProps = {
   /** Le nom de la personne : sert aux initiales et à VoiceOver. */
@@ -31,8 +31,9 @@ export function Avatar({ name, uri, size = 'md', className }: AvatarProps) {
       ) : (
         <Text
           weight="bold"
-          size={size === 'lg' ? 'body' : 'xs'}
+          size={size === 'lg' || size === 'xl' ? 'body' : 'xs'}
           tone="primary"
+          className={size === 'xl' ? 'text-[32px] leading-[40px]' : undefined}
           importantForAccessibility="no"
         >
           {initials(name)}

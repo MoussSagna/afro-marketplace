@@ -29,15 +29,6 @@ export function DealsPage() {
   );
 }
 
-export function FavoritesPage() {
-  return (
-    <ComingSoon
-      title="Favoris"
-      description="Retrouvez ici les prestataires que vous avez mis de côté."
-    />
-  );
-}
-
 export function ContactPage() {
   return (
     <ComingSoon

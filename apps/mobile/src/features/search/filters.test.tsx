@@ -36,15 +36,14 @@ afterEach(() => {
 
 describe('Bouton Filtres : seulement pendant une recherche', () => {
   it('absent en découverte, présent dès qu’une recherche est lancée, absent au retour', async () => {
-    const { db } = await open('/');
+    await open('/');
     expect(screen.getByTestId('search-state-home')).toBeOnTheScreen();
     // La pilule est là, sans bouton Filtres.
     expect(screen.getByRole('search', { name: /^Que cherches-tu \?/ })).toBeOnTheScreen();
     expect(filtersButton()).toBeNull();
 
     // Lancer une recherche (une catégorie de l'accueil) : le bouton apparaît.
-    const beauty = db.data.categories.find((c) => c.slug === 'beaute-soins')!;
-    await fireEvent.press(await screen.findByRole('button', { name: beauty.name }));
+    await fireEvent.press(await screen.findByTestId('category-tile-beaute-soins'));
     expect(await screen.findByTestId('search-state-results')).toBeOnTheScreen();
     expect(filtersButton()).toBeOnTheScreen();
 

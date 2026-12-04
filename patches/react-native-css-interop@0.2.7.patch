@@ -1,0 +1,17 @@
+diff --git a/dist/runtime/components.js b/dist/runtime/components.js
+index 7bb1ae4e2cb50301e5b63687c572509e70c921ba..4ac1777352648ac96c5fd07990bce8d8cd1b1c47 100644
+--- a/dist/runtime/components.js
++++ b/dist/runtime/components.js
+@@ -31,10 +31,8 @@ const api_1 = require("./api");
+     columnWrapperClassName: "columnWrapperStyle",
+     contentContainerClassName: "contentContainerStyle",
+ });
+-(0, api_1.remapProps)(react_native_1.ImageBackground, {
+-    className: "style",
+-    imageClassName: "imageStyle",
+-});
++// Wenzee : ImageBackground est déprécié depuis React Native 0.88. Le simple fait de le lire
++// sur l'objet react-native affiche un avertissement Metro ; l'app ne s'en sert pas.
+ (0, api_1.remapProps)(react_native_1.KeyboardAvoidingView, {
+     className: "style",
+     contentContainerClassName: "contentContainerStyle",

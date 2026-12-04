@@ -11,3 +11,4 @@ export * from './useQuoteRequests';
 export * from './useReviews';
 export * from './useAdmin';
 export * from './useEvents';
+export * from './useFavoritesSync';

@@ -36,8 +36,58 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 ```
 Écran React → hook (queries/) → ApiClient (api/) → fetch /api/...
    → [aujourd'hui] handler MSW (mocks/handlers/) → mockDb + règles (rules/)
-   → [lot 10]      Supabase (nouvelle implémentation de l'ApiClient, écrans inchangés)
+   → [PR S1 → S12] Supabase (createSupabaseApiClient, écrans inchangés),
+                   voir conception/5-back-end-supabase.md
 ```
+
+### Le client Supabase (depuis S1)
+
+- `api/apiMode.ts` : `resolveApiMode(env)` → `mock` ou `supabase` (+ URL et clé publique) ; erreur claire si la
+  configuration Supabase manque.
+- Point d'entrée séparé **`@afro/common/supabase`** (`api/supabase/`), pour que supabase-js ne soit chargé qu'en mode
+  Supabase : `createSupabase(config)` (client supabase-js), `createSupabaseApiClient(supabase)`, `pingSupabase`.
+- `supabaseOperations(supabase)` assemble les domaines (S2 → S10b) ; un test vérifie que **toutes** les opérations
+  de l'ApiClient y sont. `withNotImplemented` complète l'ApiClient : une opération future pas encore branchée
+  rejetterait avec `ApiError(501, …, 'not_implemented')`.
+- `storage.ts` : les photos (data URL des formulaires) déposées dans Storage, dossiers `provider-media/<profil>` et
+  `avatars/<compte>`.
+- Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
+  `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`),
+  `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`), `requests.ts` (S5 :
+  demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`), `bookings.ts` (S6 : devis,
+  réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
+  `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger), `events.ts` (S8 : planificateur,
+  vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL
+  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur), `favorites.ts` (S10b :
+  favoris du compte, table `favorites`). Côté écrans, `queries/useFavoritesSync.ts` relie le store local des
+  favoris (site et app) au compte connecté ; il est monté par `FavoritesSync` dans `AppProviders`. `errors.ts` traduit
+  les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
+  (snake_case) et les valide par Zod.
+- **Erreurs métier SQL** : une fonction ou un trigger lève le message avec l'indice `hint = '409:gallery_full'`
+  (statut HTTP et code) ; `fromDbError` le traduit en `ApiError(409, message, 'gallery_full')`.
+- **Tests de contrat** (`api/contract/`) : `<domaine>.contract.ts` décrit les scénarios avec un `ContractHarness`
+  (client neuf, ids du seed, dernier code reçu, `backdateBooking` / `deleteReview` pour tester les avis…). Joués par `<domaine>.mock.test.ts` (faux serveur, `mockHarness`)
+  et `supabase/<domaine>.supabase.test.ts` (Supabase local, `supabaseHarness` : codes lus dans Mailpit).
+- **Tâches de nuit** : `pg_cron` dans la base (migration `taches_planifiees`, S11a). **Déploiement** : le workflow
+  « Base staging » applique les migrations sur wenzee-staging à chaque fusion dans `dev`.
+- **Playwright contre Supabase** : `apps/web/playwright.supabase.config.ts` (dossier `e2e-supabase/`, build dans
+  `dist-supabase/`), à côté des tests Playwright sur les mocks (`e2e/`).
+- **App mobile** (S11b) : `apps/mobile/src/lib/api/client.ts` choisit la source comme le site
+  (`EXPO_PUBLIC_USE_MOCKS`, `true` par défaut ; sinon `EXPO_PUBLIC_SUPABASE_URL` + clé publique). En mode Supabase,
+  la session est gardée dans AsyncStorage (`createSupabase(config, { storage })`) et se renouvelle quand l'app est à
+  l'écran ; `usesDemoData` cache « Réinitialiser les données de démo ». Les photos partent en `ArrayBuffer`.
+- **Connexion Google** (S12) : `startGoogleSignIn` / `completeGoogleSignIn` (flux PKCE de Supabase : le retour porte
+  `?code=…`). Site : `GoogleCallbackPage` sur `/connexion/google` ; app : `expo-web-browser` et
+  `wenzee://connexion/google`. Le faux serveur simule Google (code `demo-google`, compte « Awa Google »).
+- `mocks/seedSql.ts` (non exporté) : génère `supabase/seed.sql` depuis `buildSeed` (`pnpm db:seed-sql`).
+- Tests `*.supabase.test.ts` : exclus de `pnpm test`, lancés par `pnpm test:supabase` contre la base locale
+  (`vitest.supabase.config.ts`, adresse et clé fournies par `scripts/with-supabase-env.mjs`).
+- `supabase/` à la racine : `config.jsonc` (généré par le CLI, ignoré par Prettier), `migrations/`, `seed.sql`,
+  `tests/` (pgTAP). Une migration par PR (socle, comptes, catalogue…).
+- Règle des vues publiques : quand une table contient des colonnes privées (SIRET, motif…), le public la lit par une
+  **vue** qui ne montre que les lignes et colonnes publiques ; la table elle-même reste fermée.
+- Site : `apps/web/src/app/apiClient.ts` (`createAppApiClient`) choisit le client au démarrage (`main.tsx`) et le
+  passe à `App` → `AppProviders`. L'app mobile passe sur Supabase avec `EXPO_PUBLIC_USE_MOCKS=false` (S11b).
 
 ### Les mocks
 
@@ -106,6 +156,8 @@ Pages publiques de contenu (P7) : `/comment-ca-marche`, `/faq`, `/cgu`, `/mentio
   `SearchFilters` (colonne ou panneau mobile), `ViewToggle` (Liste / Grille, store `lib/resultsView.ts`),
   `ProviderCard` (`layout` grid | list, `FavoriteButton`) et `Pagination` (`lib/pageRange.ts`). Les filtres vivent dans
   l'adresse (`lib/useSearchFilters.ts`). Favoris : `src/stores/favorites.ts` (localStorage).
+- `src/features/favorites/` (page `/favoris`) : `FavoritesPage`, `lib/useFavoriteProviders.ts` (recherche par `ids`),
+  `lib/favoritesView.ts` (ordre des cœurs, pastilles par catégorie, filtre ; même logique que l'app mobile).
   Section « Explorez nos univers » : `ExploreCategoriesSection`, `CategoryMosaic`, `CategoryImageCard` ;
   `lib/homeCategories.ts` (les 8 catégories de l'accueil, source unique hero + mosaïque), `lib/categoryMosaic.ts`.
   Section « Deux façons d'utiliser Wenzee » : `UserTypesSection`, `UserTypeCard`, `UserTypeIllustration` ;
@@ -155,7 +207,7 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 - `src/components/ui/` : composants shadcn/ui copiés dans le projet (modifiables).
 - `src/test/` : `setup.ts`, `server.ts` (MSW Node), `renderRoute.tsx`.
 - `e2e/` : Playwright (projets `desktop` et `mobile`).
-- MSW actif si `VITE_USE_MOCKS=true` (`.env.development`, `.env.e2e`, et `.env.production` pour le site
+- MSW actif si `VITE_USE_MOCKS=true` ; sinon le site parle à Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) (`.env.development`, `.env.e2e`, et `.env.production` pour le site
   Vercel tant qu'il n'y a pas de back-end).
 - `vercel.json` : réécriture de toutes les URL vers `index.html` (application à page unique).
 
@@ -213,7 +265,10 @@ apps/mobile/
   src/features/account/ Compte (M12b) : AccountScreen, AccountInfoScreen (/mon-compte/informations, suppression),
                        NotificationsScreen (/mon-compte/notifications), useSaveAccount ; refonte (28/11) :
                        AccountParts (profil, encart, groupes et lignes), PreferenceSheet (panneau de réglages
-                       réutilisable), AccountSheets (Apparence, Langue, Informations légales, sur AppBottomSheet)
+                       réutilisable), AccountSheets (Apparence, Langue, Informations légales, sur AppBottomSheet) ;
+                       PasswordScreen (/mon-compte/mot-de-passe, 30/11) ; photo de profil dans AccountInfoScreen
+                       (src/lib/pickAvatar.ts : expo-image-picker + expo-image-manipulator, 02/12) ; useLeaveGuard
+                       (alerte avant de quitter un écran modifié, sur usePreventRemove, 02/12)
   src/features/pro/    Mode prestataire (M13 à M15) : ProTabsLayout (barre brune, app/pro/(tabs)/), ProOnly (garde),
                        DashboardScreen (/pro), ProRequestDetailScreen (/pro/demande/[id], disponibilité),
                        DeclineRequestSheet, QuoteFormScreen (/pro/devis/[id]), AgendaScreen (/pro/agenda), ProProfileScreen

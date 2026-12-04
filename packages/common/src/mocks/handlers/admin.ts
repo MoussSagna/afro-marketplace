@@ -7,21 +7,22 @@ import {
   setUserStatusInputSchema,
 } from '../../schemas';
 import type {
-  AdminActivityItem,
-  AdminReport,
   ModerationAction,
   ModerationActionType,
   ProviderProfile,
   Report,
   User,
 } from '../../types';
+import {
+  adminActivityLimit,
+  buildAdminActivity,
+  describeReportTarget,
+  HIDDEN_MESSAGE,
+  searchAdminUsers,
+} from '../../utils/adminViews';
 import type { MockDb } from '../db';
 import { toPublicUser } from '../mappers';
 import { apiError, currentUser, invalidInput } from './http';
-
-const PAGE_SIZE = 20;
-const ACTIVITY_LIMIT = { default: 10, max: 50 };
-const HIDDEN_MESSAGE = 'Message masqué par la modération.';
 
 /**
  * Administration minimale (lot 8) : profils à valider (A2), signalements (A3),
@@ -79,70 +80,8 @@ export function adminHandlers(db: MockDb) {
     }
   }
 
-  /** Un nom court et discret : « Aïssatou N. » (le prénom seul si le nom n'est pas encore connu, « - »). */
-  function name(userId: string) {
-    const user = db.data.users.find((u) => u.id === userId);
-    if (!user) return 'Compte supprimé';
-    const initial = /^\p{L}/u.test(user.lastName) ? ` ${user.lastName.charAt(0)}.` : '';
-    return `${user.firstName}${initial}`;
-  }
-
-  /** Un aperçu lisible de ce qui est signalé (ou masqué), pour les écrans A1 et A3. */
-  function describeTarget(report: Pick<Report, 'targetType' | 'targetId'>): AdminReport['target'] {
-    const { data } = db;
-    switch (report.targetType) {
-      case 'review': {
-        const review = data.reviews.find((r) => r.id === report.targetId);
-        if (!review) return { label: 'Avis supprimé', hidden: true };
-        const provider = data.providers.find((p) => p.id === review.providerId);
-        return {
-          label: `Avis de ${name(review.authorId)} sur ${provider?.displayName ?? '?'} (${review.rating}/5)`,
-          excerpt: review.comment,
-          ownerId: review.authorId,
-          hidden: review.status === 'hidden',
-        };
-      }
-      case 'message': {
-        const message = data.messages.find((m) => m.id === report.targetId);
-        if (!message) return { label: 'Message supprimé', hidden: true };
-        return {
-          label: `Message de ${name(message.senderId)}`,
-          excerpt: message.body,
-          ownerId: message.senderId,
-          hidden: message.body === HIDDEN_MESSAGE,
-        };
-      }
-      case 'provider': {
-        const provider = data.providers.find((p) => p.id === report.targetId);
-        if (!provider) return { label: 'Profil supprimé', hidden: true };
-        return {
-          label: `Profil ${provider.displayName}`,
-          excerpt: provider.bio.slice(0, 280),
-          ownerId: provider.userId,
-          hidden: provider.status === 'suspended',
-        };
-      }
-      case 'media': {
-        const media = data.media.find((m) => m.id === report.targetId);
-        const provider = media && data.providers.find((p) => p.id === media.providerId);
-        if (!media) return { label: 'Photo supprimée', hidden: true };
-        return {
-          label: `Photo de ${provider?.displayName ?? '?'}`,
-          excerpt: media.caption,
-          ownerId: provider?.userId,
-          hidden: false,
-        };
-      }
-      case 'user': {
-        const user = data.users.find((u) => u.id === report.targetId);
-        return {
-          label: user ? `Compte de ${name(user.id)}` : 'Compte supprimé',
-          ownerId: user?.id,
-          hidden: user ? user.status !== 'active' : true,
-        };
-      }
-    }
-  }
+  const describeTarget = (report: Pick<Report, 'targetType' | 'targetId'>) =>
+    describeReportTarget(db.data, report);
 
   /** « Masquer le contenu » selon le type : avis masqué, message remplacé, photo retirée, profil suspendu. */
   function hideContent(admin: User, report: Report) {
@@ -182,100 +121,14 @@ export function adminHandlers(db: MockDb) {
     log(admin, 'hide_content', report.targetType, report.targetId, report.details);
   }
 
-  /**
-   * A1 : l'activité récente, reconstruite à partir des tables existantes (aucune donnée inventée) :
-   * comptes et profils créés, profils envoyés en validation, signalements, décisions d'admin.
-   */
-  function buildActivity(): AdminActivityItem[] {
-    const { users, providers, reports, moderationActions } = db.data;
-    const items: AdminActivityItem[] = [];
-    const providerHref = (id: string) => `/admin/prestataires/${id}`;
-
-    for (const user of users) {
-      if (user.status === 'deleted') continue;
-      const provider = providers.find((p) => p.userId === user.id);
-      // Compte et profil créés au même moment = une seule inscription (prestataire).
-      if (provider?.createdAt !== user.createdAt) {
-        items.push({
-          id: `${user.id}:created`,
-          type: 'account_created',
-          at: user.createdAt,
-          subject: name(user.id),
-          href: '/admin/utilisateurs',
-        });
-      }
-    }
-    for (const provider of providers) {
-      const subject = provider.displayName || name(provider.userId);
-      items.push({
-        id: `${provider.id}:created`,
-        type: 'provider_created',
-        at: provider.createdAt,
-        subject,
-        href: providerHref(provider.id),
-      });
-      if (provider.status === 'pending_review') {
-        // La date d'envoi en validation est la dernière mise à jour (comme sur l'écran A2).
-        items.push({
-          id: `${provider.id}:submitted`,
-          type: 'provider_submitted',
-          at: provider.updatedAt,
-          subject,
-          href: providerHref(provider.id),
-        });
-      }
-    }
-    for (const report of reports) {
-      items.push({
-        id: `${report.id}:created`,
-        type: 'report_created',
-        at: report.createdAt,
-        subject: describeTarget(report).label,
-        reason: report.reason,
-        href: report.status === 'open' ? `/admin/signalements#${report.id}` : '/admin/signalements',
-      });
-    }
-    for (const action of moderationActions) {
-      const { targetType, targetId } = action;
-      let subject: string;
-      let href: string | undefined;
-      if (targetType === 'provider') {
-        subject = providers.find((p) => p.id === targetId)?.displayName ?? 'Profil supprimé';
-        href = providerHref(targetId);
-      } else if (targetType === 'user') {
-        subject = name(targetId);
-        href = '/admin/utilisateurs';
-      } else if (targetType === 'report') {
-        const report = reports.find((r) => r.id === targetId);
-        subject = report ? describeTarget(report).label : 'Signalement supprimé';
-        href = '/admin/signalements';
-      } else {
-        subject = describeTarget({ targetType, targetId }).label;
-        href = '/admin/signalements';
-      }
-      items.push({
-        id: action.id,
-        type: 'moderation',
-        at: action.createdAt,
-        subject,
-        action: action.action,
-        href,
-      });
-    }
-    return items.sort((a, b) => b.at.localeCompare(a.at));
-  }
-
   return [
     http.get('*/api/admin/activity', async ({ request }) => {
       await delay();
       const admin = requireAdmin(request);
       if (admin instanceof Response) return admin;
-      const asked = Number(new URL(request.url).searchParams.get('limit'));
-      const limit =
-        Number.isInteger(asked) && asked > 0
-          ? Math.min(asked, ACTIVITY_LIMIT.max)
-          : ACTIVITY_LIMIT.default;
-      return HttpResponse.json(buildActivity().slice(0, limit));
+      const asked = new URL(request.url).searchParams.get('limit');
+      const limit = adminActivityLimit(asked === null ? undefined : Number(asked));
+      return HttpResponse.json(buildAdminActivity(db.data).slice(0, limit));
     }),
 
     http.get('*/api/admin/overview', async ({ request }) => {
@@ -424,23 +277,12 @@ export function adminHandlers(db: MockDb) {
       const admin = requireAdmin(request);
       if (admin instanceof Response) return admin;
       const url = new URL(request.url);
-      const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-      const q = (url.searchParams.get('q') ?? '')
-        .trim()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '');
-      const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-      const users = db.data.users
-        .filter((u) => u.status !== 'deleted')
-        .filter((u) => !q || plain(`${u.firstName} ${u.lastName} ${u.email}`).includes(q))
-        .sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'));
-      return HttpResponse.json({
-        items: users.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-        total: users.length,
-        page,
-        pageSize: PAGE_SIZE,
-      });
+      return HttpResponse.json(
+        searchAdminUsers(db.data.users, {
+          q: url.searchParams.get('q') ?? undefined,
+          page: Number(url.searchParams.get('page')) || 1,
+        }),
+      );
     }),
 
     // A4 : suspendre, bannir ou réactiver un compte (avec motif).

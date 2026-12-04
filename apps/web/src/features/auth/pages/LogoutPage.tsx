@@ -1,3 +1,4 @@
+import { useServerSignOut } from '@afro/common';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router';
@@ -14,14 +15,17 @@ export function LogoutPage() {
   const signOut = useSessionStore((state) => state.signOut);
   const user = useSessionStore((state) => state.user);
   const queryClient = useQueryClient();
+  const serverSignOut = useServerSignOut();
   // Message éventuel pour l'accueil (ex. : « compte supprimé », C8).
   const { state } = useLocation();
 
   useEffect(() => {
+    // Le serveur oublie la session (Supabase) ; on n'attend pas sa réponse.
+    void serverSignOut();
     signOut();
     // On oublie les données de l'utilisateur précédent (demandes, messages…).
     queryClient.clear();
-  }, [signOut, queryClient]);
+  }, [signOut, serverSignOut, queryClient]);
 
   return user ? null : <Navigate to="/" replace state={state} />;
 }

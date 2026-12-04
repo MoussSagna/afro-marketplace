@@ -4,6 +4,8 @@ import { authHandlers } from './auth';
 import { bookingHandlers } from './bookings';
 import { catalogueHandlers } from './catalogue';
 import { eventHandlers } from './events';
+import { favoriteHandlers } from './favorites';
+import { googleHandlers } from './google';
 import { messagingHandlers } from './messaging';
 import { myProviderHandlers } from './myProvider';
 import { providerHandlers } from './providers';
@@ -13,6 +15,7 @@ import { reviewHandlers } from './reviews';
 
 export * from './http';
 export { FEATURED_PROVIDERS_COUNT } from './catalogue';
+export { DEMO_GOOGLE_CODE, DEMO_GOOGLE_EMAIL } from './google';
 
 /**
  * Tous les « faux serveurs » MSW, branchés sur une base mockée.
@@ -35,5 +38,7 @@ export function createHandlers(db: MockDb) {
     ...myProviderHandlers(db),
     ...adminHandlers(db),
     ...eventHandlers(db),
+    ...favoriteHandlers(db),
+    ...googleHandlers(db),
   ];
 }

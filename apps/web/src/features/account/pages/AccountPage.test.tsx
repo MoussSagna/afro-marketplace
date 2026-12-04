@@ -303,20 +303,26 @@ describe('Mon compte : sécurité', () => {
 describe('Mon compte : préférences', () => {
   it('règle l’affichage des résultats et vide les favoris', async () => {
     useResultsView.setState({ view: 'grid' });
-    useFavoritesStore.setState({ ids: ['prov-a', 'prov-b'] });
+    // Deux prestataires publiés : à la connexion, ils sont envoyés sur le compte (S10b).
+    const published = mockDb.data.providers.filter((p) => p.status === 'published');
+    useFavoritesStore.setState({ ids: published.slice(0, 2).map((p) => p.id) });
     renderRoute('/espace/compte?rubrique=preferences', { as: CLIENT });
 
     await userEvent.click(await screen.findByRole('radio', { name: 'Liste' }));
     expect(useResultsView.getState().view).toBe('list');
     expect(screen.getByRole('radio', { name: 'Liste' })).toHaveAttribute('aria-checked', 'true');
 
-    expect(screen.getByText('2 prestataires en favori sur cet appareil.')).toBeInTheDocument();
+    expect(await screen.findByText('2 prestataires en favori.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Vider mes favoris' }));
     await userEvent.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Vider' }),
     );
     expect(useFavoritesStore.getState().ids).toEqual([]);
     expect(screen.getByRole('button', { name: 'Vider mes favoris' })).toBeDisabled();
+    // Le compte est vidé aussi.
+    await waitFor(() =>
+      expect(mockDb.data.favorites.filter((f) => f.userId === CLIENT)).toEqual([]),
+    );
   });
 
   it('mène aux notifications', async () => {

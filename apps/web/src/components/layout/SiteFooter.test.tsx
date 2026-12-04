@@ -13,7 +13,7 @@ describe('Pied de page', () => {
       within(discover)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['/', '/recherche', '/evenements', '/offres', '/comment-ca-marche']);
+    ).toEqual(['/', '/recherche', '/evenements', '/favoris', '/comment-ca-marche']);
     const profiles = within(footer).getByRole('navigation', { name: 'Je suis' });
     expect(within(profiles).getByRole('link', { name: /Prestataire/ })).toHaveAttribute(
       'href',
@@ -24,10 +24,9 @@ describe('Pied de page', () => {
       '/recherche',
     );
     const support = within(footer).getByRole('navigation', { name: 'Aide & Support' });
-    expect(within(support).getByRole('link', { name: 'Contactez-nous' })).toHaveAttribute(
-      'href',
-      '/contact',
-    );
+    // « Contactez-nous » (page pas encore construite) est retiré pour le moment (02/12/2026).
+    expect(within(support).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
+    expect(within(support).queryByRole('link', { name: 'Contactez-nous' })).not.toBeInTheDocument();
     expect(within(footer).getByRole('heading', { name: 'Restez informé' })).toBeInTheDocument();
     expect(within(footer).getByText(/Wenzee\. Tous droits réservés\./)).toBeInTheDocument();
   });
@@ -79,7 +78,7 @@ describe('Pied de page', () => {
     expect(within(form).getByRole('status')).toHaveTextContent('pas encore été enregistrée');
   });
 
-  it('« Contactez-nous » ouvre une page « bientôt disponible »', async () => {
+  it('/contact reste une page « bientôt disponible » (plus de lien pour le moment)', async () => {
     renderRoute('/contact');
 
     expect(
