@@ -42,6 +42,8 @@ dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **D
    staging : une base où cette migration manquerait répond « permission denied for table … » (vu le 03/12/2026).
 6. Les emails (codes à 6 chiffres) ne partent pas : ils arrivent dans la boîte locale **Mailpit**,
    http://127.0.0.1:54324. Comptes de démo : mêmes emails et mot de passe que les mocks (`Wenzee2026`).
+   Juste après `pnpm db:start`, les emails peuvent arriver **sans code** pendant une dizaine de secondes (modèle
+   par défaut, le temps que Kong démarre) : `pnpm test:supabase` attend tout seul (`vitest.supabase.setup.ts`).
 7. Le seed SQL est **généré** : on modifie le seed TypeScript des mocks, puis `pnpm db:seed-sql`.
 
 Pièges : dans le conteneur cloud des agents, Docker n'est pas démarré : `sudo dockerd &` d'abord. Le CLI essaie
