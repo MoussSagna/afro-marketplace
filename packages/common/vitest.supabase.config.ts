@@ -6,6 +6,8 @@ export default defineConfig({
     include: ['src/**/*.supabase.test.ts'],
     // Tous les fichiers partagent la même base : on les lance l'un après l'autre.
     fileParallelism: false,
+    // Attend que Supabase local ait chargé nos modèles d'emails (code à 6 chiffres) : voir vitest.supabase.setup.ts.
+    globalSetup: ['./vitest.supabase.setup.ts'],
     // Les emails (codes) mettent un peu de temps à arriver dans la boîte locale.
     testTimeout: 20_000,
     provide: {
