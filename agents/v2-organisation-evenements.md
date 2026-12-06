@@ -1,0 +1,221 @@
+# V2 : organiser son événement, site façon app, comptes client / prestataire séparés
+
+Note de vision, 6 décembre 2026. **Rien n'est codé.** Cette V2 vient **après le back-end Supabase** (S0 → S12,
+voir [`conception/5-back-end-supabase.md`](conception/5-back-end-supabase.md)) et le lancement bêta.
+
+Source : la demande de Mouss du 06/12/2026, inspirée de l'application **Naya** ([nayaapp.fr](https://nayaapp.fr/)).
+Le site de Naya est une application JavaScript dont le contenu n'a pas pu être lu par nos outils : cette note suit donc
+**la description de Mouss**, pas une analyse détaillée de Naya. À compléter avec des captures si Mouss en fait.
+
+Elle complète la première idée V2, les **événements publics** (un organisateur publie ses besoins, les prestataires
+candidatent), cadrée le 29/11/2026 dans `/mnt/project-files/v2-evenements-publics/note-de-cadrage.md` (fichiers du
+projet). Les deux s'appuient sur le **planificateur d'événements** qui existe déjà (`packages/common/src/schemas/event.ts`,
+`rules/event.ts`) : la page d'un événement devient le centre de l'organisation.
+
+---
+
+## 1. L'idée en bref
+
+1. **Le site web ressemble à l'app mobile** : on arrive directement sur la recherche, et on a toujours sous la main son
+   profil et ses événements.
+2. **Un événement Wenzee sert à tout organiser**, pas seulement à trouver des prestataires : la liste des invités, une
+   checklist, et un lien d'invitation à envoyer pour que les gens confirment (oui / non).
+3. **Deux expériences séparées** : un compte est soit client, soit prestataire, et ne voit que son côté (§ 7).
+
+Pourquoi c'est intéressant pour Wenzee : le client revient dans l'app pendant toute la préparation (pas seulement le
+jour où il cherche un traiteur), et chaque lien d'invitation envoyé sur WhatsApp fait découvrir Wenzee aux invités.
+
+---
+
+## 2. Le site refait sur le modèle de l'app mobile
+
+Aujourd'hui, le site a une page d'accueil « vitrine » (bannière, catégories, prestataires à la une, « Comment ça
+marche ») et une barre de navigation en haut. L'app mobile, elle, ouvre directement sur la **Recherche** et a une barre
+d'onglets : Recherche, Favoris, Événements, Messages, Profil.
+
+Cible V2 pour le site (navigation des comptes **client** ; celle des prestataires est au § 7) :
+
+| App mobile (aujourd'hui) | Site V2                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Onglet Recherche (`/`)   | `/` = la recherche (pilule « Quoi / Où / Quand / Invités », rangées, résultats)                                           |
+| Onglet Favoris           | `/favoris` (existe déjà)                                                                                                  |
+| Onglet Événements        | `/evenements` : mes événements, puis la page d'un événement avec ses onglets (§ 3)                                        |
+| Onglet Messages          | `/messages`                                                                                                               |
+| Onglet Profil            | `/mon-compte`                                                                                                             |
+| Barre d'onglets en bas   | Sur ordinateur : barre latérale ou barre du haut avec les mêmes 5 entrées. Sur téléphone : la même barre en bas que l'app |
+
+Idée directrice : **mêmes écrans, mêmes mots, même ordre** sur le site et l'app. Le code partagé (`@afro/common` :
+schémas, client API, hooks, traductions) ne bouge pas ; seule la mise en page du site change.
+
+Ce qui reste à décider (questions n° 48 et 49) : que devient la page d'accueil vitrine (pour les visiteurs non
+connectés et le référencement Google), et faut-il une maquette avant de coder.
+
+---
+
+## 3. La page d'un événement
+
+Aujourd'hui, un événement contient : type, nom, date, ville, nombre d'invités, budget, description, et la liste des
+**prestataires** (ajoutés, devis demandé, devis reçu, retenus).
+
+En V2, la page d'un événement a des **onglets** :
+
+| Onglet           | Contenu                                                                 | Existe ? |
+| ---------------- | ----------------------------------------------------------------------- | -------- |
+| **Prestataires** | Ce qui existe déjà (ajouter, demander des devis, retenir)               | Oui      |
+| **Invités**      | La liste des invités et leurs réponses (§ 4)                            | Non      |
+| **Checklist**    | Les choses à faire avant le jour J (§ 5)                                | Non      |
+| **Inviter**      | Le lien d'invitation à copier ou partager (WhatsApp, SMS, e-mail) (§ 6) | Non      |
+
+Pistes pour plus tard, vues dans ce genre d'appli : budget détaillé (dépenses par poste), plan de table, rappels.
+Pas dans cette V2.
+
+---
+
+## 4. La liste des invités
+
+L'organisateur peut **ajouter des invités à la main** (un nom, et si besoin un téléphone ou un e-mail) ou les laisser
+**s'inscrire eux-mêmes** par le lien d'invitation (§ 6).
+
+Chaque invité a une **réponse** :
+
+| Réponse    | Affichage dans la liste                                                            |
+| ---------- | ---------------------------------------------------------------------------------- |
+| En attente | Nom normal, pastille « En attente »                                                |
+| **Oui**    | Nom normal, pastille verte « Présent »                                             |
+| **Non**    | **Nom barré**, et son commentaire s'il en a laissé un (« Je suis en déplacement ») |
+
+En haut de l'onglet : des compteurs (« 42 présents · 5 absents · 12 en attente ») et des filtres par réponse.
+
+### Proposition de modèle de données (à valider au moment du lot)
+
+```ts
+// packages/common/src/schemas/eventGuest.ts (futur)
+eventGuestSchema = z.object({
+  id: idSchema,
+  eventId: idSchema,
+  name: z.string().min(1),
+  phone: z.string().optional(), // jamais montré aux autres invités
+  email: z.email().optional(),
+  rsvp: z.enum(['pending', 'yes', 'no']),
+  comment: z.string().max(280).optional(), // surtout quand rsvp = 'no', toujours facultatif
+  source: z.enum(['added_by_organizer', 'invite_link']),
+  respondedAt: z.iso.datetime().optional(), // UTC
+  createdAt: z.iso.datetime(),
+});
+```
+
+Table Supabase `event_guests`, lisible et modifiable **seulement par l'organisateur** (RLS), sauf la réponse d'un
+invité, qui passe par une fonction dédiée (§ 6).
+
+---
+
+## 5. La checklist
+
+Une liste de tâches simples, propre à chaque événement : « Réserver la salle », « Envoyer les invitations »,
+« Confirmer le traiteur »…
+
+- Ajouter, cocher / décocher, renommer, supprimer, réordonner.
+- Une date limite facultative par tâche (« avant le 15/03 »).
+- Une barre de progression (« 7 / 12 faites »).
+- Idée : une **checklist de départ** proposée selon le type d'événement (mariage, anniversaire, baptême…), que
+  l'organisateur modifie librement (question n° 52).
+- Idée liée aux prestataires : cocher automatiquement « Trouver un traiteur » quand un traiteur est retenu (plus tard).
+
+```ts
+// packages/common/src/schemas/eventChecklist.ts (futur)
+eventChecklistItemSchema = z.object({
+  id: idSchema,
+  eventId: idSchema,
+  label: z.string().min(1).max(120),
+  done: z.boolean(),
+  dueDate: z.iso.date().optional(),
+  position: z.number().int().nonnegative(),
+});
+```
+
+---
+
+## 6. Le lien d'invitation et la réponse des invités (RSVP)
+
+« RSVP » = « répondez, s'il vous plaît » : l'invité dit s'il vient ou non.
+
+### Le parcours
+
+1. Dans l'onglet **Inviter**, l'organisateur copie le lien de l'événement (`https://…/invitation/<code>`) ou le
+   partage directement (WhatsApp, SMS, e-mail, via le partage natif du téléphone).
+2. L'invité ouvre le lien **sans avoir besoin d'un compte Wenzee**. Il voit une jolie page : nom de l'événement,
+   date, ville, un mot de l'organisateur.
+3. Il donne son **nom** et choisit :
+   - **« Oui, je viens »** → il est **ajouté automatiquement** à la liste des invités de l'événement, marqué
+     **Présent**.
+   - **« Non, je ne peux pas »** → il est ajouté à la liste avec son **nom barré**. Un champ **commentaire
+     facultatif** lui permet de dire pourquoi ; il peut aussi ne rien écrire.
+4. L'organisateur voit la liste se remplir toute seule (et, plus tard, reçoit une notification).
+5. L'invité peut **changer d'avis** tant que l'événement n'est pas passé (question n° 51).
+
+### Règles proposées (à ajouter à `regles-metier.md` au moment du lot)
+
+- Le lien contient un **code aléatoire long**, pas l'identifiant de l'événement : on ne peut pas deviner les liens
+  des autres.
+- L'organisateur peut **désactiver** ou **régénérer** le lien (l'ancien ne marche plus).
+- Plus de réponses après la date de l'événement.
+- La page d'invitation ne montre **ni la liste des invités, ni les prestataires, ni le budget**. L'adresse exacte est
+  à trancher (question n° 50).
+- Le commentaire est facultatif et limité (280 caractères) ; il n'est visible que par l'organisateur.
+- Anti-abus : nombre de réponses limité par appareil / adresse IP, et l'organisateur peut supprimer une réponse.
+
+### Technique (pour plus tard)
+
+- Une page publique du site `/invitation/:code` (pas besoin de l'app pour répondre).
+- Côté Supabase, l'invité n'a pas de compte : sa réponse passe par une **fonction SQL** (`respond_to_invitation(code,
+name, rsvp, comment)`) qui vérifie le code et écrit dans `event_guests`, plutôt que d'ouvrir la table à tout le monde.
+- Pour que l'invité puisse modifier sa réponse, on lui renvoie un **jeton de réponse** gardé dans son navigateur.
+
+---
+
+## 7. Deux expériences séparées : client OU prestataire
+
+Décision de Mouss (06/12/2026) : **un compte est soit client, soit prestataire, jamais les deux.**
+
+- Un compte **prestataire** n'a accès qu'au côté prestataire : son tableau de bord, son profil public, ses demandes
+  de devis reçues, ses devis, son agenda, ses messages. **Pas** de recherche de prestataires, pas de favoris, pas
+  d'événements à organiser, pas de demande de devis.
+- Un compte **client** n'a accès qu'au côté client : recherche, favoris, événements (invités, checklist, invitations),
+  demandes de devis, messages. **Pas** d'espace pro.
+- Le back-office admin reste à part (comptes admin).
+
+**Ce que ça change par rapport à aujourd'hui** : le MVP a été conçu avec « un seul compte, deux rôles possibles »
+(`User.roles`, un `ProviderProfile` ajouté au compte quand on « devient prestataire », bouton « mode pro » dans
+l'app mobile ; voir [`produit.md`](produit.md) et la règle n° 4 de [`regles-metier.md`](regles-metier.md)). En V2 :
+
+- **À l'inscription**, on choisit son type de compte (« Je cherche des prestataires » / « Je suis prestataire »).
+  Le type ne change plus ensuite (ou seulement par le support, question n° 55).
+- « Devenir prestataire » depuis un compte client et le bouton « mode pro » **disparaissent**.
+- Le site et l'app affichent **deux navigations différentes** selon le type de compte : la navigation client du § 2,
+  et une navigation pro (Tableau de bord, Demandes, Agenda, Messages, Profil).
+- **Côté serveur (Supabase)**, la séparation est appliquée par les règles d'accès (RLS) et les fonctions, pas
+  seulement en cachant des boutons : un compte prestataire qui appelle l'API de recherche ou de création
+  d'événement reçoit un refus.
+- La règle n° 4 (« pas de demande à soi-même ») devient automatiquement vraie.
+
+Points à trancher : questions n° 55 à 57 (comptes existants à deux rôles, même e-mail pour deux comptes, ce que voit
+un prestataire de la page publique des autres prestataires).
+
+---
+
+## 8. Découpage en petites PR (proposition)
+
+Comme pour le MVP : une PR par lot, tests unitaires et fonctionnels, Playwright pour les parcours clés.
+
+| Lot   | Contenu                                                                                    |
+| ----- | ------------------------------------------------------------------------------------------ |
+| V2-0  | Maquette du site façon app + écrans Invités / Checklist / Inviter / page d'invitation      |
+| V2-1a | Comptes séparés client / prestataire : choix à l'inscription, RLS, retrait du « mode pro » |
+| V2-1  | Site : nouvelle navigation (5 entrées) et `/` = recherche                                  |
+| V2-2  | Page événement en onglets (site + app), onglet Prestataires = l'existant                   |
+| V2-3  | Checklist : schéma, table, API, onglet (site + app)                                        |
+| V2-4  | Invités ajoutés à la main : schéma, table, API, onglet (site + app)                        |
+| V2-5  | Lien d'invitation + page publique `/invitation/:code` + réponse oui / non / commentaire    |
+| V2-6  | Notifications à l'organisateur quand un invité répond                                      |
+
+Les questions ouvertes de cette V2 sont les n° 48 à 57 de [`questions-ouvertes.md`](questions-ouvertes.md).

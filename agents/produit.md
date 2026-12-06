@@ -23,6 +23,8 @@ Concurrence : aucune marketplace multi-catégories de prestataires afro active e
 | SIRET             | Facultatif, badge « pro vérifié » si contrôlé                                           | `siret?`, `isProVerified`                                                                  |
 | Zone              | Île-de-France d'abord                                                                   | Ville + code postal + coordonnées GPS (pas de carte au MVP)                                |
 
+> **V2 (06/12/2026)** : Mouss veut des comptes **séparés** (client OU prestataire). Rien ne change au MVP ; voir [`v2-organisation-evenements.md`](v2-organisation-evenements.md), § 7, et la question n° 55.
+
 ## Stack choisie
 
 - **Web** : React 19, TypeScript, Vite, Tailwind v4, **shadcn/ui**, Motion (ex-Framer Motion), React Router, TanStack Query, Zustand, React Hook Form + Zod
