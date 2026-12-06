@@ -207,7 +207,9 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 - `src/components/layout/HamburgerMenu.tsx` : le menu Hamburger de la navbar. Visiteur : menu déroulant (Langue,
   Devenir prestataire, Se connecter ou s'inscrire) ; connecté : le menu latéral des pages (`SignedInMenu`, à remplacer
   par la variante connectée).
-- `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`, `hasTabBar`) : sur téléphone (moins de 768 px), la
+- `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`, `hasTabBar`, `useTabBarCollapse`) : copie exacte de
+  la `GlassTabBar` de l'app (rétraction en rond comprise) ; toutes ses valeurs viennent de
+  `packages/common/src/utils/tabBar.ts`, lues aussi par l'app. Sur téléphone (moins de 768 px), la
   navbar du haut disparaît là où s'affiche la barre d'onglets en
   verre de l'app mobile (Recherche, Favoris, Événements, Messages, Profil, mêmes mots que `tabs.*` de `@afro/common/i18n`),
   vers des pages existantes. Absente sur les pages que l'app ouvre par-dessus les onglets (fiche prestataire, conversation,

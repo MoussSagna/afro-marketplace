@@ -1,3 +1,4 @@
+import { CLIENT_TABS } from '@afro/common';
 import { fr } from '@afro/common/i18n';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -5,6 +6,21 @@ import { renderRoute } from '@/test/renderRoute';
 import { MOBILE_TABS } from './mobileTabs';
 
 describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)', () => {
+  it('ordre et adresses lus dans CLIENT_TABS (partagé avec l’app)', () => {
+    expect(MOBILE_TABS.map((tab) => tab.to)).toEqual(CLIENT_TABS.map((tab) => tab.webPath));
+    expect(MOBILE_TABS.map((tab) => tab.route)).toEqual(CLIENT_TABS.map((tab) => tab.route));
+  });
+
+  it('dépliée au départ ; le rond n’est pas accessible tant qu’elle est dépliée', async () => {
+    renderRoute('/');
+    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    const tabs = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(tabs).toHaveAttribute('data-collapsed', 'false');
+    expect(
+      within(tabs).queryByRole('button', { name: 'Afficher les onglets, Recherche actif' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('mêmes onglets, même ordre, mêmes mots que l’app', () => {
     expect(MOBILE_TABS.map((tab) => tab.label)).toEqual([
       fr.tabs.search,

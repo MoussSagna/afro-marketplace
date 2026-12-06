@@ -1,3 +1,4 @@
+import { CLIENT_TABS, type ClientTab } from '@afro/common';
 import {
   CalendarDays,
   Heart,
@@ -8,6 +9,7 @@ import {
 } from 'lucide-react';
 
 export interface MobileTab {
+  route: ClientTab['route'];
   to: string;
   /** Les mêmes mots que l'app (`tabs.*` de `@afro/common/i18n`, vérifié par le test). */
   label: string;
@@ -16,17 +18,44 @@ export interface MobileTab {
   match: RegExp;
 }
 
+/** Les icônes de l'app (`CLIENT_TAB_ICONS` de `GlassTabBar`), en version `lucide-react`. */
+const ICONS: Record<ClientTab['route'], LucideIcon> = {
+  index: Search,
+  favoris: Heart,
+  evenements: CalendarDays,
+  messages: MessageCircle,
+  compte: UserRound,
+};
+
 /**
- * Les 5 onglets de l'app mobile, dans le même ordre, vers les pages qui existent déjà sur le site.
- * La recherche de l'app (« / ») correspond à l'accueil du site, avec la recherche et ses résultats.
+ * Les libellés français (`fr.tabs`). Écrits ici pour ne pas embarquer toutes les traductions de l'app
+ * dans le site ; un test vérifie qu'ils sont identiques.
  */
-export const MOBILE_TABS: MobileTab[] = [
-  { to: '/', label: 'Recherche', icon: Search, match: /^\/(recherche|categories(\/|$)|$)/ },
-  { to: '/favoris', label: 'Favoris', icon: Heart, match: /^\/favoris(\/|$)/ },
-  { to: '/evenements', label: 'Événements', icon: CalendarDays, match: /^\/evenements$/ },
-  { to: '/espace/messages', label: 'Messages', icon: MessageCircle, match: /^\/espace\/messages$/ },
-  { to: '/espace/compte', label: 'Profil', icon: UserRound, match: /^\/espace\/compte(\/|$)/ },
-];
+const LABELS: Record<ClientTab['labelKey'], string> = {
+  search: 'Recherche',
+  favorites: 'Favoris',
+  events: 'Événements',
+  messages: 'Messages',
+  profile: 'Profil',
+};
+
+/** Les pages du site où chaque onglet est actif (la recherche de l'app = l'accueil, les résultats, les catégories). */
+const MATCH: Record<ClientTab['route'], RegExp> = {
+  index: /^\/(recherche|categories(\/|$)|$)/,
+  favoris: /^\/favoris(\/|$)/,
+  evenements: /^\/evenements$/,
+  messages: /^\/espace\/messages$/,
+  compte: /^\/espace\/compte(\/|$)/,
+};
+
+/** Les 5 onglets de l'app mobile : ordre et adresses lus dans `CLIENT_TABS` (@afro/common), partagé avec l'app. */
+export const MOBILE_TABS: MobileTab[] = CLIENT_TABS.map((tab) => ({
+  route: tab.route,
+  to: tab.webPath,
+  label: LABELS[tab.labelKey],
+  icon: ICONS[tab.route],
+  match: MATCH[tab.route],
+}));
 
 /**
  * Les pages qui, dans l'app, s'ouvrent PAR-DESSUS les onglets (sans barre) : fiche prestataire et demande de

@@ -1,6 +1,40 @@
 # Avancement
 
-Dernière mise à jour : 06/12/2026 (V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 06/12/2026 (V2 : barre d'onglets du site identique à l'app, valeurs partagées dans `@afro/common` ; V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## V2 : barre d'onglets du site identique à l'app (06/12/2026)
+
+Demande de Mouss : l'app mobile est la référence ; sur téléphone, le site reproduit exactement sa barre du bas.
+Branche `feat/v2-barre-onglets` (depuis `dev`), PR vers `dev`. Captures côte à côte prises en local (pas dans le dépôt).
+
+- **Valeurs partagées** : `packages/common/src/utils/tabBar.ts`.
+  - Contenu : `CLIENT_TABS` (ordre, clés de traduction, adresses du site), `TAB_BAR_SIZE`, `TAB_BAR_SPACE` (106),
+    `TAB_BAR_SCROLL` (40 px, 8 px), `scrollDecision`, `TAB_BAR_ANIMATION` (450 ms, `cubic-bezier(0.65, 0, 0.35, 1)`,
+    fondus), `TAB_BAR_GLASS` (clair, sombre, pro), `TAB_BAR_BADGE`, `badgeLabel`.
+  - **L'app les lit** (choix de Mouss : imports seulement, aucun changement de comportement) : `GlassTabBar`,
+    `useCollapseOnScroll` (`scrollDecision` ré-exporté), `ClientTabsLayout` (ordre des onglets).
+- **Site** :
+  - `MobileTabBar.tsx` réécrit avec Motion : verre à **45 %** comme l'app (choix de Mouss) ; **rétraction en rond**
+    de 60 px en descendant ; une seule progression 0 → 1 pilote la largeur, la hauteur et les fondus, comme
+    `Animated` dans l'app ; toucher le rond, remonter ou changer d'onglet la redéplie ; pastille aussi dans le rond ;
+    `useReducedMotion` : pas de mouvement ;
+  - `useTabBarCollapse` : le défilement de la fenêtre, avec les mêmes seuils que l'app ;
+  - `usePrefersDark` : la barre suit le **thème du téléphone** (choix de Mouss ; le reste du site reste clair) ;
+  - place réservée en bas des pages : `--tab-bar-space` (= `TAB_BAR_SPACE`) + `env(safe-area-inset-bottom)` ;
+    `viewport-fit=cover` ajouté dans `index.html`, sans quoi la zone de sécurité vaut 0 sur iPhone.
+- **Accessibilité** : `a11y.spec.ts` audite la barre à part, sans la règle de contraste, car le contraste de ses
+  libellés dépend de ce qui passe derrière le verre (comme dans l'app).
+- **Écarts impossibles à reproduire sur le web** :
+  - le flou d'iOS (`BlurView`) devient le flou CSS `backdrop-filter: blur(20px)`, proche mais pas identique au
+    pixel ;
+  - c'est la page qui défile, pas une liste par écran ;
+  - les onglets sont des liens (`aria-current`) et non des `tab` ARIA, faute de panneaux d'onglets sur le web ;
+  - le thème suit le téléphone, pas le réglage « Apparence » de l'app (le site n'en a pas).
+- **Tests** :
+  - unitaires : `tabBar.test.ts` (common, 9), `useTabBarCollapse.test.ts` (4), `MobileTabBar.test.tsx` complété ;
+  - e2e : nouveau `tab-bar.spec.ts` (téléphone : rétraction et retour, rond, onglet actif, place en bas de page,
+    animations réduites, thème sombre) ;
+  - vérifié : lint, types, Prettier, tests (app mobile 461 inchangés), Playwright 196 + 22 ignorés.
 
 ## V2 : menu Hamburger des visiteurs et téléphone sans barre en haut (06/12/2026)
 
