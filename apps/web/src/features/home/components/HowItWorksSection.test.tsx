@@ -9,7 +9,7 @@ async function findSection() {
 
 describe('Section « Comment ça marche »', () => {
   it('affiche le surtitre et le titre (« zéro prise de tête » mis en valeur)', async () => {
-    renderRoute('/');
+    renderRoute('/comment-ca-marche');
 
     const section = await findSection();
     expect(within(section).getByText('Comment ça marche')).toBeInTheDocument();
@@ -17,7 +17,7 @@ describe('Section « Comment ça marche »', () => {
   });
 
   it('liste les 3 étapes dans l’ordre, numérotées pour les lecteurs d’écran', async () => {
-    renderRoute('/');
+    renderRoute('/comment-ca-marche');
 
     const steps = within(within(await findSection()).getByRole('list')).getAllByRole('listitem');
     expect(steps).toHaveLength(3);
@@ -30,7 +30,7 @@ describe('Section « Comment ça marche »', () => {
   });
 
   it('« Commencer ma recherche » mène à la recherche', async () => {
-    const { router } = renderRoute('/');
+    const { router } = renderRoute('/comment-ca-marche');
 
     await userEvent.click(
       within(await findSection()).getByRole('link', { name: 'Commencer ma recherche' }),

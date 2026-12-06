@@ -47,10 +47,13 @@ export function SearchPill({ variant = 'hero', initialStep, onClose, className }
   }, [initialStep, setStep]);
 
   // Le focus suit l'étape active (après un choix, on passe au champ suivant).
+  // Dans l'en-tête, la pilule est toujours à l'écran : sans `preventScroll`, le navigateur pouvait faire défiler la
+  // page pendant qu'elle se déplie (barre collante de l'accueil), et ce défilement la refermait aussitôt.
   useEffect(() => {
-    if (step === 'what') whatRef.current?.focus();
-    if (step === 'where') whereRef.current?.focus();
-    if (step === 'when') whenRef.current?.focus();
+    const options = { preventScroll: !hero };
+    if (step === 'what') whatRef.current?.focus(options);
+    if (step === 'where') whereRef.current?.focus(options);
+    if (step === 'when') whenRef.current?.focus(options);
     what.reset();
     where.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- on ne réagit qu'au changement d'étape

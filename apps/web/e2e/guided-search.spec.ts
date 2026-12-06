@@ -38,7 +38,7 @@ test.describe('recherche guidée (inspirée d’Airbnb)', () => {
     await expect(page).toHaveURL(/\/recherche\?categorie=dj&ville=Paris&date=\d{4}-\d{2}-\d{2}$/);
   });
 
-  test('ordinateur : la page défile pour centrer la pilule et son panneau', async ({
+  test('ordinateur : la pilule et son panneau tiennent dans l’écran', async ({
     page,
     isMobile,
   }) => {
@@ -52,8 +52,7 @@ test.describe('recherche guidée (inspirée d’Airbnb)', () => {
     await pill.getByLabel('Quoi ?').click();
     const panel = pill.getByRole('listbox', { name: 'Prestations proposées' });
     await expect(panel).toBeVisible();
-    // La page a défilé : le panneau entier tient dans l'écran, la pilule reste sous l'en-tête.
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    // Le panneau entier tient dans l'écran (la page défile seulement si besoin), la pilule reste sous l'en-tête.
     await expect
       .poll(async () => (await panel.boundingBox())!.y + (await panel.boundingBox())!.height)
       .toBeLessThanOrEqual(720);
@@ -66,7 +65,8 @@ test.describe('recherche guidée (inspirée d’Airbnb)', () => {
     const pill = page.getByRole('search', { name: 'Rechercher un prestataire' });
     await pill.getByLabel('Où ?').click();
     await expect(pill.getByRole('listbox', { name: 'Villes proposées' })).toBeVisible();
-    await page.getByRole('heading', { level: 1 }).click();
+    // Un clic dans la marge de la page, hors de la pilule (le titre de l'accueil est réservé aux lecteurs d'écran).
+    await page.mouse.click(4, 700);
     await expect(pill.getByRole('listbox')).toHaveCount(0);
   });
 

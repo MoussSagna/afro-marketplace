@@ -31,3 +31,31 @@
     padding-bottom: calc(var(--tab-bar-space, 106px) + env(safe-area-inset-bottom));
   }
 }
+
+/*
+ * Transitions de page (View Transitions, voir `src/lib/viewTransitions.ts`).
+ * Carte du feed → fiche prestataire : la photo de la carte s'agrandit jusqu'à la couverture (450 ms, sans rebond),
+ * pendant que le reste de la page passe en fondu. `object-fit: cover` : la photo garde ses proportions pendant
+ * le changement de forme (portrait → bandeau) au lieu d'être étirée.
+ */
+::view-transition-group(provider-cover) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(provider-cover),
+::view-transition-new(provider-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+/* « Réduire les animations » : on change de page sans animation. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

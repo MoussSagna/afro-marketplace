@@ -19,11 +19,11 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
   it('le logo à gauche, Profil et Hamburger à droite, aucun lien au centre', async () => {
     renderRoute('/');
 
-    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    await screen.findByRole('search', { name: 'Rechercher un prestataire' });
     const header = screen.getByRole('banner');
-    // Le logo existant, version claire tant que la barre est transparente sur la photo.
+    // Le logo existant (accueil V2 : feed sur fond clair, plus de photo plein écran sous la barre).
     const logo = within(header).getByRole('img', { name: 'Wenzee' });
-    expect(logo).toHaveAttribute('src', '/wenzee-logo-light.svg');
+    expect(logo).toHaveAttribute('src', '/wenzee-logo.svg');
     // Plus de liens de navigation dans la barre.
     expect(within(header).queryByRole('navigation')).not.toBeInTheDocument();
     expect(within(header).getAllByRole('link')).toHaveLength(2); // le logo et Profil
@@ -37,11 +37,11 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
     expect(within(header).getByRole('button', { name: 'Ouvrir le menu' })).toBeInTheDocument();
   });
 
-  it('toute la largeur, transparente sur la photo, fond blanc et compacte au défilement', async () => {
-    renderRoute('/');
+  it('fiche prestataire : toute la largeur, transparente sur la photo, fond blanc et compacte au défilement', async () => {
+    renderRoute('/prestataires/saveurs-de-dakar');
 
-    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
-    const header = screen.getByRole('banner');
+    await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
+    const header = navbar(); // la fiche a aussi un en-tête (sa couverture)
     const bar = within(header).getByTestId('navbar-bar');
     expect(header).toHaveClass('fixed', 'inset-x-0', 'bg-transparent');
     expect(header).toHaveAttribute('data-scrolled', 'false');
@@ -66,7 +66,7 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
   it('se cache en descendant, revient en remontant, avec le fil de lecture', async () => {
     renderRoute('/');
 
-    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    await screen.findByRole('search', { name: 'Rechercher un prestataire' });
     const header = screen.getByRole('banner');
     const progress = within(header).getByTestId('scroll-progress');
     expect(header).toHaveAttribute('data-hidden', 'false');
@@ -113,7 +113,7 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
   it('connecté : Profil ouvre le menu du compte', async () => {
     renderRoute('/', { as: 'user-aissatou' });
 
-    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    await screen.findByRole('search', { name: 'Rechercher un prestataire' });
     const header = screen.getByRole('banner');
     expect(within(header).queryByRole('link', { name: 'Se connecter' })).not.toBeInTheDocument();
     expect(within(header).queryByText('Aïssatou')).not.toBeInTheDocument(); // l'icône seule

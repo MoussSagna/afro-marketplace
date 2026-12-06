@@ -1,6 +1,51 @@
 # Avancement
 
-Dernière mise à jour : 06/12/2026 (V2 : barre d'onglets du site identique à l'app, valeurs partagées dans `@afro/common` ; V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 06/12/2026 (V2 : accueil en feed de découverte façon Pinterest, question n° 48 tranchée ; V2 : barre d'onglets du site identique à l'app, valeurs partagées dans `@afro/common` ; V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## V2 : l'accueil devient un feed de découverte (06/12/2026)
+
+Demande de Mouss : l'accueil sur ordinateur devient un feed de photos façon Pinterest Explore / Behance, sans hero.
+Branche `feat/v2-feed-accueil` (depuis `dev`). **Pas encore commitée** (validation de Mouss d'abord). Mesures et
+captures (locales) : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-validation.md).
+
+- **4 zones** : navbar V2 (inchangée ; plus transparente sur l'accueil), la **recherche guidée d'origine**
+  (`SearchBar` : « Quoi ? / Où ? / Quand ? », et sa version compacte dans la navbar une fois sortie de l'écran ;
+  gardée telle quelle à la demande de Mouss), filtres collants (`FeedCategoryFilters`), grille (`MasonryFeed`,
+  `MasonryCard`). Code dans `apps/web/src/features/home/`, page `features/search/pages/HomePage.tsx`.
+- **Cartes** (retours de Mouss) : nom, catégorie, ville et note **toujours affichés** en bas de la photo (voile
+  dégradé) ; le **cœur seulement une fois connecté**. Les panneaux de la recherche s'ouvrent **par-dessus** les filtres
+  collants (recherche au niveau `z-[35]`, entre les filtres `z-30` et la navbar `z-40`).
+  La recherche compacte de la navbar se déplie **par-dessus** la page quand la barre est collante (avant, elle poussait
+  la page et se refermait aussitôt ; en plus : focus sans défilement, pas d'animation de hauteur par Motion).
+- **Transition carte → fiche** : View Transitions (`<Link viewTransition>`), la photo de la carte s'agrandit jusqu'à la
+  couverture de la fiche (`PROVIDER_COVER_TRANSITION`, `src/lib/viewTransitions.ts`, styles dans `index.css`) ;
+  « Retour » la rejoue à l'envers ; fiche préchargée au survol ou au focus (`usePrefetchProvider`, `@afro/common`).
+  Sans View Transitions dans le navigateur : navigation normale ; « réduire les animations » : aucune animation.
+- **Données** : la recherche existante (`useInfiniteProviderSearch`, pages de 24, défilement infini), une photo par
+  prestataire (sa couverture). Chaque pilule devient un filtre de recherche (`q` pour Mariage / Anniversaire /
+  Baptême, `category` pour les familles) ; « Autres prestations » = familles sans pilule, triées côté écran.
+  Filtre gardé dans l'adresse (`/?filtre=mariage`).
+- **Masonry** : colonnes de même largeur, chaque photo dans la colonne la moins haute, calculé depuis le format
+  (3/4, 2/3, 1/1, 4/3, déduit de l'identifiant) : pas de mesure du DOM, pas de saut de mise en page, les pages
+  suivantes ne déplacent rien. 2 / 3 / 4 / 5 colonnes (téléphone / 768 / 1280 / 1800 px).
+- **Transition de filtre** (Motion, déjà installé) : l'ancien feed s'estompe pendant le chargement, sort en fondu
+  (180 ms), puis les nouvelles cartes entrent une à une (opacité, +18 px, échelle 0,97 → 1 ; 340 ms ; 50 ms d'écart ;
+  sans rebond), seulement à l'écran (`whileInView`). Loin dans le feed, la page remonte en douceur à son début.
+  « Réduire les animations » : remplacement direct.
+- **Retiré** (code mort) : hero, mosaïque des catégories, « à la une », « Deux façons d'utiliser Wenzee »,
+  « Pourquoi Wenzee », et leurs tests (unitaires et e2e). « Comment ça marche » reste sur `/comment-ca-marche`.
+- **Questions** : n° 48 tranchée ; nouvelles n° 66 (un vrai flux de réalisations demanderait une opération API) et
+  n° 67 (photos de démo picsum, pas des événements afro).
+- **Tests** :
+  - unitaires : `feedFilters.test.ts` (10), `masonry.test.ts` (13) ;
+  - fonctionnels : `HomePage.test.tsx` (15 : affichage, formats, filtres Traiteur / Mariage / Autres / Tout, adresse,
+    infos sur la carte, navigation, cœur absent sans compte, favoris connecté, recherche guidée, vide, erreur) ; tests de la navbar, des onglets, de la connexion, de la
+    recherche guidée et de « Comment ça marche » adaptés ;
+  - e2e : `home.spec.ts` réécrit (filtres, transition, retour, cœur selon la connexion, infos sans survol, recherche
+    guidée et ses panneaux au-dessus des filtres, recherche compacte de la navbar, transition carte → fiche, animations réduites, 3 / 4 / 5 colonnes en 1024, 1440 et 1920, filtres collants, remontée douce) ;
+    `guided-search` (la pilule n'a plus besoin de faire défiler la page), `header-scroll`, `how-it-works`, `a11y`
+    adaptés ; `hero`, `explore`, `featured`, `user-types`, `why-wenzee`
+    supprimés.
 
 ## V2 : barre d'onglets du site identique à l'app (06/12/2026)
 
