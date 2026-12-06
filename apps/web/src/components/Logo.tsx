@@ -5,6 +5,11 @@ const SOURCES = {
   default: '/wenzee-logo.svg',
   /** Même logo, texte ivoire : sur photo ou fond sombre (le hero de l'accueil). Identique au `light` de l'app. */
   light: '/wenzee-logo-light.svg',
+  /**
+   * Le symbole seul (W + losange), sans le nom : le fichier de la marque `wenzee-symbole.svg`, le même que le
+   * `symbol` de l'app. Rapport largeur / hauteur : 1,151.
+   */
+  symbol: '/wenzee-symbole.svg',
 } as const;
 
 interface LogoProps {
@@ -13,7 +18,7 @@ interface LogoProps {
 }
 
 /**
- * Le logo Wenzee (piste 3 « Le lien ») : symbole + nom, en SVG dans `public/`.
+ * Le logo Wenzee (piste 3 « Le lien ») : symbole + nom (ou le symbole seul, `variant="symbol"`), en SVG dans `public/`.
  * Le mot est déjà vectorisé dans le fichier : aucune police à charger.
  * Fixe la hauteur avec `className` (ex. `h-8`), la largeur suit.
  */

@@ -1,6 +1,6 @@
 import { useCategories } from '@afro/common';
 import { Check, ChevronDown, Globe, Menu, Store, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Logo } from '@/components/Logo';
 import {
@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { useAuthModalStore } from '@/stores/authModal';
 import { SPACE_HOME, useSessionStore } from '@/stores/session';
 import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 
@@ -30,7 +31,8 @@ interface HamburgerMenuProps {
 
 /**
  * Le menu Hamburger de la navbar V2. Il dépend de l'état de connexion existant (`useSessionStore`) :
- * - visiteur : le menu déroulant façon Airbnb (`GuestMenu`) : Langue, Devenir prestataire, Se connecter ou s'inscrire ;
+ * - visiteur : le menu déroulant façon Airbnb (`GuestMenu`) : Langue, Devenir prestataire, Se connecter ou s'inscrire
+ *   (qui ouvre la modal `AuthModal`) ;
  * - connecté : pour l'instant, le menu latéral avec les pages du site (`SignedInMenu`), en attendant sa propre story.
  * Pour la variante connectée, il suffira de remplacer `SignedInMenu`.
  */
@@ -39,7 +41,7 @@ export function HamburgerMenu({ triggerClassName, loginUrl }: HamburgerMenuProps
   return user ? (
     <SignedInMenu triggerClassName={triggerClassName} loginUrl={loginUrl} />
   ) : (
-    <GuestMenu triggerClassName={triggerClassName} loginUrl={loginUrl} />
+    <GuestMenu triggerClassName={triggerClassName} />
   );
 }
 
@@ -55,11 +57,13 @@ const guestItem = cn(
  * le clavier (flèches) et le focus ; l'animation (fondu + léger zoom) vient de `tw-animate-css` et se coupe
  * avec « réduire les animations ».
  */
-function GuestMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
+function GuestMenu({ triggerClassName }: Pick<HamburgerMenuProps, 'triggerClassName'>) {
   // « Langue » : le site n'existe qu'en français (pas de sélecteur à réutiliser) ; l'entrée déplie l'information.
   const [languageOpen, setLanguageOpen] = useState(false);
   // Le panneau s'ouvre sous la barre, comme le menu du compte.
   const { triggerRef, sideOffset, measure } = useBelowHeaderOffset(16);
+  const openAuthModal = useAuthModalStore((state) => state.openAuthModal);
+  const openingModal = useRef(false);
 
   return (
     // Non modal : un menu modal bloque le défilement et retire la barre de défilement (la page se décalait).
@@ -78,6 +82,11 @@ function GuestMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
         <Menu className="size-5" strokeWidth={2} aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent
+        onCloseAutoFocus={(event) => {
+          // La modal vient de s'ouvrir : le menu ne reprend pas le focus qu'elle a pris.
+          if (openingModal.current) event.preventDefault();
+          openingModal.current = false;
+        }}
         align="end"
         sideOffset={sideOffset}
         collisionPadding={16}
@@ -124,11 +133,17 @@ function GuestMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator className="mx-3 my-1 bg-border/70" />
-        <DropdownMenuItem asChild className={guestItem}>
-          <Link to={loginUrl}>
-            <UserRound aria-hidden />
-            Se connecter ou s’inscrire
-          </Link>
+        <DropdownMenuItem
+          className={guestItem}
+          aria-haspopup="dialog"
+          onSelect={() => {
+            // La modal « Se connecter ou s'inscrire » ; à sa fermeture, le focus revient au bouton du menu.
+            openingModal.current = true;
+            openAuthModal({ returnFocusTo: triggerRef.current });
+          }}
+        >
+          <UserRound aria-hidden />
+          Se connecter ou s’inscrire
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

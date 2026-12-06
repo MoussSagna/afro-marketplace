@@ -40,6 +40,15 @@ Détail côté site : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-v
 | --- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | M-8 | Feed de photos en colonnes (masonry), pilules de filtre (Tout, Mariage, Anniversaire, Baptême, familles…), cœur sur chaque photo | `useInfiniteProviderSearch`, `useCategories` ; logique du site dans `apps/web/src/features/home/lib/` (`feedFilters.ts`, `masonry.ts`, à déplacer dans `common` si l'app l'adopte) | ☐    |
 
+## Modal « Se connecter ou s'inscrire » (site, 06/12/2026)
+
+Détail côté site : [`docs/auth-modal-validation.md`](../docs/auth-modal-validation.md). L'app a ses propres écrans de
+connexion et d'inscription : rien à reporter tel quel, seulement la confirmation du mot de passe à l'inscription.
+
+| #   | Report                                                                               | Déjà prêt dans `@afro/common`                                                                                 | Statut  |
+| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------- |
+| M-9 | Inscription : champ « Confirmation du mot de passe » (message si les deux diffèrent) | `signUpWithConfirmFormSchema`, `authFormMessages.passwordMismatch` (déjà traduit : `errors.passwordMismatch`) | À faire |
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans
