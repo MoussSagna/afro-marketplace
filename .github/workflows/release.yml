@@ -1,0 +1,55 @@
+name: Release
+
+# À chaque fusion dans main (mise en production), pose le tag vX.Y.Z et crée la release GitHub de la version
+# commune des paquets (Changesets, mode « fixed »), si elle n'existe pas encore. Une mise en production sans
+# nouvelle version (pas de `pnpm release:version` avant) ne fait rien. Rien n'est publié sur npm (paquets privés).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Deux fusions rapprochées : la seconde attend la première (jamais deux créations du même tag).
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag et release GitHub
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # récupère aussi les tags existants
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Vérifier que les versions sont alignées
+        run: node scripts/sync-versions.mjs --check
+      - name: Lire la version
+        id: version
+        run: echo "version=$(node -p "require('./apps/web/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Le tag existe-t-il déjà ?
+        id: tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "Le tag v$VERSION existe déjà : rien à faire."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Créer le tag et la release
+        if: steps.tag.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node scripts/release-notes.mjs "$VERSION" > notes.md
+          cat notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Wenzee v$VERSION" --notes-file notes.md
