@@ -19,8 +19,8 @@ projet). Les deux s'appuient sur le **planificateur d'événements** qui existe 
 1. **Le site web ressemble à l'app mobile** : on arrive directement sur la recherche, et on a toujours sous la main son
    profil et ses événements.
 2. **Un événement Wenzee sert à tout organiser**, pas seulement à trouver des prestataires : la liste des invités, une
-   checklist, et un lien d'invitation à envoyer pour que les gens confirment (oui / non).
-3. **Deux expériences séparées** : un compte est soit client, soit prestataire, et ne voit que son côté (§ 7).
+   checklist, un **budget** suivi avec des jauges, et un lien d'invitation à envoyer pour que les gens confirment (oui / non).
+3. **Deux expériences séparées** : un compte est soit client, soit prestataire, et ne voit que son côté (§ 8).
 
 Pourquoi c'est intéressant pour Wenzee : le client revient dans l'app pendant toute la préparation (pas seulement le
 jour où il cherche un traiteur), et chaque lien d'invitation envoyé sur WhatsApp fait découvrir Wenzee aux invités.
@@ -33,7 +33,7 @@ Aujourd'hui, le site a une page d'accueil « vitrine » (bannière, catégories,
 marche ») et une barre de navigation en haut. L'app mobile, elle, ouvre directement sur la **Recherche** et a une barre
 d'onglets : Recherche, Favoris, Événements, Messages, Profil.
 
-Cible V2 pour le site (navigation des comptes **client** ; celle des prestataires est au § 7) :
+Cible V2 pour le site (navigation des comptes **client** ; celle des prestataires est au § 8) :
 
 | App mobile (aujourd'hui) | Site V2                                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
@@ -64,9 +64,10 @@ En V2, la page d'un événement a des **onglets** :
 | **Prestataires** | Ce qui existe déjà (ajouter, demander des devis, retenir)               | Oui      |
 | **Invités**      | La liste des invités et leurs réponses (§ 4)                            | Non      |
 | **Checklist**    | Les choses à faire avant le jour J (§ 5)                                | Non      |
-| **Inviter**      | Le lien d'invitation à copier ou partager (WhatsApp, SMS, e-mail) (§ 6) | Non      |
+| **Budget**       | Budget total, engagé, reste, dépassement, jauges circulaires (§ 6)      | Non      |
+| **Inviter**      | Le lien d'invitation à copier ou partager (WhatsApp, SMS, e-mail) (§ 7) | Non      |
 
-Pistes pour plus tard, vues dans ce genre d'appli : budget détaillé (dépenses par poste), plan de table, rappels.
+Pistes pour plus tard, vues dans ce genre d'appli : plan de table, rappels.
 Pas dans cette V2.
 
 ---
@@ -74,7 +75,7 @@ Pas dans cette V2.
 ## 4. La liste des invités
 
 L'organisateur peut **ajouter des invités à la main** (un nom, et si besoin un téléphone ou un e-mail) ou les laisser
-**s'inscrire eux-mêmes** par le lien d'invitation (§ 6).
+**s'inscrire eux-mêmes** par le lien d'invitation (§ 7).
 
 Chaque invité a une **réponse** :
 
@@ -105,7 +106,7 @@ eventGuestSchema = z.object({
 ```
 
 Table Supabase `event_guests`, lisible et modifiable **seulement par l'organisateur** (RLS), sauf la réponse d'un
-invité, qui passe par une fonction dédiée (§ 6).
+invité, qui passe par une fonction dédiée (§ 7).
 
 ---
 
@@ -135,7 +136,70 @@ eventChecklistItemSchema = z.object({
 
 ---
 
-## 6. Le lien d'invitation et la réponse des invités (RSVP)
+## 6. Le budget de l'événement
+
+Demande de Mouss (06/12/2026) : le client donne **le budget total** de son événement (par exemple 50 000 €) et voit
+dans son tableau de bord **combien il a déjà engagé, combien il lui reste**, et s'il **dépasse**.
+
+Aujourd'hui, l'événement n'a qu'un **budget indicatif en fourchettes** (`eventBudgetSchema` : « moins de 1 000 € »,
+« 1 000 à 3 000 € »…), envoyé aux prestataires. Il faut un **montant exact**, en centimes comme tous les montants.
+
+### Ce que voit le client
+
+Un nouvel onglet **Budget** dans la page de l'événement, et un résumé dans son tableau de bord :
+
+- Une **jauge circulaire** (anneau de progression) : « 32 500 € engagés sur 50 000 € », avec le pourcentage au centre.
+  Verte jusqu'à 80 %, orange de 80 à 100 %, **rouge au-delà** avec « Dépassement de 2 300 € ».
+- Le **reste à dépenser** en gros chiffre.
+- Une **répartition par poste** (traiteur, déco, musique, salle, tenues…) : une petite jauge par poste, avec le budget
+  prévu et ce qui est dépensé. Le client peut fixer un montant par poste (« Traiteur : 15 000 € ») ou ne rien fixer.
+- La liste des **dépenses**, chacune avec son statut : **estimée** (devis reçu), **engagée** (devis accepté),
+  **payée**.
+
+### D'où viennent les dépenses
+
+1. **Automatiquement, depuis Wenzee** : un devis **accepté** d'un prestataire de l'événement devient une dépense
+   engagée de son montant, rangée dans le poste de sa catégorie. Un devis **reçu** mais pas encore accepté peut
+   s'afficher en « estimé » (en pointillé sur la jauge) pour voir « si j'accepte ce devis, est-ce que je dépasse ? ».
+2. **À la main** : tout ce qui ne passe pas par Wenzee (la salle, les alliances, un prestataire hors plateforme). Le
+   client saisit un libellé, un poste, un montant, et coche « payé » s'il veut.
+
+Le paiement restant **hors plateforme** au début (décision du MVP), « payé » est une case que le client coche
+lui-même, pas un vrai paiement.
+
+### Proposition de modèle de données (à valider au moment du lot)
+
+```ts
+// Sur Event (futur) : le budget exact, à côté de la fourchette actuelle
+budgetTotal: (amountInCentsSchema.optional(),
+  // packages/common/src/schemas/eventBudget.ts (futur)
+  (eventBudgetCategorySchema = z.object({
+    id: idSchema,
+    eventId: idSchema,
+    label: z.string().min(1).max(60), // « Traiteur », « Salle »…
+    plannedAmount: amountInCentsSchema.optional(),
+  })));
+
+eventExpenseSchema = z.object({
+  id: idSchema,
+  eventId: idSchema,
+  budgetCategoryId: idSchema.optional(),
+  label: z.string().min(1).max(120),
+  amount: amountInCentsSchema,
+  status: z.enum(['estimated', 'committed', 'paid']),
+  quoteId: idSchema.optional(), // rempli quand la dépense vient d'un devis Wenzee
+  createdAt: z.iso.datetime(),
+});
+```
+
+Les totaux (engagé, reste, dépassement, pourcentage) ne sont **pas stockés** : une fonction pure de `rules/`
+(`summarizeEventBudget`) les calcule, testée à part, et le site comme l'app l'utilisent.
+
+Questions : n° 58 et 59.
+
+---
+
+## 7. Le lien d'invitation et la réponse des invités (RSVP)
 
 « RSVP » = « répondez, s'il vous plaît » : l'invité dit s'il vient ou non.
 
@@ -173,7 +237,7 @@ name, rsvp, comment)`) qui vérifie le code et écrit dans `event_guests`, plut�
 
 ---
 
-## 7. Deux expériences séparées : client OU prestataire
+## 8. Deux expériences séparées : client OU prestataire
 
 Décision de Mouss (06/12/2026) : **un compte est soit client, soit prestataire, jamais les deux.**
 
@@ -203,7 +267,7 @@ un prestataire de la page publique des autres prestataires).
 
 ---
 
-## 8. Découpage en petites PR (proposition)
+## 9. Découpage en petites PR (proposition)
 
 Comme pour le MVP : une PR par lot, tests unitaires et fonctionnels, Playwright pour les parcours clés.
 
@@ -214,8 +278,9 @@ Comme pour le MVP : une PR par lot, tests unitaires et fonctionnels, Playwright 
 | V2-1  | Site : nouvelle navigation (5 entrées) et `/` = recherche                                  |
 | V2-2  | Page événement en onglets (site + app), onglet Prestataires = l'existant                   |
 | V2-3  | Checklist : schéma, table, API, onglet (site + app)                                        |
+| V2-3b | Budget : montant exact, postes, dépenses, jauges circulaires (site + app)                  |
 | V2-4  | Invités ajoutés à la main : schéma, table, API, onglet (site + app)                        |
 | V2-5  | Lien d'invitation + page publique `/invitation/:code` + réponse oui / non / commentaire    |
 | V2-6  | Notifications à l'organisateur quand un invité répond                                      |
 
-Les questions ouvertes de cette V2 sont les n° 48 à 57 de [`questions-ouvertes.md`](questions-ouvertes.md).
+Les questions ouvertes de cette V2 sont les n° 48 à 59 de [`questions-ouvertes.md`](questions-ouvertes.md).
