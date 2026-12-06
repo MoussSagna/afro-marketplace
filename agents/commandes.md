@@ -15,6 +15,10 @@
 | `pnpm --filter @afro/mobile start`         | App mobile : affiche un QR code à scanner avec Expo Go       |
 | `pnpm --filter @afro/mobile test`          | Tests de l'app mobile (jest-expo)                            |
 
+| `pnpm changeset` | Décrit un changement de la PR (correctif, nouveauté, cassant) pour la prochaine version |
+| `pnpm release:version` | Calcule la nouvelle version, écrit les `CHANGELOG.md` et recopie la version dans `app.json` |
+| `pnpm versions:check` / `pnpm test:scripts` | Vérifie que les versions sont alignées / teste les scripts de version (dans la CI) |
+
 | `pnpm db:start` / `pnpm db:stop` | Démarre / arrête Supabase **local** (Docker requis), voir plus bas |
 | `pnpm db:reset` | Recrée la base locale : migrations puis `supabase/seed.sql` |
 | `pnpm db:test` | Tests SQL (pgTAP) de `supabase/tests/` |
@@ -108,6 +112,46 @@ ni dans un message : il ne va que dans Supabase.
 
 Tant que l'écran de consentement est « en test » chez Google, seuls les comptes ajoutés comme _Test users_ peuvent
 se connecter : ajoute ton adresse Gmail (et celles des testeurs).
+
+## Versions et releases (Changesets, 06/12/2026)
+
+Un seul numéro de version pour tout Wenzee (site, app, code partagé) : c'est le mode **fixed** de
+[Changesets](https://changesets.dev) (`.changeset/config.json`). Il suit la règle `MAJEUR.MINEUR.CORRECTIF`
+(semver) : `0.1.0` → `0.1.1` pour un correctif, → `0.2.0` pour une nouveauté, → `1.0.0` pour un changement
+cassant (tant qu'on est en `0.x`, on garde les nouveautés en « minor »). Version de départ : **0.1.0**, celle déjà
+dans `apps/mobile/app.json`.
+
+**1. Dans chaque PR vers `dev`** qui change quelque chose de visible : `pnpm changeset`. Le terminal demande les
+paquets concernés (espace pour cocher `@afro/web`, `@afro/mobile`…), le type (`patch` = correctif, `minor` =
+nouveauté, `major` = cassant) et une phrase **en français, pour un lecteur non technique** (« Ajoute la page
+Favoris »). Un fichier `.changeset/<nom-au-hasard>.md` est créé : il se commite avec la PR. Une PR sans effet visible
+(docs, CI) n'en a pas besoin. Ce n'est pas vérifié par la CI pour l'instant (question n° 61).
+
+**2. Avant une mise en production** (`dev` → `main`), une petite PR « version » vers `dev` :
+
+```sh
+git checkout -B chore/version origin/dev
+pnpm release:version   # changeset version + recopie dans app.json + prettier
+git add -A && git commit -m "chore: version 0.2.0"
+```
+
+`pnpm release:version` additionne les changesets (le plus gros type l'emporte), écrit le même numéro dans les
+`package.json` de `apps/*` et `packages/*`, ajoute une section aux `CHANGELOG.md` de chaque paquet, efface les
+fichiers `.changeset/*.md` consommés et recopie la version dans `apps/mobile/app.json` (`expo.version`, celle
+qu'affichent les stores). Le **numéro de build** (`buildNumber` iOS, `versionCode` Android) reste géré par EAS
+(`appVersionSource: remote`, `autoIncrement` dans `eas.json`) : on n'y touche pas.
+
+**3. Fusion de `dev` dans `main`** (toujours en « Create a merge commit ») : le workflow
+`.github/workflows/release.yml` lit la version, et si le tag n'existe pas encore, crée le tag `vX.Y.Z` et la
+**release GitHub** « Wenzee vX.Y.Z » (onglet _Releases_ du dépôt). Les notes sont tirées des `CHANGELOG.md` par
+`scripts/release-notes.mjs` : regroupées en « Changements majeurs », « Nouveautés », « Corrections et
+améliorations », sans doublon. Une mise en production sans nouvelle version (étape 2 sautée) ne crée rien. Rien
+n'est publié sur npm : les paquets sont privés. Le premier passage, à la prochaine mise en production, crée
+`v0.1.0` (sans notes) : c'est la version actuellement en ligne.
+
+Garde-fous : la CI lance `pnpm versions:check` (tous les paquets et `app.json` à la même version) et
+`pnpm test:scripts` (tests de `scripts/lib/versions.mjs` et des deux scripts, avec le lanceur de tests de Node).
+Si `app.json` a été modifié à la main : `node scripts/sync-versions.mjs` le réaligne.
 
 ## Versions (choisies au lot 0)
 
