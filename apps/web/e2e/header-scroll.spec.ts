@@ -9,6 +9,11 @@ async function scrollToY(page: Page, y: number) {
 }
 
 test.describe('navbar animée au défilement', () => {
+  // Sur téléphone, pas de barre en haut (navbar V2, comme l'app) : voir le dernier test.
+  test.beforeEach(({ isMobile }) => {
+    test.skip(isMobile, 'pas de barre en haut sur téléphone');
+  });
+
   test('se compacte, se cache en descendant et revient en remontant', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -58,4 +63,22 @@ test.describe('navbar animée au défilement', () => {
     await expect(header).toHaveAttribute('data-hidden', 'false');
     expect(await headerTop(page)).toBe(0);
   });
+});
+
+test('téléphone : pas de barre en haut, les onglets du bas à la place (comme l’app)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'téléphone seulement');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('banner')).toBeHidden();
+  await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeVisible();
+
+  // Une page sans onglets (fiche prestataire) garde la barre du haut.
+  await page.goto('/prestataires/saveurs-de-dakar');
+  await expect(page.getByRole('navigation', { name: 'Onglets' })).toHaveCount(0);
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Wenzee, accueil' }),
+  ).toBeVisible();
 });

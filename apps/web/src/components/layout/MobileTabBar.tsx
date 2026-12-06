@@ -2,14 +2,7 @@ import { useUnreadCount } from '@afro/common';
 import { Link, useLocation } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
-import { MOBILE_TABS } from './mobileTabs';
-
-/**
- * Les pages qui, dans l'app, s'ouvrent PAR-DESSUS les onglets (sans barre) : fiche prestataire et demande de
- * devis, une conversation, les pages d'un événement (création, détail, devis), la déconnexion.
- * Ici aussi, pas de barre : elle cacherait leurs propres boutons du bas.
- */
-const WITHOUT_TAB_BAR = /^\/(prestataires\/|espace\/messages\/|evenements\/|deconnexion)/;
+import { hasTabBar, MOBILE_TABS } from './mobileTabs';
 
 /** Les couleurs du verre clair de l'app (`GlassTabBar`, maquette section 6). */
 const ACTIVE = 'text-primary'; // #7A1F0E
@@ -28,7 +21,7 @@ export function MobileTabBar() {
   const { pathname } = useLocation();
   const user = useSessionStore((state) => state.user);
 
-  if (WITHOUT_TAB_BAR.test(pathname)) return null;
+  if (!hasTabBar(pathname)) return null;
 
   return (
     <nav

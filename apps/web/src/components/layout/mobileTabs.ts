@@ -27,3 +27,15 @@ export const MOBILE_TABS: MobileTab[] = [
   { to: '/espace/messages', label: 'Messages', icon: MessageCircle, match: /^\/espace\/messages$/ },
   { to: '/espace/compte', label: 'Profil', icon: UserRound, match: /^\/espace\/compte(\/|$)/ },
 ];
+
+/**
+ * Les pages qui, dans l'app, s'ouvrent PAR-DESSUS les onglets (sans barre) : fiche prestataire et demande de
+ * devis, une conversation, les pages d'un événement (création, détail, devis), la déconnexion.
+ * Ici aussi, pas de barre d'onglets : elle cacherait leurs propres boutons du bas.
+ */
+const WITHOUT_TAB_BAR = /^\/(prestataires\/|espace\/messages\/|evenements\/|deconnexion)/;
+
+/** Vrai si la barre d'onglets du bas s'affiche sur cette page (téléphone). */
+export function hasTabBar(pathname: string) {
+  return !WITHOUT_TAB_BAR.test(pathname);
+}

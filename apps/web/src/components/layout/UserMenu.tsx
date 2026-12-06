@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Briefcase, ChevronDown, LogOut, RotateCcw, Settings, Shield, User } from 'lucide-react';
-import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -15,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { resetDemoData, USES_MOCKS } from '@/lib/resetDemoData';
 import { useSessionStore } from '@/stores/session';
+import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 
 interface UserMenuProps {
   /** Back-office : « Admin », affiché dès 640 px avec une flèche, à la place du prénom. */
@@ -32,19 +32,13 @@ interface UserMenuProps {
 export function UserMenu({ label, variant = 'default' }: UserMenuProps = {}) {
   const user = useSessionStore((state) => state.user);
   const queryClient = useQueryClient();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  // Écart entre le bouton et le panneau. Back-office : l'avatar est à 18 px du bas de la barre (72 px).
-  // Navbar V2 : la barre change de hauteur (64 à 84 px selon l'écran et le défilement), donc le rond de 44 px
-  // n'est pas toujours à la même distance de son bas : on la mesure à l'ouverture (+ 2 px d'air).
-  const [sideOffset, setSideOffset] = useState(variant === 'icon' ? 16 : 18);
-  const handleOpenChange = (open: boolean) => {
-    if (!open || variant !== 'icon') return;
-    const trigger = triggerRef.current;
-    const header = trigger?.closest('header');
-    if (!trigger || !header) return;
-    const gap = header.getBoundingClientRect().bottom - trigger.getBoundingClientRect().bottom;
-    setSideOffset(Math.max(0, Math.ceil(gap)) + 2);
-  };
+  // Écart entre le bouton et le panneau. Back-office : l'avatar est à 18 px du bas de la barre (72 px), fixe.
+  // Navbar V2 : mesuré à l'ouverture (la barre change de hauteur).
+  const {
+    triggerRef,
+    sideOffset,
+    measure: handleOpenChange,
+  } = useBelowHeaderOffset(variant === 'icon' ? 16 : 18, variant === 'icon');
 
   if (!user) return null;
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;

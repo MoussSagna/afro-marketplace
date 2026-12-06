@@ -1,0 +1,106 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { renderRoute } from '@/test/renderRoute';
+
+async function openMenu() {
+  const user = userEvent.setup();
+  const trigger = await screen.findByRole('button', { name: 'Ouvrir le menu' });
+  await user.click(trigger);
+  const menu = await screen.findByRole('menu', { name: 'Ouvrir le menu' });
+  return { user, trigger, menu };
+}
+
+describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
+  it('exactement trois entrées : Langue, Devenir prestataire, Se connecter ou s’inscrire', async () => {
+    renderRoute('/faq');
+    const { menu } = await openMenu();
+
+    const items = within(menu).getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'LangueFrançais',
+      'Devenir prestataire',
+      'Se connecter ou s’inscrire',
+    ]);
+    expect(within(menu).getByRole('menuitem', { name: 'Devenir prestataire' })).toHaveAttribute(
+      'href',
+      '/devenir-prestataire',
+    );
+    // La connexion ramène ensuite sur la page en cours.
+    expect(
+      within(menu).getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }),
+    ).toHaveAttribute('href', '/connexion?retour=%2Ffaq');
+    // Des séparateurs fins entre les entrées.
+    expect(within(menu).getAllByRole('separator')).toHaveLength(2);
+  });
+
+  it('se ferme au deuxième clic sur le bouton', async () => {
+    renderRoute('/faq');
+    const { user, trigger } = await openMenu();
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(trigger);
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('se ferme avec Échap, et le focus revient sur le bouton', async () => {
+    renderRoute('/faq');
+    const { user, trigger } = await openMenu();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+  });
+
+  it('se ferme au clic à l’extérieur', async () => {
+    renderRoute('/faq');
+    const { user } = await openMenu();
+
+    await user.click(screen.getByRole('heading', { level: 1, name: 'Questions fréquentes' }));
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  });
+
+  it('« Langue » déplie l’information (français seulement) sans fermer le menu', async () => {
+    renderRoute('/faq');
+    const { user, menu } = await openMenu();
+    const language = within(menu).getByRole('menuitem', { name: /Langue/ });
+    expect(language).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(language);
+    expect(screen.getByRole('menu', { name: 'Ouvrir le menu' })).toBeInTheDocument();
+    expect(language).toHaveAttribute('aria-expanded', 'true');
+    expect(within(menu).getByTestId('language-panel')).toHaveTextContent(
+      'Le site est disponible en français uniquement pour l’instant.',
+    );
+  });
+
+  it('« Se connecter ou s’inscrire » ouvre la page de connexion', async () => {
+    const { router } = renderRoute('/faq');
+    const { user, menu } = await openMenu();
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/connexion'));
+    expect(router.state.location.search).toBe('?retour=%2Ffaq');
+  });
+
+  it('« Devenir prestataire » ouvre la page existante', async () => {
+    const { router } = renderRoute('/faq');
+    const { user, menu } = await openMenu();
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Devenir prestataire' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/devenir-prestataire'));
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  });
+
+  it('connecté : le menu reste celui d’avant (menu latéral des pages)', async () => {
+    renderRoute('/faq', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+    expect(within(dialog).getByRole('link', { name: 'Mon espace' })).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole('link', { name: 'Se connecter ou s’inscrire' }),
+    ).not.toBeInTheDocument();
+  });
+});

@@ -235,16 +235,15 @@ describe('Création de compte (simulée)', () => {
     expect(screen.getByLabelText('Adresse e-mail')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('le menu de la navbar mène à l’inscription avec « S’inscrire »', async () => {
+  it('le menu de la navbar mène à la connexion (puis l’inscription) en revenant sur la page', async () => {
     renderRoute('/devenir-prestataire');
 
-    // Navbar V2 : « S’inscrire » est dans le menu hamburger.
+    // Menu visiteur V2 : « Se connecter ou s’inscrire » ; la page de connexion propose de créer un compte.
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
-    const menu = await screen.findByRole('dialog', { name: 'Menu' });
-    expect(within(menu).getByRole('link', { name: 'S’inscrire' })).toHaveAttribute(
-      'href',
-      '/inscription?retour=%2Fdevenir-prestataire',
-    );
+    const menu = await screen.findByRole('menu', { name: 'Ouvrir le menu' });
+    expect(
+      within(menu).getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }),
+    ).toHaveAttribute('href', '/connexion?retour=%2Fdevenir-prestataire');
   });
 });
 

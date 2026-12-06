@@ -1,6 +1,41 @@
 # Avancement
 
-Dernière mise à jour : 06/12/2026 (V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 06/12/2026 (V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## V2 : menu Hamburger des visiteurs et téléphone sans barre en haut (06/12/2026)
+
+User story de Mouss (menu façon Airbnb, visiteur non connecté). Branche `feat/v2-menu-visiteur` (depuis `dev`,
+après la PR #118), PR vers `dev`. Captures prises en local, pas dans le dépôt.
+
+- **`HamburgerMenu.tsx`** (nouveau) : dépend de la session existante (`useSessionStore`).
+  - **Visiteur** : menu déroulant blanc (Radix `DropdownMenu`, non modal), coins de 18 px, ombre légère, bordure
+    discrète, 340 px sur ordinateur (largeur de l'écran moins 32 px sur téléphone), aligné à droite sous le bouton.
+    **Exactement 3 entrées** (icônes Lucide, séparateurs fins) :
+    - **Langue** (`Globe`) : le site n'existe qu'en français et n'a **pas de sélecteur de langue**. L'entrée déplie
+      « Français ✓ : le site est disponible en français uniquement pour l'instant » (même message que « Mon compte »).
+      Pas de faux choix.
+    - **Devenir prestataire** (`Store`) → `/devenir-prestataire` (page existante).
+    - **Se connecter ou s'inscrire** (`UserRound`) → `/connexion?retour=<page>` (l'inscription est proposée sur la
+      page de connexion).
+  - Fermeture au 2ᵉ clic, au clic extérieur et avec Échap ; flèches du clavier ; fondu + léger zoom (coupés par
+    « réduire les animations »).
+  - **Connecté** : l'ancien menu latéral, inchangé (`SignedInMenu`). La future variante connectée remplacera ce
+    composant.
+- **Téléphone (moins de 768 px), demande de Mouss** : plus de barre en haut là où la barre d'onglets du bas
+  s'affiche (comme l'app). La barre du haut reste sur les pages sans onglets : fiche prestataire, conversation,
+  pages d'un événement, espace pro, admin (`hasTabBar` dans `mobileTabs.ts`, partagé par la navbar et les onglets).
+- **Conséquences à connaître** :
+  - visiteur sur ordinateur : les pages du site (Favoris, Notre mission, catégories…) ne sont plus dans la navbar,
+    seulement dans le pied de page et la recherche ;
+  - connecté sur téléphone : le menu du compte est absent des pages à onglets. La déconnexion reste dans
+    « Mon compte », mais le passage client → espace pro (« Mode pro », « Mon espace prestataire ») n'y est plus. Le
+    lot V2-1a (comptes séparés) supprime de toute façon ce passage.
+- Le panneau du hamburger s'ouvre sous la barre comme celui du compte : l'écart mesuré à l'ouverture (correctif
+  arrivé sur `dev`) est sorti dans un hook partagé, `useBelowHeaderOffset`.
+- Tests : `HamburgerMenu.test.tsx` (8) ; `MobileTabBar.test.tsx`, `Navbar.test.tsx`, `AuthPages.test.tsx` adaptés.
+  E2E : nouveau `hamburger-menu.spec.ts` ; `auth`, `discover`, `favorites`, `guided-search`, `header-scroll`, `hero`
+  adaptés au téléphone sans barre en haut. Vérifié : lint, types, Prettier, tests unitaires (web 380), Playwright
+  190 + 17 ignorés (tests de la barre du haut, sur téléphone).
 
 ## V2 : nouvelle navbar du site (06/12/2026)
 

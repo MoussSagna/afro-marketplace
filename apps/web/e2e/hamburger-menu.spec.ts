@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Menu Hamburger V2, visiteur (non connecté) : Langue, Devenir prestataire, Se connecter ou s'inscrire.
+ * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets (ici, la fiche prestataire).
+ */
+test('menu visiteur : trois entrées, ouverture, fermeture et connexion', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto(isMobile ? '/prestataires/saveurs-de-dakar' : '/');
+  const trigger = page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' });
+  const menu = page.getByRole('menu', { name: 'Ouvrir le menu' });
+
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    /^Langue/,
+    'Devenir prestataire',
+    'Se connecter ou s’inscrire',
+  ]);
+  // Sous le bouton, aligné à droite, 320 à 360 px sur ordinateur ; adapté à l'écran sur téléphone.
+  const triggerBox = (await trigger.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  // On attend la fin de l'animation d'ouverture (léger zoom) avant de mesurer.
+  await expect
+    .poll(async () => {
+      const b = (await menu.boundingBox())!;
+      return Math.round(b.x + b.width - (triggerBox.x + triggerBox.width));
+    })
+    .toBe(0);
+  const box = (await menu.boundingBox())!;
+  expect(box.y).toBeGreaterThan(triggerBox.y + triggerBox.height);
+  if (isMobile) {
+    expect(box.x).toBeGreaterThanOrEqual(15);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width - 15);
+  } else {
+    expect(box.width).toBeGreaterThanOrEqual(320);
+    expect(box.width).toBeLessThanOrEqual(360);
+  }
+
+  // Échap, puis clic extérieur, puis deuxième clic sur le bouton.
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  // Radix écoute le clic extérieur juste après l'ouverture : on laisse finir l'animation (un humain n'est pas plus rapide).
+  await page.waitForTimeout(300);
+  await page.mouse.click(10, viewport.height - 150);
+  await expect(menu).toBeHidden();
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await trigger.click();
+  await expect(menu).toBeHidden();
+
+  // « Se connecter ou s'inscrire » ouvre la connexion.
+  await trigger.click();
+  await menu.getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }).click();
+  await expect(page).toHaveURL(/\/connexion/);
+});

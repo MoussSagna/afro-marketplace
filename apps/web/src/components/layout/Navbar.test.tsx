@@ -92,8 +92,8 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
     expect(header).not.toHaveClass('-translate-y-full');
   });
 
-  it('le hamburger ouvre le menu des pages, qui mène à une page et se referme', async () => {
-    const { router } = renderRoute('/');
+  it('connecté : le hamburger ouvre le menu des pages, qui mène à une page et se referme', async () => {
+    const { router } = renderRoute('/', { as: 'user-aissatou' });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
@@ -102,7 +102,7 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
       'href',
       '/categories/beaute-soins',
     );
-    expect(within(dialog).getByRole('link', { name: 'S’inscrire' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Mon espace' })).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('link', { name: 'Favoris' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Favoris' })).toBeInTheDocument();
