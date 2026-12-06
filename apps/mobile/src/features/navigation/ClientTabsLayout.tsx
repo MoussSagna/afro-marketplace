@@ -1,3 +1,4 @@
+import { CLIENT_TABS } from '@afro/common';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { GlassTabBar } from './GlassTabBar';
@@ -20,19 +21,27 @@ export function ClientTabsLayout() {
       tabBar={(props) => <GlassTabBar {...props} />}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
-      <Tabs.Screen name="index" options={{ title: t('tabs.search') }} />
-      <Tabs.Screen name="favoris" options={{ title: t('tabs.favorites') }} />
-      <Tabs.Screen name="evenements" options={{ title: t('tabs.events') }} />
-      <Tabs.Screen
-        name="messages"
-        options={{
-          title: t('tabs.messages'),
-          tabBarBadge: unread > 0 ? unread : undefined,
-          tabBarAccessibilityLabel:
-            unread > 0 ? t('tabs.unread', { count: unread }) : t('tabs.messages'),
-        }}
-      />
-      <Tabs.Screen name="compte" options={{ title: t('tabs.profile') }} />
+      {/* L'ordre et les libellés viennent de `CLIENT_TABS` (@afro/common), partagé avec le site. */}
+      {CLIENT_TABS.map((tab) =>
+        tab.route === 'messages' ? (
+          <Tabs.Screen
+            key={tab.route}
+            name={tab.route}
+            options={{
+              title: t(`tabs.${tab.labelKey}`),
+              tabBarBadge: unread > 0 ? unread : undefined,
+              tabBarAccessibilityLabel:
+                unread > 0 ? t('tabs.unread', { count: unread }) : t('tabs.messages'),
+            }}
+          />
+        ) : (
+          <Tabs.Screen
+            key={tab.route}
+            name={tab.route}
+            options={{ title: t(`tabs.${tab.labelKey}`) }}
+          />
+        ),
+      )}
     </Tabs>
   );
 }

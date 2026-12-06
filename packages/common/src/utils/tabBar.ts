@@ -1,0 +1,151 @@
+/**
+ * La barre d'onglets en verre du bas (app mobile et site sur téléphone) : les valeurs communes aux deux apps,
+ * pour qu'elles ne puissent plus diverger. L'app mobile (`GlassTabBar`, `useCollapseOnScroll`) est la référence ;
+ * le site (`MobileTabBar`, `useTabBarCollapse`) la reproduit. Les icônes restent dans chaque app (paquets Lucide
+ * différents : `lucide-react-native` et `lucide-react`), indexées par `CLIENT_TABS[].route`.
+ */
+
+/** Un onglet du mode client. */
+export interface ClientTab {
+  /** Le nom de l'écran Expo Router (fichier de `app/(tabs)/`) : sert aussi de clé pour les icônes. */
+  route: 'index' | 'favoris' | 'evenements' | 'messages' | 'compte';
+  /** La clé du libellé dans les traductions (`tabs.<labelKey>`). */
+  labelKey: 'search' | 'favorites' | 'events' | 'messages' | 'profile';
+  /** L'adresse de la page correspondante sur le site. */
+  webPath: string;
+}
+
+/** Les 5 onglets du mode client, dans l'ordre : Recherche, Favoris, Événements, Messages, Profil. */
+export const CLIENT_TABS: readonly ClientTab[] = [
+  { route: 'index', labelKey: 'search', webPath: '/' },
+  { route: 'favoris', labelKey: 'favorites', webPath: '/favoris' },
+  { route: 'evenements', labelKey: 'events', webPath: '/evenements' },
+  { route: 'messages', labelKey: 'messages', webPath: '/espace/messages' },
+  { route: 'compte', labelKey: 'profile', webPath: '/espace/compte' },
+];
+
+/** Les dimensions, en pixels (points sur le téléphone). */
+export const TAB_BAR_SIZE = {
+  /** Hauteur de la barre dépliée. */
+  barHeight: 66,
+  /** Diamètre du rond (barre rétractée). */
+  ballSize: 60,
+  /** Écart avec les bords gauche et droit de l'écran. */
+  sideMargin: 16,
+  /** Écart avec le bas de l'écran, au-dessus de la zone de sécurité. */
+  bottomGap: 10,
+  /** Un onglet : zone touchable. */
+  tabWidth: 56,
+  tabHeight: 48,
+  /** Marge intérieure gauche et droite de la rangée d'onglets. */
+  rowPadding: 6,
+  /** Icônes : dans un onglet, dans le rond. */
+  iconSize: 24,
+  ballIconSize: 26,
+  /** Traits des icônes : actif, inactif. */
+  activeStroke: 2.4,
+  inactiveStroke: 2,
+  /** Libellé sous l'icône (un peu plus large que l'onglet, pour « Événements »). */
+  labelWidth: 64,
+  labelSize: 10,
+  labelLineHeight: 12,
+  labelGap: 2,
+} as const;
+
+/** Place à laisser en bas des écrans pour que la barre ne cache pas la fin du contenu. */
+export const TAB_BAR_SPACE = TAB_BAR_SIZE.barHeight + 40;
+
+/** Le défilement qui rétracte (vers le bas) ou redéplie (vers le haut) la barre. */
+export const TAB_BAR_SCROLL = {
+  /** On ignore les tout petits mouvements (le doigt qui tremble). */
+  minDelta: 8,
+  /** En haut de l'écran, la barre reste toujours dépliée. */
+  topZone: 40,
+} as const;
+
+/**
+ * La décision, à partir de la position précédente et de la nouvelle : « collapse », « expand » ou rien (`null`).
+ * La position de départ n'avance que quand une décision est prise : les petits mouvements s'additionnent.
+ */
+export function scrollDecision(previousY: number, y: number): 'collapse' | 'expand' | null {
+  if (y <= TAB_BAR_SCROLL.topZone) return 'expand';
+  const delta = y - previousY;
+  if (delta > TAB_BAR_SCROLL.minDelta) return 'collapse';
+  if (delta < -TAB_BAR_SCROLL.minDelta) return 'expand';
+  return null;
+}
+
+/**
+ * L'animation dépliée (0) ↔ rond (1). Les fondus sont des plages de cette même progression :
+ * les libellés s'effacent d'abord, puis les icônes, et le rond apparaît à la fin.
+ */
+export const TAB_BAR_ANIMATION = {
+  durationMs: 450,
+  /** `cubic-bezier(0.65, 0, 0.35, 1)` : lent, rapide, lent. */
+  easing: [0.65, 0, 0.35, 1] as const,
+  labelsFade: [0, 0.25] as const,
+  tabsFade: [0, 0.4] as const,
+  ballFade: [0.6, 1] as const,
+};
+
+/** Un verre : teinte du flou, couleurs des onglets, voile, bord, ombre, bord des pastilles. */
+export interface TabBarGlass {
+  tint: 'light' | 'dark';
+  active: string;
+  inactive: string;
+  veil: string;
+  edge: string;
+  shadow: string;
+  badgeEdge: string;
+}
+
+/** Les verres de la maquette : clair (section 6), fumé (thème sombre, section 7), brun du mode prestataire. */
+export const TAB_BAR_GLASS: Record<'light' | 'dark' | 'pro', TabBarGlass> = {
+  light: {
+    tint: 'light',
+    active: '#7A1F0E',
+    inactive: '#7D6A5E', // gris chaud, plus effacé que l'onglet actif (contraste 4,6:1 sur le verre clair)
+    veil: 'rgba(255, 255, 255, 0.45)',
+    edge: 'rgba(255, 255, 255, 0.6)',
+    shadow: '0 10px 30px rgba(43, 26, 18, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+    badgeEdge: '#FFFFFF',
+  },
+  dark: {
+    tint: 'dark',
+    active: '#F3B618',
+    inactive: '#9C8574',
+    veil: 'rgba(38, 25, 18, 0.62)',
+    edge: 'rgba(235, 217, 198, 0.14)',
+    shadow: '0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+    badgeEdge: '#261912',
+  },
+  pro: {
+    tint: 'dark',
+    active: '#F3B618',
+    inactive: '#AE9886',
+    veil: 'rgba(60, 40, 30, 0.62)',
+    edge: 'rgba(235, 217, 198, 0.18)',
+    shadow: '0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+    badgeEdge: '#2B1A12',
+  },
+};
+
+/** Intensité du flou derrière le verre (`expo-blur` : 0 à 100). */
+export const TAB_BAR_BLUR_INTENSITY = 50;
+
+/** La pastille des non-lus : fond soleil, texte encre, « 99+ » au-delà. */
+export const TAB_BAR_BADGE = {
+  background: '#F3B618',
+  text: '#2B1A12',
+  size: 18,
+  border: 2,
+  fontSize: 10,
+  /** Position dans un onglet, puis dans le rond (depuis le haut et la droite). */
+  inTab: { top: 4, right: 8 },
+  inBall: { top: 6, right: 4 },
+} as const;
+
+/** Le texte de la pastille : le nombre, ou « 99+ ». */
+export function badgeLabel(count: number): string {
+  return count > 99 ? '99+' : String(count);
+}
