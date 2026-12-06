@@ -270,7 +270,36 @@ un prestataire de la page publique des autres prestataires).
 
 ---
 
-## 9. Découpage en petites PR (proposition)
+## 9. Piste V2 ou V3 : les événements culturels (battle, soirée, concert, gala)
+
+**Spéculation, pour plus tard** (Mouss, 06/12/2026) : rien n'est décidé, voir la question n° 60.
+
+Wenzee pense d'abord aux événements familiaux (mariage, baptême, anniversaire). Mais un **battle de danse**, une
+soirée, un concert ou un gala ont les mêmes besoins : un DJ, des décorateurs, un traiteur, un MC. Ça rentre donc déjà
+dans l'application : le planificateur accepte les types « Soirée », « Conférence » et « Autre »
+(`plannedEventTypeSchema`).
+
+Ce qui changerait pour ces événements :
+
+- des **types d'événements** en plus (battle, concert, gala, festival) et des **checklists de départ** adaptées ;
+- souvent un **public** et des **billets**, des **inscriptions** (danseurs, artistes) et un **jury**. C'est un autre
+  produit (billetterie), à laisser de côté, comme le prévoit déjà la note sur les événements publics.
+
+**Ce qui existe ailleurs** (recherche rapide du 06/12/2026, pas une étude complète) :
+
+- **Applis pour organiser** (invités, réponses, budget, checklist) : Naya, [RushDay](https://apps.apple.com/app/rushday-party-event-planner/id6477700116)
+  (anglais, 2,99 $ par mois) et beaucoup d'applis de mariage. Aucune ne trouve les prestataires : on les ajoute depuis
+  ses contacts.
+- **Plateformes pour trouver des prestataires** : Izifete (France), [Djaayz](https://www.abcsalles.com/mag/actualite/nouvelle-plateforme-faciliter-mise-relation-dj-fetes-arrive)
+  (DJ seulement, annoncée en 2022), Mon Événement Privé, Evenzn. Elles trouvent mais n'organisent pas.
+- **Côté afro** : de la billetterie (Afro-Meet) ou des associations (Dream Team Africa), sans prestataires.
+
+**La place de Wenzee** : réunir les deux (organiser **et** trouver des prestataires afro au même endroit, les devis
+acceptés remplissant le budget). Aucune appli trouvée ne le fait.
+
+---
+
+## 10. Découpage en petites PR (proposition)
 
 Comme pour le MVP : une PR par lot, tests unitaires et fonctionnels, Playwright pour les parcours clés.
 
@@ -286,4 +315,4 @@ Comme pour le MVP : une PR par lot, tests unitaires et fonctionnels, Playwright 
 | V2-5  | Lien d'invitation + page publique `/invitation/:code` + réponse oui / non / commentaire    |
 | V2-6  | Notifications à l'organisateur quand un invité répond                                      |
 
-Les questions ouvertes de cette V2 sont les n° 48 à 59 de [`questions-ouvertes.md`](questions-ouvertes.md).
+Les questions ouvertes de cette V2 sont les n° 48 à 60 de [`questions-ouvertes.md`](questions-ouvertes.md).
