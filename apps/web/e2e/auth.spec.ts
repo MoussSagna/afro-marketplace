@@ -1,9 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** « Se connecter » depuis la navbar de l'accueil (dans le menu sur téléphone). */
+/**
+ * « Se connecter » depuis l'accueil : l'icône Profil de la navbar sur ordinateur ; sur téléphone (pas de barre
+ * en haut, comme l'app), l'onglet Profil du bas, qui demande la connexion puis ouvre « Mon compte ».
+ */
 async function openLoginFromHome(page: Page, isMobile: boolean) {
-  if (isMobile) await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
-  await page.getByRole('link', { name: 'Se connecter', exact: true }).click();
+  if (isMobile) {
+    await page
+      .getByRole('navigation', { name: 'Onglets' })
+      .getByRole('link', { name: 'Profil' })
+      .click();
+    await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fcompte');
+  } else {
+    await page.getByRole('link', { name: 'Se connecter', exact: true }).click();
+  }
 }
 
 test.describe('connexion de démo', () => {
@@ -17,6 +27,11 @@ test.describe('connexion de démo', () => {
       await openLoginFromHome(page, isMobile);
       await page.getByRole('button', { name: `Se connecter : ${account}` }).click();
 
+      if (isMobile) {
+        // Venu de l'onglet Profil : retour sur « Mon compte ».
+        await expect(page).toHaveURL('/espace/compte');
+        return;
+      }
       await expect(page).toHaveURL(url);
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     });
@@ -39,17 +54,26 @@ test.describe('connexion de démo', () => {
     await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
     await expect(page).toHaveURL('/espace/demandes');
 
-    await page.getByRole('button', { name: 'Menu de Aïssatou' }).click();
-    await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
+    if (isMobile) {
+      // Téléphone : pas de menu du compte en haut ; « Déconnexion » est dans « Mon compte ».
+      await page.goto('/espace/compte');
+      await page.getByRole('button', { name: 'Déconnexion' }).click();
+      await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    } else {
+      await page.getByRole('button', { name: 'Menu de Aïssatou' }).click();
+      await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
+    }
 
     await expect(page).toHaveURL('/');
-    if (isMobile) await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
-    await expect(page.getByRole('link', { name: 'Se connecter', exact: true })).toBeVisible();
+    if (!isMobile) {
+      await expect(page.getByRole('link', { name: 'Se connecter', exact: true })).toBeVisible();
+    }
   });
 });
 
 test('« Continuer avec Google » (démo) : retour sur la page demandée, connecté', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('/connexion?retour=%2Ffavoris');
   await page.getByRole('button', { name: 'Continuer avec Google' }).click();
@@ -57,7 +81,9 @@ test('« Continuer avec Google » (démo) : retour sur la page demandée, connec
   await expect(page).toHaveURL('/favoris');
   // Le compte Google de démo (Awa) est connecté.
   await page.goto('/espace/compte');
-  await expect(page.getByRole('button', { name: 'Menu de Awa' })).toBeVisible();
+  await expect(page).toHaveURL('/espace/compte');
+  // Le menu du compte est dans la navbar du haut, absente sur téléphone (comme l'app).
+  if (!isMobile) await expect(page.getByRole('button', { name: 'Menu de Awa' })).toBeVisible();
 });
 
 test.describe('page de connexion (refonte du 27/11/2026)', () => {
@@ -130,7 +156,9 @@ test.describe('page de connexion (refonte du 27/11/2026)', () => {
 
 test('le menu du compte s’ouvre sans bloquer le défilement ni décaler la page', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'pas de barre en haut sur téléphone (navbar V2, comme l’app)');
   await page.goto('/connexion');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/espace/demandes');

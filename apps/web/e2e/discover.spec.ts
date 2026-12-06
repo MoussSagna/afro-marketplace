@@ -2,8 +2,11 @@ import { expect, test } from '@playwright/test';
 
 test('un visiteur cherche, filtre et ouvre un profil', async ({ page, isMobile }) => {
   await page.goto('/');
+  // Ordinateur : la navbar et son logo ; téléphone : les onglets du bas, comme l'app (pas de barre en haut).
   await expect(
-    page.getByRole('banner').getByRole('link', { name: 'Wenzee, accueil' }),
+    isMobile
+      ? page.getByRole('navigation', { name: 'Onglets' })
+      : page.getByRole('banner').getByRole('link', { name: 'Wenzee, accueil' }),
   ).toBeVisible();
 
   // Accueil : recherche « Quoi ? » (pilule sur ordinateur, plein écran sur téléphone)

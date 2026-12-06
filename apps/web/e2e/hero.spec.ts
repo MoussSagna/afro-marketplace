@@ -18,7 +18,9 @@ test.describe("hero plein écran de l'accueil", () => {
 
   test('la navbar est transparente sur la photo, puis blanche, compacte et en haut au défilement', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, 'pas de barre en haut sur téléphone (navbar V2, comme l’app)');
     await page.goto('/');
     const header = page.getByRole('banner');
     const bar = page.getByTestId('navbar-bar');

@@ -204,7 +204,11 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   seulement) ; ailleurs collée en haut. `spaceLabel` (badge d'espace) et `children` (bascule client ↔ prestataire) dans les
   espaces. `appShell` (back-office) : l'ancienne barre brune, sans hamburger ni animation au défilement, avec `leading`
   (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` (espace pro) retire la barre d'onglets du bas.
-- `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`) : sur téléphone (moins de 768 px), la barre d'onglets en
+- `src/components/layout/HamburgerMenu.tsx` : le menu Hamburger de la navbar. Visiteur : menu déroulant (Langue,
+  Devenir prestataire, Se connecter ou s'inscrire) ; connecté : le menu latéral des pages (`SignedInMenu`, à remplacer
+  par la variante connectée).
+- `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`, `hasTabBar`) : sur téléphone (moins de 768 px), la
+  navbar du haut disparaît là où s'affiche la barre d'onglets en
   verre de l'app mobile (Recherche, Favoris, Événements, Messages, Profil, mêmes mots que `tabs.*` de `@afro/common/i18n`),
   vers des pages existantes. Absente sur les pages que l'app ouvre par-dessus les onglets (fiche prestataire, conversation,
   pages d'un événement). Sa place en bas de page est réservée dans `index.css` (`body:has([data-mobile-tab-bar])`).

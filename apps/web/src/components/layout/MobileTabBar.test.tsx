@@ -34,6 +34,8 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
       'page',
     );
     expect(within(tabs).getByRole('link', { name: 'Favoris' })).not.toHaveAttribute('aria-current');
+    // Comme dans l'app : sur téléphone, plus de barre en haut quand les onglets sont là.
+    expect(screen.getByRole('banner')).toHaveClass('max-md:hidden');
     // Déconnecté : pas de pastille de non-lus.
     expect(within(tabs).queryByTestId('tab-unread')).not.toBeInTheDocument();
   });
@@ -69,5 +71,9 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
 
     await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
     expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
+    // Sans onglets, la barre du haut reste (sinon plus aucune navigation).
+    expect(
+      screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header'),
+    ).not.toHaveClass('max-md:hidden');
   });
 });

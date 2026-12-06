@@ -119,11 +119,13 @@ test.describe('recherche guidée (inspirée d’Airbnb)', () => {
     expect(overflow).toBe(0);
   });
 
-  test('téléphone : après le hero, une loupe dans l’en-tête rouvre la recherche', async ({
+  test('tablette : après le hero, une loupe dans l’en-tête rouvre la recherche', async ({
     page,
     isMobile,
   }) => {
     test.skip(!isMobile, 'loupe réservée aux petits écrans');
+    // Tablette (768 à 1023 px) : sur téléphone, il n'y a plus de barre en haut (navbar V2).
+    await page.setViewportSize({ width: 820, height: 1000 });
     await page.goto('/');
     await scrollPastHero(page);
     const loupe = page

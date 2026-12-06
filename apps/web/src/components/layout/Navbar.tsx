@@ -1,16 +1,8 @@
-import { useCategories } from '@afro/common';
-import { Menu, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion, useScroll } from 'motion/react';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Logo } from '@/components/Logo';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 import {
   CompactSearch,
   ExpandedSearch,
@@ -19,20 +11,11 @@ import { MobileSearch } from '@/features/search/components/guided-search/MobileS
 import { useHeroSearchInView, type SearchStep } from '@/features/search/lib/searchDraft';
 import { useScrollHeader } from '@/hooks/useScrollHeader';
 import { cn } from '@/lib/utils';
-import { SPACE_HOME, useSessionStore } from '@/stores/session';
+import { useSessionStore } from '@/stores/session';
+import { HamburgerMenu } from './HamburgerMenu';
 import { MobileTabBar } from './MobileTabBar';
+import { hasTabBar } from './mobileTabs';
 import { UserMenu } from './UserMenu';
-
-/**
- * Les liens du menu latéral (le hamburger). « Prestataires » (avec ses catégories) est inséré en 2ᵉ position.
- * « Offres & Deals » (page pas encore construite) a laissé sa place à « Favoris » (02/12/2026).
- */
-const LINKS_BEFORE = [{ to: '/', label: 'Accueil', end: true }];
-const LINKS_AFTER = [
-  { to: '/evenements', label: 'Événements', end: false },
-  { to: '/favoris', label: 'Favoris', end: false },
-  { to: '/comment-ca-marche', label: 'Notre mission', end: false },
-];
 
 /** Anneau de focus sur la barre blanche. */
 const focusRing =
@@ -89,9 +72,10 @@ interface NavbarProps {
  * transparente) : logo clair et boutons blancs, pour rester lisibles.
  * - À gauche : le logo Wenzee (et le badge de l'espace) ;
  * - à droite : l'icône Profil (le menu du compte une fois connecté, sinon « Se connecter »)
- *   et l'icône Hamburger (le menu latéral avec les pages du site).
+ *   et l'icône Hamburger (`HamburgerMenu` : menu déroulant pour un visiteur, menu latéral une fois connecté).
  * Rien au centre, sauf sur l'accueil : la recherche compacte quand celle du hero est sortie de l'écran.
- * Sur téléphone (moins de 768 px), la barre d'onglets en verre de l'app mobile s'ajoute en bas (`MobileTabBar`).
+ * Sur téléphone (moins de 768 px), comme dans l'app mobile : la barre d'onglets en verre en bas (`MobileTabBar`)
+ * et plus de barre en haut, sauf sur les pages sans onglets (fiche prestataire, conversation, événement, espace pro).
  *
  * Animations au défilement (inchangées) :
  * - la barre se compacte (moins haute, logo plus petit) dès qu'on quitte le haut de la page ;
@@ -118,10 +102,6 @@ export function Navbar({
   // Progression dans la page, de 0 à 1 : la largeur du trait orange.
   const { scrollYProgress } = useScroll();
   const user = useSessionStore((state) => state.user);
-  const lastSpace = useSessionStore((state) => state.lastSpace);
-  const categories = useCategories();
-  const mainCategories = categories.data?.filter((category) => !category.parentId) ?? [];
-  const [menuOpen, setMenuOpen] = useState(false);
   const heroSearchInView = useHeroSearchInView((state) => state.inView);
   // La recherche de l'en-tête : seulement sur l'accueil, quand celle du hero n'est plus visible.
   const showSearch = withSearch && !heroSearchInView;
@@ -132,7 +112,8 @@ export function Navbar({
   // Se connecter depuis une page : on y revient ensuite (pas depuis l'accueil : on arrive dans son espace).
   const here = location.pathname + location.search;
   const loginUrl = here === '/' ? '/connexion' : `/connexion?retour=${encodeURIComponent(here)}`;
-  const signUpUrl = loginUrl.replace('/connexion', '/inscription');
+  // Téléphone : là où la barre d'onglets du bas s'affiche, pas de barre en haut (comme dans l'app mobile).
+  const showsTabBar = !appShell && tabBar && hasTabBar(location.pathname);
   // Transparente en haut de la page, fond blanc dès qu'on défile (le back-office garde sa barre brune).
   const solid = scrolled || searchOpen;
   const onPhoto = overlay && !solid;
@@ -149,6 +130,7 @@ export function Navbar({
           hidden &&
             '-translate-y-full focus-within:translate-y-0 has-[[data-state=open]]:translate-y-0',
           overlay ? 'fixed' : 'sticky',
+          showsTabBar && 'max-md:hidden',
           appShell
             ? 'bg-foreground/95 text-white shadow-pop backdrop-blur-md backdrop-saturate-150'
             : [
@@ -238,26 +220,7 @@ export function Navbar({
                     <UserRound className="size-5" strokeWidth={2} aria-hidden />
                   </Link>
                 )}
-                <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-                  <DialogTrigger aria-label="Ouvrir le menu" className={iconButton(onPhoto)}>
-                    <Menu className="size-5" strokeWidth={2} aria-hidden />
-                  </DialogTrigger>
-                  <DialogContent className="top-0 right-0 left-auto flex h-dvh w-[min(22rem,calc(100%-3rem))] max-w-none translate-x-0 translate-y-0 flex-col gap-6 overflow-y-auto rounded-none border-0 bg-background p-6 sm:max-w-none">
-                    <Logo className="h-9 self-start" />
-                    <DialogTitle className="sr-only">Menu</DialogTitle>
-                    <DialogDescription className="sr-only">
-                      Les pages du site Wenzee
-                    </DialogDescription>
-                    <MobileMenu
-                      categories={mainCategories}
-                      signedIn={!!user}
-                      spaceHome={SPACE_HOME[lastSpace]}
-                      loginUrl={loginUrl}
-                      signUpUrl={signUpUrl}
-                      onNavigate={() => setMenuOpen(false)}
-                    />
-                  </DialogContent>
-                </Dialog>
+                <HamburgerMenu triggerClassName={iconButton(onPhoto)} loginUrl={loginUrl} />
               </>
             )}
           </div>
@@ -276,98 +239,7 @@ export function Navbar({
           />
         )}
       </header>
-      {!appShell && tabBar && <MobileTabBar />}
+      {showsTabBar && <MobileTabBar />}
     </>
-  );
-}
-
-interface MobileMenuProps {
-  categories: { id: string; slug: string; name: string }[];
-  signedIn: boolean;
-  spaceHome: string;
-  loginUrl: string;
-  signUpUrl: string;
-  onNavigate: () => void;
-}
-
-/** Le contenu du menu latéral (le hamburger, à toutes les tailles d’écran) : les pages du site. */
-function MobileMenu({
-  categories,
-  signedIn,
-  spaceHome,
-  loginUrl,
-  signUpUrl,
-  onNavigate,
-}: MobileMenuProps) {
-  const itemClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'flex min-h-12 items-center rounded-md px-3 text-lg font-medium hover:bg-muted',
-      isActive && 'bg-muted font-semibold text-primary',
-    );
-  return (
-    <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-6">
-      <ul className="flex flex-col gap-1">
-        {LINKS_BEFORE.map((link) => (
-          <li key={link.to}>
-            <NavLink to={link.to} end={link.end} className={itemClass} onClick={onNavigate}>
-              {link.label}
-            </NavLink>
-          </li>
-        ))}
-        <li>
-          <NavLink to="/recherche" className={itemClass} onClick={onNavigate}>
-            Prestataires
-          </NavLink>
-          <ul className="ml-3 flex flex-col border-l pl-3">
-            {categories.map((category) => (
-              <li key={category.id}>
-                <Link
-                  to={`/categories/${category.slug}`}
-                  onClick={onNavigate}
-                  className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  {category.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </li>
-        {LINKS_AFTER.map((link) => (
-          <li key={link.to}>
-            <NavLink to={link.to} end={link.end} className={itemClass} onClick={onNavigate}>
-              {link.label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-auto flex flex-col gap-3">
-        {signedIn ? (
-          <Link
-            to={spaceHome}
-            onClick={onNavigate}
-            className="flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
-          >
-            Mon espace
-          </Link>
-        ) : (
-          <>
-            <Link
-              to={loginUrl}
-              onClick={onNavigate}
-              className="flex h-12 items-center justify-center rounded-full border-2 border-foreground font-semibold"
-            >
-              Se connecter
-            </Link>
-            <Link
-              to={signUpUrl}
-              onClick={onNavigate}
-              className="flex h-12 items-center justify-center rounded-full bg-cta font-semibold text-cta-foreground hover:bg-cta-hover"
-            >
-              S’inscrire
-            </Link>
-          </>
-        )}
-      </div>
-    </nav>
   );
 }
