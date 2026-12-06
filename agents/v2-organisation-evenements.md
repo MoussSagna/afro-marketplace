@@ -195,7 +195,10 @@ eventExpenseSchema = z.object({
 Les totaux (engagé, reste, dépassement, pourcentage) ne sont **pas stockés** : une fonction pure de `rules/`
 (`summarizeEventBudget`) les calcule, testée à part, et le site comme l'app l'utilisent.
 
-Questions : n° 58 et 59.
+**Décidé (Mouss, 06/12/2026)** : les prestataires ne voient **que la fourchette** ; le montant exact reste privé
+au client (question n° 58 tranchée).
+
+Question restante : n° 59.
 
 ---
 
