@@ -1,6 +1,34 @@
 # Avancement
 
-Dernière mise à jour : 06/12/2026 (piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 06/12/2026 (V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## V2 : nouvelle navbar du site (06/12/2026)
+
+User story de Mouss : navbar minimaliste, modification **visuelle** seulement. Branche `feat/v2-navbar` (depuis `dev`),
+PR vers `dev`. Pas de maquette fournie : faite d'après la description. Captures avant / après prises en local
+(1440, 768, 390 px), pas dans le dépôt.
+
+- **Barre pleine largeur** (`Navbar.tsx`) : **transparente** en haut de la page, **fond blanc** et ombre légère au
+  défilement (demande de Mouss, après une première version flottante aux coins arrondis). Logo d'origine à gauche
+  (`Logo` : version claire tant que la barre est transparente sur une photo, texte terre sinon), **Profil** et
+  **Hamburger** à droite (blancs sur la photo), rien au centre (sauf la recherche compacte de l'accueil, déjà là).
+  Compactage, disparition au défilement et fil de lecture gardés.
+- **Choix de Mouss** :
+  - les deux boutons gardent les comportements existants : Profil = menu du compte (connecté) ou « Se connecter » ;
+    Hamburger = l'ancien menu du téléphone (pages, catégories, Se connecter / S'inscrire, Mon espace), maintenant à
+    toutes les tailles ;
+  - sur téléphone, la **barre d'onglets du bas de l'app** (`MobileTabBar.tsx`), car l'app n'a pas de barre en haut ;
+  - toutes les pages sauf le back-office admin, qui garde sa barre brune.
+- Écarts avec l'app, assumés : pas de rétractation en rond au défilement ; voile du verre à 95 % (au lieu de 45 %) pour
+  le contraste AA des libellés en 10 px (audit axe).
+- Plus de liens dans la barre (Accueil, Prestataires, Événements, Favoris, Notre mission) ni de boutons « Se connecter » /
+  « S'inscrire » / « Mon espace » : tout passe par le hamburger. Boutons « Mode pro » / « Mode client » redessinés pour le
+  fond blanc ; pas d'onglets du bas dans l'espace pro.
+- Tests : `Navbar.test.tsx` réécrit (8), `MobileTabBar.test.tsx` (5, dont les libellés identiques à l'app), `Brand.test.tsx`
+  et 4 tests qui visaient les anciens liens ; e2e `events`, `hero`, `favorites`, `header-scroll` adaptés. Vérifié : lint,
+  types, Prettier, tests (web 372, common 545, mobile 461), Playwright 193 / 193.
+- Constat hors périmètre : `/pro` déborde de 14 px à 768 px (liste « Demandes récentes » du tableau de bord), déjà
+  avant cette PR.
 
 ## Vision V2 consignée (06/12/2026)
 

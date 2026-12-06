@@ -235,11 +235,13 @@ describe('Création de compte (simulée)', () => {
     expect(screen.getByLabelText('Adresse e-mail')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('la navbar mène à l’inscription avec « S’inscrire »', async () => {
+  it('le menu de la navbar mène à l’inscription avec « S’inscrire »', async () => {
     renderRoute('/devenir-prestataire');
 
-    const banner = await screen.findByRole('banner');
-    expect(within(banner).getByRole('link', { name: 'S’inscrire' })).toHaveAttribute(
+    // Navbar V2 : « S’inscrire » est dans le menu hamburger.
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const menu = await screen.findByRole('dialog', { name: 'Menu' });
+    expect(within(menu).getByRole('link', { name: 'S’inscrire' })).toHaveAttribute(
       'href',
       '/inscription?retour=%2Fdevenir-prestataire',
     );

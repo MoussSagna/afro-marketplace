@@ -20,3 +20,13 @@
     @apply font-display;
   }
 }
+
+/*
+ * Téléphone : la barre d'onglets du bas (MobileTabBar) flotte au-dessus de la page ;
+ * on réserve sa place (66 px + 10 px d'écart + marge) pour qu'elle ne cache pas la fin du contenu.
+ */
+@media (width < 48rem) {
+  body:has([data-mobile-tab-bar]) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

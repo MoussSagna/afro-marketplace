@@ -55,11 +55,11 @@ describe('Mes événements', () => {
     expect(router.state.location.search).toBe('?retour=%2Fevenements');
   });
 
-  it('la navbar marque « Événements » comme page active', async () => {
+  it('les onglets du bas (téléphone) marquent « Événements » comme page active', async () => {
     renderRoute('/evenements', { as: 'user-aissatou' });
     await screen.findByRole('list', { name: 'Mes événements' });
-    const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
-    expect(within(nav).getByRole('link', { name: 'Événements' })).toHaveAttribute(
+    const nav = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(within(nav).getByRole('link', { name: /Événements/ })).toHaveAttribute(
       'aria-current',
       'page',
     );

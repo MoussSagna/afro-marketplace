@@ -186,7 +186,11 @@ describe('Raccourci « Mon espace »', () => {
     await screen.findByRole('heading', { level: 1, name: 'Agenda' });
 
     await router.navigate('/');
-    await userEvent.click(await screen.findByRole('link', { name: 'Mon espace' }));
+    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    // « Mon espace » est dans le menu hamburger (navbar V2).
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const menu = await screen.findByRole('dialog', { name: 'Menu' });
+    await userEvent.click(within(menu).getByRole('link', { name: 'Mon espace' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/pro'));
   });

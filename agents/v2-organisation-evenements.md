@@ -303,16 +303,16 @@ acceptés remplissant le budget). Aucune appli trouvée ne le fait.
 
 Comme pour le MVP : une PR par lot, tests unitaires et fonctionnels, Playwright pour les parcours clés.
 
-| Lot   | Contenu                                                                                    |
-| ----- | ------------------------------------------------------------------------------------------ |
-| V2-0  | Maquette du site façon app + écrans Invités / Checklist / Inviter / page d'invitation      |
-| V2-1a | Comptes séparés client / prestataire : choix à l'inscription, RLS, retrait du « mode pro » |
-| V2-1  | Site : nouvelle navigation (5 entrées) et `/` = recherche                                  |
-| V2-2  | Page événement en onglets (site + app), onglet Prestataires = l'existant                   |
-| V2-3  | Checklist : schéma, table, API, onglet (site + app)                                        |
-| V2-3b | Budget : montant exact, postes, dépenses, jauges circulaires (site + app)                  |
-| V2-4  | Invités ajoutés à la main : schéma, table, API, onglet (site + app)                        |
-| V2-5  | Lien d'invitation + page publique `/invitation/:code` + réponse oui / non / commentaire    |
-| V2-6  | Notifications à l'organisateur quand un invité répond                                      |
+| Lot   | Contenu                                                                                                                                                                                                              |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V2-0  | Maquette du site façon app + écrans Invités / Checklist / Inviter / page d'invitation                                                                                                                                |
+| V2-1a | Comptes séparés client / prestataire : choix à l'inscription, RLS, retrait du « mode pro »                                                                                                                           |
+| V2-1  | Site : nouvelle navigation (5 entrées) et `/` = recherche. **Fait en partie (06/12/2026)** : navbar blanche (logo, Profil, Hamburger) et onglets du bas sur téléphone ; `/` reste l'accueil vitrine (question n° 48) |
+| V2-2  | Page événement en onglets (site + app), onglet Prestataires = l'existant                                                                                                                                             |
+| V2-3  | Checklist : schéma, table, API, onglet (site + app)                                                                                                                                                                  |
+| V2-3b | Budget : montant exact, postes, dépenses, jauges circulaires (site + app)                                                                                                                                            |
+| V2-4  | Invités ajoutés à la main : schéma, table, API, onglet (site + app)                                                                                                                                                  |
+| V2-5  | Lien d'invitation + page publique `/invitation/:code` + réponse oui / non / commentaire                                                                                                                              |
+| V2-6  | Notifications à l'organisateur quand un invité répond                                                                                                                                                                |
 
 Les questions ouvertes de cette V2 sont les n° 48 à 60 de [`questions-ouvertes.md`](questions-ouvertes.md).

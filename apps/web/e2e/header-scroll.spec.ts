@@ -32,8 +32,7 @@ test.describe('navbar animée au défilement', () => {
     await expect.poll(() => headerTop(page)).toBe(0);
   });
 
-  test('reste visible si le clavier est dedans', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'les liens de la barre sont dans le menu latéral sur téléphone');
+  test('reste visible si le clavier est dedans', async ({ page }) => {
     await page.goto('/recherche');
     // On attend que les résultats aient allongé la page.
     await expect
@@ -44,7 +43,7 @@ test.describe('navbar animée au défilement', () => {
     const header = page.getByRole('banner');
     await expect(header).toHaveAttribute('data-hidden', 'true');
 
-    await page.getByRole('banner').getByRole('link', { name: 'Accueil', exact: true }).focus();
+    await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).focus();
     await expect.poll(() => headerTop(page)).toBe(0);
   });
 

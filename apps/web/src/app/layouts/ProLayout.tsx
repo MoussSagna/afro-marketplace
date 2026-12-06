@@ -30,13 +30,8 @@ export function ProLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Navbar spaceLabel="Espace pro">
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="border-white/50 bg-white/10 text-white hover:bg-white hover:text-foreground"
-        >
+      <Navbar spaceLabel="Espace pro" tabBar={false}>
+        <Button asChild variant="outline" size="sm" className="h-11 rounded-full px-4">
           <Link to="/espace/demandes" aria-label="Passer en mode client">
             {/* Texte court jusqu'à 1280 px pour que la navbar tienne sur une ligne. */}
             <span className="xl:hidden">Mode client</span>

@@ -196,10 +196,18 @@ Pages publiques de contenu (P7) : `/comment-ca-marche`, `/faq`, `/cgu`, `/mentio
 - `src/components/Toaster.tsx` + `src/stores/toasts.ts` : les toasts de toute l'application (`toast({ title,
 description, action })`), montés une fois dans `RootRoute`. `src/components/ConfirmDialog.tsx` : confirmer une
   action sensible (focus sur « Annuler »).
-- `src/components/layout/Navbar.tsx` : **la navbar de toutes les pages** (4 gabarits). `overlay` sur l'accueil et la fiche prestataire (fixe,
-  transparente sur la photo ; recherche compacte avec `withSearch`, accueil seulement) ; ailleurs collée avec fond brun. `spaceLabel` (badge d'espace) et `children` (bascule
-  client ↔ prestataire) dans les espaces. `appShell` (back-office) : sans liens du site ni animation au défilement,
-  avec `leading` (bouton du tiroir) et `accountLabel` (« Admin »). `AppHeader` n'existe plus.
+- `src/components/layout/Navbar.tsx` : **la navbar de toutes les pages** (4 gabarits). Depuis la V2 (06/12/2026) : pleine
+  largeur, transparente en haut de la page puis fond blanc au défilement (logo et boutons clairs tant qu'elle est
+  transparente sur une photo), logo à gauche, **Profil** (`UserMenu variant="icon"` une fois connecté, sinon lien
+  « Se connecter ») et **Hamburger** (menu latéral avec toutes les pages, à toutes les tailles) à droite ; aucun lien au centre.
+  `overlay` sur l'accueil et la fiche prestataire (fixe, posée sur la photo ; recherche compacte avec `withSearch`, accueil
+  seulement) ; ailleurs collée en haut. `spaceLabel` (badge d'espace) et `children` (bascule client ↔ prestataire) dans les
+  espaces. `appShell` (back-office) : l'ancienne barre brune, sans hamburger ni animation au défilement, avec `leading`
+  (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` (espace pro) retire la barre d'onglets du bas.
+- `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`) : sur téléphone (moins de 768 px), la barre d'onglets en
+  verre de l'app mobile (Recherche, Favoris, Événements, Messages, Profil, mêmes mots que `tabs.*` de `@afro/common/i18n`),
+  vers des pages existantes. Absente sur les pages que l'app ouvre par-dessus les onglets (fiche prestataire, conversation,
+  pages d'un événement). Sa place en bas de page est réservée dans `index.css` (`body:has([data-mobile-tab-bar])`).
 - `src/components/layout/SiteFooter.tsx` : **le pied de page de toutes les pages** (4 gabarits). Contenu dans
   `footerContent.ts` (liens, réseaux sociaux), `NewsletterForm.tsx`, `SocialIcon.tsx`.
 - `public/images/hero/` : photos du hero en WebP (versions 900 px pour les téléphones) ; `public/images/categories/` :

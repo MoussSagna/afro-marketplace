@@ -16,24 +16,26 @@ test.describe("hero plein écran de l'accueil", () => {
     expect(overflow).toBe(0);
   });
 
-  test('la navbar est transparente puis floutée et collée en haut au défilement', async ({
+  test('la navbar est transparente sur la photo, puis blanche, compacte et en haut au défilement', async ({
     page,
   }) => {
     await page.goto('/');
     const header = page.getByRole('banner');
+    const bar = page.getByTestId('navbar-bar');
     await expect(header).toHaveAttribute('data-scrolled', 'false');
-    expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-      'rgba(0, 0, 0, 0)',
-    );
+    await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // Toute la largeur de l'écran.
+    const viewport = page.viewportSize()!;
+    expect((await header.boundingBox())!.width).toBe(viewport.width);
+    const heightAtTop = (await bar.boundingBox())!.height;
 
-    // 250 px : assez pour passer en fond brun, pas assez pour que la barre se cache (voir header-scroll.spec.ts).
+    // 250 px : assez pour compacter la barre, pas assez pour qu'elle se cache (voir header-scroll.spec.ts).
     await page.mouse.wheel(0, 250);
     await expect(header).toHaveAttribute('data-scrolled', 'true');
     await expect(header).toHaveCSS('position', 'fixed');
     expect((await header.boundingBox())!.y).toBe(0);
-    await expect
-      .poll(() => header.evaluate((el) => getComputedStyle(el).backdropFilter))
-      .toContain('blur');
+    await expect(header).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect.poll(async () => (await bar.boundingBox())!.height).toBeLessThan(heightAtTop);
   });
 
   test('une catégorie populaire mène à la recherche filtrée', async ({ page }) => {
