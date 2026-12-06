@@ -36,12 +36,7 @@ export function ClientLayout() {
     <div className="flex min-h-dvh flex-col">
       <Navbar spaceLabel="Espace client">
         {isProvider && (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-white/50 bg-white/10 text-white hover:bg-white hover:text-foreground"
-          >
+          <Button asChild variant="outline" size="sm" className="h-11 rounded-full px-4">
             <Link to="/pro" aria-label="Passer en mode prestataire">
               {/* Texte court jusqu'à 1280 px pour que la navbar tienne sur une ligne. */}
               <span className="xl:hidden">Mode pro</span>

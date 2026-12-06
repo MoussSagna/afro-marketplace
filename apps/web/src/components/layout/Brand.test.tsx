@@ -9,10 +9,10 @@ describe('Marque Wenzee (logo)', () => {
     const [home] = await screen.findAllByRole('link', { name: 'Wenzee, accueil' });
     if (!home) throw new Error('Lien du logo introuvable');
     expect(home).toHaveAttribute('href', '/');
-    // Navbar sur fond brun : version claire du logo (même tracé).
+    // Navbar V2 sur fond blanc : le logo d'origine, texte terre (la version claire reste celle de l'admin).
     expect(within(home).getByRole('img', { name: 'Wenzee' })).toHaveAttribute(
       'src',
-      '/wenzee-logo-light.svg',
+      '/wenzee-logo.svg',
     );
   });
 

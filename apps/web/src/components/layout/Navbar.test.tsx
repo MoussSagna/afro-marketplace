@@ -8,53 +8,59 @@ function scrollTo(y: number) {
   fireEvent.scroll(window);
 }
 
-describe("Navbar de l'accueil", () => {
+/** La navbar (le premier lien « Wenzee, accueil » est le sien ; le pied de page en a un aussi). */
+function navbar() {
+  return screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header')!;
+}
+
+describe('Navbar V2 : logo, Profil, Hamburger', () => {
   afterEach(() => scrollTo(0));
 
-  it('remplace l’en-tête classique sur l’accueil, avec tous ses liens', async () => {
+  it('le logo à gauche, Profil et Hamburger à droite, aucun lien au centre', async () => {
     renderRoute('/');
 
     await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
     const header = screen.getByRole('banner');
-    const nav = within(header).getAllByRole('navigation', { name: 'Navigation principale' })[0]!;
-    expect(within(nav).getByRole('link', { name: 'Accueil' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    expect(within(nav).getByRole('button', { name: 'Prestataires' })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Événements' })).toHaveAttribute(
-      'href',
-      '/evenements',
-    );
-    // « Favoris » a remplacé « Offres & Deals » (02/12/2026).
-    expect(within(nav).getByRole('link', { name: 'Favoris' })).toHaveAttribute('href', '/favoris');
-    expect(within(nav).queryByRole('link', { name: 'Offres & Deals' })).not.toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Notre mission' })).toHaveAttribute(
-      'href',
-      '/comment-ca-marche',
-    );
+    // Le logo existant, version claire tant que la barre est transparente sur la photo.
+    const logo = within(header).getByRole('img', { name: 'Wenzee' });
+    expect(logo).toHaveAttribute('src', '/wenzee-logo-light.svg');
+    // Plus de liens de navigation dans la barre.
+    expect(within(header).queryByRole('navigation')).not.toBeInTheDocument();
+    expect(within(header).getAllByRole('link')).toHaveLength(2); // le logo et Profil
+    expect(within(header).queryByRole('link', { name: 'Favoris' })).not.toBeInTheDocument();
+    expect(within(header).queryByRole('link', { name: 'S’inscrire' })).not.toBeInTheDocument();
+    // Profil (déconnecté) : la page de connexion, comme l'ancien bouton « Se connecter ».
     expect(within(header).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
       'href',
       '/connexion',
     );
-    expect(within(header).getByRole('link', { name: 'S’inscrire' })).toBeInTheDocument();
+    expect(within(header).getByRole('button', { name: 'Ouvrir le menu' })).toBeInTheDocument();
   });
 
-  it('transparente au chargement, fond flouté après le défilement', async () => {
+  it('toute la largeur, transparente sur la photo, fond blanc et compacte au défilement', async () => {
     renderRoute('/');
 
     await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
     const header = screen.getByRole('banner');
+    const bar = within(header).getByTestId('navbar-bar');
+    expect(header).toHaveClass('fixed', 'inset-x-0', 'bg-transparent');
     expect(header).toHaveAttribute('data-scrolled', 'false');
-    expect(header).toHaveClass('fixed', 'bg-transparent');
+    expect(bar).toHaveClass('h-[72px]');
+    expect(bar).not.toHaveClass('rounded-2xl');
 
     await act(async () => {
       scrollTo(300);
       await new Promise((resolve) => requestAnimationFrame(resolve));
     });
     expect(header).toHaveAttribute('data-scrolled', 'true');
-    expect(header).toHaveClass('backdrop-blur-md');
+    expect(header).toHaveClass('bg-white');
     expect(header).not.toHaveClass('bg-transparent');
+    expect(bar).toHaveClass('h-16');
+    // Sur fond blanc : le logo d'origine, texte terre.
+    expect(within(header).getByRole('img', { name: 'Wenzee' })).toHaveAttribute(
+      'src',
+      '/wenzee-logo.svg',
+    );
   });
 
   it('se cache en descendant, revient en remontant, avec le fil de lecture', async () => {
@@ -64,7 +70,7 @@ describe("Navbar de l'accueil", () => {
     const header = screen.getByRole('banner');
     const progress = within(header).getByTestId('scroll-progress');
     expect(header).toHaveAttribute('data-hidden', 'false');
-    expect(progress).toHaveClass('opacity-0'); // pas de trait tant que la barre est transparente
+    expect(progress).toHaveClass('opacity-0'); // pas de trait tout en haut de la page
 
     await act(async () => {
       scrollTo(500);
@@ -86,26 +92,17 @@ describe("Navbar de l'accueil", () => {
     expect(header).not.toHaveClass('-translate-y-full');
   });
 
-  it('le menu « Prestataires » liste les catégories', async () => {
-    renderRoute('/');
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Prestataires' }));
-    const menu = await screen.findByRole('menu');
-    expect(within(menu).getByRole('menuitem', { name: 'Tous les prestataires' })).toHaveAttribute(
-      'href',
-      '/recherche',
-    );
-    expect(await within(menu).findByRole('menuitem', { name: 'Beauté & soins' })).toHaveAttribute(
-      'href',
-      '/categories/beaute-soins',
-    );
-  });
-
-  it('le menu mobile s’ouvre, mène à une page et se referme', async () => {
+  it('le hamburger ouvre le menu des pages, qui mène à une page et se referme', async () => {
     const { router } = renderRoute('/');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+    expect(within(dialog).getByRole('link', { name: 'Notre mission' })).toBeInTheDocument();
+    expect(await within(dialog).findByRole('link', { name: 'Beauté & soins' })).toHaveAttribute(
+      'href',
+      '/categories/beaute-soins',
+    );
+    expect(within(dialog).getByRole('link', { name: 'S’inscrire' })).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('link', { name: 'Favoris' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Favoris' })).toBeInTheDocument();
@@ -113,25 +110,33 @@ describe("Navbar de l'accueil", () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('connecté : « Mon espace » et le menu du compte à la place des boutons', async () => {
+  it('connecté : Profil ouvre le menu du compte', async () => {
     renderRoute('/', { as: 'user-aissatou' });
 
     await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
     const header = screen.getByRole('banner');
-    expect(within(header).getByRole('link', { name: 'Mon espace' })).toBeInTheDocument();
     expect(within(header).queryByRole('link', { name: 'Se connecter' })).not.toBeInTheDocument();
+    expect(within(header).queryByText('Aïssatou')).not.toBeInTheDocument(); // l'icône seule
+    await userEvent.click(within(header).getByRole('button', { name: 'Menu de Aïssatou' }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: /Mon espace client/ })).toHaveAttribute(
+      'href',
+      '/espace/demandes',
+    );
   });
 
-  it('les autres pages ont la même navbar, collée en haut avec son fond', async () => {
+  it('les autres pages ont la même barre, collée en haut, transparente avant le défilement', async () => {
     renderRoute('/faq');
 
     await screen.findByRole('heading', { level: 1, name: 'Questions fréquentes' });
-    // La FAQ a son propre <header> dans un <article> : on part du logo de la navbar.
-    // (le pied de page a aussi un lien « Wenzee, accueil » : le premier est celui de la navbar)
-    const header = screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header')!;
-    expect(header).not.toHaveAttribute('data-scrolled'); // jamais transparente hors de l'accueil
-    expect(header).toHaveClass('sticky', 'bg-foreground/95');
-    expect(within(header).getByRole('link', { name: 'Notre mission' })).toBeInTheDocument();
+    const header = navbar();
+    expect(header).not.toHaveAttribute('data-scrolled');
+    expect(header).toHaveClass('sticky', 'bg-transparent');
+    // Fond clair : le logo d'origine dès le départ.
+    expect(within(header).getByRole('img', { name: 'Wenzee' })).toHaveAttribute(
+      'src',
+      '/wenzee-logo.svg',
+    );
     // Se connecter ramène à la page en cours.
     expect(within(header).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
       'href',
@@ -139,20 +144,7 @@ describe("Navbar de l'accueil", () => {
     );
   });
 
-  it('« Prestataires » est souligné sur la recherche', async () => {
-    renderRoute('/recherche');
-
-    await screen.findByRole('heading', { level: 1, name: 'Rechercher un prestataire' });
-    const header = screen.getByRole('banner');
-    expect(within(header).getByRole('button', { name: 'Prestataires' })).toHaveClass(
-      'font-semibold',
-    );
-    expect(within(header).getByRole('link', { name: 'Accueil' })).not.toHaveAttribute(
-      'aria-current',
-    );
-  });
-
-  it('dans un espace : badge de l’espace, bascule de mode et menu du compte', async () => {
+  it('dans un espace : badge de l’espace, bascule de mode, Profil et Hamburger', async () => {
     renderRoute('/pro', { as: 'user-saveurs-de-dakar' });
 
     await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' });
@@ -160,8 +152,21 @@ describe("Navbar de l'accueil", () => {
     expect(within(header).getByText('Espace pro')).toBeInTheDocument();
     expect(within(header).getByRole('link', { name: 'Passer en mode client' })).toBeInTheDocument();
     expect(within(header).getByRole('button', { name: 'Menu de Mamadou' })).toBeInTheDocument();
-    // « Mon espace » est réservé aux pages publiques.
-    expect(within(header).queryByRole('link', { name: 'Mon espace' })).not.toBeInTheDocument();
-    expect(within(header).getByRole('button', { name: 'Prestataires' })).toBeInTheDocument();
+    expect(within(header).getByRole('button', { name: 'Ouvrir le menu' })).toBeInTheDocument();
+    // Les onglets du bas sont ceux du client : pas dans l'espace pro.
+    expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
+  });
+
+  it('le back-office garde sa barre brune, sans hamburger', async () => {
+    renderRoute('/admin', { as: 'user-admin' });
+
+    await screen.findAllByRole('link', { name: 'Wenzee, accueil' });
+    const header = navbar();
+    expect(header).toHaveClass('bg-foreground/95');
+    expect(within(header).queryByTestId('navbar-bar')).not.toBeInTheDocument();
+    expect(
+      within(header).queryByRole('button', { name: 'Ouvrir le menu' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
   });
 });

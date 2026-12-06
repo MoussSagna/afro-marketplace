@@ -160,7 +160,7 @@ describe('Recherche plein écran (téléphone)', () => {
 });
 
 describe('Recherche de l’en-tête (accueil, après le hero)', () => {
-  it('remplace les liens par une recherche compacte qui se déplie sur l’étape cliquée', async () => {
+  it('affiche une recherche compacte qui se déplie sur l’étape cliquée', async () => {
     const user = userEvent.setup();
     renderRoute('/');
     await heroPill();
@@ -170,10 +170,6 @@ describe('Recherche de l’en-tête (accueil, après le hero)', () => {
     // La recherche du hero sort de l'écran.
     act(() => useHeroSearchInView.getState().setInView(false));
     const compact = await within(header).findByRole('group', { name: 'Recherche rapide' });
-    expect(within(header).getAllByRole('navigation', { hidden: true })[0]).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
 
     await user.click(within(compact).getByRole('button', { name: 'Où : Partout' }));
     const expanded = await within(header).findByRole('search', {

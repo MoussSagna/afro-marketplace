@@ -1,0 +1,73 @@
+import { fr } from '@afro/common/i18n';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { renderRoute } from '@/test/renderRoute';
+import { MOBILE_TABS } from './mobileTabs';
+
+describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)', () => {
+  it('mêmes onglets, même ordre, mêmes mots que l’app', () => {
+    expect(MOBILE_TABS.map((tab) => tab.label)).toEqual([
+      fr.tabs.search,
+      fr.tabs.favorites,
+      fr.tabs.events,
+      fr.tabs.messages,
+      fr.tabs.profile,
+    ]);
+  });
+
+  it('5 onglets vers les pages existantes, Recherche active sur l’accueil', async () => {
+    renderRoute('/');
+
+    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    const tabs = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(tabs).toHaveClass('fixed', 'md:hidden');
+    const links = within(tabs).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/',
+      '/favoris',
+      '/evenements',
+      '/espace/messages',
+      '/espace/compte',
+    ]);
+    expect(within(tabs).getByRole('link', { name: 'Recherche' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(tabs).getByRole('link', { name: 'Favoris' })).not.toHaveAttribute('aria-current');
+    // Déconnecté : pas de pastille de non-lus.
+    expect(within(tabs).queryByTestId('tab-unread')).not.toBeInTheDocument();
+  });
+
+  it('Recherche reste active sur les résultats ; Favoris sur sa page', async () => {
+    renderRoute('/favoris');
+
+    await screen.findByRole('heading', { level: 1, name: 'Favoris' });
+    const tabs = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(within(tabs).getByRole('link', { name: 'Favoris' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(tabs).getByRole('link', { name: 'Recherche' })).not.toHaveAttribute(
+      'aria-current',
+    );
+  });
+
+  it('connecté : la pastille des messages non lus', async () => {
+    renderRoute('/evenements', { as: 'user-aissatou' });
+
+    await screen.findByRole('heading', { level: 1, name: 'Mes événements' });
+    const tabs = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(within(tabs).getByRole('link', { name: /Événements/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(await within(tabs).findByTestId('tab-unread')).toHaveTextContent('2');
+  });
+
+  it('pas de barre sur les pages qui s’ouvrent par-dessus les onglets dans l’app', async () => {
+    renderRoute('/prestataires/saveurs-de-dakar');
+
+    await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
+    expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
+  });
+});

@@ -20,21 +20,17 @@ async function expectNoHorizontalOverflow(page: Page) {
 /** Une date à 3 mois, au format des champs date (AAAA-MM-JJ). */
 const inThreeMonths = () => new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
 
-test('« Événements » de la navbar ouvre « Mes événements » (connexion demandée)', async ({
-  page,
-  isMobile,
-}) => {
+test('« Événements » ouvre « Mes événements » (connexion demandée)', async ({ page, isMobile }) => {
   await page.goto('/evenements');
   await expect(page).toHaveURL('/connexion?retour=%2Fevenements');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/evenements');
   await expect(page.getByRole('heading', { level: 1, name: 'Mes événements' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Mes événements' }).getByRole('link')).toHaveCount(2);
-  if (!isMobile) {
+  // Sur téléphone, l'onglet « Événements » de la barre du bas est actif (navbar V2).
+  if (isMobile) {
     await expect(
-      page
-        .getByRole('navigation', { name: 'Navigation principale' })
-        .getByRole('link', { name: 'Événements' }),
+      page.getByRole('navigation', { name: 'Onglets' }).getByRole('link', { name: /Événements/ }),
     ).toHaveAttribute('aria-current', 'page');
   }
   await expectNoHorizontalOverflow(page);
