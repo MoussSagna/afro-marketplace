@@ -72,13 +72,19 @@ interface ExpandedSearchProps {
   /** L'étape à ouvrir ; `null` : la grande recherche est fermée. */
   step: SearchStep | null;
   onClose(): void;
+  /**
+   * Posée par-dessus la page (barre collante de l'accueil) plutôt que dans la barre : pas d'animation de hauteur
+   * (inutile, et la mesure de `height: auto` par Motion remettait parfois la page à une ancienne position de
+   * défilement, ce qui refermait la recherche). Fondu et léger zoom seulement.
+   */
+  floating?: boolean;
 }
 
 /**
  * La grande recherche ouverte depuis l'en-tête : elle se déplie sous la barre, la page s'assombrit
  * derrière. Elle se referme au clic dehors, avec Échap, au défilement ou une fois la recherche lancée.
  */
-export function ExpandedSearch({ step, onClose }: ExpandedSearchProps) {
+export function ExpandedSearch({ step, onClose, floating = false }: ExpandedSearchProps) {
   const reduceMotion = useReducedMotion() ?? false;
 
   // Défiler la page referme la recherche (comme chez Airbnb).
@@ -99,16 +105,24 @@ export function ExpandedSearch({ step, onClose }: ExpandedSearchProps) {
           <motion.div
             key="expanded"
             data-state="open"
-            initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            initial={reduceMotion ? false : floating ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={floating ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+            exit={reduceMotion || floating ? { opacity: 0 } : { height: 0, opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.2, 0.8, 0.2, 1] }}
             className="hidden lg:block"
           >
             <motion.div
-              initial={reduceMotion ? false : { scale: 0.7, y: -40 }}
+              initial={
+                reduceMotion ? false : floating ? { scale: 0.92, y: -12 } : { scale: 0.7, y: -40 }
+              }
               animate={{ scale: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { scale: 0.7, y: -40 }}
+              exit={
+                reduceMotion
+                  ? undefined
+                  : floating
+                    ? { scale: 0.92, y: -12 }
+                    : { scale: 0.7, y: -40 }
+              }
               transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.2, 0.8, 0.2, 1] }}
               className="mx-auto max-w-[880px] px-8 pt-2 pb-6"
             >

@@ -1,5 +1,6 @@
 import { Images } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { PROVIDER_COVER_TRANSITION } from '@/lib/viewTransitions';
 import { useOverlayNavbar } from '@/stores/navbarOverlay';
 
 interface ProfileCoverProps {
@@ -19,6 +20,8 @@ interface ProfileCoverProps {
  * - `object-cover` recadre sans déformer ; la hauteur suit l'écran (plus haute en portrait).
  * - Deux dégradés sombres : en haut pour la navbar, en bas (progressif) pour l'identité en blanc.
  * - Photo la plus importante de la page : chargée en priorité (`fetchPriority="high"`).
+ * - Nom de transition partagé (`PROVIDER_COVER_TRANSITION`) : depuis une carte du feed de l'accueil, la photo de la
+ *   carte s'agrandit jusqu'à cette couverture.
  */
 export function ProfileCover({
   imageUrl,
@@ -32,6 +35,9 @@ export function ProfileCover({
   return (
     <div
       data-testid="profile-cover"
+      // Toute la couverture (photo, dégradés, identité) : pendant la transition, le nom apparaît en fondu au lieu
+      // de surgir à la fin.
+      style={imageUrl ? { viewTransitionName: PROVIDER_COVER_TRANSITION } : undefined}
       className="relative isolate flex min-h-[560px] w-full flex-col justify-end overflow-hidden bg-linear-to-br from-ochre via-primary to-foreground sm:min-h-[500px] lg:min-h-[540px] xl:min-h-[580px]"
     >
       {imageUrl && (

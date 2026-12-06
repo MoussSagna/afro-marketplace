@@ -225,7 +225,23 @@ export function Navbar({
             )}
           </div>
         </div>
-        {showSearch && <ExpandedSearch step={searchStep} onClose={closeSearch} />}
+        {showSearch &&
+          (overlay ? (
+            <ExpandedSearch step={searchStep} onClose={closeSearch} />
+          ) : (
+            // Barre collante (accueil en feed) : la grande recherche se déplie PAR-DESSUS la page, sous la barre.
+            // Dans le flux, elle agrandirait la barre et pousserait la page : le navigateur corrigerait le
+            // défilement, et la recherche, qui se ferme au défilement, se refermerait aussitôt.
+            <div
+              data-testid="expanded-search-layer"
+              className={cn(
+                'absolute inset-x-0 top-full',
+                searchOpen && 'bg-white shadow-[0_8px_24px_rgba(43,26,18,0.08)]',
+              )}
+            >
+              <ExpandedSearch step={searchStep} onClose={closeSearch} floating />
+            </div>
+          ))}
         {/* Fil de lecture : visible dès qu'on a quitté le haut de la page. */}
         {!appShell && (
           <motion.div
@@ -233,7 +249,9 @@ export function Navbar({
             data-testid="scroll-progress"
             className={cn(
               'absolute inset-x-0 bottom-0 h-[3px] origin-left bg-cta transition-opacity duration-300',
-              scrolled ? 'opacity-100' : 'opacity-0',
+              // Masqué pendant que la grande recherche est ouverte par-dessus la page (barre collante) :
+              // il passerait entre la barre et la recherche.
+              scrolled && !(searchOpen && !overlay) ? 'opacity-100' : 'opacity-0',
             )}
             style={{ scaleX: scrollYProgress }}
           />

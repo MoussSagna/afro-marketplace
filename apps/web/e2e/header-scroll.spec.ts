@@ -16,13 +16,14 @@ test.describe('navbar animée au défilement', () => {
 
   test('se compacte, se cache en descendant et revient en remontant', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByTestId('feed-card').first()).toBeVisible();
     const header = page.getByRole('banner');
-    await expect(header).toHaveAttribute('data-scrolled', 'false');
+    // Accueil V2 : barre collante, transparente tout en haut, blanche dès qu'on défile.
+    await expect(header).toHaveClass(/bg-transparent/);
     const tallHeight = (await header.boundingBox())!.height;
 
     await scrollToY(page, 200);
-    await expect(header).toHaveAttribute('data-scrolled', 'true');
+    await expect(header).toHaveClass(/bg-white/);
     // Plus basse une fois compactée (la hauteur s'anime en 300 ms).
     await expect.poll(async () => (await header.boundingBox())!.height).toBeLessThan(tallHeight);
     await expect(page.getByTestId('scroll-progress')).toHaveCSS('opacity', '1');
@@ -55,11 +56,11 @@ test.describe('navbar animée au défilement', () => {
   test('« réduire les animations » : la navbar ne se cache jamais', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByTestId('feed-card').first()).toBeVisible();
     await scrollToY(page, 600);
     await scrollToY(page, 1400);
     const header = page.getByRole('banner');
-    await expect(header).toHaveAttribute('data-scrolled', 'true');
+    await expect(header).toHaveClass(/bg-white/);
     await expect(header).toHaveAttribute('data-hidden', 'false');
     expect(await headerTop(page)).toBe(0);
   });

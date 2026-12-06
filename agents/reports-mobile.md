@@ -31,6 +31,15 @@ Détail côté site : [`docs/account-redesign-validation.md`](../docs/account-re
 compte (elle part de `accountDefaults(user)`), donc **elle ne les efface pas**. Ne pas casser ce comportement en
 construisant l'envoi à la main.
 
+## Accueil en feed de découverte (site, 06/12/2026)
+
+Détail côté site : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-validation.md). L'app ouvre sur la Recherche
+(rangées, catégories) : le feed n'y est **pas** porté pour l'instant (demande de Mouss : site seulement).
+
+| #   | Report                                                                                                                           | Déjà prêt dans `@afro/common`                                                                                                                                                      | Fait |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| M-8 | Feed de photos en colonnes (masonry), pilules de filtre (Tout, Mariage, Anniversaire, Baptême, familles…), cœur sur chaque photo | `useInfiniteProviderSearch`, `useCategories` ; logique du site dans `apps/web/src/features/home/lib/` (`feedFilters.ts`, `masonry.ts`, à déplacer dans `common` si l'app l'adopte) | ☐    |
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans

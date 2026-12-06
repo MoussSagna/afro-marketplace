@@ -144,24 +144,26 @@ Pages publiques de contenu (P7) : `/comment-ca-marche`, `/faq`, `/cgu`, `/mentio
 
 - `src/app/` : `App`, `AppProviders` (QueryClient + ApiClient), `routes.tsx`, layouts.
 - `src/features/<fonctionnalité>/` : `components/`, `pages/`, et leurs tests à côté.
-- `src/features/home/` : le hero de l'accueil. `HeroSection` (assemble tout), `HeroCarousel` (photos empilées, fondu,
-  zoom lent), `CategoryShortcuts` (8 raccourcis), `HeroDecor` (motifs SVG) ;
-  `lib/heroContent.ts` (slides, raccourcis), `lib/useCarousel.ts` (état + défilement automatique).
-  La recherche du hero est `features/search/components/SearchBar.tsx`, qui assemble la recherche guidée façon Airbnb
+- `src/features/home/` : le **feed de découverte** de l'accueil (V2, 06/12/2026), assemblé par
+  `features/search/pages/HomePage.tsx` : la recherche guidée `SearchBar` (ci-dessous), `FeedCategoryFilters`
+  (11 pilules, filtre dans l'adresse `?filtre=`), `MasonryFeed` (colonnes + transition de filtre, défilement infini)
+  et `MasonryCard` (photo, infos toujours visibles, cœur une fois connecté ; clic : View Transition vers la couverture
+  de la fiche, `src/lib/viewTransitions.ts`, fiche préchargée par `usePrefetchProvider`). Logique pure dans `lib/` : `feedFilters.ts` (chaque pilule traduite
+  en filtres de la recherche existante), `masonry.ts` (formats des photos, répartition « colonne la moins haute »,
+  colonnes par largeur), `useFeedColumns.ts`, `useHomeFeed.ts` (`useInfiniteProviderSearch` + état « en attente »).
+  Détail et mesures : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-validation.md).
+  `HowItWorksSection` (+ `lib/howItWorks.ts`) reste ici, utilisée par la page `/comment-ca-marche`.
+  La recherche de l'accueil est `features/search/components/SearchBar.tsx`, qui assemble la recherche guidée façon Airbnb
   de `features/search/components/guided-search/` : `SearchPill` (pilule, tablette et ordinateur), `MobileSearch`
   (plein écran par étapes, téléphone), `HeaderSearch` (version compacte de la navbar sur l'accueil), `useGuidedSearch`
   (logique commune) ; brouillon partagé et suggestions dans `features/search/lib/searchDraft.ts`.
-- `src/features/search/` (résultats, P2 et P4) : `SearchResults` assemble `ResultsSearchBar` (la recherche guidée de l'accueil, avec l'action
+- `src/features/search/` (résultats, P2 et P4) : `SearchResults` assemble `ResultsSearchBar` (la recherche guidée, avec l'action
   « Rechercher » fournie par `GuidedSearchActionContext`),
   `SearchFilters` (colonne ou panneau mobile), `ViewToggle` (Liste / Grille, store `lib/resultsView.ts`),
   `ProviderCard` (`layout` grid | list, `FavoriteButton`) et `Pagination` (`lib/pageRange.ts`). Les filtres vivent dans
   l'adresse (`lib/useSearchFilters.ts`). Favoris : `src/stores/favorites.ts` (localStorage).
 - `src/features/favorites/` (page `/favoris`) : `FavoritesPage`, `lib/useFavoriteProviders.ts` (recherche par `ids`),
   `lib/favoritesView.ts` (ordre des cœurs, pastilles par catégorie, filtre ; même logique que l'app mobile).
-  Section « Explorez nos univers » : `ExploreCategoriesSection`, `CategoryMosaic`, `CategoryImageCard` ;
-  `lib/homeCategories.ts` (les 8 catégories de l'accueil, source unique hero + mosaïque), `lib/categoryMosaic.ts`.
-  Section « Deux façons d'utiliser Wenzee » : `UserTypesSection`, `UserTypeCard`, `UserTypeIllustration` ;
-  `lib/userTypes.ts` (textes et liens des deux parcours).
 - `src/features/provider-profile/` (fiche prestataire, P5) : `ProviderProfilePage` assemble `ProfileCover` (photo plein
   écran, navbar transparente via `stores/navbarOverlay.ts`) avec `ProviderIdentity` posée dessus, puis `ProfileTabs`
   (Tabs Radix, état React `tab` ; liste dans `lib/profileTabs.ts`) : `AboutSection` (+ `AvailabilityCalendar`),
@@ -216,8 +218,8 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   pages d'un événement). Sa place en bas de page est réservée dans `index.css` (`body:has([data-mobile-tab-bar])`).
 - `src/components/layout/SiteFooter.tsx` : **le pied de page de toutes les pages** (4 gabarits). Contenu dans
   `footerContent.ts` (liens, réseaux sociaux), `NewsletterForm.tsx`, `SocialIcon.tsx`.
-- `public/images/hero/` : photos du hero en WebP (versions 900 px pour les téléphones) ; `public/images/categories/` :
-  photos de la mosaïque des catégories.
+- `public/images/hero/` et `public/images/categories/` : photos WebP de l'ancien accueil, encore utilisées par la
+  connexion, « Mon compte », le tableau de bord client et les événements.
 - `src/components/ui/` : composants shadcn/ui copiés dans le projet (modifiables).
 - `src/test/` : `setup.ts`, `server.ts` (MSW Node), `renderRoute.tsx`.
 - `e2e/` : Playwright (projets `desktop` et `mobile`).

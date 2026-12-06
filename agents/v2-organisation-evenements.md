@@ -47,8 +47,9 @@ Cible V2 pour le site (navigation des comptes **client** ; celle des prestataire
 Idée directrice : **mêmes écrans, mêmes mots, même ordre** sur le site et l'app. Le code partagé (`@afro/common` :
 schémas, client API, hooks, traductions) ne bouge pas ; seule la mise en page du site change.
 
-Ce qui reste à décider (questions n° 48 et 49) : que devient la page d'accueil vitrine (pour les visiteurs non
-connectés et le référencement Google), et faut-il une maquette avant de coder.
+Page d'accueil (question n° 48, tranchée le 06/12/2026) : l'accueil vitrine est remplacé par un **feed de découverte**
+pour tout le monde (recherche, filtres, grille de photos façon Pinterest). Reste à décider (question n° 49) : faut-il une
+maquette avant de coder les autres écrans.
 
 ---
 
@@ -303,16 +304,16 @@ acceptés remplissant le budget). Aucune appli trouvée ne le fait.
 
 Comme pour le MVP : une PR par lot, tests unitaires et fonctionnels, Playwright pour les parcours clés.
 
-| Lot   | Contenu                                                                                                                                                                                                              |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| V2-0  | Maquette du site façon app + écrans Invités / Checklist / Inviter / page d'invitation                                                                                                                                |
-| V2-1a | Comptes séparés client / prestataire : choix à l'inscription, RLS, retrait du « mode pro »                                                                                                                           |
-| V2-1  | Site : nouvelle navigation (5 entrées) et `/` = recherche. **Fait en partie (06/12/2026)** : navbar blanche (logo, Profil, Hamburger) et onglets du bas sur téléphone ; `/` reste l'accueil vitrine (question n° 48) |
-| V2-2  | Page événement en onglets (site + app), onglet Prestataires = l'existant                                                                                                                                             |
-| V2-3  | Checklist : schéma, table, API, onglet (site + app)                                                                                                                                                                  |
-| V2-3b | Budget : montant exact, postes, dépenses, jauges circulaires (site + app)                                                                                                                                            |
-| V2-4  | Invités ajoutés à la main : schéma, table, API, onglet (site + app)                                                                                                                                                  |
-| V2-5  | Lien d'invitation + page publique `/invitation/:code` + réponse oui / non / commentaire                                                                                                                              |
-| V2-6  | Notifications à l'organisateur quand un invité répond                                                                                                                                                                |
+| Lot   | Contenu                                                                                                                                                                                                                                                           |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V2-0  | Maquette du site façon app + écrans Invités / Checklist / Inviter / page d'invitation                                                                                                                                                                             |
+| V2-1a | Comptes séparés client / prestataire : choix à l'inscription, RLS, retrait du « mode pro »                                                                                                                                                                        |
+| V2-1  | Site : nouvelle navigation (5 entrées) et `/` = recherche. **Fait en partie (06/12/2026)** : navbar blanche (logo, Profil, Hamburger), onglets du bas sur téléphone, et `/` = feed de découverte (recherche, filtres, grille de photos ; question n° 48 tranchée) |
+| V2-2  | Page événement en onglets (site + app), onglet Prestataires = l'existant                                                                                                                                                                                          |
+| V2-3  | Checklist : schéma, table, API, onglet (site + app)                                                                                                                                                                                                               |
+| V2-3b | Budget : montant exact, postes, dépenses, jauges circulaires (site + app)                                                                                                                                                                                         |
+| V2-4  | Invités ajoutés à la main : schéma, table, API, onglet (site + app)                                                                                                                                                                                               |
+| V2-5  | Lien d'invitation + page publique `/invitation/:code` + réponse oui / non / commentaire                                                                                                                                                                           |
+| V2-6  | Notifications à l'organisateur quand un invité répond                                                                                                                                                                                                             |
 
 Les questions ouvertes de cette V2 sont les n° 48 à 60 de [`questions-ouvertes.md`](questions-ouvertes.md).

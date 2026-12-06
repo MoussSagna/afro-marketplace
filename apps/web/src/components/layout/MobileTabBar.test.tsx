@@ -13,7 +13,7 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
 
   it('dépliée au départ ; le rond n’est pas accessible tant qu’elle est dépliée', async () => {
     renderRoute('/');
-    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    await screen.findByRole('search', { name: 'Rechercher un prestataire' });
     const tabs = screen.getByRole('navigation', { name: 'Onglets' });
     expect(tabs).toHaveAttribute('data-collapsed', 'false');
     expect(
@@ -34,7 +34,7 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
   it('5 onglets vers les pages existantes, Recherche active sur l’accueil', async () => {
     renderRoute('/');
 
-    await screen.findByRole('heading', { level: 1, name: /Trouvez les talents/ });
+    await screen.findByRole('search', { name: 'Rechercher un prestataire' });
     const tabs = screen.getByRole('navigation', { name: 'Onglets' });
     expect(tabs).toHaveClass('fixed', 'md:hidden');
     const links = within(tabs).getAllByRole('link');
