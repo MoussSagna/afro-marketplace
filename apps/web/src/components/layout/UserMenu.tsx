@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Briefcase, ChevronDown, LogOut, RotateCcw, Settings, Shield, User } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,19 @@ interface UserMenuProps {
 export function UserMenu({ label, variant = 'default' }: UserMenuProps = {}) {
   const user = useSessionStore((state) => state.user);
   const queryClient = useQueryClient();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Écart entre le bouton et le panneau. Back-office : l'avatar est à 18 px du bas de la barre (72 px).
+  // Navbar V2 : la barre change de hauteur (64 à 84 px selon l'écran et le défilement), donc le rond de 44 px
+  // n'est pas toujours à la même distance de son bas : on la mesure à l'ouverture (+ 2 px d'air).
+  const [sideOffset, setSideOffset] = useState(variant === 'icon' ? 16 : 18);
+  const handleOpenChange = (open: boolean) => {
+    if (!open || variant !== 'icon') return;
+    const trigger = triggerRef.current;
+    const header = trigger?.closest('header');
+    if (!trigger || !header) return;
+    const gap = header.getBoundingClientRect().bottom - trigger.getBoundingClientRect().bottom;
+    setSideOffset(Math.max(0, Math.ceil(gap)) + 2);
+  };
 
   if (!user) return null;
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
@@ -38,8 +52,8 @@ export function UserMenu({ label, variant = 'default' }: UserMenuProps = {}) {
   return (
     // Non modal, comme le menu « Prestataires » : un menu modal bloque le défilement de la page et retire la
     // barre de défilement, ce qui décalait la page (et la navbar) à l'ouverture.
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
+    <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
+      <DropdownMenuTrigger ref={triggerRef} asChild>
         {variant === 'icon' ? (
           <button
             type="button"
@@ -73,11 +87,10 @@ export function UserMenu({ label, variant = 'default' }: UserMenuProps = {}) {
           </Button>
         )}
       </DropdownMenuTrigger>
-      {/* Back-office : l'avatar est à 18 px du bas de la barre (72 px) ; navbar V2 : le rond de 44 px est à
-          14 px du bas de la barre blanche (72 px). Le panneau s'ouvre donc toujours sous la barre. */}
+      {/* Le panneau s'ouvre toujours sous la barre, sans la chevaucher (voir `sideOffset`). */}
       <DropdownMenuContent
         align="end"
-        sideOffset={variant === 'icon' ? 16 : 18}
+        sideOffset={sideOffset}
         collisionPadding={12}
         className="w-60 rounded-xl p-2"
       >

@@ -27,6 +27,10 @@ PR vers `dev`. Pas de maquette fournie : faite d'après la description. Captures
 - Tests : `Navbar.test.tsx` réécrit (8), `MobileTabBar.test.tsx` (5, dont les libellés identiques à l'app), `Brand.test.tsx`
   et 4 tests qui visaient les anciens liens ; e2e `events`, `hero`, `favorites`, `header-scroll` adaptés. Vérifié : lint,
   types, Prettier, tests (web 372, common 545, mobile 461), Playwright 193 / 193.
+- **CI rouge corrigée** : le e2e « le menu du compte s'ouvre… » échouait sur ordinateur (panneau à y = 80, barre à
+  84 px). L'écart fixe de 16 px supposait une barre de 72 px, alors qu'elle fait 84 px en haut de page (64 à 84 px
+  selon l'écran et le défilement). `UserMenu` (variante `icon`) mesure maintenant, à l'ouverture, la distance entre le
+  rond et le bas de la `<header>` et ouvre le panneau 2 px en dessous.
 - Constat hors périmètre : `/pro` déborde de 14 px à 768 px (liste « Demandes récentes » du tableau de bord), déjà
   avant cette PR.
 
