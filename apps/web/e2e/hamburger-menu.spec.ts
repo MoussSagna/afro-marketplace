@@ -63,10 +63,10 @@ test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion
 });
 
 /**
- * Menu Hamburger, connecté (07/12/2026) : plus de « Notre mission » ni de « Mon espace » ;
- * « Se déconnecter » (avec son icône) ferme la session et ramène à l'accueil.
+ * Menu Hamburger, connecté (08/12/2026) : Recherche, Favoris, Événements, Profil | Notifications, Langue |
+ * Se déconnecter (en rouge, avec confirmation), qui ferme la session et ramène à l'accueil.
  */
-test('menu connecté : « Se déconnecter » (avec confirmation) remplace « Mon espace »', async ({
+test('menu connecté : ordre, séparateurs, « Se déconnecter » en rouge et sa confirmation', async ({
   page,
   isMobile,
 }) => {
@@ -78,8 +78,46 @@ test('menu connecté : « Se déconnecter » (avec confirmation) remplace « Mon
   await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await expect(menu).toBeVisible();
+  const nav = menu.getByRole('navigation', { name: 'Navigation principale' });
+  // L'ordre exact, séparateurs compris.
+  expect(
+    await nav
+      .locator('a, button, [role="separator"]')
+      .evaluateAll((elements) =>
+        elements.map((el) => (el.getAttribute('role') === 'separator' ? '—' : el.textContent)),
+      ),
+  ).toEqual([
+    'Recherche',
+    'Favoris',
+    'Événements',
+    'Profil',
+    '—',
+    'Notifications',
+    'LangueFrançais',
+    '—',
+    'Se déconnecter',
+  ]);
+  // Des séparateurs fins et visibles (1 px).
+  for (const separator of await nav.getByRole('separator').all()) {
+    await expect(separator).toBeVisible();
+    expect(Math.round((await separator.boundingBox())!.height)).toBe(1);
+  }
   await expect(menu.getByRole('link', { name: 'Notre mission' })).toHaveCount(0);
   await expect(menu.getByRole('link', { name: 'Mon espace' })).toHaveCount(0);
+
+  // « Se déconnecter » : le rouge du thème (--destructive), pour le texte et l'icône.
+  const signOut = menu.getByRole('button', { name: 'Se déconnecter' });
+  const red = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--destructive)';
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  expect(red).toBe('rgb(180, 35, 24)');
+  await expect(signOut).toHaveCSS('color', red);
+  await expect(signOut.locator('svg')).toHaveCSS('color', red);
 
   // Une confirmation d'abord : « Annuler » garde la session.
   await menu.getByRole('button', { name: 'Se déconnecter' }).click();

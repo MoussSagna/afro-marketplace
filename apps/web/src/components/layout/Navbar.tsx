@@ -114,9 +114,6 @@ export function Navbar({
   const closeSearch = useCallback(() => setSearchStep(null), []);
   const searchOpen = showSearch && searchStep !== null;
   const location = useLocation();
-  // Se connecter depuis une page : on y revient ensuite (pas depuis l'accueil : on arrive dans son espace).
-  const here = location.pathname + location.search;
-  const loginUrl = here === '/' ? '/connexion' : `/connexion?retour=${encodeURIComponent(here)}`;
   // Téléphone : là où la barre d'onglets du bas s'affiche, pas de barre en haut (comme dans l'app mobile).
   const showsTabBar = !appShell && tabBar && hasTabBar(location.pathname);
   // Téléphone : une page avec son propre en-tête (fiche prestataire) masque aussi la barre du haut.
@@ -233,7 +230,7 @@ export function Navbar({
                     <UserRound className="size-5" strokeWidth={2} aria-hidden />
                   </button>
                 )}
-                <HamburgerMenu triggerClassName={iconButton(onPhoto)} loginUrl={loginUrl} />
+                <HamburgerMenu triggerClassName={iconButton(onPhoto)} />
               </>
             )}
           </div>
