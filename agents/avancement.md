@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 07/12/2026 (app mobile et site sur téléphone : barre de recherche compacte façon Airbnb pendant une recherche) ; 06/12/2026 (V2 : accueil en feed de découverte façon Pinterest, question n° 48 tranchée ; V2 : barre d'onglets du site identique à l'app, valeurs partagées dans `@afro/common` ; V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 07/12/2026 (app mobile et site sur téléphone : barre de recherche compacte façon Airbnb pendant une recherche) ; 06/12/2026 (V2 : modal « Se connecter ou s'inscrire », questions n° 68 à 71 ; V2 : accueil en feed de découverte façon Pinterest, question n° 48 tranchée ; V2 : barre d'onglets du site identique à l'app, valeurs partagées dans `@afro/common` ; V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
 
 ## App mobile et site sur téléphone : barre de recherche compacte façon Airbnb (07/12/2026)
 
@@ -34,6 +34,41 @@ Mouss d'abord).
   - Tests : `compactSummary.test.ts` (5) ; `SearchPage.test.tsx` (+4 : sans critère, résumé, ouverture de la
     recherche et des filtres avec retour du focus, flèche vers l'accueil) ; e2e `search-results.spec.ts` (barre en
     360 / 390 / 430 px sans débordement, ouverture, retour) et parcours mobiles adaptés au nouveau libellé.
+
+## V2 : modal « Se connecter ou s'inscrire » (06/12/2026)
+
+User story de Mouss, avec maquette. Branche `feat/v2-modal-connexion` (depuis `dev`). **Pas encore commitée**
+(validation de Mouss d'abord). Mesures et écarts : [`docs/auth-modal-validation.md`](../docs/auth-modal-validation.md).
+
+- **Ouverture** : l'icône Profil (visiteur) et « Se connecter ou s'inscrire » du menu Hamburger ouvrent la **même**
+  modal, sans changer de page. Un store (`stores/authModal.ts`, `openAuthModal()`) et une seule modal montée dans
+  `RootRoute`, **téléchargée à sa première ouverture** (`lazy`). Les pages `/connexion`, `/inscription` et
+  `/mot-de-passe-oublie` restent (pages protégées, onglet Profil du téléphone, liens « comptes de test » et
+  « Mot de passe oublié ? »).
+- **`AuthModal`** (`features/auth/components/`) : Radix Dialog (croix, Échap, clic à côté, focus gardé puis rendu au
+  bouton d'ouverture, défilement bloqué), Motion (240 ms, 0,96 → 1, « réduire les animations » respecté). Onglets
+  Radix Tabs, fond actif qui glisse. Symbole seul : nouvelle variante `Logo variant="symbol"`
+  (`public/wenzee-symbole.svg`, copie exacte du fichier de la marque déjà utilisé par l'app).
+- **Formulaires** (`AuthModalForms.tsx`) : mêmes hooks et schémas que les pages (`useSignIn`, `useSignUp`,
+  `useVerifyOtp`, `useResendOtp`), mêmes champs (`AuthInput`, `PasswordInput`, `PasswordRules`). Inscription : prénom,
+  e-mail, mot de passe, **confirmation** (`signUpWithConfirmFormSchema`, nouveau dans `@afro/common`), conditions,
+  puis le code à 6 chiffres. Les deux formulaires vivent au-dessus des onglets : rien n'est perdu en changeant
+  d'onglet, l'e-mail passe de l'un à l'autre.
+- **Après la connexion** (choix de Mouss) : la modal se ferme, on **reste sur la page**, toast « Bienvenue, … ! ».
+  `useStartSession({ stayOnPage: true })` (sorti de `useCompleteSignIn`) recharge les données en arrière-plan au lieu
+  de vider le cache (la page affichée garderait sinon des requêtes sans données).
+- **Choix de Mouss** : pas de champ « Nom » (n° 68), pas de « Se souvenir de moi » (n° 69), un lien discret vers les
+  comptes de démo. Apple absent car pas encore branché (n° 70, `SocialButtons availableOnly`). Bouton principal terre
+  (n° 71).
+- **Tests** :
+  - unitaires : `authForms.test.ts` (+3, confirmation), `authModal.test.ts` (4) ;
+  - fonctionnels : `AuthModal.test.tsx` (12 : maquette, œil, croix + focus + défilement bloqué, Échap, clic à côté,
+    validation et erreur serveur, connexion sur place, onglets sans perte, validation de l'inscription, inscription
+    complète, e-mail déjà pris, mot de passe oublié) ; `Navbar`, `HamburgerMenu`, `auth`, `AuthPages` adaptés ;
+  - e2e : nouveau `auth-modal.spec.ts` (dimensions et centrage, fermetures et focus, défilement bloqué et clavier
+    piégé, Hamburger, onglets, connexion sur place, animations réduites, axe) ; `auth`, `hamburger-menu` adaptés.
+- Vérifié : format, lint, types, build, tests (web 411, common 557), Playwright 205 + 29 ignorés.
+- Report mobile : M-9 (confirmation du mot de passe à l'inscription).
 
 ## V2 : l'accueil devient un feed de découverte (06/12/2026)
 

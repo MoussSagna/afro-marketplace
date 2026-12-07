@@ -4,6 +4,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useResultsView } from '@/features/search/lib/resultsView';
 import { useSearchDraft } from '@/features/search/lib/searchDraft';
+import { useAuthModalStore } from '@/stores/authModal';
 import { useFavoritesStore } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
 import { routes } from '@/app/routes';
@@ -54,6 +55,7 @@ afterEach(() => {
   localStorage.clear();
   useSearchDraft.getState().reset(); // la recherche guidée repart vide
   useFavoritesStore.getState().clear(); // aucun favori
+  useAuthModalStore.setState({ open: false, tab: 'sign-in', returnFocusTo: null }); // modal de connexion fermée
   useResultsView.getState().setView('grid'); // résultats en grille (vue par défaut)
 });
 afterAll(() => server.close());

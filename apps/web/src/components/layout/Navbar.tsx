@@ -11,6 +11,7 @@ import { MobileSearch } from '@/features/search/components/guided-search/MobileS
 import { useHeroSearchInView, type SearchStep } from '@/features/search/lib/searchDraft';
 import { useScrollHeader } from '@/hooks/useScrollHeader';
 import { cn } from '@/lib/utils';
+import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
 import { HamburgerMenu } from './HamburgerMenu';
 import { MobileTabBar } from './MobileTabBar';
@@ -71,7 +72,7 @@ interface NavbarProps {
  * fond blanc et ombre légère dès qu'on défile. Sur une photo plein écran (`overlay`, tant qu'elle est
  * transparente) : logo clair et boutons blancs, pour rester lisibles.
  * - À gauche : le logo Wenzee (et le badge de l'espace) ;
- * - à droite : l'icône Profil (le menu du compte une fois connecté, sinon « Se connecter »)
+ * - à droite : l’icône Profil (le menu du compte une fois connecté, sinon la modal `AuthModal`)
  *   et l'icône Hamburger (`HamburgerMenu` : menu déroulant pour un visiteur, menu latéral une fois connecté).
  * Rien au centre, sauf sur l'accueil : la recherche compacte quand celle du hero est sortie de l'écran.
  * Sur téléphone (moins de 768 px), comme dans l'app mobile : la barre d'onglets en verre en bas (`MobileTabBar`)
@@ -102,6 +103,7 @@ export function Navbar({
   // Progression dans la page, de 0 à 1 : la largeur du trait orange.
   const { scrollYProgress } = useScroll();
   const user = useSessionStore((state) => state.user);
+  const openAuthModal = useAuthModalStore((state) => state.openAuthModal);
   const heroSearchInView = useHeroSearchInView((state) => state.inView);
   // La recherche de l'en-tête : seulement sur l'accueil, quand celle du hero n'est plus visible.
   const showSearch = withSearch && !heroSearchInView;
@@ -212,13 +214,19 @@ export function Navbar({
               <UserMenu label={accountLabel} />
             ) : (
               <>
-                {/* Profil : le menu du compte une fois connecté, sinon la page de connexion. */}
+                {/* Profil : le menu du compte une fois connecté, sinon la modal « Se connecter ou s'inscrire ». */}
                 {user ? (
                   <UserMenu variant="icon" />
                 ) : (
-                  <Link to={loginUrl} aria-label="Se connecter" className={iconButton(onPhoto)}>
+                  <button
+                    type="button"
+                    aria-label="Se connecter"
+                    aria-haspopup="dialog"
+                    onClick={(event) => openAuthModal({ returnFocusTo: event.currentTarget })}
+                    className={iconButton(onPhoto)}
+                  >
                     <UserRound className="size-5" strokeWidth={2} aria-hidden />
-                  </Link>
+                  </button>
                 )}
                 <HamburgerMenu triggerClassName={iconButton(onPhoto)} loginUrl={loginUrl} />
               </>

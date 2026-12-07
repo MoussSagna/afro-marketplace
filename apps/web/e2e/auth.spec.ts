@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * « Se connecter » depuis l'accueil : l'icône Profil de la navbar sur ordinateur ; sur téléphone (pas de barre
- * en haut, comme l'app), l'onglet Profil du bas, qui demande la connexion puis ouvre « Mon compte ».
+ * « Se connecter » depuis l'accueil : sur ordinateur, l'icône Profil de la navbar ouvre la modal de connexion,
+ * dont le lien « comptes de test » mène à la page de connexion ; sur téléphone (pas de barre en haut, comme
+ * l'app), l'onglet Profil du bas, qui demande la connexion puis ouvre « Mon compte ».
  */
 async function openLoginFromHome(page: Page, isMobile: boolean) {
   if (isMobile) {
@@ -12,7 +13,9 @@ async function openLoginFromHome(page: Page, isMobile: boolean) {
       .click();
     await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fcompte');
   } else {
-    await page.getByRole('link', { name: 'Se connecter', exact: true }).click();
+    await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+    await page.getByRole('dialog').getByRole('link', { name: 'comptes de test' }).click();
+    await expect(page).toHaveURL('/connexion');
   }
 }
 
@@ -66,7 +69,7 @@ test.describe('connexion de démo', () => {
 
     await expect(page).toHaveURL('/');
     if (!isMobile) {
-      await expect(page.getByRole('link', { name: 'Se connecter', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Se connecter', exact: true })).toBeVisible();
     }
   });
 });
