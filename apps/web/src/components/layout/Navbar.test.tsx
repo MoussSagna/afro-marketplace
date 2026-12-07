@@ -26,13 +26,13 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
     expect(logo).toHaveAttribute('src', '/wenzee-logo.svg');
     // Plus de liens de navigation dans la barre.
     expect(within(header).queryByRole('navigation')).not.toBeInTheDocument();
-    expect(within(header).getAllByRole('link')).toHaveLength(2); // le logo et Profil
+    expect(within(header).getAllByRole('link')).toHaveLength(1); // le logo
     expect(within(header).queryByRole('link', { name: 'Favoris' })).not.toBeInTheDocument();
     expect(within(header).queryByRole('link', { name: 'S’inscrire' })).not.toBeInTheDocument();
-    // Profil (déconnecté) : la page de connexion, comme l'ancien bouton « Se connecter ».
-    expect(within(header).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
-      'href',
-      '/connexion',
+    // Profil (déconnecté) : un bouton qui ouvre la modal « Se connecter ou s'inscrire ».
+    expect(within(header).getByRole('button', { name: 'Se connecter' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
     );
     expect(within(header).getByRole('button', { name: 'Ouvrir le menu' })).toBeInTheDocument();
   });
@@ -115,7 +115,7 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
 
     await screen.findByRole('search', { name: 'Rechercher un prestataire' });
     const header = screen.getByRole('banner');
-    expect(within(header).queryByRole('link', { name: 'Se connecter' })).not.toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: 'Se connecter' })).not.toBeInTheDocument();
     expect(within(header).queryByText('Aïssatou')).not.toBeInTheDocument(); // l'icône seule
     await userEvent.click(within(header).getByRole('button', { name: 'Menu de Aïssatou' }));
     const menu = await screen.findByRole('menu');
@@ -126,7 +126,7 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
   });
 
   it('les autres pages ont la même barre, collée en haut, transparente avant le défilement', async () => {
-    renderRoute('/faq');
+    const { router } = renderRoute('/faq');
 
     await screen.findByRole('heading', { level: 1, name: 'Questions fréquentes' });
     const header = navbar();
@@ -137,11 +137,12 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
       'src',
       '/wenzee-logo.svg',
     );
-    // Se connecter ramène à la page en cours.
-    expect(within(header).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
-      'href',
-      '/connexion?retour=%2Ffaq',
-    );
+    // Profil ouvre la modal de connexion, sans quitter la page.
+    await userEvent.click(within(header).getByRole('button', { name: 'Se connecter' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/faq');
   });
 
   it('dans un espace : badge de l’espace, bascule de mode, Profil et Hamburger', async () => {

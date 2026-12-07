@@ -26,10 +26,10 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
       'href',
       '/devenir-prestataire',
     );
-    // La connexion ramène ensuite sur la page en cours.
+    // La connexion s'ouvre dans une modal (pas de lien vers une page).
     expect(
       within(menu).getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }),
-    ).toHaveAttribute('href', '/connexion?retour=%2Ffaq');
+    ).toHaveAttribute('aria-haspopup', 'dialog');
     // Des séparateurs fins entre les entrées.
     expect(within(menu).getAllByRole('separator')).toHaveLength(2);
   });
@@ -75,13 +75,19 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
     );
   });
 
-  it('« Se connecter ou s’inscrire » ouvre la page de connexion', async () => {
+  it('« Se connecter ou s’inscrire » ouvre la modal de connexion, sans changer de page', async () => {
     const { router } = renderRoute('/faq');
-    const { user, menu } = await openMenu();
+    const { user, trigger, menu } = await openMenu();
 
     await user.click(within(menu).getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/connexion'));
-    expect(router.state.location.search).toBe('?retour=%2Ffaq');
+    const dialog = await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(router.state.location.pathname).toBe('/faq');
+    // Le focus est dans la modal ; à la fermeture, il revient au bouton du menu.
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it('« Devenir prestataire » ouvre la page existante', async () => {

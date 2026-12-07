@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
  * Menu Hamburger V2, visiteur (non connecté) : Langue, Devenir prestataire, Se connecter ou s'inscrire.
  * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets (ici, la fiche prestataire).
  */
-test('menu visiteur : trois entrées, ouverture, fermeture et connexion', async ({
+test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion', async ({
   page,
   isMobile,
 }) => {
@@ -53,8 +53,10 @@ test('menu visiteur : trois entrées, ouverture, fermeture et connexion', async 
   await trigger.click();
   await expect(menu).toBeHidden();
 
-  // « Se connecter ou s'inscrire » ouvre la connexion.
+  // « Se connecter ou s'inscrire » ouvre la modal de connexion, sans changer de page.
+  const url = page.url();
   await trigger.click();
   await menu.getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }).click();
-  await expect(page).toHaveURL(/\/connexion/);
+  await expect(page.getByRole('dialog', { name: 'Se connecter ou s’inscrire' })).toBeVisible();
+  expect(page.url()).toBe(url);
 });

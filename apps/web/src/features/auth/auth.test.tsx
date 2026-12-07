@@ -109,21 +109,27 @@ describe('Gardes de routes', () => {
 });
 
 describe('Menu du compte et gabarits', () => {
-  it('affiche « Se connecter » sur l’accueil quand personne n’est connecté', async () => {
+  it('affiche « Se connecter » (Profil) sur l’accueil quand personne n’est connecté', async () => {
     renderRoute('/');
 
-    const link = await screen.findByRole('link', { name: 'Se connecter' });
-    // Depuis l'accueil : pas de retour, on arrivera dans son espace.
-    expect(link).toHaveAttribute('href', '/connexion');
+    // Profil ouvre la modal « Se connecter ou s'inscrire » (V2), sans changer de page.
+    await userEvent.click(await screen.findByRole('button', { name: 'Se connecter' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' }),
+    ).toBeInTheDocument();
   });
 
-  it('garde la page en cours dans le lien « Se connecter »', async () => {
+  it('la modal garde la page en cours pour les pages de connexion (démo, mot de passe oublié)', async () => {
     renderRoute('/devenir-prestataire');
 
-    const link = within(await screen.findByRole('banner')).getByRole('link', {
-      name: 'Se connecter',
-    });
-    expect(link).toHaveAttribute('href', '/connexion?retour=%2Fdevenir-prestataire');
+    await userEvent.click(
+      within(await screen.findByRole('banner')).getByRole('button', { name: 'Se connecter' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+    expect(within(dialog).getByRole('link', { name: 'comptes de test' })).toHaveAttribute(
+      'href',
+      '/connexion?retour=%2Fdevenir-prestataire',
+    );
   });
 
   it('permet à un compte à deux rôles de basculer entre client et prestataire', async () => {
@@ -165,8 +171,8 @@ describe('Menu du compte et gabarits', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(useSessionStore.getState().user).toBeNull();
-    // Retour à l'accueil : la navbar du hero propose « Se connecter ».
-    expect(await screen.findByRole('link', { name: 'Se connecter' })).toBeInTheDocument();
+    // Retour à l'accueil : la navbar propose « Se connecter » (Profil).
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
   });
 
   it('propose l’administration seulement à l’admin', async () => {

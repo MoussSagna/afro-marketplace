@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { Toaster } from '@/components/Toaster';
+import { useAuthModalStore } from '@/stores/authModal';
 
 /**
  * La route racine : affiche la page, et remet le défilement en haut quand on change de page.
@@ -27,6 +28,28 @@ export function RootRoute() {
       <Outlet />
       {/* Les toasts (« Événement supprimé… Annuler ») : une seule zone pour toute l'application. */}
       <Toaster />
+      {/* La modal « Se connecter ou s'inscrire » : une seule pour tout le site (`useAuthModalStore`). */}
+      <AuthModalSlot />
     </>
   );
+}
+
+const AuthModal = lazy(() =>
+  import('@/features/auth/components/AuthModal').then((module) => ({ default: module.AuthModal })),
+);
+
+/**
+ * La modal de connexion n'est téléchargée qu'à sa première ouverture (le code des formulaires n'alourdit pas
+ * le premier chargement du site). Ensuite elle reste montée, pour jouer son animation de fermeture.
+ */
+function AuthModalSlot() {
+  const open = useAuthModalStore((state) => state.open);
+  const [used, setUsed] = useState(open);
+  // Première ouverture : on monte la modal (mise à jour pendant le rendu, motif recommandé par React).
+  if (open && !used) setUsed(true);
+  return used ? (
+    <Suspense fallback={null}>
+      <AuthModal />
+    </Suspense>
+  ) : null;
 }
