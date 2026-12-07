@@ -2,13 +2,14 @@ import { expect, test } from '@playwright/test';
 
 /**
  * Menu Hamburger V2, visiteur (non connecté) : Langue, Devenir prestataire, Se connecter ou s'inscrire.
- * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets (ici, la fiche prestataire).
+ * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets ni en-tête propre (ici, une fiche inconnue :
+ * la page « introuvable »).
  */
 test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion', async ({
   page,
   isMobile,
 }) => {
-  await page.goto(isMobile ? '/prestataires/saveurs-de-dakar' : '/');
+  await page.goto(isMobile ? '/prestataires/fiche-inconnue' : '/');
   const trigger = page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' });
   const menu = page.getByRole('menu', { name: 'Ouvrir le menu' });
 
@@ -73,7 +74,7 @@ test('menu connecté : « Se déconnecter » (avec confirmation) remplace « Mon
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/espace/demandes');
 
-  await page.goto(isMobile ? '/prestataires/saveurs-de-dakar' : '/');
+  await page.goto(isMobile ? '/prestataires/fiche-inconnue' : '/');
   await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await expect(menu).toBeVisible();

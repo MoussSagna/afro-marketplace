@@ -33,6 +33,16 @@
 }
 
 /*
+ * Téléphone : le pied fixe de la fiche prestataire (« À partir de… », « Demander un devis », 80 px) :
+ * même principe, sa place est réservée sous la page.
+ */
+@media (width < 48rem) {
+  body:has([data-provider-footer]) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/*
  * Transitions de page (View Transitions, voir `src/lib/viewTransitions.ts`).
  * Carte du feed → fiche prestataire : la photo de la carte s'agrandit jusqu'à la couverture (450 ms, sans rebond),
  * pendant que le reste de la page passe en fondu. `object-fit: cover` : la photo garde ses proportions pendant
