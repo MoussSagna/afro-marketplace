@@ -102,7 +102,7 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
       'href',
       '/categories/beaute-soins',
     );
-    expect(within(dialog).getByRole('link', { name: 'Se déconnecter' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('link', { name: 'Favoris' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Favoris' })).toBeInTheDocument();

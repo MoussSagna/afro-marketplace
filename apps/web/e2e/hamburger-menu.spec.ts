@@ -65,7 +65,10 @@ test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion
  * Menu Hamburger, connecté (07/12/2026) : plus de « Notre mission » ni de « Mon espace » ;
  * « Se déconnecter » (avec son icône) ferme la session et ramène à l'accueil.
  */
-test('menu connecté : « Se déconnecter » remplace « Mon espace »', async ({ page, isMobile }) => {
+test('menu connecté : « Se déconnecter » (avec confirmation) remplace « Mon espace »', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/connexion');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/espace/demandes');
@@ -77,9 +80,19 @@ test('menu connecté : « Se déconnecter » remplace « Mon espace »', async (
   await expect(menu.getByRole('link', { name: 'Notre mission' })).toHaveCount(0);
   await expect(menu.getByRole('link', { name: 'Mon espace' })).toHaveCount(0);
 
-  await menu.getByRole('link', { name: 'Se déconnecter' }).click();
-  await expect(page).toHaveURL('/');
+  // Une confirmation d'abord : « Annuler » garde la session.
+  await menu.getByRole('button', { name: 'Se déconnecter' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Se déconnecter ?' });
+  await expect(confirm).toBeVisible();
   await expect(menu).toBeHidden();
+  await confirm.getByRole('button', { name: 'Annuler' }).click();
+  await expect(confirm).toBeHidden();
+
+  await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
+  await menu.getByRole('button', { name: 'Se déconnecter' }).click();
+  await confirm.getByRole('button', { name: 'Se déconnecter' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(confirm).toBeHidden();
   // La session est bien fermée : l'espace client renvoie vers la connexion.
   await page.goto('/espace/demandes');
   await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fdemandes');

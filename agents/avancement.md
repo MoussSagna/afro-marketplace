@@ -7,12 +7,13 @@ Dernière mise à jour : 07/12/2026 (site : menu Hamburger connecté, « Se déc
 Demande de Mouss : dans le menu Hamburger d'un compte connecté (`HamburgerMenu.tsx`, menu latéral) :
 
 - **« Notre mission » retirée** de la liste des pages (la page `/comment-ca-marche` reste dans le pied de page).
-- **« Mon espace » remplacé par « Se déconnecter »** (icône Lucide `LogOut`, bouton contour) : passe par
-  `/deconnexion`, comme le menu du compte, ferme la session et ramène à l'accueil. Le raccourci « dernier espace
+- **« Mon espace » remplacé par « Se déconnecter »** (icône Lucide `LogOut`, bouton contour) : le menu se ferme
+  et une **confirmation** s'ouvre (`ConfirmDialog`, la même que « Déconnexion » dans « Mon compte » ; focus sur
+  « Annuler »). Confirmer passe par `/deconnexion` : session fermée, retour à l'accueil. Le raccourci « dernier espace
   utilisé » (`lastSpace`) n'est plus utilisé par ce menu (le store le garde pour l'instant).
 - Les espaces s'ouvrent depuis le **bouton de profil** (avatar, `UserMenu`) : « Mon espace client » mène à
   `/espace/demandes` (déjà le cas, vérifié par un test).
-- Tests : `HamburgerMenu.test.tsx` (+1 : déconnexion réelle), `Navbar.test.tsx` et `auth.test.tsx` adaptés
+- Tests : `HamburgerMenu.test.tsx` (+2 : « Annuler » garde la session, déconnexion après confirmation), `Navbar.test.tsx` et `auth.test.tsx` adaptés
   (l'ancien test du raccourci « Mon espace » devient « le profil mène à l'espace client ») ; e2e
   `hamburger-menu.spec.ts` (+1, ordinateur et téléphone).
 
