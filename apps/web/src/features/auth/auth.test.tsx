@@ -163,10 +163,10 @@ describe('Menu du compte et gabarits', () => {
     );
   });
 
-  it('se déconnecte depuis le menu du compte', async () => {
-    const { router } = renderRoute('/espace/demandes', { as: 'user-aissatou' });
+  it('se déconnecte depuis le menu du compte (back-office)', async () => {
+    const { router } = renderRoute('/admin', { as: 'user-admin' });
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Menu de Aïssatou' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Menu de Nadia' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -176,7 +176,7 @@ describe('Menu du compte et gabarits', () => {
   });
 
   it('propose l’administration seulement à l’admin', async () => {
-    renderRoute('/', { as: 'user-admin' });
+    renderRoute('/admin', { as: 'user-admin' });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Menu de Nadia' }));
     expect(await screen.findByRole('menuitem', { name: 'Administration' })).toBeInTheDocument();
@@ -187,12 +187,11 @@ describe('Menu du compte et gabarits', () => {
 });
 
 describe('Profil connecté', () => {
-  it('le menu du compte mène à l’espace client', async () => {
+  it('l’avatar de la navbar mène directement au profil (« Mon compte »)', async () => {
     const { router } = renderRoute('/', { as: 'user-aissatou' });
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Menu de Aïssatou' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Mon espace client' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Profil de Aïssatou' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/compte'));
   });
 });

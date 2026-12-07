@@ -17,6 +17,7 @@ import { usePhoneNavbarStore } from '@/stores/phoneNavbar';
 import { HamburgerMenu } from './HamburgerMenu';
 import { MobileTabBar } from './MobileTabBar';
 import { hasTabBar } from './mobileTabs';
+import { ProfileLink } from './ProfileLink';
 import { UserMenu } from './UserMenu';
 
 /** Anneau de focus sur la barre blanche. */
@@ -218,9 +219,9 @@ export function Navbar({
               <UserMenu label={accountLabel} />
             ) : (
               <>
-                {/* Profil : le menu du compte une fois connecté, sinon la modal « Se connecter ou s'inscrire ». */}
+                {/* Profil : un lien direct vers « Mon compte » une fois connecté, sinon la modal « Se connecter ou s'inscrire ». */}
                 {user ? (
-                  <UserMenu variant="icon" />
+                  <ProfileLink />
                 ) : (
                   <button
                     type="button"

@@ -117,8 +117,8 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     expect(router.state.location.pathname).toBe('/faq');
     expect(useSessionStore.getState().user?.id).toBe('user-aissatou');
     expect(useToastStore.getState().toasts[0]?.title).toBe('Bienvenue, Aïssatou !');
-    // La navbar passe au menu du compte.
-    expect(await screen.findByRole('button', { name: 'Menu de Aïssatou' })).toBeInTheDocument();
+    // La navbar passe à l'avatar, lien vers le profil.
+    expect(await screen.findByRole('link', { name: 'Profil de Aïssatou' })).toBeInTheDocument();
   });
 
   it('change d’onglet sans perdre ce qui a été tapé (et reprend l’e-mail)', async () => {

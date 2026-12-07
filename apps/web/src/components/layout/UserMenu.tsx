@@ -19,26 +19,16 @@ import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 interface UserMenuProps {
   /** Back-office : « Admin », affiché dès 640 px avec une flèche, à la place du prénom. */
   label?: string;
-  /**
-   * « icon » (navbar V2, barre blanche) : l'avatar seul, dans le même rond de 44 px que le bouton hamburger.
-   * Par défaut : l'avatar suivi du prénom (dès 1280 px) ou de `label` (back-office).
-   */
-  variant?: 'default' | 'icon';
 }
 
 /**
  * Le menu du compte connecté : changer d'espace, réinitialiser la démo, se déconnecter.
  */
-export function UserMenu({ label, variant = 'default' }: UserMenuProps = {}) {
+export function UserMenu({ label }: UserMenuProps = {}) {
   const user = useSessionStore((state) => state.user);
   const queryClient = useQueryClient();
-  // Écart entre le bouton et le panneau. Back-office : l'avatar est à 18 px du bas de la barre (72 px), fixe.
-  // Navbar V2 : mesuré à l'ouverture (la barre change de hauteur).
-  const {
-    triggerRef,
-    sideOffset,
-    measure: handleOpenChange,
-  } = useBelowHeaderOffset(variant === 'icon' ? 16 : 18, variant === 'icon');
+  // Écart entre le bouton et le panneau : l'avatar est à 18 px du bas de la barre des espaces, fixe.
+  const { triggerRef, sideOffset, measure: handleOpenChange } = useBelowHeaderOffset(18, false);
 
   if (!user) return null;
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
@@ -48,38 +38,25 @@ export function UserMenu({ label, variant = 'default' }: UserMenuProps = {}) {
     // barre de défilement, ce qui décalait la page (et la navbar) à l'ouverture.
     <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger ref={triggerRef} asChild>
-        {variant === 'icon' ? (
-          <button
-            type="button"
-            aria-label={`Menu de ${user.firstName}`}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-white transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-white data-[state=open]:bg-muted"
-          >
-            <Avatar className="size-9">
-              {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-              <AvatarFallback className="text-xs font-semibold">{initials}</AvatarFallback>
-            </Avatar>
-          </button>
-        ) : (
-          <Button variant="ghost" className="gap-2 px-2" aria-label={`Menu de ${user.firstName}`}>
-            <Avatar className={label ? 'size-10 sm:size-11' : undefined}>
-              {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-              <AvatarFallback
-                className={label ? 'bg-background font-semibold text-foreground' : undefined}
-              >
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            {label ? (
-              <>
-                <span className="hidden text-lg font-semibold sm:inline">{label}</span>
-                <ChevronDown className="hidden size-5 opacity-90 sm:block" aria-hidden />
-              </>
-            ) : (
-              // Le prénom à partir de 1280 px : la navbar tient sur une ligne même dans les espaces.
-              <span className="hidden xl:inline">{user.firstName}</span>
-            )}
-          </Button>
-        )}
+        <Button variant="ghost" className="gap-2 px-2" aria-label={`Menu de ${user.firstName}`}>
+          <Avatar className={label ? 'size-10 sm:size-11' : undefined}>
+            {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
+            <AvatarFallback
+              className={label ? 'bg-background font-semibold text-foreground' : undefined}
+            >
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          {label ? (
+            <>
+              <span className="hidden text-lg font-semibold sm:inline">{label}</span>
+              <ChevronDown className="hidden size-5 opacity-90 sm:block" aria-hidden />
+            </>
+          ) : (
+            // Le prénom à partir de 1280 px : la navbar tient sur une ligne même dans les espaces.
+            <span className="hidden xl:inline">{user.firstName}</span>
+          )}
+        </Button>
       </DropdownMenuTrigger>
       {/* Le panneau s'ouvre toujours sous la barre, sans la chevaucher (voir `sideOffset`). */}
       <DropdownMenuContent

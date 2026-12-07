@@ -157,7 +157,7 @@ test('connexion réussie : la modal se ferme, on reste sur la page, connecté', 
   await expect(page).toHaveURL(start);
   await expect(page.getByText('Bienvenue, Aïssatou !')).toBeVisible();
   await expect(
-    page.getByRole('banner').getByRole('button', { name: 'Menu de Aïssatou' }),
+    page.getByRole('banner').getByRole('link', { name: 'Profil de Aïssatou' }),
   ).toBeVisible();
 });
 
