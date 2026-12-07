@@ -157,6 +157,10 @@ export const fr = {
     anywhere: 'Partout',
     openSearch: 'Modifier la recherche',
     clearSearch: 'Effacer la recherche',
+    /** La barre compacte pendant une recherche (état « résultats »). */
+    compactTitle: 'Rechercher',
+    compactTitleActive: 'Recherche en cours',
+    compactHintEmpty: 'Une inspiration, un prestataire…',
     filters: 'Filtres',
     filtersActive_one: 'Filtres, {{count}} actif',
     filtersActive_other: 'Filtres, {{count}} actifs',
