@@ -188,7 +188,8 @@ const signedInItem =
  * Le menu d'un compte connecté (08/12/2026) : un menu latéral, à droite.
  * - Recherche, Favoris, Événements, Profil (« Mon compte ») ;
  * - séparateur ; Notifications (la rubrique de « Mon compte »), Langue (déplie l'information) ;
- * - séparateur ; « Se déconnecter », en rouge (token `destructive` du thème), qui demande une confirmation.
+ * - tout en bas du menu : séparateur ; « Se déconnecter », en rouge (token `destructive` du thème), qui demande
+ *   une confirmation.
  * Les espaces (client, prestataire…) s'ouvrent depuis le bouton de profil, plus d'ici (07/12/2026).
  */
 function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
@@ -215,7 +216,7 @@ function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
           <Logo className="h-9 self-start" />
           <DialogTitle className="sr-only">Menu</DialogTitle>
           <DialogDescription className="sr-only">Les pages du site Wenzee</DialogDescription>
-          <nav aria-label="Navigation principale" className="flex flex-col gap-2">
+          <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-2">
             <ul className="flex flex-col gap-1">
               {PAGES.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
@@ -262,19 +263,22 @@ function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
                 {languageOpen && <LanguagePanel className="mt-1" />}
               </li>
             </ul>
-            <div role="separator" aria-orientation="horizontal" className={SEPARATOR} />
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => {
-                close();
-                setConfirmOpen(true);
-              }}
-              className={cn(signedInItem, 'text-destructive hover:bg-destructive/10')}
-            >
-              <LogOut aria-hidden />
-              Se déconnecter
-            </button>
+            {/* Tout en bas du menu. */}
+            <div className="mt-auto flex flex-col gap-2">
+              <div role="separator" aria-orientation="horizontal" className={SEPARATOR} />
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  close();
+                  setConfirmOpen(true);
+                }}
+                className={cn(signedInItem, 'text-destructive hover:bg-destructive/10')}
+              >
+                <LogOut aria-hidden />
+                Se déconnecter
+              </button>
+            </div>
           </nav>
         </DialogContent>
       </Dialog>

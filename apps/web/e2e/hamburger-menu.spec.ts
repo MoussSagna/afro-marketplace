@@ -116,6 +116,11 @@ test('menu connecté : ordre, séparateurs, « Se déconnecter » en rouge et sa
     return color;
   });
   expect(red).toBe('rgb(180, 35, 24)');
+  // Tout en bas du menu (la marge intérieure du panneau : 24 px), une fois l'ouverture animée terminée.
+  await page.waitForFunction("document.getAnimations().every((a) => a.playState !== 'running')");
+  const panel = (await menu.boundingBox())!;
+  const button = (await signOut.boundingBox())!;
+  expect(Math.round(panel.y + panel.height - (button.y + button.height))).toBe(24);
   await expect(signOut).toHaveCSS('color', red);
   await expect(signOut.locator('svg')).toHaveCSS('color', red);
 

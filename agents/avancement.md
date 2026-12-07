@@ -9,8 +9,8 @@ Branche `feat/v2-menu-hamburger-connecte`. Le menu visiteur ne change pas.
 
 - **Recherche** (remplace « Accueil », `/`), **Favoris**, **Événements**, **Profil** (« Mon compte »,
   `PROFILE_URL`) ; séparateur ; **Notifications** (la rubrique de « Mon compte »), **Langue** (déplie
-  l'information « français seulement », le même panneau `LanguagePanel` que le menu visiteur) ; séparateur ;
-  **Se déconnecter**, texte et icône en rouge (`text-destructive`, token `--destructive` du thème), toujours avec la
+  l'information « français seulement », le même panneau `LanguagePanel` que le menu visiteur) ; **tout en bas
+  du menu** (retour de Mouss) : séparateur ; **Se déconnecter**, texte et icône en rouge (`text-destructive`, token `--destructive` du thème), toujours avec la
   confirmation (`ConfirmDialog`). Une icône Lucide devant chaque entrée.
 - **Retiré** : « Prestataires » et la liste des catégories (hors de la liste demandée), et la partie « visiteur »
   du menu latéral (jamais affichée : un visiteur a le menu déroulant). `loginUrl` ne sert plus : retiré de la navbar.
