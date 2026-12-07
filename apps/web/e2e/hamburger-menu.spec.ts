@@ -60,3 +60,27 @@ test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion
   await expect(page.getByRole('dialog', { name: 'Se connecter ou s’inscrire' })).toBeVisible();
   expect(page.url()).toBe(url);
 });
+
+/**
+ * Menu Hamburger, connecté (07/12/2026) : plus de « Notre mission » ni de « Mon espace » ;
+ * « Se déconnecter » (avec son icône) ferme la session et ramène à l'accueil.
+ */
+test('menu connecté : « Se déconnecter » remplace « Mon espace »', async ({ page, isMobile }) => {
+  await page.goto('/connexion');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page).toHaveURL('/espace/demandes');
+
+  await page.goto(isMobile ? '/prestataires/saveurs-de-dakar' : '/');
+  await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Notre mission' })).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: 'Mon espace' })).toHaveCount(0);
+
+  await menu.getByRole('link', { name: 'Se déconnecter' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(menu).toBeHidden();
+  // La session est bien fermée : l'espace client renvoie vers la connexion.
+  await page.goto('/espace/demandes');
+  await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fdemandes');
+});

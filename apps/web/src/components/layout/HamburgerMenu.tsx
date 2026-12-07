@@ -1,5 +1,5 @@
 import { useCategories } from '@afro/common';
-import { Check, ChevronDown, Globe, Menu, Store, UserRound } from 'lucide-react';
+import { Check, ChevronDown, Globe, LogOut, Menu, Store, UserRound } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Logo } from '@/components/Logo';
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useAuthModalStore } from '@/stores/authModal';
-import { SPACE_HOME, useSessionStore } from '@/stores/session';
+import { useSessionStore } from '@/stores/session';
 import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 
 interface HamburgerMenuProps {
@@ -150,9 +150,11 @@ function GuestMenu({ triggerClassName }: Pick<HamburgerMenuProps, 'triggerClassN
   );
 }
 
-/** Le menu d'un compte connecté (inchangé depuis la navbar V2) : le menu latéral avec les pages du site. */
+/**
+ * Le menu d'un compte connecté : le menu latéral avec les pages du site, et « Se déconnecter » en bas.
+ * Les espaces (client, prestataire…) s'ouvrent depuis le bouton de profil (`UserMenu`), plus d'ici (07/12/2026).
+ */
 function SignedInMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
-  const lastSpace = useSessionStore((state) => state.lastSpace);
   const user = useSessionStore((state) => state.user);
   const categories = useCategories();
   const mainCategories = categories.data?.filter((category) => !category.parentId) ?? [];
@@ -171,7 +173,6 @@ function SignedInMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
         <MobileMenu
           categories={mainCategories}
           signedIn={!!user}
-          spaceHome={SPACE_HOME[lastSpace]}
           loginUrl={loginUrl}
           signUpUrl={signUpUrl}
           onNavigate={() => setMenuOpen(false)}
@@ -184,32 +185,24 @@ function SignedInMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
 /**
  * Les liens du menu latéral (le hamburger). « Prestataires » (avec ses catégories) est inséré en 2ᵉ position.
  * « Offres & Deals » (page pas encore construite) a laissé sa place à « Favoris » (02/12/2026).
+ * « Notre mission » a été retirée du menu (07/12/2026) : la page reste accessible depuis le pied de page.
  */
 const LINKS_BEFORE = [{ to: '/', label: 'Accueil', end: true }];
 const LINKS_AFTER = [
   { to: '/evenements', label: 'Événements', end: false },
   { to: '/favoris', label: 'Favoris', end: false },
-  { to: '/comment-ca-marche', label: 'Notre mission', end: false },
 ];
 
 interface MobileMenuProps {
   categories: { id: string; slug: string; name: string }[];
   signedIn: boolean;
-  spaceHome: string;
   loginUrl: string;
   signUpUrl: string;
   onNavigate: () => void;
 }
 
 /** Le contenu du menu latéral (le hamburger, à toutes les tailles d’écran) : les pages du site. */
-function MobileMenu({
-  categories,
-  signedIn,
-  spaceHome,
-  loginUrl,
-  signUpUrl,
-  onNavigate,
-}: MobileMenuProps) {
+function MobileMenu({ categories, signedIn, loginUrl, signUpUrl, onNavigate }: MobileMenuProps) {
   const itemClass = ({ isActive }: { isActive: boolean }) =>
     cn(
       'flex min-h-12 items-center rounded-md px-3 text-lg font-medium hover:bg-muted',
@@ -253,12 +246,14 @@ function MobileMenu({
       </ul>
       <div className="mt-auto flex flex-col gap-3">
         {signedIn ? (
+          // Comme dans le menu du compte : /deconnexion ferme la session puis renvoie à l'accueil.
           <Link
-            to={spaceHome}
+            to="/deconnexion"
             onClick={onNavigate}
-            className="flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
+            className="flex h-12 items-center justify-center gap-2 rounded-full border-2 border-foreground font-semibold hover:bg-muted"
           >
-            Mon espace
+            <LogOut className="size-5" aria-hidden />
+            Se déconnecter
           </Link>
         ) : (
           <>

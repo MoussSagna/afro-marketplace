@@ -97,12 +97,12 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
-    expect(within(dialog).getByRole('link', { name: 'Notre mission' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('link', { name: 'Notre mission' })).not.toBeInTheDocument();
     expect(await within(dialog).findByRole('link', { name: 'Beauté & soins' })).toHaveAttribute(
       'href',
       '/categories/beaute-soins',
     );
-    expect(within(dialog).getByRole('link', { name: 'Mon espace' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Se déconnecter' })).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('link', { name: 'Favoris' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Favoris' })).toBeInTheDocument();
