@@ -1,7 +1,8 @@
 import { useCategories } from '@afro/common';
-import { Check, ChevronDown, Globe, Menu, Store, UserRound } from 'lucide-react';
+import { Check, ChevronDown, Globe, LogOut, Menu, Store, UserRound } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Logo } from '@/components/Logo';
 import {
   Dialog,
@@ -19,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useAuthModalStore } from '@/stores/authModal';
-import { SPACE_HOME, useSessionStore } from '@/stores/session';
+import { useSessionStore } from '@/stores/session';
 import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 
 interface HamburgerMenuProps {
@@ -150,65 +151,88 @@ function GuestMenu({ triggerClassName }: Pick<HamburgerMenuProps, 'triggerClassN
   );
 }
 
-/** Le menu d'un compte connecté (inchangé depuis la navbar V2) : le menu latéral avec les pages du site. */
+/**
+ * Le menu d'un compte connecté : le menu latéral avec les pages du site, et « Se déconnecter » en bas.
+ * Les espaces (client, prestataire…) s'ouvrent depuis le bouton de profil (`UserMenu`), plus d'ici (07/12/2026).
+ */
 function SignedInMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
-  const lastSpace = useSessionStore((state) => state.lastSpace);
   const user = useSessionStore((state) => state.user);
+  const navigate = useNavigate();
+  // « Se déconnecter » demande une confirmation (comme « Mon compte ») avant de passer par /deconnexion.
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const categories = useCategories();
   const mainCategories = categories.data?.filter((category) => !category.parentId) ?? [];
   const [menuOpen, setMenuOpen] = useState(false);
   const signUpUrl = loginUrl.replace('/connexion', '/inscription');
 
   return (
-    <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-      <DialogTrigger aria-label="Ouvrir le menu" className={triggerClassName}>
-        <Menu className="size-5" strokeWidth={2} aria-hidden />
-      </DialogTrigger>
-      <DialogContent className="top-0 right-0 left-auto flex h-dvh w-[min(22rem,calc(100%-3rem))] max-w-none translate-x-0 translate-y-0 flex-col gap-6 overflow-y-auto rounded-none border-0 bg-background p-6 sm:max-w-none">
-        <Logo className="h-9 self-start" />
-        <DialogTitle className="sr-only">Menu</DialogTitle>
-        <DialogDescription className="sr-only">Les pages du site Wenzee</DialogDescription>
-        <MobileMenu
-          categories={mainCategories}
-          signedIn={!!user}
-          spaceHome={SPACE_HOME[lastSpace]}
-          loginUrl={loginUrl}
-          signUpUrl={signUpUrl}
-          onNavigate={() => setMenuOpen(false)}
-        />
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+        <DialogTrigger aria-label="Ouvrir le menu" className={triggerClassName}>
+          <Menu className="size-5" strokeWidth={2} aria-hidden />
+        </DialogTrigger>
+        <DialogContent className="top-0 right-0 left-auto flex h-dvh w-[min(22rem,calc(100%-3rem))] max-w-none translate-x-0 translate-y-0 flex-col gap-6 overflow-y-auto rounded-none border-0 bg-background p-6 sm:max-w-none">
+          <Logo className="h-9 self-start" />
+          <DialogTitle className="sr-only">Menu</DialogTitle>
+          <DialogDescription className="sr-only">Les pages du site Wenzee</DialogDescription>
+          <MobileMenu
+            categories={mainCategories}
+            signedIn={!!user}
+            loginUrl={loginUrl}
+            signUpUrl={signUpUrl}
+            onNavigate={() => setMenuOpen(false)}
+            onSignOut={() => {
+              setMenuOpen(false);
+              setConfirmOpen(true);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        icon={LogOut}
+        title="Se déconnecter ?"
+        description="Vous devrez vous reconnecter pour retrouver vos demandes et vos messages."
+        confirmLabel="Se déconnecter"
+        onConfirm={() => {
+          setConfirmOpen(false);
+          void navigate('/deconnexion');
+        }}
+      />
+    </>
   );
 }
 
 /**
  * Les liens du menu latéral (le hamburger). « Prestataires » (avec ses catégories) est inséré en 2ᵉ position.
  * « Offres & Deals » (page pas encore construite) a laissé sa place à « Favoris » (02/12/2026).
+ * « Notre mission » a été retirée du menu (07/12/2026) : la page reste accessible depuis le pied de page.
  */
 const LINKS_BEFORE = [{ to: '/', label: 'Accueil', end: true }];
 const LINKS_AFTER = [
   { to: '/evenements', label: 'Événements', end: false },
   { to: '/favoris', label: 'Favoris', end: false },
-  { to: '/comment-ca-marche', label: 'Notre mission', end: false },
 ];
 
 interface MobileMenuProps {
   categories: { id: string; slug: string; name: string }[];
   signedIn: boolean;
-  spaceHome: string;
   loginUrl: string;
   signUpUrl: string;
   onNavigate: () => void;
+  /** « Se déconnecter » : ferme le menu et ouvre la confirmation. */
+  onSignOut: () => void;
 }
 
 /** Le contenu du menu latéral (le hamburger, à toutes les tailles d’écran) : les pages du site. */
 function MobileMenu({
   categories,
   signedIn,
-  spaceHome,
   loginUrl,
   signUpUrl,
   onNavigate,
+  onSignOut,
 }: MobileMenuProps) {
   const itemClass = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -253,13 +277,14 @@ function MobileMenu({
       </ul>
       <div className="mt-auto flex flex-col gap-3">
         {signedIn ? (
-          <Link
-            to={spaceHome}
-            onClick={onNavigate}
-            className="flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex h-12 items-center justify-center gap-2 rounded-full border-2 border-foreground font-semibold hover:bg-muted"
           >
-            Mon espace
-          </Link>
+            <LogOut className="size-5" aria-hidden />
+            Se déconnecter
+          </button>
         ) : (
           <>
             <Link

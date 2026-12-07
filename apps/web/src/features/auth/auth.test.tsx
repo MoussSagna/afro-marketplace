@@ -186,18 +186,13 @@ describe('Menu du compte et gabarits', () => {
   });
 });
 
-describe('Raccourci « Mon espace »', () => {
-  it('ramène au dernier espace utilisé', async () => {
-    const { router } = renderRoute('/pro/agenda', { as: 'user-saveurs-de-dakar' });
-    await screen.findByRole('heading', { level: 1, name: 'Agenda' });
+describe('Profil connecté', () => {
+  it('le menu du compte mène à l’espace client', async () => {
+    const { router } = renderRoute('/', { as: 'user-aissatou' });
 
-    await router.navigate('/');
-    await screen.findByRole('search', { name: 'Rechercher un prestataire' });
-    // « Mon espace » est dans le menu hamburger (navbar V2).
-    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
-    const menu = await screen.findByRole('dialog', { name: 'Menu' });
-    await userEvent.click(within(menu).getByRole('link', { name: 'Mon espace' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Menu de Aïssatou' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Mon espace client' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/pro'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
   });
 });

@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { useSessionStore } from '@/stores/session';
 import { renderRoute } from '@/test/renderRoute';
 
 async function openMenu() {
@@ -99,14 +100,46 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
-  it('connecté : le menu reste celui d’avant (menu latéral des pages)', async () => {
+  it('connecté : le menu latéral des pages, sans « Notre mission » ni « Mon espace »', async () => {
     renderRoute('/faq', { as: 'user-aissatou' });
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
-    expect(within(dialog).getByRole('link', { name: 'Mon espace' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('link', { name: 'Notre mission' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('link', { name: 'Mon espace' })).not.toBeInTheDocument();
     expect(
       within(dialog).queryByRole('link', { name: 'Se connecter ou s’inscrire' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('connecté : « Se déconnecter » demande confirmation ; « Annuler » garde la session', async () => {
+    const { router } = renderRoute('/faq', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Se déconnecter' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Se déconnecter ?' });
+    expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument();
+
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(useSessionStore.getState().user).not.toBeNull();
+    expect(router.state.location.pathname).toBe('/faq');
+  });
+
+  it('connecté : après confirmation, « Se déconnecter » ferme la session et ramène à l’accueil', async () => {
+    const { router } = renderRoute('/faq', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Se déconnecter' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Se déconnecter ?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Se déconnecter' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(useSessionStore.getState().user).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
   });
 });
