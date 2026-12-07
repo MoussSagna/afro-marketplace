@@ -3,12 +3,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Modal « Se connecter ou s'inscrire » (V2) : ouverte par l'icône Profil ou le menu Hamburger de la navbar.
- * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets : on teste sur une fiche prestataire.
+ * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets ni en-tête propre (la fiche prestataire
+ * a le sien) : on teste sur une page « introuvable » (fiche inconnue), publique et sans onglets.
  */
 const TITLE = 'Se connecter ou s’inscrire';
 
 function startPage(isMobile: boolean) {
-  return isMobile ? '/prestataires/saveurs-de-dakar' : '/';
+  return isMobile ? '/prestataires/fiche-inconnue' : '/';
 }
 
 async function openFromProfile(page: Page) {

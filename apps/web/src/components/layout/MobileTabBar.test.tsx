@@ -87,7 +87,19 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
 
     await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
     expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
-    // Sans onglets, la barre du haut reste (sinon plus aucune navigation).
+    // La fiche a son propre en-tête sur téléphone (Retour, Partager, Favoris) : pas de barre en haut non plus.
+    expect(screen.getByTestId('provider-mobile-header')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header'),
+    ).toHaveClass('max-md:hidden');
+  });
+
+  it('sans onglets ni en-tête propre (fiche introuvable), la barre du haut reste', async () => {
+    renderRoute('/prestataires/nimporte-quoi');
+
+    await screen.findByRole('heading', { name: 'Page introuvable' });
+    expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
+    // Sinon : plus aucune navigation.
     expect(
       screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header'),
     ).not.toHaveClass('max-md:hidden');

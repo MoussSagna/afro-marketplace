@@ -13,6 +13,7 @@ import { useScrollHeader } from '@/hooks/useScrollHeader';
 import { cn } from '@/lib/utils';
 import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
+import { usePhoneNavbarStore } from '@/stores/phoneNavbar';
 import { HamburgerMenu } from './HamburgerMenu';
 import { MobileTabBar } from './MobileTabBar';
 import { hasTabBar } from './mobileTabs';
@@ -76,7 +77,8 @@ interface NavbarProps {
  *   et l'icône Hamburger (`HamburgerMenu` : menu déroulant pour un visiteur, menu latéral une fois connecté).
  * Rien au centre, sauf sur l'accueil : la recherche compacte quand celle du hero est sortie de l'écran.
  * Sur téléphone (moins de 768 px), comme dans l'app mobile : la barre d'onglets en verre en bas (`MobileTabBar`)
- * et plus de barre en haut, sauf sur les pages sans onglets (fiche prestataire, conversation, événement, espace pro).
+ * et plus de barre en haut, sauf sur les pages sans onglets (demande de devis, conversation, événement, espace pro).
+ * La fiche prestataire non plus : elle a son propre en-tête sur téléphone (`useHidePhoneNavbar`).
  *
  * Animations au défilement (inchangées) :
  * - la barre se compacte (moins haute, logo plus petit) dès qu'on quitte le haut de la page ;
@@ -116,6 +118,8 @@ export function Navbar({
   const loginUrl = here === '/' ? '/connexion' : `/connexion?retour=${encodeURIComponent(here)}`;
   // Téléphone : là où la barre d'onglets du bas s'affiche, pas de barre en haut (comme dans l'app mobile).
   const showsTabBar = !appShell && tabBar && hasTabBar(location.pathname);
+  // Téléphone : une page avec son propre en-tête (fiche prestataire) masque aussi la barre du haut.
+  const pageHeaderOnPhone = usePhoneNavbarStore((state) => state.requests > 0);
   // Transparente en haut de la page, fond blanc dès qu'on défile (le back-office garde sa barre brune).
   const solid = scrolled || searchOpen;
   const onPhoto = overlay && !solid;
@@ -132,7 +136,7 @@ export function Navbar({
           hidden &&
             '-translate-y-full focus-within:translate-y-0 has-[[data-state=open]]:translate-y-0',
           overlay ? 'fixed' : 'sticky',
-          showsTabBar && 'max-md:hidden',
+          (showsTabBar || pageHeaderOnPhone) && 'max-md:hidden',
           appShell
             ? 'bg-foreground/95 text-white shadow-pop backdrop-blur-md backdrop-saturate-150'
             : [

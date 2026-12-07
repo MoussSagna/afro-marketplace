@@ -10,7 +10,7 @@ import {
 } from '@afro/common';
 import { Clock, Globe2, Languages, MapPin, PackageOpen, ShieldCheck, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useLocation, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -26,10 +26,14 @@ import { PhotoLightbox } from '../components/PhotoLightbox';
 import { ProfileCover } from '../components/ProfileCover';
 import { ProfileTabs } from '../components/ProfileTabs';
 import { ProviderIdentity } from '../components/ProviderIdentity';
+import { ProviderMobileFooter } from '../components/ProviderMobileFooter';
+import { PROVIDER_HEADER_HEIGHT, ProviderMobileHeader } from '../components/ProviderMobileHeader';
 import { ReviewList } from '../components/ReviewList';
 import { categoryIcon } from '../lib/categoryIcon';
 import { formatResponseTime, maxGuestsOf } from '../lib/profileDisplay';
 import type { ProfileTab } from '../lib/profileTabs';
+import { shareProvider } from '../lib/shareProvider';
+import { useInView } from '../lib/useInView';
 
 /**
  * P5 : la page publique d'un prestataire, pensée comme une vitrine.
@@ -38,6 +42,10 @@ import type { ProfileTab } from '../lib/profileTabs';
  * l'identité du prestataire posée dessus ; puis 4 onglets (Présentation, Prestations, Galerie, Avis)
  * dont le contenu se remplace sur place, et le panneau de contact, à droite sur ordinateur, présent
  * quel que soit l'onglet.
+ *
+ * Téléphone (moins de 768 px), comme dans l'app mobile : pas de navbar, mais un en-tête fixe (Retour, Partager,
+ * Favoris ; le nom au centre dès que le h1 sort de l'écran) et un pied fixe (prix, « Demander un devis »).
+ * Tablette et ordinateur : inchangés.
  */
 export function ProviderProfilePage() {
   const { slug = '' } = useParams();
@@ -45,10 +53,15 @@ export function ProviderProfilePage() {
   const categories = useCategories();
   const origins = useCulturalOrigins();
   // Après « Publier mon avis » (C6), on arrive sur l'onglet Avis.
-  const reviewPublished = (useLocation().state as { reviewPublished?: boolean } | null)
-    ?.reviewPublished;
+  const location = useLocation();
+  const reviewPublished = (location.state as { reviewPublished?: boolean } | null)?.reviewPublished;
   const [tab, setTab] = useState<ProfileTab>(reviewPublished ? 'avis' : 'presentation');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const navigate = useNavigate();
+  // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran.
+  const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
+    `-${PROVIDER_HEADER_HEIGHT}px 0px 0px 0px`,
+  );
   const profile = provider.data?.profile;
 
   usePageMeta(profile && `${profile.displayName}, ${profile.city}`, profile?.bio.slice(0, 160));
@@ -159,8 +172,19 @@ export function ProviderProfilePage() {
     ),
   };
 
+  // Retour : la page précédente ; arrivé directement sur la fiche (lien partagé, `key` « default »), l'accueil.
+  const goBack = () => void (location.key === 'default' ? navigate('/') : navigate(-1));
+
   return (
     <article className="pb-16 lg:pb-24">
+      <ProviderMobileHeader
+        providerId={p.id}
+        providerName={p.displayName}
+        showTitle={!titleInView}
+        onBack={goBack}
+        onShare={() => void shareProvider(p.displayName)}
+      />
+
       {/* Données structurées pour Google (note, ville, prix). « < » échappé : pas d'injection. */}
       <script
         type="application/ld+json"
@@ -178,6 +202,7 @@ export function ProviderProfilePage() {
           categories={providerCategories}
           groupName={group?.name}
           requestUrl={requestUrl}
+          titleRef={titleRef}
         />
       </ProfileCover>
 
@@ -202,6 +227,8 @@ export function ProviderProfilePage() {
           }
         />
       </div>
+
+      <ProviderMobileFooter priceFrom={p.priceFrom} requestUrl={requestUrl} />
 
       <PhotoLightbox
         images={images}

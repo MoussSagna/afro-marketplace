@@ -1,5 +1,6 @@
 import type { Category, PublicProviderProfile } from '@afro/common';
 import { BadgeCheck, Mail, MapPin } from 'lucide-react';
+import type { Ref } from 'react';
 import { Link } from 'react-router';
 import { Rating } from '@/components/Rating';
 import { Button } from '@/components/ui/button';
@@ -14,18 +15,23 @@ interface ProviderIdentityProps {
   /** La famille de la première catégorie (« Traiteur & boissons »), affichée sous le nom. */
   groupName?: string;
   requestUrl: string;
+  /** Le h1 (nom du prestataire) : la page surveille sa visibilité pour l'en-tête du téléphone. */
+  titleRef?: Ref<HTMLHeadingElement>;
 }
 
 /**
  * L'identité du prestataire, posée en bas de la couverture (texte blanc sur le dégradé sombre) :
  * monogramme, nom, badge vérifié, famille, catégories, ville, note ;
  * à droite, le cœur des favoris et « Contacter le prestataire ».
+ * Sur téléphone, ces deux actions sont dans l'en-tête (cœur) et le pied fixe (« Demander un devis ») de la fiche :
+ * on ne les affiche pas deux fois.
  */
 export function ProviderIdentity({
   profile: p,
   categories,
   groupName,
   requestUrl,
+  titleRef,
 }: ProviderIdentityProps) {
   const MainIcon = categoryIcon(categories[0]);
 
@@ -39,7 +45,10 @@ export function ProviderIdentity({
           {monogram(p.displayName)}
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-display text-[28px] leading-tight font-semibold text-white drop-shadow-sm sm:text-4xl lg:text-[42px]">
+          <h1
+            ref={titleRef}
+            className="font-display text-[28px] leading-tight font-semibold text-white drop-shadow-sm sm:text-4xl lg:text-[42px]"
+          >
             {p.displayName}
             {p.isProVerified && (
               <span className="ml-2 inline-flex align-[-0.1em]" title="Pro vérifié">
@@ -81,7 +90,7 @@ export function ProviderIdentity({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3 max-md:hidden">
         <FavoriteButton
           providerId={p.id}
           providerName={p.displayName}

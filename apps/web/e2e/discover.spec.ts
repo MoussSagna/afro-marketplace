@@ -38,7 +38,10 @@ test('un visiteur cherche, filtre et ouvre un profil', async ({ page, isMobile }
   await expect(page.getByRole('heading', { level: 1, name: 'Saveurs de Dakar' })).toBeVisible();
   await page.getByRole('tab', { name: 'Prestations' }).click();
   await expect(page.getByRole('heading', { name: 'Nos prestations' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Contacter le prestataire' })).toBeVisible();
+  // Téléphone : « Demander un devis » dans le pied fixe ; ailleurs, « Contacter le prestataire » sur la photo.
+  await expect(
+    page.getByRole('link', { name: isMobile ? 'Demander un devis' : 'Contacter le prestataire' }),
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Envoyer une demande' })).toBeVisible();
 });
 
