@@ -316,3 +316,61 @@ describe('Page catégorie (P4)', () => {
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument();
   });
 });
+
+describe('Barre compacte du téléphone (façon Airbnb, comme l’app)', () => {
+  it('sans critère : « Rechercher » et une invitation', async () => {
+    renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+
+    const header = screen.getByTestId('compact-search-header');
+    expect(
+      within(header).getByRole('button', { name: 'Rechercher, Une inspiration, un prestataire…' }),
+    ).toBeInTheDocument();
+  });
+
+  it('résume les critères renseignés seulement, dans l’ordre quoi · où · quand', async () => {
+    renderRoute('/recherche?categorie=traiteurs&ville=Paris&date=2099-11-29');
+    const header = screen.getByTestId('compact-search-header');
+
+    expect(
+      await within(header).findByRole('button', {
+        name: 'Recherche en cours, Traiteurs · Paris · 29 nov.',
+      }),
+    ).toBeInTheDocument();
+    expect(within(header).getByText('Recherche en cours')).toBeInTheDocument();
+    expect(within(header).getByText('Traiteurs · Paris · 29 nov.')).toBeInTheDocument();
+  });
+
+  it('le résumé ouvre la recherche plein écran ; Filtres, le panneau des filtres', async () => {
+    const user = userEvent.setup();
+    renderRoute('/recherche?ville=Paris&note=4.5');
+    await resultNames();
+    const header = screen.getByTestId('compact-search-header');
+
+    await user.click(within(header).getByRole('button', { name: /^Recherche en cours, Paris/ }));
+    const search = await screen.findByRole('dialog', { name: 'Votre recherche' });
+    await user.click(within(search).getByRole('button', { name: 'Fermer la recherche' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    const filters = within(header).getByRole('button', { name: 'Filtres, 2 actifs' });
+    expect(filters).toHaveTextContent('2'); // la ville et la note
+    await user.click(filters);
+    expect(await screen.findByRole('dialog', { name: 'Filtres' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    // Le focus revient sur le bouton qui a ouvert le panneau.
+    await waitFor(() => expect(filters).toHaveFocus());
+  });
+
+  it('la flèche quitte la recherche et revient à l’accueil', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?ville=Paris');
+    await resultNames();
+
+    await user.click(
+      within(screen.getByTestId('compact-search-header')).getByRole('button', {
+        name: 'Quitter la recherche',
+      }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  });
+});

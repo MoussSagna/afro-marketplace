@@ -125,7 +125,11 @@ test('la recherche du haut est celle de l’accueil et garde les filtres', async
 }) => {
   await page.goto('/recherche?origines=senegal');
   await expect(page.getByText('6 prestataires', { exact: true })).toBeVisible();
-  if (isMobile) await page.getByRole('button', { name: /Que recherchez-vous/ }).click();
+  // Téléphone : la barre compacte (« Rechercher » + invitation : les origines ne sont pas résumées).
+  if (isMobile)
+    await page
+      .getByRole('button', { name: 'Rechercher, Une inspiration, un prestataire…' })
+      .click();
   const search = isMobile
     ? page.getByRole('dialog', { name: 'Votre recherche' })
     : page.getByRole('search', { name: 'Rechercher un prestataire' });
@@ -136,4 +140,39 @@ test('la recherche du haut est celle de l’accueil et garde les filtres', async
   await search.getByRole('button', { name: 'Rechercher' }).click();
   await expect(page).toHaveURL('/recherche?categorie=traiteurs&origines=senegal');
   await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
+});
+
+test('téléphone : barre compacte façon Airbnb (retour, résumé, filtres) en 360, 390 et 430 px', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Barre compacte : téléphone seulement');
+  await page.goto('/recherche?categorie=traiteurs&ville=Paris');
+  const header = page.getByTestId('compact-search-header');
+  const pill = header.getByRole('button', { name: 'Recherche en cours, Traiteurs · Paris' });
+  await expect(pill).toBeVisible();
+
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    const box = (await pill.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(64);
+    const back = (await header
+      .getByRole('button', { name: 'Quitter la recherche' })
+      .boundingBox())!;
+    expect(back.width).toBeGreaterThanOrEqual(44);
+    const filters = (await header.getByRole('button', { name: /^Filtres/ }).boundingBox())!;
+    expect(filters.width).toBeGreaterThanOrEqual(48);
+    expect(filters.x + filters.width).toBeLessThanOrEqual(width);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  }
+
+  await pill.click();
+  await expect(page.getByRole('dialog', { name: 'Votre recherche' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer la recherche' }).click();
+
+  await header.getByRole('button', { name: 'Quitter la recherche' }).click();
+  await expect(page).toHaveURL('/');
 });

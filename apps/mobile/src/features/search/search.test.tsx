@@ -53,7 +53,9 @@ describe('Recherche (lot M7)', () => {
     ).toBeOnTheScreen();
     expect(await screen.findByText(plural(totals[0]!))).toBeOnTheScreen();
     expect(screen.queryByRole('progressbar', { name: /On cherche/ })).toBeNull();
-    expect(screen.getByRole('search', { name: /^Que cherches-tu \?/ })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('search', { name: 'Rechercher, Une inspiration, un prestataire…' }),
+    ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Tout', selected: true })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Filtres' })).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/, (dès|Sur devis)/).length).toBeGreaterThan(0);
@@ -78,7 +80,7 @@ describe('Recherche (lot M7)', () => {
     const filters = { category: 'traiteur-boissons', city: 'Paris', date, guests: 80 };
     const { totals } = await open('/?vue=resultats', [filters]);
     await screen.findByRole('button', { name: 'Traiteur & boissons' }); // les catégories sont chargées
-    await fireEvent.press(screen.getByRole('search', { name: /^Que cherches-tu \?/ }));
+    await fireEvent.press(screen.getByRole('search', { name: /^Rechercher, / }));
 
     // Étape 1 : Quoi ? Les autres étapes attendent, repliées.
     expect(screen.getByText('Ta recherche')).toBeOnTheScreen();
@@ -123,7 +125,9 @@ describe('Recherche (lot M7)', () => {
     });
     expect(screen.queryByText('Ta recherche')).toBeNull();
     expect(
-      await screen.findByRole('search', { name: /^Traiteur & boissons · Paris, / }),
+      await screen.findByRole('search', {
+        name: /^Recherche en cours, Traiteur & boissons · Paris · .+ · 80 invités$/,
+      }),
     ).toBeOnTheScreen();
     if (totals[0]) {
       expect(await screen.findByText(plural(totals[0]))).toBeOnTheScreen();
@@ -135,7 +139,9 @@ describe('Recherche (lot M7)', () => {
 
   it('« Tout effacer » vide la recherche plein écran, la croix la ferme sans rien changer', async () => {
     await open('/?categorie=beaute-soins&ville=Paris');
-    await fireEvent.press(await screen.findByRole('search', { name: /^Beauté & soins · Paris/ }));
+    await fireEvent.press(
+      await screen.findByRole('search', { name: /^Recherche en cours, Beauté & soins · Paris/ }),
+    );
     expect(screen.getByRole('button', { name: 'Où : Paris' })).toBeOnTheScreen();
     await press('Tout effacer');
     expect(screen.getByRole('button', { name: 'Où : Partout' })).toBeOnTheScreen();
@@ -224,7 +230,7 @@ describe('Ta recherche : champ des invités et pied de page', () => {
   /** Ouvre la recherche plein écran et va jusqu'à l'étape des invités. */
   async function openGuests() {
     await open('/?vue=resultats');
-    await fireEvent.press(await screen.findByRole('search', { name: /^Que cherches-tu \?/ }));
+    await fireEvent.press(await screen.findByRole('search', { name: /^Rechercher, / }));
     await fireEvent.press(screen.getByRole('button', { name: /^Invités : / }));
     return screen.getByLabelText('Nombre d’invités');
   }

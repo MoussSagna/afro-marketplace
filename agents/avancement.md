@@ -1,6 +1,39 @@
 # Avancement
 
-Dernière mise à jour : 06/12/2026 (V2 : accueil en feed de découverte façon Pinterest, question n° 48 tranchée ; V2 : barre d'onglets du site identique à l'app, valeurs partagées dans `@afro/common` ; V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+Dernière mise à jour : 07/12/2026 (app mobile et site sur téléphone : barre de recherche compacte façon Airbnb pendant une recherche) ; 06/12/2026 (V2 : accueil en feed de découverte façon Pinterest, question n° 48 tranchée ; V2 : barre d'onglets du site identique à l'app, valeurs partagées dans `@afro/common` ; V2 : menu Hamburger des visiteurs, plus de barre en haut sur téléphone ; V2 : nouvelle navbar du site, barre blanche + onglets du bas sur téléphone ; à faire : traduction anglaise du site, question n° 65 ; numéros de version avec Changesets ; piste V2 / V3 des événements culturels, question n° 60 ; vision V2 : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés) ; 04/12/2026 (tests Supabase : attente des modèles d'emails ; vérification du site avant les tests par d'autres personnes) ; 03/12/2026 (droits de l'API sur staging ; workflow « Base staging » par le pooler IPv4) ; 02/12/2026 (app mobile : Expo 58.1.1 ; app mobile : report de « Mon compte », notifications regroupées et alerte avant de quitter ; back-end : S1, socle Supabase local ; stratégie Supabase validée, plan S0 → S12 ; app mobile : report de « Mon compte », photo de profil ; site : vraie page Favoris, qui remplace « Offres & Deals » dans la navbar ; « Contactez-nous » retiré du pied de page) ; 30/11/2026 (app mobile : report de « Mon compte », ville, « Membre depuis » et mot de passe) ; 29/11/2026 (app mobile : avertissement Metro « ImageBackground is deprecated » supprimé ; app mobile : grille illustrée des catégories ; question ouverte n° 41 sur les librairies de calendrier ; site : refonte de « Mon compte » ; app mobile : header dynamique et panneau de date des événements ; app mobile : suppression d'un événement et pied du chat corrigés ; app mobile : refonte de « Mon compte » et icône calendrier pour Événements ; app mobile : refonte de la liste des Messages ; app mobile : écran Favoris ; app mobile : « Ajouter à un événement » en bottom sheet + audit ; app mobile : header dynamique des fiches prestataires ; app mobile : filtres de recherche en bottom sheet) ; 28/11/2026 (app mobile : planificateur d'événements ; typo arrondie Nunito sur le site et l'app ; Recherche mobile enrichie façon Airbnb ; barre d'onglets mobile : libellés et icône Événements ; app mobile : la Recherche devient l'écran principal ; planificateur d'événements ; refonte du back-office admin ; refonte du tableau de bord client ; connexion, inscription et mot de passe oublié, #67 ; fiche prestataire, #64).
+
+## App mobile et site sur téléphone : barre de recherche compacte façon Airbnb (07/12/2026)
+
+Demande de Mouss (user story, périmètre `apps/mobile` seul) : pendant une recherche (état « résultats »), la pilule
+laisse place à une barre compacte. Branche `feat/mobile-recherche-compacte`. **Pas encore commitée** (validation de
+Mouss d'abord).
+
+- **Barre** (`features/search/CompactSearchHeader.tsx`) : flèche retour à gauche (quitte la recherche, même action que
+  l'ancienne flèche), pilule centrale sur deux lignes (« Rechercher » / « Recherche en cours », puis le résumé
+  « Traiteur & boissons · Paris · 29 nov. · 150 invités », ou « Une inspiration, un prestataire… » sans critère ;
+  toucher la pilule rouvre la recherche plein écran), bouton Filtres rond à droite (pastille du nombre actif, inchangé).
+- **Résumé** : `useSearchSummary` renvoie aussi `compactTitle` et `compactHint` ; seuls les critères renseignés, dans
+  l'ordre quoi · où · quand · invités, date courte sans le jour (« 29 nov. »). Texte trop long : coupé par « … ».
+  La pilule de l'accueil ne change pas.
+- **Tailles** : pilule de 68 px de haut au moins ; retour 48 px et filtres 52 px, resserrés sous 380 px de large
+  (44 et 48 px, marges réduites). Zones de sécurité : la barre reste sous `insets.top`, comme la pilule.
+- **Animation** (Animated, 260 ms, sans rebond) : la pilule apparaît en se resserrant (0,96 → 1), la flèche arrive de
+  la gauche, le résumé monte légèrement ; rien avec « Réduire les animations ».
+- **i18n** : `search.compactTitle`, `search.compactTitleActive`, `search.compactHintEmpty` (fr et en).
+- **Tests** : `CompactSearchHeader.test.tsx` (8 : sans critère, catégorie + ville, tous les critères, un seul critère,
+  texte libre, actions, sans Filtres, petit écran 360 px) ; `search.test.tsx`, `searchHome.test.tsx` et
+  `english.test.tsx` adaptés aux nouveaux noms accessibles.
+
+- **Site, même chose sur téléphone** (demande de Mouss, < 768 px) : la recherche du haut des résultats
+  (`ResultsSearchBar`, pages `/recherche` et catégorie) devient la même barre. Flèche « Quitter la recherche » →
+  accueil ; pilule = nouveau déclencheur `compact` de `MobileSearch` (le plein écran par étapes, inchangé) ; résumé
+  calculé depuis l'adresse par `lib/compactSummary.ts` (textes en français en dur, comme le reste du site) ;
+  bouton Filtres rond qui ouvre le **même** panneau (le bouton « Filtres » de la barre d'outils reste sur tablette
+  seulement ; le focus revient au bouton rond à la fermeture). Animation Motion 260 ms, rien avec « réduire les
+  animations ». Tablette et ordinateur : inchangés.
+  - Tests : `compactSummary.test.ts` (5) ; `SearchPage.test.tsx` (+4 : sans critère, résumé, ouverture de la
+    recherche et des filtres avec retour du focus, flèche vers l'accueil) ; e2e `search-results.spec.ts` (barre en
+    360 / 390 / 430 px sans débordement, ouverture, retour) et parcours mobiles adaptés au nouveau libellé.
 
 ## V2 : l'accueil devient un feed de découverte (06/12/2026)
 

@@ -120,11 +120,12 @@ describe('L’app en anglais (lot M6b)', () => {
     ).toBeOnTheScreen();
   });
 
-  it('affiche la Recherche en anglais : pilule, catégories, nombre de résultats, filtres', async () => {
+  it('affiche la Recherche en anglais : barre compacte, catégories, nombre de résultats, filtres', async () => {
     const { api } = demoApi();
     const { total } = await api.searchProviders({}); // avant renderRouter (faux minuteurs)
     await renderRouter(routes, { initialUrl: '/?vue=resultats', wrapper: testProviders(api) });
-    expect(screen.getByRole('search', { name: /^What are you looking for\?/ })).toBeOnTheScreen();
+    // Pendant une recherche : la barre compacte (titre et invitation traduits).
+    expect(screen.getByRole('search', { name: 'Search, An idea, a provider…' })).toBeOnTheScreen();
     expect(await screen.findByText(`${total} providers`)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Food & drink' })).toBeOnTheScreen();
     await press('Filters');

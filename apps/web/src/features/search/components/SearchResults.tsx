@@ -8,7 +8,7 @@ import {
 } from '@afro/common';
 import { ChevronDown, RotateCcw, SearchX, SlidersHorizontal } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import {
@@ -63,6 +63,8 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
   const origins = useCulturalOrigins();
   const view = useResultsView((state) => state.view);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  /** Le bouton Filtres de la barre compacte (téléphone) : il récupère le focus à la fermeture du panneau. */
+  const filtersOpener = useRef<HTMLElement | null>(null);
   const activeFilters = countActiveFilters(filters);
 
   const categoryName = (categoryId: string | undefined) =>
@@ -82,6 +84,11 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
       <ResultsSearchBar
         filters={filters}
         onSearch={onSearch ?? onChange}
+        activeFilters={activeFilters}
+        onOpenFilters={() => {
+          filtersOpener.current = document.activeElement as HTMLElement | null;
+          setFiltersOpen(true);
+        }}
         className="lg:mx-auto lg:w-full lg:max-w-[84rem]"
       />
 
@@ -113,10 +120,11 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
 
             <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-4">
               <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+                {/* Téléphone : le bouton Filtres est dans la barre compacte du haut ; celui-ci, sur tablette. */}
                 <DialogTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-card ring-1 ring-border outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring lg:hidden"
+                    className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-card ring-1 ring-border outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring md:inline-flex lg:hidden"
                   >
                     <SlidersHorizontal className="size-4" aria-hidden />
                     Filtres
@@ -129,7 +137,17 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
                     )}
                   </button>
                 </DialogTrigger>
-                <DialogContent className="top-0 left-0 flex h-dvh max-h-dvh w-full max-w-[min(26rem,100%)] translate-x-0 translate-y-0 flex-col gap-0 rounded-none rounded-r-2xl border-0 p-0 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-[26rem]">
+                <DialogContent
+                  onCloseAutoFocus={(event) => {
+                    const opener = filtersOpener.current;
+                    filtersOpener.current = null;
+                    if (opener?.isConnected) {
+                      event.preventDefault();
+                      opener.focus();
+                    }
+                  }}
+                  className="top-0 left-0 flex h-dvh max-h-dvh w-full max-w-[min(26rem,100%)] translate-x-0 translate-y-0 flex-col gap-0 rounded-none rounded-r-2xl border-0 p-0 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-[26rem]"
+                >
                   <div className="flex items-center gap-3 border-b border-border/70 py-4 pr-14 pl-5">
                     <DialogTitle className="font-sans text-xl font-bold">Filtres</DialogTitle>
                     <button
