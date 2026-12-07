@@ -63,8 +63,16 @@ test.describe('connexion de démo', () => {
       await page.getByRole('button', { name: 'Déconnexion' }).click();
       await page.getByRole('button', { name: 'Se déconnecter' }).click();
     } else {
-      await page.getByRole('button', { name: 'Menu de Aïssatou' }).click();
-      await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
+      // Ordinateur : le menu Hamburger, avec sa confirmation.
+      await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
+      await page
+        .getByRole('dialog', { name: 'Menu' })
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Se déconnecter ?' })
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
     }
 
     await expect(page).toHaveURL('/');
@@ -85,8 +93,8 @@ test('« Continuer avec Google » (démo) : retour sur la page demandée, connec
   // Le compte Google de démo (Awa) est connecté.
   await page.goto('/espace/compte');
   await expect(page).toHaveURL('/espace/compte');
-  // Le menu du compte est dans la navbar du haut, absente sur téléphone (comme l'app).
-  if (!isMobile) await expect(page.getByRole('button', { name: 'Menu de Awa' })).toBeVisible();
+  // L'avatar (lien vers le profil) est dans la navbar du haut, absente sur téléphone (comme l'app).
+  if (!isMobile) await expect(page.getByRole('link', { name: 'Profil de Awa' })).toBeVisible();
 });
 
 test.describe('page de connexion (refonte du 27/11/2026)', () => {
@@ -163,9 +171,10 @@ test('le menu du compte s’ouvre sans bloquer le défilement ni décaler la pag
 }) => {
   test.skip(isMobile, 'pas de barre en haut sur téléphone (navbar V2, comme l’app)');
   await page.goto('/connexion');
-  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-  await expect(page).toHaveURL('/espace/demandes');
-  const avatar = page.getByRole('button', { name: 'Menu de Aïssatou' });
+  // Le menu du compte (avatar qui ouvre un menu) ne reste que dans le back-office.
+  await page.getByRole('button', { name: 'Se connecter : Admin' }).click();
+  await expect(page).toHaveURL('/admin');
+  const avatar = page.getByRole('button', { name: 'Menu de Nadia' });
   const before = (await avatar.boundingBox())!;
 
   await avatar.click();

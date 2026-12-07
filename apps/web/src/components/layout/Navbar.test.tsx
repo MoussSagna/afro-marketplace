@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
@@ -110,19 +110,19 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('connecté : Profil ouvre le menu du compte', async () => {
-    renderRoute('/', { as: 'user-aissatou' });
+  it('connecté : Profil mène directement au profil (« Mon compte »), sans menu', async () => {
+    const { router } = renderRoute('/', { as: 'user-aissatou' });
 
     await screen.findByRole('search', { name: 'Rechercher un prestataire' });
     const header = screen.getByRole('banner');
     expect(within(header).queryByRole('button', { name: 'Se connecter' })).not.toBeInTheDocument();
     expect(within(header).queryByText('Aïssatou')).not.toBeInTheDocument(); // l'icône seule
-    await userEvent.click(within(header).getByRole('button', { name: 'Menu de Aïssatou' }));
-    const menu = await screen.findByRole('menu');
-    expect(within(menu).getByRole('menuitem', { name: /Mon espace client/ })).toHaveAttribute(
-      'href',
-      '/espace/demandes',
-    );
+    const profile = within(header).getByRole('link', { name: 'Profil de Aïssatou' });
+    expect(profile).toHaveAttribute('href', '/espace/compte');
+    await userEvent.click(profile);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/compte'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('les autres pages ont la même barre, collée en haut, transparente avant le défilement', async () => {
@@ -152,7 +152,10 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
     const header = screen.getByRole('banner');
     expect(within(header).getByText('Espace pro')).toBeInTheDocument();
     expect(within(header).getByRole('link', { name: 'Passer en mode client' })).toBeInTheDocument();
-    expect(within(header).getByRole('button', { name: 'Menu de Mamadou' })).toBeInTheDocument();
+    expect(within(header).getByRole('link', { name: 'Profil de Mamadou' })).toHaveAttribute(
+      'href',
+      '/espace/compte',
+    );
     expect(within(header).getByRole('button', { name: 'Ouvrir le menu' })).toBeInTheDocument();
     // Les onglets du bas sont ceux du client : pas dans l'espace pro.
     expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();

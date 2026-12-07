@@ -98,3 +98,15 @@ test('menu connecté : « Se déconnecter » (avec confirmation) remplace « Mon
   await page.goto('/espace/demandes');
   await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fdemandes');
 });
+
+/** L'avatar à côté du Hamburger, connecté : un lien direct vers le profil (« Mon compte »), sans menu (07/12/2026). */
+test('connecté : l’avatar mène directement au profil', async ({ page, isMobile }) => {
+  await page.goto('/connexion');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page).toHaveURL('/espace/demandes');
+
+  await page.goto(isMobile ? '/prestataires/saveurs-de-dakar' : '/');
+  await page.getByRole('banner').getByRole('link', { name: 'Profil de Aïssatou' }).click();
+  await expect(page).toHaveURL('/espace/compte');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
