@@ -101,13 +101,16 @@ select throws_ok(
   'Réservé aux comptes prestataire : crée un compte prestataire pour proposer tes services.',
   'V2-1a : un compte client ne crée pas de profil prestataire'
 );
+-- Même la base elle-même (droits complets) ne range pas un profil prestataire sur un compte client.
+reset role;
 select throws_ok(
   $$ insert into public.provider_profiles (user_id, display_name, slug)
      values ('ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'Pirate', 'pirate') $$,
   'P0001',
   'Réservé aux comptes prestataire : crée un compte prestataire pour proposer tes services.',
-  'V2-1a : ni en écrivant directement dans la table (trigger de la base)'
+  'V2-1a : un profil prestataire exige un compte prestataire (trigger de la base)'
 );
+set local role authenticated;
 
 -- ------------------------------------------------ Connectée en Khadija (prestataire, sans profil)
 select set_config('request.jwt.claims', '{"sub": "1faf7fe0-e4c3-4ad4-969d-941563c80442", "role": "authenticated"}', true);
