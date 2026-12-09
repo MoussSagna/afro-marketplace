@@ -69,3 +69,13 @@
     animation: none !important;
   }
 }
+
+/* Panneau du bas (Drawer, vaul) : sans glissement quand on a demandé « Réduire les animations ».
+   Une durée minuscule plutôt que « none » : vaul attend la fin de l'animation pour retirer le panneau. */
+@media (prefers-reduced-motion: reduce) {
+  [data-vaul-drawer],
+  [data-vaul-overlay] {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

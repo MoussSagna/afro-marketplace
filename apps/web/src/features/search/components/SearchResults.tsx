@@ -22,11 +22,13 @@ import {
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { SORT_LABELS } from '../lib/filterSheet';
 import { useResultsView } from '../lib/resultsView';
 import { Pagination } from './Pagination';
 import { ProviderCard } from './ProviderCard';
 import { ResultsSearchBar } from './ResultsSearchBar';
 import { FilterChips } from './FilterChips';
+import { FiltersSheet } from './FiltersSheet';
 import { SearchFilters } from './SearchFilters';
 import { ViewToggle } from './ViewToggle';
 
@@ -39,13 +41,6 @@ interface SearchResultsProps {
   /** Page catégorie : la catégorie est imposée (pas de puce pour la retirer). */
   lockedCategory?: boolean;
 }
-
-const SORT_LABELS: Record<ProviderSort, string> = {
-  relevance: 'Pertinence',
-  rating: 'Meilleures notes',
-  price_asc: 'Prix croissant',
-  price_desc: 'Prix décroissant',
-};
 
 /** Les colonnes de la grille : 1 sur téléphone, 2 sur tablette, 3 sur grand écran. */
 const GRID_CLASS = 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-[1.375rem]';
@@ -71,7 +66,10 @@ export function SearchResults({
   const categories = useCategories();
   const origins = useCulturalOrigins();
   const view = useResultsView((state) => state.view);
+  /** Tablette : le panneau latéral (il applique chaque filtre tout de suite). */
   const [filtersOpen, setFiltersOpen] = useState(false);
+  /** Téléphone : le panneau du bas, comme l'app (brouillon, appliqué par « Afficher »). */
+  const [sheetOpen, setSheetOpen] = useState(false);
   /** Le bouton Filtres de la barre compacte (téléphone) : il récupère le focus à la fermeture du panneau. */
   const filtersOpener = useRef<HTMLElement | null>(null);
   const activeFilters = countActiveFilters(filters);
@@ -96,9 +94,26 @@ export function SearchResults({
         activeFilters={activeFilters}
         onOpenFilters={() => {
           filtersOpener.current = document.activeElement as HTMLElement | null;
-          setFiltersOpen(true);
+          setSheetOpen(true);
         }}
         className="lg:mx-auto lg:w-full lg:max-w-[84rem]"
+      />
+
+      {/* Le bouton Filtres de la barre compacte n'existe que sur téléphone (moins de 768 px). */}
+      <FiltersSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        filters={filters}
+        onApply={onChange}
+        lockedCategory={lockedCategory}
+        onCloseAutoFocus={(event) => {
+          const opener = filtersOpener.current;
+          filtersOpener.current = null;
+          if (opener?.isConnected) {
+            event.preventDefault();
+            opener.focus();
+          }
+        }}
       />
 
       <div className="flex items-start gap-6 xl:gap-[1.375rem]">

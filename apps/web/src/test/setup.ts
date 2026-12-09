@@ -20,6 +20,12 @@ configure({ asyncUtilTimeout: 5000 });
 // affiche « Not implemented ». Un faux silencieux suffit ; un test peut l'espionner avec `vi.spyOn`.
 window.scrollTo = (() => {}) as typeof window.scrollTo;
 
+// jsdom n'a pas la « capture du pointeur », utilisée par vaul (le Drawer, panneau du bas) quand on
+// touche le panneau. Des faux silencieux suffisent : les tests ne font pas glisser le panneau.
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;
+
 // jsdom n'a pas d'IntersectionObserver, utilisé par `whileInView` de Motion (apparitions au défilement).
 // Ce faux annonce tout de suite chaque élément comme visible : l'animation se joue et le contenu s'affiche.
 class IntersectionObserverStub {

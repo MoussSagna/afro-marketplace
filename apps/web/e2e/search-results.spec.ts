@@ -94,18 +94,15 @@ test('téléphone : filtres dans un panneau, sans débordement horizontal', asyn
   );
   expect(overflow).toBe(0);
 
+  // Le panneau du bas (comme l'app) : la note s'applique par « Afficher N prestataires ».
   await page.getByRole('button', { name: /^Filtres/ }).click();
   const panel = page.getByRole('dialog', { name: 'Filtres' });
-  // Les sections sont repliées : on ouvre « Note et confiance », puis la 4e étoile.
-  await panel.getByRole('button', { name: 'Note et confiance' }).click();
+  await panel.getByRole('button', { name: /^Note/ }).click();
   await panel.getByRole('button', { name: '4 étoiles et plus' }).click();
-  await expect(panel.getByRole('button', { name: '4 étoiles et plus' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page).toHaveURL('/recherche?note=4');
-  await panel.getByRole('button', { name: /^Voir \d+ résultats?$/ }).click();
+  await expect(page).toHaveURL('/recherche');
+  await panel.getByRole('button', { name: /^Afficher \d+ prestataires?$/ }).click();
   await expect(panel).toBeHidden();
+  await expect(page).toHaveURL('/recherche?note=4');
   await expect(page.getByRole('button', { name: /^Filtres/ })).toContainText('1');
 });
 

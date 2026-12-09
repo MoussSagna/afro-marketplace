@@ -22,16 +22,22 @@ test('un visiteur cherche, filtre et ouvre un profil', async ({ page, isMobile }
   await expect(page).toHaveURL('/recherche?categorie=traiteurs');
   await expect(page.getByText('5 prestataires')).toBeVisible();
 
-  // Filtre « Sénégal » (sur téléphone, il faut d'abord ouvrir les filtres)
-  if (isMobile) await page.getByRole('button', { name: /^Filtres/ }).click();
-  // Les sections des filtres sont repliées : on ouvre « Origine culturelle ».
-  await page.getByRole('button', { name: 'Origine culturelle' }).click();
-  const senegal = page.getByRole('checkbox', { name: 'Sénégal' });
-  await senegal.click();
-  await expect(senegal).toBeChecked();
+  // Filtre « Sénégal ». Ordinateur : la colonne de gauche, appliquée tout de suite.
+  // Téléphone : le panneau du bas (brouillon), appliqué par « Afficher 1 prestataire ».
+  if (isMobile) {
+    await page.getByRole('button', { name: /^Filtres/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Filtres' });
+    await sheet.getByRole('button', { name: /^Origines/ }).click();
+    await sheet.getByRole('button', { name: 'Sénégal' }).click();
+    await sheet.getByRole('button', { name: 'Afficher 1 prestataire' }).click();
+    await expect(sheet).toBeHidden();
+  } else {
+    await page.getByRole('button', { name: 'Origine culturelle' }).click();
+    const senegal = page.getByRole('checkbox', { name: 'Sénégal' });
+    await senegal.click();
+    await expect(senegal).toBeChecked();
+  }
   await expect(page).toHaveURL('/recherche?categorie=traiteurs&origines=senegal');
-  // Sur téléphone, le panneau de filtres se ferme avec son bouton « Voir 1 résultat ».
-  if (isMobile) await page.getByRole('button', { name: 'Voir 1 résultat' }).click();
   await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
 
   // Profil
