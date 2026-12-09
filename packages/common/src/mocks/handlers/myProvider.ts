@@ -1,5 +1,10 @@
 import { delay, http, HttpResponse } from 'msw';
-import { canChangeProviderStatus, canSubmitProfileForReview, computePriceFrom } from '../../rules';
+import {
+  canChangeProviderStatus,
+  canHaveProviderProfile,
+  canSubmitProfileForReview,
+  computePriceFrom,
+} from '../../rules';
 import {
   mediaInputSchema,
   offeringInputSchema,
@@ -8,7 +13,7 @@ import {
 import type { Media, Offering, ProviderProfile, User } from '../../types';
 import { uniqueSlug } from '../../utils/slugify';
 import type { MockDb } from '../db';
-import { apiError, currentUser, invalidInput } from './http';
+import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 
 /** L'étape où commence l'onboarding (S1). 0 = pas commencé. */
 export const FIRST_ONBOARDING_STEP = 1;
@@ -50,11 +55,13 @@ export function myProviderHandlers(db: MockDb) {
       return HttpResponse.json(details(provider));
     }),
 
-    // P6 → S1 : crée un profil brouillon et donne le rôle prestataire (règle n° 1).
+    // P6 → S1 : crée un profil brouillon, pour un compte prestataire seulement (règle n° 1).
     http.post('*/api/me/provider', async ({ request }) => {
       await delay();
       const user = currentUser(db, request);
       if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      // V2-1a : un compte client ne crée pas de profil prestataire.
+      if (!canHaveProviderProfile(user)) return accountTypeError('providerOnly');
       const existing = myProvider(user);
       if (existing) return HttpResponse.json(existing);
 
@@ -85,8 +92,6 @@ export function myProviderHandlers(db: MockDb) {
           updatedAt: at,
         };
         data.providers.push(profile);
-        if (!user.roles.includes('provider')) user.roles.push('provider');
-        user.updatedAt = at;
         return profile;
       });
       return HttpResponse.json(created, { status: 201 });

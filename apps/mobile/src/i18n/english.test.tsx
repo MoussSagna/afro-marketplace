@@ -107,7 +107,7 @@ describe('L’app en anglais (lot M6b)', () => {
 
   it('traduit l’erreur du serveur « email déjà pris »', async () => {
     const { db } = await open('/inscription');
-    const client = seedDemoAccounts.find((a) => a.roles.length === 1)!;
+    const client = seedDemoAccounts.find((a) => a.accountType === 'client' && !a.isAdmin)!;
     const existing = db.data.users.find((u) => u.id === client.userId)!;
     await type('First name', 'Awa');
     await type('Email', existing.email);

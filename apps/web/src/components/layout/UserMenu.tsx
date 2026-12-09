@@ -76,14 +76,14 @@ export function UserMenu({ label }: UserMenuProps = {}) {
               <User /> Mon espace client
             </Link>
           </DropdownMenuItem>
-          {user.roles.includes('provider') && (
+          {user.accountType === 'provider' && (
             <DropdownMenuItem asChild>
               <Link to="/pro">
                 <Briefcase /> Mon espace prestataire
               </Link>
             </DropdownMenuItem>
           )}
-          {user.roles.includes('admin') && (
+          {user.isAdmin && (
             <DropdownMenuItem asChild>
               <Link to="/admin">
                 <Shield /> Administration

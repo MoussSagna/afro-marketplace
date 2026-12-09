@@ -11,7 +11,7 @@ import { useSessionStore } from '@/stores/session';
 export function useUnreadMessages(side: Side): number {
   const api = useApiClient();
   const allowed = useSessionStore((state) =>
-    side === 'provider' ? (state.user?.roles.includes('provider') ?? false) : Boolean(state.token),
+    side === 'provider' ? state.user?.accountType === 'provider' : Boolean(state.token),
   );
   const { data } = useQuery({
     queryKey: queryKeys.conversations.list(side),

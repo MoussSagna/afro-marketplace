@@ -381,10 +381,6 @@ function eventProviderRow(l: EventProvider) {
   };
 }
 
-function sqlRoles(roles: readonly string[]): string {
-  return `array[${roles.map(sqlText).join(', ')}]::public.user_role[]`;
-}
-
 function userSql(user: User): string {
   const id = sqlText(seedUuid(user.id));
   const email = sqlText(user.email.toLowerCase());
@@ -412,7 +408,8 @@ update public.profiles set
   phone = ${sqlNullableText(user.phone)},
   city = ${sqlNullableText(user.city)},
   avatar_url = ${sqlNullableText(user.avatarUrl)},
-  roles = ${sqlRoles(user.roles)},
+  account_type = ${sqlText(user.accountType)},
+  is_admin = ${String(user.isAdmin)},
   status = ${sqlText(user.status)},
   notification_prefs = ${sqlText(JSON.stringify(user.notificationPrefs))},
   created_at = ${created},
@@ -435,8 +432,8 @@ alter table public.profiles disable trigger profiles_set_updated_at;`,
     '-- ------------------------------------------------------------ Comptes de démo',
     ...seedDemoAccounts.map((account, position) => {
       const user = data.users.find((u) => u.id === account.userId)!;
-      return `insert into public.demo_accounts (user_id, email, label, description, roles, position)
-values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase())}, ${sqlText(account.label)}, ${sqlText(account.description)}, ${sqlRoles(account.roles)}, ${position});`;
+      return `insert into public.demo_accounts (user_id, email, label, description, account_type, is_admin, position)
+values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase())}, ${sqlText(account.label)}, ${sqlText(account.description)}, ${sqlText(account.accountType)}, ${String(account.isAdmin)}, ${position});`;
     }),
     '-- ------------------------------------------------------------ Catalogue (S3)',
     // Les groupes avant leurs sous-catégories (clé étrangère parent_id).

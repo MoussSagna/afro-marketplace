@@ -3,17 +3,17 @@
 Les 9 règles de [`conception/2-modele-de-donnees.md`](conception/2-modele-de-donnees.md) (section 8),
 et où elles vivent dans `packages/common/src/rules/`. Toutes sont des fonctions pures, testées à côté.
 
-| N°  | Règle                                                                                                                           | Fonction(s)                                                                             | Fichier                  | Statut   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------ | -------- |
-| 1   | Pas de `ProviderProfile` sans le rôle `provider`                                                                                | `canHaveProviderProfile`                                                                | `providerProfile.ts`     | ✅ lot 7 |
-| 2   | Envoi en validation seulement si ≥ 1 catégorie, ≥ 3 photos, ≥ 1 formule active, une ville                                       | `getMissingProfileRequirements`, `canSubmitProfileForReview`, `canChangeProviderStatus` | `providerProfile.ts`     | ✅ lot 7 |
-| 3   | Pas de demande si le prestataire est indisponible (blocage manuel ou `maxBookingsPerDay` atteint)                               | `isProviderAvailable`                                                                   | `isProviderAvailable.ts` | ✅ lot 0 |
-| 4   | Pas de demande à soi-même ; regroupe aussi la n° 3 et les garde-fous (client actif, profil publié, date entre demain et +2 ans) | `canSendQuoteRequest`                                                                   | `quoteRequest.ts`        | ✅ lot 1 |
-| 5   | Accepter un devis : autres versions `superseded`, création de la `Booking`, `Unavailability`, message système                   | `canAcceptQuote`, `acceptQuote`                                                         | `acceptQuote.ts`         | ✅ lot 5 |
-| 6   | Avis seulement sur une réservation `completed`, une fois, par son client                                                        | `canReviewBooking`                                                                      | `review.ts`              | ✅ lot 6 |
-| 7   | Téléphones et emails masqués tant qu'il n'y a pas de réservation confirmée                                                      | `maskContactDetails`, `shouldMaskContactDetails`                                        | `contactMasking.ts`      | ✅ lot 1 |
-| 8   | Note moyenne et nombre d'avis recalculés (avis publiés seulement, arrondi à 0,1)                                                | `computeProviderRating`                                                                 | `review.ts`              | ✅ lot 6 |
-| 9   | Remboursement selon la politique copiée dans la réservation et les jours restants                                               | `computeCancellationRefund`, `describeCancellationPolicy`, `CANCELLATION_POLICIES`      | `cancellation.ts`        | ✅ lot 1 |
+| N°  | Règle                                                                                                                                                                                            | Fonction(s)                                                                             | Fichier                  | Statut   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------ | -------- |
+| 1   | Pas de `ProviderProfile` sans un **compte prestataire** (`accountType = 'provider'`, V2-1a)                                                                                                      | `canHaveProviderProfile`                                                                | `providerProfile.ts`     | ✅ lot 7 |
+| 2   | Envoi en validation seulement si ≥ 1 catégorie, ≥ 3 photos, ≥ 1 formule active, une ville                                                                                                        | `getMissingProfileRequirements`, `canSubmitProfileForReview`, `canChangeProviderStatus` | `providerProfile.ts`     | ✅ lot 7 |
+| 3   | Pas de demande si le prestataire est indisponible (blocage manuel ou `maxBookingsPerDay` atteint)                                                                                                | `isProviderAvailable`                                                                   | `isProviderAvailable.ts` | ✅ lot 0 |
+| 4   | Pas de demande à soi-même (V2-1a : toujours vrai, un prestataire ne demande plus de devis) ; regroupe aussi la n° 3 et les garde-fous (client actif, profil publié, date entre demain et +2 ans) | `canSendQuoteRequest`                                                                   | `quoteRequest.ts`        | ✅ lot 1 |
+| 5   | Accepter un devis : autres versions `superseded`, création de la `Booking`, `Unavailability`, message système                                                                                    | `canAcceptQuote`, `acceptQuote`                                                         | `acceptQuote.ts`         | ✅ lot 5 |
+| 6   | Avis seulement sur une réservation `completed`, une fois, par son client                                                                                                                         | `canReviewBooking`                                                                      | `review.ts`              | ✅ lot 6 |
+| 7   | Téléphones et emails masqués tant qu'il n'y a pas de réservation confirmée                                                                                                                       | `maskContactDetails`, `shouldMaskContactDetails`                                        | `contactMasking.ts`      | ✅ lot 1 |
+| 8   | Note moyenne et nombre d'avis recalculés (avis publiés seulement, arrondi à 0,1)                                                                                                                 | `computeProviderRating`                                                                 | `review.ts`              | ✅ lot 6 |
+| 9   | Remboursement selon la politique copiée dans la réservation et les jours restants                                                                                                                | `computeCancellationRefund`, `describeCancellationPolicy`, `CANCELLATION_POLICIES`      | `cancellation.ts`        | ✅ lot 1 |
 
 ## Autres fonctions métier
 
@@ -72,8 +72,9 @@ le bouton « Signaler » complète le dispositif.
 
 ## Précisions ajoutées au lot 7
 
-- **Devenir prestataire** (règle n° 1) : le serveur crée le profil ET ajoute le rôle `provider` en une seule opération.
-  Un deuxième appel renvoie le profil existant.
+- **Créer son profil prestataire** (règle n° 1) : réservé à un compte prestataire (V2-1a, 09/12/2026 : on ne
+  « devient » plus prestataire depuis un compte client, refus 403 `provider_account_only`). Un deuxième appel renvoie
+  le profil existant.
 - **Envoi en validation** (règle n° 2) : `canSubmitProfileForReview` côté serveur (422 `incomplete_profile` avec la
   liste de ce qui manque, 409 si le statut ne le permet pas) ; `getMissingProfileRequirements` affiche la checklist.
 - **Pause** : seulement `published` ↔ `paused` (`canChangeProviderStatus`). Un profil en pause sort de la recherche ;
@@ -121,3 +122,16 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
 - `toQuoteEventType`, `budgetRangeOf`, `buildEventQuoteMessage` : la demande envoyée (type, fourchette en centimes,
   message de 20 caractères minimum, sinon présentation automatique de l'événement).
 - Supprimer un événement est « doux » (`deletedAt`, restaurable) et ne touche pas aux demandes déjà envoyées.
+
+## Comptes séparés client / prestataire (V2-1a, 09/12/2026)
+
+Un compte est **client OU prestataire**, jamais les deux (`rules/accountType.ts` : `canAccessClientArea`,
+`canAccessProArea`, `canAccessAdminArea`). Le serveur refuse (403) ce qui est réservé à l'autre type, dans les mocks
+comme dans Supabase (triggers de la migration `20261209120000_comptes_separes.sql`) :
+
+- compte prestataire : pas de demande de devis, pas d'événement (créer, modifier, y ajouter un
+  prestataire, demander les devis), pas de favori → `client_account_only` ;
+- compte client : pas de profil prestataire → `provider_account_only`.
+
+Les lectures (mes favoris, mes événements) ne sont pas refusées : la liste est vide. La recherche et les fiches
+restent publiques (question n° 76).

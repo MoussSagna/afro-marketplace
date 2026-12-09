@@ -10,6 +10,7 @@ import {
   updateMeInputSchema,
   verifyOtpInputSchema,
 } from '../../schemas';
+import { DEFAULT_ACCOUNT_TYPE } from '../../rules/accountType';
 import type { User } from '../../types';
 import type { MockDb } from '../db';
 import { seedDemoAccounts } from '../seed/people';
@@ -36,13 +37,19 @@ export function authHandlers(db: MockDb) {
       await delay();
       const parsed = signUpInputSchema.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return invalidInput(parsed.error);
-      const { email, firstName, password } = parsed.data;
+      const { email, firstName, password, accountType } = parsed.data;
       if (findUserByEmail(email)) {
         return apiError(409, 'email_taken', 'Un compte existe déjà avec cet email. Connecte-toi.');
       }
       db.update((data) => {
         data.pendingSignUps = data.pendingSignUps.filter((p) => p.email !== email);
-        data.pendingSignUps.push({ email, firstName, password, createdAt: db.now().toISOString() });
+        data.pendingSignUps.push({
+          email,
+          firstName,
+          password,
+          accountType,
+          createdAt: db.now().toISOString(),
+        });
       });
       return HttpResponse.json({ email }, { status: 201 });
     }),
@@ -71,7 +78,8 @@ export function authHandlers(db: MockDb) {
           email,
           firstName: pending.firstName,
           lastName: '-',
-          roles: ['client'],
+          accountType: pending.accountType ?? DEFAULT_ACCOUNT_TYPE,
+          isAdmin: false,
           authProvider: 'email',
           status: 'active',
           notificationPrefs: {
@@ -227,7 +235,7 @@ export function authHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
-      if (user.roles.includes('admin')) {
+      if (user.isAdmin) {
         return apiError(
           422,
           'admin_account',

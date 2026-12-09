@@ -7,7 +7,11 @@ export const userMessages = {
   phoneInvalid: 'Numéro de téléphone invalide',
 } as const;
 
-export const userRoleSchema = z.enum(['client', 'provider', 'admin']);
+/**
+ * Le type de compte (V2-1a) : un compte est CLIENT ou PRESTATAIRE, jamais les deux.
+ * Choisi à l'inscription, il ne change plus. L'accès admin (back-office) est à part : `isAdmin`.
+ */
+export const accountTypeSchema = z.enum(['client', 'provider']);
 export const userStatusSchema = z.enum(['active', 'suspended', 'banned', 'deleted']);
 export const authProviderSchema = z.enum(['email', 'google', 'apple']);
 
@@ -33,7 +37,7 @@ export const frenchPhoneSchema = z
   .trim()
   .regex(/^(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}$/, userMessages.phoneInvalid);
 
-/** Toute personne inscrite : client, prestataire (via son profil) ou admin. */
+/** Toute personne inscrite : un compte client ou un compte prestataire (admin à part). */
 export const userSchema = z.object({
   id: idSchema,
   email: z.email(),
@@ -44,8 +48,10 @@ export const userSchema = z.object({
   avatarUrl: z.url().optional(),
   /** Ville de l'utilisateur (facultative, renseignée dans « Mon compte »). */
   city: z.string().min(1).max(80).optional(),
-  /** Un compte peut cumuler les rôles. Tout le monde est « client » par défaut. */
-  roles: z.array(userRoleSchema).min(1),
+  /** Client OU prestataire (voir rules/accountType.ts). */
+  accountType: accountTypeSchema,
+  /** Accès au back-office (comptes admin, à part). */
+  isAdmin: z.boolean(),
   authProvider: authProviderSchema,
   /** « deleted » = compte anonymisé (RGPD) sans casser l'historique. */
   status: userStatusSchema,
@@ -83,7 +89,8 @@ export const demoAccountSchema = z.object({
   userId: idSchema,
   label: z.string().min(1),
   description: z.string().min(1),
-  roles: z.array(userRoleSchema).min(1),
+  accountType: accountTypeSchema,
+  isAdmin: z.boolean(),
 });
 
 /** Session ouverte : l'utilisateur connecté et le jeton à renvoyer à l'API. */

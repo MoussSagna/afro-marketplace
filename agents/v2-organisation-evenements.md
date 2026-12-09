@@ -245,6 +245,11 @@ name, rsvp, comment)`) qui vérifie le code et écrit dans `event_guests`, plut�
 
 Décision de Mouss (06/12/2026) : **un compte est soit client, soit prestataire, jamais les deux.**
 
+> **Avancement (09/12/2026)** : PR A faite (modèle et serveur : `User.accountType` + `isAdmin` à la place de
+> `roles`, migration `20261209120000_comptes_separes.sql`, refus 403 côté serveur, choix à l'inscription dans l'API).
+> PR B (site) et PR C (app mobile) à suivre. Questions n° 55 à 57 tranchées avec les choix par défaut de Mouss ;
+> choix techniques : question n° 76.
+
 - Un compte **prestataire** n'a accès qu'au côté prestataire : son tableau de bord, son profil public, ses demandes
   de devis reçues, ses devis, son agenda, ses messages. **Pas** de recherche de prestataires, pas de favoris, pas
   d'événements à organiser, pas de demande de devis.

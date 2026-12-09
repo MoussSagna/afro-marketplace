@@ -50,7 +50,7 @@ const routes = {
   '(auth)/comptes-demo': DemoAccountsScreen,
 };
 
-const client = seedDemoAccounts.find((a) => a.roles.length === 1)!;
+const client = seedDemoAccounts.find((a) => a.accountType === 'client' && !a.isAdmin)!;
 
 async function open(initialUrl: string) {
   const { db, api } = demoApi();

@@ -16,7 +16,7 @@ export function useCompleteSignIn() {
 
   return (session: Session) => {
     startSession(session);
-    const fallback = SPACE_HOME[defaultSpaceFor(session.user.roles)];
+    const fallback = SPACE_HOME[defaultSpaceFor(session.user)];
     navigate(safeRedirect(searchParams.get('retour'), fallback), { replace: true });
   };
 }

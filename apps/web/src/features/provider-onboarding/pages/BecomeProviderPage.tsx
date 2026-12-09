@@ -48,15 +48,18 @@ export function BecomeProviderPage() {
   const start = useStartProviderOnboarding();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
-  const isProvider = user?.roles.includes('provider') ?? false;
 
+  /*
+   * V2-1a : seul un compte prestataire crée un profil (un compte client reçoit le refus du serveur,
+   * affiché sous le bouton). Le profil existe déjà ? On va directement à l'espace pro.
+   * La PR B du lot retire cette page pour les personnes connectées.
+   */
   async function handleStart() {
     setError(null);
     try {
-      await start.mutateAsync();
-      // Le serveur a ajouté le rôle « provider » : on met la session à jour avant d'entrer dans /pro.
+      const profile = await start.mutateAsync();
       setUser(await api.getMe());
-      navigate('/pro/onboarding');
+      navigate(profile.status === 'draft' ? '/pro/onboarding' : '/pro');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'La création du profil a échoué, réessaie.');
     }
@@ -67,10 +70,6 @@ export function BecomeProviderPage() {
       <Link to={`/connexion?retour=${encodeURIComponent('/devenir-prestataire')}`}>
         Créer mon profil gratuitement
       </Link>
-    </Button>
-  ) : isProvider ? (
-    <Button asChild variant="cta" size="lg">
-      <Link to="/pro">Aller à mon espace pro</Link>
     </Button>
   ) : (
     <Button variant="cta" size="lg" disabled={start.isPending} onClick={handleStart}>

@@ -1,8 +1,9 @@
 -- Tests SQL (pgTAP) de l'espace prestataire (S4) : chacun ne modifie que SON profil.
 -- Saveurs de Dakar (prestataire de démo) : profil 4b1c53a7-…, compte 4c57866f-…
 -- Un autre prestataire publié : ab015584-… ; Aïssatou (cliente) : ae57538d-…
+-- Khadija (compte prestataire sans profil) : 1faf7fe0-…
 begin;
-select plan(16);
+select plan(18);
 
 -- ------------------------------------------------ Non connecté
 set local role anon;
@@ -95,6 +96,21 @@ select is(
 
 -- ------------------------------------------------ Connectée en Aïssatou (cliente)
 select set_config('request.jwt.claims', '{"sub": "ae57538d-15ec-4915-ae3e-dc28f5f33d53", "role": "authenticated"}', true);
+select throws_ok(
+  'select public.start_provider_onboarding()', 'P0001',
+  'Réservé aux comptes prestataire : crée un compte prestataire pour proposer tes services.',
+  'V2-1a : un compte client ne crée pas de profil prestataire'
+);
+select throws_ok(
+  $$ insert into public.provider_profiles (user_id, display_name, slug)
+     values ('ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'Pirate', 'pirate') $$,
+  'P0001',
+  'Réservé aux comptes prestataire : crée un compte prestataire pour proposer tes services.',
+  'V2-1a : ni en écrivant directement dans la table (trigger de la base)'
+);
+
+-- ------------------------------------------------ Connectée en Khadija (prestataire, sans profil)
+select set_config('request.jwt.claims', '{"sub": "1faf7fe0-e4c3-4ad4-969d-941563c80442", "role": "authenticated"}', true);
 select results_eq(
   $$ select status::text, onboarding_step from public.start_provider_onboarding() $$,
   $$ values ('draft', 1) $$,

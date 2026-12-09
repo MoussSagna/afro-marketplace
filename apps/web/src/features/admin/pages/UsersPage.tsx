@@ -1,5 +1,5 @@
 import {
-  USER_ROLE_LABELS,
+  ACCOUNT_TYPE_LABELS,
   USER_STATUS_LABELS,
   useAdminUsers,
   useSetUserStatus,
@@ -147,7 +147,7 @@ export function UsersPage() {
 function UserRow({ user, onDone }: { user: User; onDone: (message: string) => void }) {
   const setStatus = useSetUserStatus(user.id);
   const name = `${user.firstName} ${user.lastName}`;
-  const isAdmin = user.roles.includes('admin');
+  const isAdmin = user.isAdmin;
   const initials = `${user.firstName.charAt(0)}${user.lastName.replace(/[^\p{L}]/gu, '').charAt(0)}`;
 
   return (
@@ -168,11 +168,8 @@ function UserRow({ user, onDone }: { user: User; onDone: (message: string) => vo
       </AdminCell>
       <AdminCell label="Type de compte">
         <span className="flex flex-wrap gap-1">
-          {user.roles.map((role) => (
-            <StatusPill key={role} tone={role === 'admin' ? 'terra' : 'neutral'}>
-              {USER_ROLE_LABELS[role]}
-            </StatusPill>
-          ))}
+          <StatusPill tone="neutral">{ACCOUNT_TYPE_LABELS[user.accountType]}</StatusPill>
+          {isAdmin && <StatusPill tone="terra">Admin</StatusPill>}
         </span>
       </AdminCell>
       <AdminCell label="Inscrit le" className="whitespace-nowrap">

@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 import type { z } from 'zod';
 import {
+  canAccessClientArea,
   budgetRangeOf,
   buildEventQuoteMessage,
   canRequestEventQuote,
@@ -29,7 +30,7 @@ import type {
 import { expireStaleQuoteRequests } from '../conversations';
 import type { MockDb } from '../db';
 import { toProviderCard } from '../mappers';
-import { apiError, currentUser, invalidInput } from './http';
+import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 import { sendQuoteRequest } from './quoteRequests';
 
 /**
@@ -113,6 +114,7 @@ export function eventHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       const body = await parseBody(request, eventInputSchema);
       if (body.error) return body.error;
       const input = body.data;
@@ -139,6 +141,7 @@ export function eventHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       const event = ownEvent(user, params.eventId);
       if (!event) return notFound();
       const body = await parseBody(request, eventInputSchema);
@@ -166,6 +169,7 @@ export function eventHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       const event = ownEvent(user, params.eventId);
       if (!event) return notFound();
       db.update(() => {
@@ -178,6 +182,7 @@ export function eventHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       const event = ownEvent(user, params.eventId, true);
       if (!event) return notFound();
       db.update(() => {
@@ -190,6 +195,7 @@ export function eventHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       const event = ownEvent(user, params.eventId);
       if (!event) return notFound();
       const body = await parseBody(request, addEventProviderInputSchema);
@@ -231,6 +237,7 @@ export function eventHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       const event = ownEvent(user, params.eventId);
       if (!event) return notFound();
       const link = linksOf(event.id).find((l) => l.providerId === params.providerId);
@@ -251,6 +258,7 @@ export function eventHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       expireStaleQuoteRequests(db);
       const event = ownEvent(user, params.eventId);
       if (!event) return notFound();
@@ -311,6 +319,7 @@ export function eventHandlers(db: MockDb) {
         await delay();
         const user = currentUser(db, request);
         if (!user) return authError();
+        if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
         expireStaleQuoteRequests(db);
         const event = ownEvent(user, params.eventId);
         if (!event) return notFound();

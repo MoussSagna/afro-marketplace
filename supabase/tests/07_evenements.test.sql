@@ -34,7 +34,7 @@ select lives_ok(
 );
 select throws_ok(
   $$ insert into public.events (client_id, type, name, date, city, postal_code, guest_count)
-     values ('4c57866f-9825-4603-b41e-a352c0a571e9', 'party', 'Pirate', current_date + 3, 'Paris', '75011', 10) $$,
+     values ('14c72e08-5d82-471c-a037-b54d4b29bb4a', 'party', 'Pirate', current_date + 3, 'Paris', '75011', 10) $$,
   '42501', null, 'Interdit : créer un événement au nom de quelqu’un d’autre'
 );
 select throws_ok(

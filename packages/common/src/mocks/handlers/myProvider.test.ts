@@ -10,8 +10,8 @@ afterEach(() => mockDb.reset());
 afterAll(() => server.close());
 
 const as = (userId: string) => createHttpApiClient({ getToken: () => `demo:${userId}` });
-/** Aïssatou n'est que cliente : elle va créer son profil prestataire. */
-const newcomer = as('user-aissatou');
+/** Khadija vient de créer son compte prestataire : elle va créer son profil. */
+const newcomer = as('user-khadija');
 const pro = as('user-saveurs-de-dakar');
 
 async function errorOf(promise: Promise<unknown>) {
@@ -36,13 +36,17 @@ const photo = (n: number) => ({
 });
 
 describe('Profil prestataire : onboarding (mocké)', () => {
-  it('« Créer mon profil » donne le rôle prestataire et un brouillon (règle n° 1)', async () => {
+  it('« Créer mon profil » : un brouillon pour un compte prestataire (règle n° 1)', async () => {
     await errorOf(newcomer.getMyProviderProfile()).then((e) => expect(e.status).toBe(404));
     const profile = await newcomer.startProviderOnboarding();
-    expect(profile).toMatchObject({ status: 'draft', onboardingStep: 1, slug: 'aissatou-ndiaye' });
-    expect((await newcomer.getMe()).roles).toContain('provider');
+    expect(profile).toMatchObject({ status: 'draft', onboardingStep: 1, slug: 'khadija-sow' });
     // Deuxième appel : on retrouve le même profil.
     expect((await newcomer.startProviderOnboarding()).id).toBe(profile.id);
+  });
+
+  it('V2-1a : un compte client ne crée pas de profil prestataire (403)', async () => {
+    const error = await errorOf(as('user-aissatou').startProviderOnboarding());
+    expect(error).toMatchObject({ status: 403, code: 'provider_account_only' });
   });
 
   it('enregistre étape par étape ; l’adresse suit le nom tant que c’est un brouillon', async () => {

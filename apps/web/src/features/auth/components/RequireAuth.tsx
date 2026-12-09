@@ -1,11 +1,11 @@
-import type { UserRole } from '@afro/common';
+import { canAccessAdminArea, canAccessProArea } from '@afro/common';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { ForbiddenPage } from '@/app/ForbiddenPage';
 import { useSessionStore } from '@/stores/session';
 
 interface RequireAuthProps {
-  /** Rôle exigé en plus d'être connecté. */
-  role?: Exclude<UserRole, 'client'>;
+  /** Espace exigé en plus d'être connecté. */
+  role?: 'provider' | 'admin';
 }
 
 /**
@@ -28,10 +28,10 @@ export function RequireAuth({ role }: RequireAuthProps) {
     const retour = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/connexion?retour=${retour}`} replace />;
   }
-  if (role === 'provider' && !user.roles.includes('provider')) {
+  if (role === 'provider' && !canAccessProArea(user)) {
     return <Navigate to="/devenir-prestataire" replace />;
   }
-  if (role === 'admin' && !user.roles.includes('admin')) {
+  if (role === 'admin' && !canAccessAdminArea(user)) {
     return <ForbiddenPage />;
   }
   return <Outlet />;

@@ -2,10 +2,11 @@ import type { Media, Offering, ProviderProfile, ProviderStatus, User } from '../
 import { allow, deny, type RuleResult } from './ruleResult';
 
 /**
- * Règle n° 1 : seul un utilisateur qui a le rôle « provider » peut avoir un profil prestataire.
+ * Règle n° 1 : seul un COMPTE PRESTATAIRE peut avoir un profil prestataire (V2-1a : le type de
+ * compte se choisit à l'inscription ; un client ne « devient » plus prestataire).
  */
-export function canHaveProviderProfile(user: Pick<User, 'roles'>): boolean {
-  return user.roles.includes('provider');
+export function canHaveProviderProfile(user: Pick<User, 'accountType'>): boolean {
+  return user.accountType === 'provider';
 }
 
 /** Le minimum pour envoyer un profil en validation (règle n° 2). */

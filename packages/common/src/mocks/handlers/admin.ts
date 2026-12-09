@@ -33,7 +33,7 @@ export function adminHandlers(db: MockDb) {
   function requireAdmin(request: Request): User | Response {
     const user = currentUser(db, request);
     if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
-    if (!user.roles.includes('admin')) return apiError(403, 'forbidden', 'Réservé aux admins.');
+    if (!user.isAdmin) return apiError(403, 'forbidden', 'Réservé aux admins.');
     return user;
   }
 
@@ -250,7 +250,7 @@ export function adminHandlers(db: MockDb) {
       if (outcome === 'suspend_user' && !owner) {
         return apiError(422, 'no_owner', 'Aucun compte à suspendre pour ce signalement.');
       }
-      if (outcome === 'suspend_user' && owner && owner.roles.includes('admin')) {
+      if (outcome === 'suspend_user' && owner && owner.isAdmin) {
         return apiError(422, 'cannot_suspend_admin', 'On ne suspend pas un compte admin.');
       }
 
@@ -294,7 +294,7 @@ export function adminHandlers(db: MockDb) {
       if (!user) return apiError(404, 'user_not_found', 'Utilisateur introuvable.');
       const parsed = setUserStatusInputSchema.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return invalidInput(parsed.error);
-      if (user.id === admin.id || user.roles.includes('admin')) {
+      if (user.id === admin.id || user.isAdmin) {
         return apiError(422, 'cannot_suspend_admin', 'On ne change pas le statut d’un admin ici.');
       }
       const { status, note } = parsed.data;

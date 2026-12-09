@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../../mocks/seed/buildSeed';
 import { DEMO_PASSWORD } from '../../schemas';
-import type { UpdateMeInput, User } from '../../types';
+import type { AccountType, UpdateMeInput, User } from '../../types';
 import { addDays } from '../../utils/dates';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { freshEmail, type ContractHarness } from './harness';
@@ -34,10 +34,10 @@ export function myAccountContract(h: ContractHarness) {
   const seed = buildSeed(new Date());
   const dakarId = () => h.id(seed.providers.find((p) => p.slug === 'saveurs-de-dakar')!.id);
 
-  async function signedUp(firstName = 'Awa') {
+  async function signedUp(firstName = 'Awa', accountType: AccountType = 'client') {
     const api = h.newClient();
     const email = freshEmail('compte');
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true, accountType });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return { api, email, me: await api.getMe() };
   }
@@ -125,7 +125,7 @@ export function myAccountContract(h: ContractHarness) {
     });
 
     it('un prestataire disparaît du site', async () => {
-      const { api, me } = await signedUp('Fatou');
+      const { api, me } = await signedUp('Fatou', 'provider');
       const profile = await api.startProviderOnboarding();
       await api.addMedia({ type: 'image', url: PNG_DATA_URL });
       await api.deleteMe();

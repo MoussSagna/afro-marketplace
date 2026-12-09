@@ -11,7 +11,7 @@ import type {
   ModerationActionType,
   ReportReason,
   ReportStatus,
-  UserRole,
+  AccountType,
   UserStatus,
 } from '../types';
 
@@ -91,10 +91,9 @@ export const PRICING_TYPE_LABELS: Record<PricingType, string> = {
 
 // ---------------------------------------------------------------- Administration (lot 8)
 
-export const USER_ROLE_LABELS: Record<UserRole, string> = {
+export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   client: 'Client',
   provider: 'Prestataire',
-  admin: 'Admin',
 };
 
 export const USER_STATUS_LABELS: Record<UserStatus, string> = {
