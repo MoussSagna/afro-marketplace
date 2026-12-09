@@ -1,0 +1,69 @@
+import type { Category, CulturalOrigin } from '@afro/common';
+import { describe, expect, it } from 'vitest';
+import { activeFilters, budgetLabel, handleLabel, ratingLabel } from './activeFilters';
+
+const nbsp = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');
+
+describe('libellés des filtres', () => {
+  it('note : N étoiles et plus, 4,5 et plus, 5 étoiles', () => {
+    expect(ratingLabel(1)).toBe('1 étoile et plus');
+    expect(ratingLabel(4)).toBe('4 étoiles et plus');
+    expect(ratingLabel(4.5)).toBe('4,5 et plus');
+    expect(ratingLabel(5)).toBe('5 étoiles');
+  });
+
+  it('budget : fourchette, minimum seul, maximum seul', () => {
+    expect(nbsp(budgetLabel(50_000, 200_000)!)).toBe('500 € – 2 000 €');
+    expect(nbsp(budgetLabel(50_000)!)).toBe('Dès 500 €');
+    expect(nbsp(budgetLabel(undefined, 200_000)!)).toBe('Jusqu’à 2 000 €');
+    expect(budgetLabel()).toBeUndefined();
+    expect(nbsp(handleLabel(500_000))).toBe('5 000 € et +');
+  });
+});
+
+describe('filtres actifs', () => {
+  const categories = [{ id: 'c1', slug: 'traiteurs', name: 'Traiteurs' }] as Category[];
+  const origins = [
+    { id: 'o1', slug: 'senegal', name: 'Sénégal' },
+    { id: 'o2', slug: 'mali', name: 'Mali' },
+  ] as CulturalOrigin[];
+
+  it('une puce par filtre, avec ce que retire sa croix', () => {
+    const list = activeFilters(
+      {
+        category: 'traiteurs',
+        city: 'Paris',
+        budgetMin: 50_000,
+        budgetMax: 200_000,
+        minRating: 4,
+        origins: ['senegal', 'mali'],
+        verifiedOnly: true,
+        sort: 'rating',
+        page: 2,
+      },
+      { categories, origins },
+    );
+    expect(list.map((f) => nbsp(f.label))).toEqual([
+      'Traiteurs',
+      'Paris',
+      '500 € – 2 000 €',
+      '4 étoiles et plus',
+      'Sénégal',
+      'Mali',
+      'Profil vérifié',
+    ]);
+    expect(list.find((f) => f.key === 'budget')!.remove).toEqual({
+      budgetMin: undefined,
+      budgetMax: undefined,
+    });
+    // Retirer une origine garde les autres ; retirer la dernière enlève le filtre.
+    expect(list.find((f) => f.key === 'origin-senegal')!.remove).toEqual({ origins: ['mali'] });
+    expect(activeFilters({ origins: ['mali'] })[0]!.remove).toEqual({ origins: undefined });
+  });
+
+  it('page catégorie : pas de puce pour la catégorie imposée', () => {
+    expect(activeFilters({ category: 'traiteurs' }, { categories, lockedCategory: true })).toEqual(
+      [],
+    );
+  });
+});

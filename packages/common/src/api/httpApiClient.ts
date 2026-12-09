@@ -29,6 +29,7 @@ import {
   providerDetailsSchema,
   providerProfileSchema,
   providerSearchResultSchema,
+  priceHistogramSchema,
   quoteRequestDetailsSchema,
   quoteRequestSchema,
   quoteRequestSummarySchema,
@@ -144,6 +145,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     listFeaturedProviders: () => get('/providers/featured', z.array(providerCardSchema)),
     searchProviders: (filters: ProviderSearchFilters) =>
       get(`/providers${toQueryString(filters)}`, providerSearchResultSchema),
+    getPriceHistogram: (filters: ProviderSearchFilters) =>
+      get(`/search/price-histogram${toQueryString(filters)}`, priceHistogramSchema),
     getProviderBySlug: (slug) => get(`/providers/${id(slug)}`, providerDetailsSchema),
     listUnavailableDates: (providerId, range) =>
       get(

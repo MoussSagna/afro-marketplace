@@ -52,7 +52,7 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - `storage.ts` : les photos (data URL des formulaires) déposées dans Storage, dossiers `provider-media/<profil>` et
   `avatars/<compte>`.
 - Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
-  `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`),
+  `public_reviews` et appelle les fonctions SQL `search_providers`, `search_price_histogram`, `provider_unavailable_dates` par `rpc`),
   `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`), `requests.ts` (S5 :
   demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`), `bookings.ts` (S6 : devis,
   réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue

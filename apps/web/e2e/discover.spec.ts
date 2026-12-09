@@ -24,6 +24,8 @@ test('un visiteur cherche, filtre et ouvre un profil', async ({ page, isMobile }
 
   // Filtre « Sénégal » (sur téléphone, il faut d'abord ouvrir les filtres)
   if (isMobile) await page.getByRole('button', { name: /^Filtres/ }).click();
+  // Les sections des filtres sont repliées : on ouvre « Origine culturelle ».
+  await page.getByRole('button', { name: 'Origine culturelle' }).click();
   const senegal = page.getByRole('checkbox', { name: 'Sénégal' });
   await senegal.click();
   await expect(senegal).toBeChecked();

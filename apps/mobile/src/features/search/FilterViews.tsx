@@ -1,7 +1,8 @@
 import {
   useCategories,
   useCulturalOrigins,
-  useProviderSearch,
+  usePriceHistogram,
+  type ProviderSearchFilters,
   type ProviderSort,
 } from '@afro/common';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
@@ -13,32 +14,24 @@ import { SvgXml } from 'react-native-svg';
 import { Calendar } from '@/components/Calendar';
 import { Chip, Text } from '@/components/ui';
 import { useCategoryName } from '@/i18n/useCategoryName';
-import { useLanguage } from '@/i18n/useLanguage';
-import { formatPrice } from '@afro/common';
 import { mainCategories } from '@/lib/categories';
 import { cn } from '@/lib/cn';
 import { todayIso } from '@/lib/dates';
 import { useThemeColors } from '@/theme/useTheme';
 import { BudgetSlider } from './BudgetSlider';
 import { CATEGORY_ICONS } from './categoryIcons';
-import { BUDGET_SUGGESTIONS, RATING_OPTIONS, weekendDates, type FiltersDraft } from './filterDraft';
+import { weekendDates, type FiltersDraft } from './filterDraft';
+import { useRatingText } from './useRatingText';
 import { useCityCounts } from './useCityCounts';
 
 type ViewProps = { draft: FiltersDraft; change(changes: FiltersDraft): void };
 
-/** Le titre d'un sous-écran et sa phrase d'aide. */
-function Intro({ title, hint }: { title: string; hint?: string }) {
+/** La phrase d'aide en tête d'une section (le titre est déjà sur l'en-tête de la section). */
+function Intro({ hint }: { hint: string }) {
   return (
-    <View className="gap-1 pb-4">
-      <Text weight="bold" className="text-[17px]">
-        {title}
-      </Text>
-      {hint ? (
-        <Text size="sm" tone="muted">
-          {hint}
-        </Text>
-      ) : null}
-    </View>
+    <Text size="sm" tone="muted" className="pb-3">
+      {hint}
+    </Text>
   );
 }
 
@@ -86,7 +79,7 @@ export function CategoryView({ draft, change }: ViewProps) {
   const categories = mainCategories(useCategories().data ?? []);
   return (
     <View>
-      <Intro title={t('search.sheet.category')} hint={t('search.sheet.categoryHint')} />
+      <Intro hint={t('search.sheet.categoryHint')} />
       <View accessibilityRole="radiogroup" className="flex-row flex-wrap justify-between gap-y-2.5">
         {categories.map((category) => {
           const selected = draft.category === category.slug;
@@ -129,7 +122,7 @@ export function WhereView({ draft, change }: ViewProps) {
   const cities = useCityCounts(draft.city);
   return (
     <View>
-      <Intro title={t('search.sheet.whereTitle')} hint={t('search.sheet.whereHint')} />
+      <Intro hint={t('search.sheet.whereHint')} />
       <View className="min-h-[50px] flex-row items-center gap-2.5 rounded-2xl border border-input bg-card px-4">
         <Search size={18} color={colors['muted-foreground']} />
         <BottomSheetTextInput
@@ -191,7 +184,7 @@ export function DateView({ draft, change }: ViewProps) {
   ];
   return (
     <View>
-      <Intro title={t('search.sheet.dateTitle')} hint={t('search.sheet.dateHint')} />
+      <Intro hint={t('search.sheet.dateHint')} />
       <View className="rounded-3xl border border-border bg-card px-2 py-3">
         <Calendar value={draft.date} onChange={(date) => change({ date })} firstDay={todayIso()} />
       </View>
@@ -213,83 +206,67 @@ export function DateView({ draft, change }: ViewProps) {
   );
 }
 
-/** Budget : l'histogramme et son curseur (budget maximum), et des maximums tout prêts. */
-export function BudgetView({ draft, change }: ViewProps) {
+/**
+ * Budget : l'histogramme des prix et le curseur à deux poignées (minimum et maximum).
+ * L'histogramme suit les AUTRES filtres en cours (catégorie, ville…), budget non compris.
+ */
+export function BudgetView({
+  draft,
+  change,
+  filters,
+}: ViewProps & { filters: ProviderSearchFilters }) {
   const { t } = useTranslation();
-  const { locale } = useLanguage();
-  // Les prix de tous les prestataires, pour l'histogramme.
-  const all = useProviderSearch({ pageSize: 50 });
-  const prices = (all.data?.items ?? []).flatMap((p) =>
-    p.priceFrom === undefined ? [] : [p.priceFrom],
-  );
+  const histogram = usePriceHistogram(filters);
   return (
     <View>
-      <Intro title={t('search.sheet.budgetTitle')} hint={t('search.sheet.budgetHint')} />
+      <Intro hint={t('search.sheet.budgetHint')} />
       <BudgetSlider
-        value={draft.budgetMax}
-        onChange={(budgetMax) => change({ budgetMax })}
-        prices={prices}
+        budgetMin={draft.budgetMin}
+        budgetMax={draft.budgetMax}
+        onChange={change}
+        histogram={histogram.data}
       />
-      <Text weight="bold" className="mb-2.5 mt-6">
-        {t('search.sheet.suggestions')}
-      </Text>
-      <View className="flex-row flex-wrap justify-between gap-y-2.5">
-        {BUDGET_SUGGESTIONS.map((max) => (
-          <View key={max} className="w-[48.5%]">
-            <Chip
-              selected={draft.budgetMax === max}
-              onPress={() => change({ budgetMax: max })}
-              className="justify-center"
-            >
-              {t('search.sheet.budgetUpTo', { price: formatPrice(max, locale) })}
-            </Chip>
-          </View>
-        ))}
-        <View className="w-[48.5%]">
-          <Chip
-            selected={draft.budgetMax === undefined}
-            onPress={() => change({ budgetMax: undefined })}
-            className="justify-center"
-          >
-            {t('search.noLimit')}
-          </Chip>
-        </View>
-      </View>
     </View>
   );
 }
 
-/** Note : toutes, 4 et plus, 4,5 et plus, 5 étoiles (note moyenne du prestataire). */
+/**
+ * Note : une ligne de 5 étoiles. La Ne étoile = « N étoiles et plus » ; retoucher l'étoile
+ * choisie revient à « Toutes les notes ». (Une note de 4,5 venue de l'adresse remplit 4 étoiles.)
+ */
 export function RatingView({ draft, change }: ViewProps) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const { locale } = useLanguage();
-  const format = (value: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
-  const star = <Star size={18} color={colors.ochre} fill={colors.ochre} />;
+  const ratingText = useRatingText();
+  const value = draft.minRating;
   return (
-    <View>
-      <Intro title={t('search.sheet.ratingTitle')} />
-      <View accessibilityRole="radiogroup" className="gap-2.5">
-        <Choice
-          label={t('search.sheet.ratingAny')}
-          selected={draft.minRating === undefined}
-          onPress={() => change({ minRating: undefined })}
-        />
-        {RATING_OPTIONS.map((rating) => (
-          <Choice
-            key={rating}
-            icon={star}
-            label={
-              rating === 5
-                ? t('search.sheet.ratingFive')
-                : t('search.sheet.ratingAtLeast', { value: format(rating) })
-            }
-            selected={draft.minRating === rating}
-            onPress={() => change({ minRating: rating })}
-          />
-        ))}
+    <View className="flex-row flex-wrap items-center gap-3">
+      <View accessibilityRole="radiogroup" className="flex-row">
+        {[1, 2, 3, 4, 5].map((stars) => {
+          const filled = value !== undefined && stars <= value;
+          return (
+            <Pressable
+              key={stars}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: value === stars }}
+              accessibilityLabel={t('search.sheet.ratingStars', { count: stars })}
+              onPress={() => change({ minRating: value === stars ? undefined : stars })}
+              hitSlop={2}
+              className="h-11 w-11 items-center justify-center"
+            >
+              <Star
+                size={30}
+                color={colors.ochre}
+                fill={filled ? colors.ochre : 'transparent'}
+                strokeWidth={1.5}
+              />
+            </Pressable>
+          );
+        })}
       </View>
+      <Text size="sm" weight="semibold" tone="muted">
+        {ratingText(value)}
+      </Text>
     </View>
   );
 }
@@ -301,7 +278,6 @@ export function SortView({ draft, change }: ViewProps) {
   const { t } = useTranslation();
   return (
     <View>
-      <Intro title={t('search.sheet.sort')} />
       <View accessibilityRole="radiogroup" className="gap-2.5">
         {SORTS.map((sort) => (
           <Choice
@@ -318,7 +294,6 @@ export function SortView({ draft, change }: ViewProps) {
 
 /** Origines culturelles (plusieurs possibles : le moteur garde le prestataire s'il en a une). */
 export function OriginsView({ draft, change }: ViewProps) {
-  const { t } = useTranslation();
   const origins = useCulturalOrigins();
   const toggle = (slug: string) => {
     const current = draft.origins ?? [];
@@ -327,7 +302,6 @@ export function OriginsView({ draft, change }: ViewProps) {
   };
   return (
     <View>
-      <Intro title={t('search.sheet.origins')} />
       <View className="flex-row flex-wrap gap-2">
         {(origins.data ?? []).map((origin) => (
           <Chip

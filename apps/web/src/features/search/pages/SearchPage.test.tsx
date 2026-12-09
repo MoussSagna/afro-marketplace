@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -19,6 +19,13 @@ function topSearch() {
   return screen.getByRole('search', { name: 'Rechercher un prestataire' });
 }
 
+/** Ouvre une section repliable de la colonne de filtres (« Budget », « Note et confiance »…). */
+async function openSection(title: string) {
+  const button = await screen.findByRole('button', { name: new RegExp(`^${title}`) });
+  if (button.getAttribute('aria-expanded') !== 'true') await userEvent.click(button);
+  return button;
+}
+
 describe('Recherche (P2)', () => {
   it('affiche les prestataires publiés et leur nombre', async () => {
     renderRoute('/recherche');
@@ -31,6 +38,7 @@ describe('Recherche (P2)', () => {
     const { router } = renderRoute('/recherche');
     await screen.findByText('33 prestataires');
 
+    await openSection('Origine culturelle');
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Sénégal' }));
 
     expect(await screen.findByText('6 prestataires')).toBeInTheDocument();
@@ -99,6 +107,7 @@ describe('Recherche (P2)', () => {
     const { router } = renderRoute('/recherche?page=2');
     await screen.findByText('Page 2 sur 3');
 
+    await openSection('Note et confiance');
     await userEvent.click(
       await screen.findByRole('checkbox', { name: 'Pros vérifiés uniquement' }),
     );
@@ -185,10 +194,9 @@ describe('Recherche (P2) : présentation des résultats', () => {
     await userEvent.click(list);
 
     expect(list).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('region', { name: 'Résultats' }).querySelector('ul')).toHaveAttribute(
-      'data-view',
-      'list',
-    );
+    expect(
+      screen.getByRole('region', { name: 'Résultats' }).querySelector('ul[data-view]'),
+    ).toHaveAttribute('data-view', 'list');
     expect(router.state.location.search).toBe('?origines=senegal&page=1');
     expect(await resultNames()).toHaveLength(6);
     // Le choix est retenu pour la prochaine visite.
@@ -215,14 +223,106 @@ describe('Recherche (P2) : présentation des résultats', () => {
     );
   });
 
-  it('choisit une note minimale', async () => {
+  it('note minimale : une ligne de 5 étoiles, recliquer revient à toutes les notes', async () => {
     const { router } = renderRoute('/recherche');
     await screen.findByText('33 prestataires');
+    await openSection('Note et confiance');
 
-    await userEvent.click(screen.getByRole('radio', { name: '4,5 et plus' }));
+    const four = screen.getByRole('button', { name: '4 étoiles et plus' });
+    await userEvent.click(four);
 
+    await waitFor(() => expect(router.state.location.search).toBe('?note=4'));
+    expect(four).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      within(screen.getByRole('group', { name: 'Note et confiance' })).getByText(
+        '4 étoiles et plus',
+        { selector: 'span' },
+      ),
+    ).toBeInTheDocument();
+
+    await userEvent.click(four);
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(four).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('les sections se replient ; celles qui ont un filtre actif sont ouvertes', async () => {
+    renderRoute('/recherche?note=4');
+    await screen.findByText(/^\d+ prestataires?$/);
+
+    const budget = screen.getByRole('button', { name: 'Budget' });
+    expect(budget).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('slider', { name: 'Budget minimum' })).not.toBeInTheDocument();
+    await userEvent.click(budget);
+    expect(budget).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('slider', { name: 'Budget minimum' })).toBeInTheDocument();
+
+    // La note est un filtre actif : sa section est ouverte d'office.
+    expect(
+      screen.getByRole('button', { name: /^Note et confiance\s*\(filtre actif\)$/ }),
+    ).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('budget : curseur à deux poignées, appliqué quand on lâche la poignée', async () => {
+    const { router } = renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+    await openSection('Budget');
+
+    const min = screen.getByRole('slider', { name: 'Budget minimum' });
+    const max = screen.getByRole('slider', { name: 'Budget maximum' });
+    expect(max).toHaveAttribute('aria-valuetext', expect.stringMatching(/^5\s000\s€ et \+$/));
+    // L'histogramme des prix : 20 barres.
+    expect(screen.getByTestId('price-histogram').children).toHaveLength(20);
+
+    fireEvent.change(min, { target: { value: '50000' } });
+    expect(screen.getByTestId('budget-min')).toHaveTextContent(/^500\s€$/);
+    // Rien n'est appliqué tant qu'on fait glisser…
+    expect(router.state.location.search).toBe('');
+    fireEvent.keyUp(min);
+    // Au clavier, la recherche part un court instant après la dernière touche.
+    await waitFor(() => expect(router.state.location.search).toBe('?budget-min=500'));
+    // La page s'est remise à jour (puce « Dès 500 € ») avant de bouger l'autre poignée.
+    await screen.findByRole('button', { name: /^Retirer le filtre : Dès 500/ });
+
+    fireEvent.change(max, { target: { value: '200000' } });
+    fireEvent.pointerUp(max);
+    await waitFor(() => expect(router.state.location.search).toBe('?budget-min=500&budget=2000'));
+    // La poignée du minimum ne dépasse jamais celle du maximum.
+    fireEvent.change(min, { target: { value: '400000' } });
+    expect(min).toHaveValue('195000');
+  });
+
+  it('filtres rapides au-dessus des résultats : Profil vérifié et 4,5 et plus', async () => {
+    const { router } = renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+    const quick = screen.getByRole('group', { name: 'Filtres rapides' });
+
+    await userEvent.click(within(quick).getByRole('button', { name: 'Profil vérifié' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?verifie=1'));
+    expect(within(quick).getByRole('button', { name: 'Profil vérifié' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await userEvent.click(within(quick).getByRole('button', { name: '4,5 et plus' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?note=4.5&verifie=1'));
+
+    await userEvent.click(within(quick).getByRole('button', { name: 'Profil vérifié' }));
     await waitFor(() => expect(router.state.location.search).toBe('?note=4.5'));
-    expect(screen.getByRole('radio', { name: '4,5 et plus' })).toBeChecked();
+  });
+
+  it('filtres actifs : la croix en retire un, « Tout effacer » les retire tous', async () => {
+    const { router } = renderRoute('/recherche?ville=Paris&budget-min=500&note=4');
+    await screen.findByText(/^\d+ prestataires?$/);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le filtre : Paris' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?budget-min=500&note=4'));
+
+    await userEvent.click(screen.getByRole('button', { name: /^Retirer le filtre : Dès 500/ }));
+    await waitFor(() => expect(router.state.location.search).toBe('?note=4'));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(screen.queryByRole('button', { name: /^Retirer le filtre/ })).not.toBeInTheDocument();
   });
 
   it('« Réinitialiser » efface tous les filtres', async () => {
@@ -237,6 +337,7 @@ describe('Recherche (P2) : présentation des résultats', () => {
 
   it('« Voir plus » déplie toutes les origines', async () => {
     renderRoute('/recherche');
+    await openSection('Origine culturelle');
     const more = await screen.findByRole('button', { name: /^Voir plus/ });
     expect(screen.queryByRole('checkbox', { name: 'Haïti' })).not.toBeInTheDocument();
 

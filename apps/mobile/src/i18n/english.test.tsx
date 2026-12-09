@@ -133,10 +133,15 @@ describe('L’app en anglais (lot M6b)', () => {
       await screen.findByRole('button', { name: `Show ${total} providers` }),
     ).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Filters' })).toBeOnTheScreen();
-    // Le budget est un sous-écran du panneau (bottom sheet).
+    // Le budget est une section repliable du panneau (bottom sheet), avec ses deux poignées.
     await press('Budget, Any price');
-    expect(screen.getByRole('adjustable', { name: 'Maximum budget' })).toHaveAccessibilityValue({
-      text: 'No limit',
+    expect(screen.getByRole('adjustable', { name: 'Minimum budget' })).toHaveAccessibilityValue({
+      text: '€0',
     });
+    expect(screen.getByRole('adjustable', { name: 'Maximum budget' })).toHaveAccessibilityValue({
+      text: '€5,000+',
+    });
+    await press('Rating, Any rating');
+    expect(screen.getByRole('radio', { name: '1 star and up' })).toBeOnTheScreen();
   });
 });

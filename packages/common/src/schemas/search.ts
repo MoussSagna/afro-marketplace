@@ -19,7 +19,11 @@ export const providerSearchFiltersSchema = z.object({
   city: z.string().trim().max(80).optional(),
   /** Ne garder que les prestataires disponibles ce jour-là (règle n° 3). */
   date: isoDateSchema.optional(),
-  /** Budget maximum : on compare au prix « à partir de ». */
+  /**
+   * Budget minimum et maximum : on compare au prix « à partir de ».
+   * Les prestataires « sur devis » (sans prix) restent toujours dans les résultats.
+   */
+  budgetMin: amountInCentsSchema.optional(),
   budgetMax: amountInCentsSchema.optional(),
   guests: z.number().int().positive().optional(),
   minRating: z.number().min(0).max(5).optional(),
@@ -28,3 +32,10 @@ export const providerSearchFiltersSchema = z.object({
   page: z.number().int().positive().optional(),
   pageSize: z.number().int().min(1).max(50).optional(),
 });
+
+/**
+ * L'histogramme des prix « à partir de » au-dessus du curseur de budget : combien de prestataires
+ * dans chaque tranche de 250 € (20 barres, la dernière compte aussi tout ce qui dépasse 5 000 €).
+ * Calculé avec les autres filtres, mais SANS le budget, pour voir où se situe la fourchette.
+ */
+export const priceHistogramSchema = z.array(z.number().int().nonnegative()).length(20);

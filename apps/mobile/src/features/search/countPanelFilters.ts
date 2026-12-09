@@ -4,7 +4,8 @@ import type { ProviderSearchFilters } from '@afro/common';
 export function countPanelFilters(filters: ProviderSearchFilters): number {
   return [
     filters.sort && filters.sort !== 'relevance',
-    filters.budgetMax,
+    // Le budget compte pour UN filtre, avec une ou deux bornes.
+    filters.budgetMin || filters.budgetMax,
     filters.minRating,
     filters.origins?.length,
     filters.verifiedOnly,

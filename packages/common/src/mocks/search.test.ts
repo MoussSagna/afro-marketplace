@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../utils/dates';
 import { buildSeed } from './seed';
-import { normalizeText, searchProviders } from './search';
+import { normalizeText, priceHistogram, searchProviders } from './search';
 
 const TODAY = '2026-11-22';
 const data = buildSeed(new Date(`${TODAY}T12:00:00Z`));
@@ -90,6 +90,24 @@ describe('searchProviders', () => {
     expect(result.items.map((p) => p.slug)).toContain('awa-diallo-conferenciere');
   });
 
+  it('filtre par budget minimum, sans exclure les « sur devis »', () => {
+    const result = all({ budgetMin: 100_000 });
+    expect(result.total).toBeGreaterThan(0);
+    for (const provider of result.items) {
+      if (provider.priceFrom !== undefined) {
+        expect(provider.priceFrom).toBeGreaterThanOrEqual(100_000);
+      }
+    }
+    expect(result.items.map((p) => p.slug)).toContain('awa-diallo-conferenciere');
+  });
+
+  it('filtre par fourchette de budget (min et max)', () => {
+    const result = all({ budgetMin: 50_000, budgetMax: 100_000 });
+    const priced = result.items.filter((p) => p.priceFrom !== undefined);
+    expect(priced.length).toBeGreaterThan(0);
+    expect(priced.every((p) => p.priceFrom! >= 50_000 && p.priceFrom! <= 100_000)).toBe(true);
+  });
+
   it('filtre par nombre d’invités', () => {
     // Le Mafé Truck accueille 300 invités maximum ; Yaoundé Grill n'a pas de limite.
     expect(slugs({ category: 'food-trucks', guests: 400 })).toEqual(['yaounde-grill']);
@@ -138,5 +156,21 @@ describe('searchProviders', () => {
 describe('normalizeText', () => {
   it('retire accents et majuscules', () => {
     expect(normalizeText("  Côte d'Ivoire ")).toBe("cote d'ivoire");
+  });
+});
+
+describe('priceHistogram', () => {
+  it('compte les prestataires avec un prix, par tranche de 250 €, sans tenir compte du budget', () => {
+    const histogram = priceHistogram(data, {});
+    expect(histogram).toHaveLength(20);
+    const priced = all().items.filter((p) => p.priceFrom !== undefined);
+    expect(histogram.reduce((sum, n) => sum + n, 0)).toBe(priced.length);
+    expect(priceHistogram(data, { budgetMin: 100_000, budgetMax: 120_000 })).toEqual(histogram);
+  });
+
+  it('applique les autres filtres', () => {
+    const histogram = priceHistogram(data, { category: 'food-trucks' });
+    const priced = all({ category: 'food-trucks' }).items.filter((p) => p.priceFrom !== undefined);
+    expect(histogram.reduce((sum, n) => sum + n, 0)).toBe(priced.length);
   });
 });
