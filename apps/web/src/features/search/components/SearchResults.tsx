@@ -26,6 +26,7 @@ import { useResultsView } from '../lib/resultsView';
 import { Pagination } from './Pagination';
 import { ProviderCard } from './ProviderCard';
 import { ResultsSearchBar } from './ResultsSearchBar';
+import { FilterChips } from './FilterChips';
 import { SearchFilters } from './SearchFilters';
 import { ViewToggle } from './ViewToggle';
 
@@ -35,6 +36,8 @@ interface SearchResultsProps {
   onReset: () => void;
   /** Ce que fait « Rechercher » dans la barre du haut (par défaut : mettre à jour les filtres de la page). */
   onSearch?: (changes: Partial<ProviderSearchFilters>) => void;
+  /** Page catégorie : la catégorie est imposée (pas de puce pour la retirer). */
+  lockedCategory?: boolean;
 }
 
 const SORT_LABELS: Record<ProviderSort, string> = {
@@ -56,7 +59,13 @@ const LIST_CLASS = 'grid gap-4 lg:gap-5';
  * - tablette et téléphone : filtres dans un panneau latéral, ouvert par le bouton « Filtres ».
  * Toute la recherche vit dans l'adresse (`useSearchFilters`) : ce composant ne fait que l'afficher.
  */
-export function SearchResults({ filters, onChange, onReset, onSearch }: SearchResultsProps) {
+export function SearchResults({
+  filters,
+  onChange,
+  onReset,
+  onSearch,
+  lockedCategory,
+}: SearchResultsProps) {
   const id = useId();
   const search = useProviderSearch(filters);
   const categories = useCategories();
@@ -101,6 +110,12 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
         </aside>
 
         <section className="min-w-0 flex-1" aria-label="Résultats">
+          <FilterChips
+            filters={filters}
+            onChange={onChange}
+            onReset={onReset}
+            lockedCategory={lockedCategory}
+          />
           <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:mb-6">
             <h2
               className="font-display text-2xl font-bold text-primary sm:text-[2rem]"

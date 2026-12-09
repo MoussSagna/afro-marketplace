@@ -93,6 +93,7 @@ export function CategoryPage() {
         onChange={update}
         onReset={reset}
         onSearch={searchFromCategory}
+        lockedCategory
       />
     </div>
   );

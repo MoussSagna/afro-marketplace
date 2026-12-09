@@ -39,6 +39,7 @@ import type {
   ProviderProfile,
   ProviderSearchFilters,
   ProviderSearchResult,
+  PriceHistogram,
   Quote,
   QuoteRequest,
   QuoteRequestDetails,
@@ -124,6 +125,11 @@ export interface ApiClient {
   listCulturalOrigins(): Promise<CulturalOrigin[]>;
   listFeaturedProviders(): Promise<ProviderCard[]>;
   searchProviders(filters: ProviderSearchFilters): Promise<ProviderSearchResult>;
+  /**
+   * L'histogramme des prix « à partir de » (20 tranches de 250 €) des prestataires qui
+   * correspondent aux filtres, budget NON compris : il se dessine au-dessus du curseur de budget.
+   */
+  getPriceHistogram(filters: ProviderSearchFilters): Promise<PriceHistogram>;
   getProviderBySlug(slug: string): Promise<ProviderDetails>;
   /** Les jours indisponibles d'un prestataire entre deux dates (incluses). */
   listUnavailableDates(providerId: string, range: { from: string; to: string }): Promise<string[]>;

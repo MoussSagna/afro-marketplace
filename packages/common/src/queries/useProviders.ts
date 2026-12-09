@@ -27,6 +27,29 @@ export function useProviderSearch(
 }
 
 /**
+ * L'histogramme des prix au-dessus du curseur de budget (site et app).
+ * On retire ce qui ne change pas la répartition des prix (budget, tri, page) : bouger le curseur
+ * ne recharge donc pas l'histogramme.
+ */
+export function usePriceHistogram(filters: ProviderSearchFilters) {
+  const api = useApiClient();
+  const {
+    budgetMin: _budgetMin,
+    budgetMax: _budgetMax,
+    sort: _sort,
+    page: _page,
+    pageSize: _pageSize,
+    ...rest
+  } = filters;
+  return useQuery({
+    queryKey: queryKeys.providers.priceHistogram(rest),
+    queryFn: () => api.getPriceHistogram(rest),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+}
+
+/**
  * La même recherche, page après page, pour une liste qui charge la suite en défilant (app mobile).
  * `data.pages` contient les pages déjà chargées ; `fetchNextPage()` demande la suivante.
  */

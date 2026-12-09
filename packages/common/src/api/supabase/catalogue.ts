@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { isoDateSchema, providerSearchFiltersSchema } from '../../schemas';
+import { isoDateSchema, priceHistogramSchema, providerSearchFiltersSchema } from '../../schemas';
+import type { ProviderSearchFilters } from '../../types';
 import { daysBetween } from '../../utils/dates';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { fromDbError } from './errors';
@@ -28,6 +29,7 @@ export type CatalogueApi = Pick<
   | 'listCulturalOrigins'
   | 'listFeaturedProviders'
   | 'searchProviders'
+  | 'getPriceHistogram'
   | 'getProviderBySlug'
   | 'listUnavailableDates'
   | 'listProviderReviews'
@@ -106,16 +108,9 @@ export function catalogueApi(supabase: SupabaseClient): CatalogueApi {
       const page = f.page ?? 1;
       const pageSize = f.pageSize ?? DEFAULT_PAGE_SIZE;
       const { data, error } = await supabase.rpc('search_providers', {
-        p_q: f.q ?? null,
-        p_ids: f.ids ?? null,
-        p_category: f.category ?? null,
-        p_origins: f.origins ?? null,
-        p_city: f.city ?? null,
-        p_date: f.date ?? null,
+        ...matchArgs(f),
+        p_budget_min: f.budgetMin ?? null,
         p_budget_max: f.budgetMax ?? null,
-        p_guests: f.guests ?? null,
-        p_min_rating: f.minRating ?? null,
-        p_verified_only: f.verifiedOnly ?? false,
         p_sort: f.sort ?? 'relevance',
         p_page: page,
         p_page_size: pageSize,
@@ -128,6 +123,17 @@ export function catalogueApi(supabase: SupabaseClient): CatalogueApi {
         page,
         pageSize,
       };
+    },
+
+    async getPriceHistogram(filters) {
+      const parsed = providerSearchFiltersSchema.safeParse(filters);
+      if (!parsed.success) {
+        throw new ApiError(400, 'Les filtres de recherche sont invalides.', 'invalid_filters');
+      }
+      // Sans le budget : l'histogramme montre TOUS les prix, la fourchette se colore dessus.
+      const { data, error } = await supabase.rpc('search_price_histogram', matchArgs(parsed.data));
+      if (error) throw fromDbError(error);
+      return priceHistogramSchema.parse(data);
     },
 
     async getProviderBySlug(slug) {
@@ -183,6 +189,21 @@ export function catalogueApi(supabase: SupabaseClient): CatalogueApi {
       if (error) throw fromDbError(error);
       return data.map(toReviewWithAuthor);
     },
+  };
+}
+
+/** Les filtres communs à la recherche et à l'histogramme (budget à part), au format SQL. */
+function matchArgs(f: ProviderSearchFilters) {
+  return {
+    p_q: f.q ?? null,
+    p_ids: f.ids ?? null,
+    p_category: f.category ?? null,
+    p_origins: f.origins ?? null,
+    p_city: f.city ?? null,
+    p_date: f.date ?? null,
+    p_guests: f.guests ?? null,
+    p_min_rating: f.minRating ?? null,
+    p_verified_only: f.verifiedOnly ?? false,
   };
 }
 

@@ -10,6 +10,7 @@ const PARAM_NAMES = [
   'origines',
   'ville',
   'date',
+  'budget-min',
   'budget',
   'invites',
   'note',

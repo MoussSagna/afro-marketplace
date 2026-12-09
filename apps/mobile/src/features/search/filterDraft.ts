@@ -1,21 +1,29 @@
 import type { ProviderSearchFilters } from '@afro/common';
-import { BUDGET_LIMIT } from './BudgetSlider';
 
 /**
  * Ce que règle le panneau des filtres. Ce sont les filtres QUE LE MOTEUR CONNAÎT
- * (`ProviderSearchFilters`, @afro/common) : une catégorie, une ville, une date, un budget maximum,
+ * (`ProviderSearchFilters`, @afro/common) : une catégorie, une ville, une date, un budget (min et max),
  * une note minimale, des origines, le tri, les profils vérifiés. Le texte (q) et les invités restent
  * dans la recherche plein écran (la pilule).
  */
 export type FiltersDraft = Pick<
   ProviderSearchFilters,
-  'category' | 'city' | 'date' | 'budgetMax' | 'minRating' | 'origins' | 'sort' | 'verifiedOnly'
+  | 'category'
+  | 'city'
+  | 'date'
+  | 'budgetMin'
+  | 'budgetMax'
+  | 'minRating'
+  | 'origins'
+  | 'sort'
+  | 'verifiedOnly'
 >;
 
 export const DRAFT_KEYS = [
   'category',
   'city',
   'date',
+  'budgetMin',
   'budgetMax',
   'minRating',
   'origins',
@@ -39,12 +47,6 @@ export function draftFrom(filters: ProviderSearchFilters): FiltersDraft {
 export function draftChanges(draft: FiltersDraft): Partial<ProviderSearchFilters> {
   return Object.fromEntries(DRAFT_KEYS.map((key) => [key, draft[key]])) as FiltersDraft;
 }
-
-/** Les suggestions de budget : des MAXIMUMS (le moteur ne connaît pas de minimum), en centimes. */
-export const BUDGET_SUGGESTIONS = [50_000, 100_000, 200_000, BUDGET_LIMIT] as const;
-
-/** Les notes minimales proposées (le moteur garde les prestataires dont la moyenne les atteint). */
-export const RATING_OPTIONS = [4, 4.5, 5] as const;
 
 /** Un jour local au format ISO (« 2026-12-05 »). */
 function iso(date: Date): string {

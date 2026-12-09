@@ -11,7 +11,8 @@ test('grille par défaut, bascule Liste / Grille sans toucher à la recherche', 
 }) => {
   await page.goto('/recherche?origines=senegal');
   await expect(page.getByText('6 prestataires', { exact: true })).toBeVisible();
-  const results = page.getByRole('region', { name: 'Résultats' }).getByRole('list').first();
+  // La liste des cartes (pas celle des puces « Filtres actifs » au-dessus).
+  const results = page.getByRole('region', { name: 'Résultats' }).locator('ul[data-view]');
 
   // Grille : 3 colonnes sur ordinateur (1280 px), 1 sur téléphone.
   const columns = await results.evaluate(
@@ -95,12 +96,67 @@ test('téléphone : filtres dans un panneau, sans débordement horizontal', asyn
 
   await page.getByRole('button', { name: /^Filtres/ }).click();
   const panel = page.getByRole('dialog', { name: 'Filtres' });
-  await panel.locator('label').filter({ hasText: '4,5 et plus' }).click();
-  await expect(panel.getByRole('radio', { name: '4,5 et plus' })).toBeChecked();
-  await expect(page).toHaveURL('/recherche?note=4.5');
+  // Les sections sont repliées : on ouvre « Note et confiance », puis la 4e étoile.
+  await panel.getByRole('button', { name: 'Note et confiance' }).click();
+  await panel.getByRole('button', { name: '4 étoiles et plus' }).click();
+  await expect(panel.getByRole('button', { name: '4 étoiles et plus' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL('/recherche?note=4');
   await panel.getByRole('button', { name: /^Voir \d+ résultats?$/ }).click();
   await expect(panel).toBeHidden();
   await expect(page.getByRole('button', { name: /^Filtres/ })).toContainText('1');
+});
+
+test('ordinateur : budget à deux poignées, étoiles, filtres rapides et filtres actifs', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Colonne de filtres : ordinateur seulement');
+  await page.goto('/recherche');
+  await expect(page.getByText('33 prestataires', { exact: true })).toBeVisible();
+  const column = page.getByRole('complementary');
+
+  // Budget : la section s'ouvre, l'histogramme et les deux poignées apparaissent.
+  const budget = column.getByRole('button', { name: 'Budget' });
+  await expect(budget).toHaveAttribute('aria-expanded', 'false');
+  await budget.click();
+  await expect(budget).toHaveAttribute('aria-expanded', 'true');
+  await expect(column.getByTestId('price-histogram').locator('span')).toHaveCount(20);
+
+  // Au clavier : 10 pas de 50 € sur la poignée du minimum → dès 500 €.
+  const min = column.getByRole('slider', { name: 'Budget minimum' });
+  await min.focus();
+  for (let i = 0; i < 10; i += 1) await page.keyboard.press('ArrowRight');
+  await expect(column.getByTestId('budget-min')).toHaveText(/^500\s€$/);
+  await expect(page).toHaveURL('/recherche?budget-min=500');
+  // Le maximum : Fin puis 60 pas en arrière → 2 000 €.
+  const max = column.getByRole('slider', { name: 'Budget maximum' });
+  await max.focus();
+  for (let i = 0; i < 60; i += 1) await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL('/recherche?budget-min=500&budget=2000');
+
+  // Les étoiles : 4e étoile = 4 étoiles et plus.
+  await column.getByRole('button', { name: 'Note et confiance' }).click();
+  await column.getByRole('button', { name: '4 étoiles et plus' }).click();
+  await expect(page).toHaveURL('/recherche?budget-min=500&budget=2000&note=4');
+
+  // Filtre rapide au-dessus des résultats.
+  await page
+    .getByRole('group', { name: 'Filtres rapides' })
+    .getByRole('button', { name: 'Profil vérifié' })
+    .click();
+  await expect(page).toHaveURL('/recherche?budget-min=500&budget=2000&note=4&verifie=1');
+
+  // Filtres actifs : la croix du budget le retire, les poignées reviennent aux bouts.
+  await page.getByRole('button', { name: /^Retirer le filtre : 500/ }).click();
+  await expect(page).toHaveURL('/recherche?note=4&verifie=1');
+  await expect(column.getByTestId('budget-min')).toHaveText(/^0\s€$/);
+
+  await page.getByRole('button', { name: 'Tout effacer' }).click();
+  await expect(page).toHaveURL('/recherche');
+  await expect(page.getByText('33 prestataires', { exact: true })).toBeVisible();
 });
 
 test('ordinateur : la colonne de filtres reste à l’écran pendant le défilement', async ({

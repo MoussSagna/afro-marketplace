@@ -101,6 +101,8 @@ export type SetUserStatusInput = z.input<typeof s.setUserStatusInputSchema>;
 // Vues renvoyées par l'API
 export type Paginated<T> = { items: T[]; total: number; page: number; pageSize: number };
 export type ProviderSearchResult = z.infer<typeof s.providerSearchResultSchema>;
+/** Combien de prestataires dans chaque tranche de 250 € (20 barres). */
+export type PriceHistogram = z.infer<typeof s.priceHistogramSchema>;
 export type ProviderDetails = z.infer<typeof s.providerDetailsSchema>;
 export type MyProviderDetails = z.infer<typeof s.myProviderDetailsSchema>;
 export type AdminOverview = z.infer<typeof s.adminOverviewSchema>;

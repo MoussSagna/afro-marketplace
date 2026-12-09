@@ -103,6 +103,42 @@ export function catalogueContract(h: ContractHarness) {
       );
     });
 
+    it('budget minimum et maximum : la fourchette, plus les « sur devis »', async () => {
+      const api = h.newClient();
+      const all = await api.searchProviders({ pageSize: 50 });
+      const result = await api.searchProviders({
+        budgetMin: 50_000,
+        budgetMax: 150_000,
+        pageSize: 50,
+      });
+      expect(result.total).toBeGreaterThan(0);
+      expect(result.total).toBeLessThan(all.total);
+      for (const p of result.items) {
+        if (p.priceFrom !== undefined) {
+          expect(p.priceFrom).toBeGreaterThanOrEqual(50_000);
+          expect(p.priceFrom).toBeLessThanOrEqual(150_000);
+        }
+      }
+      // Les « sur devis » ne sont jamais exclus par le budget.
+      const quoteOnly = all.items.filter((p) => p.priceFrom === undefined).map((p) => p.id);
+      expect(result.items.map((p) => p.id)).toEqual(expect.arrayContaining(quoteOnly));
+    });
+
+    it('histogramme des prix : 20 tranches, budget ignoré, autres filtres appliqués', async () => {
+      const api = h.newClient();
+      const all = await api.searchProviders({ pageSize: 50 });
+      const histogram = await api.getPriceHistogram({});
+      expect(histogram).toHaveLength(20);
+      const priced = all.items.filter((p) => p.priceFrom !== undefined).length;
+      expect(histogram.reduce((sum, n) => sum + n, 0)).toBe(priced);
+      // Le budget ne change rien : la fourchette se colore sur l'histogramme complet.
+      expect(await api.getPriceHistogram({ budgetMin: 100_000, budgetMax: 200_000 })).toEqual(
+        histogram,
+      );
+      // Une catégorie inconnue : 20 tranches vides.
+      expect(await api.getPriceHistogram({ category: 'inconnue' })).toEqual(Array(20).fill(0));
+    });
+
     it('tri par prix croissant, les « sur devis » à la fin', async () => {
       const result = await h.newClient().searchProviders({ sort: 'price_asc', pageSize: 50 });
       const prices = result.items.map((p) => p.priceFrom ?? Infinity);

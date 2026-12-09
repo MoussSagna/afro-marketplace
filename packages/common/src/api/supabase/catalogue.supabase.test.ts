@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../../mocks/seed/buildSeed';
-import { searchProviders } from '../../mocks/search';
+import { priceHistogram, searchProviders } from '../../mocks/search';
 import { seedUuid } from '../../mocks/seedSql';
 import { isProviderAvailable, isProviderPublic } from '../../rules';
 import type { ProviderSearchFilters } from '../../types';
@@ -31,6 +31,8 @@ describe('catalogue : mêmes résultats que le faux serveur', () => {
     { q: 'traiteur', pageSize: 50 },
     { city: 'paris', pageSize: 50 },
     { budgetMax: 80_000, guests: 100, pageSize: 50 },
+    { budgetMin: 60_000, sort: 'price_asc', pageSize: 50 },
+    { budgetMin: 30_000, budgetMax: 120_000, pageSize: 50 },
     { minRating: 4.5, verifiedOnly: true, pageSize: 50 },
     { date: addDays(today, 20), pageSize: 50 },
     { pageSize: 5, page: 3 },
@@ -43,6 +45,13 @@ describe('catalogue : mêmes résultats que le faux serveur', () => {
       const actual = await api.searchProviders(filters);
       expect(actual.total).toBe(expected.total);
       expect(actual.items.map((p) => p.id)).toEqual(expected.items.map((p) => seedUuid(p.id)));
+    },
+  );
+
+  it.each([{}, { category: 'traiteur-boissons' }, { city: 'paris', minRating: 4 }])(
+    'même histogramme des prix %j',
+    async (filters: ProviderSearchFilters) => {
+      expect(await api.getPriceHistogram(filters)).toEqual(priceHistogram(seed, filters));
     },
   );
 
