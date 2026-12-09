@@ -1,3 +1,4 @@
+import type { AccountType } from '@afro/common';
 import { Bell, Heart, Shield, UserRound, type LucideIcon } from 'lucide-react';
 
 export type AccountSectionId = 'informations' | 'notifications' | 'securite' | 'preferences';
@@ -49,14 +50,30 @@ export const ACCOUNT_SECTIONS: readonly AccountSection[] = [
 
 export const DEFAULT_ACCOUNT_SECTION: AccountSection = ACCOUNT_SECTIONS[0]!;
 
-/** La rubrique demandée par l'adresse ; une valeur inconnue revient à la première. */
-export function accountSectionFrom(value: string | null): AccountSection {
-  return ACCOUNT_SECTIONS.find((section) => section.id === value) ?? DEFAULT_ACCOUNT_SECTION;
+/**
+ * Les rubriques d'un compte (V2-1a) : un prestataire n'a pas « Préférences » (ses favoris et ses
+ * catégories préférées sont des outils de client).
+ */
+export function accountSectionsFor(accountType: AccountType): readonly AccountSection[] {
+  return accountType === 'provider'
+    ? ACCOUNT_SECTIONS.filter((section) => section.id !== 'preferences')
+    : ACCOUNT_SECTIONS;
 }
 
-/** L'adresse d'une rubrique (la première n'a pas de paramètre). */
-export function accountSectionHref(id: AccountSectionId): string {
-  return id === DEFAULT_ACCOUNT_SECTION.id ? '/espace/compte' : `/espace/compte?rubrique=${id}`;
+/** La rubrique demandée par l'adresse ; une valeur inconnue (ou absente de `sections`) revient à la première. */
+export function accountSectionFrom(
+  value: string | null,
+  sections: readonly AccountSection[] = ACCOUNT_SECTIONS,
+): AccountSection {
+  return sections.find((section) => section.id === value) ?? DEFAULT_ACCOUNT_SECTION;
+}
+
+/**
+ * L'adresse d'une rubrique (la première n'a pas de paramètre). `base` : « Mon compte » de l'espace
+ * (`/espace/compte` pour un client, `/pro/compte` pour un prestataire).
+ */
+export function accountSectionHref(id: AccountSectionId, base = '/espace/compte'): string {
+  return id === DEFAULT_ACCOUNT_SECTION.id ? base : `${base}?rubrique=${id}`;
 }
 
 /** « Membre depuis mars 2025 » : le mois et l'année d'inscription (date ISO UTC). */

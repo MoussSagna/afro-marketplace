@@ -247,8 +247,10 @@ Décision de Mouss (06/12/2026) : **un compte est soit client, soit prestataire,
 
 > **Avancement (09/12/2026)** : PR A faite (modèle et serveur : `User.accountType` + `isAdmin` à la place de
 > `roles`, migration `20261209120000_comptes_separes.sql`, refus 403 côté serveur, choix à l'inscription dans l'API).
-> PR B (site) et PR C (app mobile) à suivre. Questions n° 55 à 57 tranchées avec les choix par défaut de Mouss ;
-> choix techniques : question n° 76.
+> PR B faite (site : gardes de routes selon le type, menus et pied de page sans liens vers l'autre côté, choix du
+> type à l'inscription y compris Google, plus de « mode pro », fiche du prestataire en aperçu ; question n° 77).
+> PR C (app mobile) à suivre. Questions n° 55 à 57 tranchées avec les choix par défaut de Mouss ;
+> choix techniques : questions n° 76 et 77.
 
 - Un compte **prestataire** n'a accès qu'au côté prestataire : son tableau de bord, son profil public, ses demandes
   de devis reçues, ses devis, son agenda, ses messages. **Pas** de recherche de prestataires, pas de favoris, pas

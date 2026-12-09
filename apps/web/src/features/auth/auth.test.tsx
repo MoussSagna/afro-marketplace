@@ -86,13 +86,22 @@ describe('Gardes de routes', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
   });
 
-  it('envoie un client sans profil prestataire vers « Devenir prestataire »', async () => {
+  it('V2-1a : renvoie un client qui ouvre l’espace pro vers son espace client', async () => {
     const { router } = renderRoute('/pro/agenda', { as: 'user-aissatou' });
 
     expect(
-      await screen.findAllByRole('button', { name: 'Créer mon profil gratuitement' }),
-    ).not.toHaveLength(0);
-    expect(router.state.location.pathname).toBe('/devenir-prestataire');
+      await screen.findByRole('heading', { level: 1, name: 'Mes demandes' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/espace/demandes');
+  });
+
+  it('V2-1a : renvoie un prestataire qui ouvre une page client vers son tableau de bord', async () => {
+    const { router } = renderRoute('/favoris', { as: 'user-saveurs-de-dakar' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pro');
   });
 
   it('refuse l’administration à un non-admin', async () => {
@@ -132,16 +141,11 @@ describe('Menu du compte et gabarits', () => {
     );
   });
 
-  it('permet à un compte à deux rôles de basculer entre client et prestataire', async () => {
-    const { router } = renderRoute('/espace/demandes', { as: 'user-saveurs-de-dakar' });
+  it('V2-1a : aucun bouton pour changer de côté dans l’espace pro', async () => {
+    renderRoute('/pro', { as: 'user-saveurs-de-dakar' });
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Passer en mode prestataire' }));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
-    ).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('link', { name: 'Passer en mode client' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
+    await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' });
+    expect(screen.queryByRole('link', { name: /mode client/i })).not.toBeInTheDocument();
   });
 
   it('ne propose pas le mode prestataire à une simple cliente', async () => {

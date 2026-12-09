@@ -17,6 +17,11 @@ interface ProviderIdentityProps {
   requestUrl: string;
   /** Le h1 (nom du prestataire) : la page surveille sa visibilité pour l'en-tête du téléphone. */
   titleRef?: Ref<HTMLHeadingElement>;
+  /**
+   * Aperçu par le prestataire lui-même (V2-1a) : ni cœur ni « Contacter », et les catégories ne sont
+   * pas des liens (les pages catégorie sont du côté client).
+   */
+  preview?: boolean;
 }
 
 /**
@@ -32,8 +37,11 @@ export function ProviderIdentity({
   groupName,
   requestUrl,
   titleRef,
+  preview = false,
 }: ProviderIdentityProps) {
   const MainIcon = categoryIcon(categories[0]);
+  const chip =
+    'inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3.5 font-medium text-secondary-foreground';
 
   return (
     <header className="flex flex-col gap-5 text-white lg:flex-row lg:items-end lg:justify-between">
@@ -65,13 +73,20 @@ export function ProviderIdentity({
           <ul className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm sm:text-[15px]">
             {categories.map((category) => (
               <li key={category.id}>
-                <Link
-                  to={`/categories/${category.slug}`}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3.5 font-medium text-secondary-foreground transition-colors outline-none hover:bg-background focus-visible:ring-[3px] focus-visible:ring-white"
-                >
-                  <MainIcon className="size-4 text-primary" aria-hidden />
-                  {category.name}
-                </Link>
+                {preview ? (
+                  <span className={chip}>
+                    <MainIcon className="size-4 text-primary" aria-hidden />
+                    {category.name}
+                  </span>
+                ) : (
+                  <Link
+                    to={`/categories/${category.slug}`}
+                    className={`${chip} transition-colors outline-none hover:bg-background focus-visible:ring-[3px] focus-visible:ring-white`}
+                  >
+                    <MainIcon className="size-4 text-primary" aria-hidden />
+                    {category.name}
+                  </Link>
+                )}
               </li>
             ))}
             <li className="flex items-center gap-1.5">
@@ -90,23 +105,25 @@ export function ProviderIdentity({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 max-md:hidden">
-        <FavoriteButton
-          providerId={p.id}
-          providerName={p.displayName}
-          className="size-12 bg-white"
-        />
-        <Button
-          asChild
-          size="lg"
-          className="h-12 flex-1 rounded-full bg-secondary px-7 text-base font-semibold text-primary shadow-pop hover:bg-background has-[>svg]:px-7 sm:flex-none"
-        >
-          <Link to={requestUrl}>
-            <Mail aria-hidden />
-            Contacter le prestataire
-          </Link>
-        </Button>
-      </div>
+      {!preview && (
+        <div className="flex shrink-0 items-center gap-3 max-md:hidden">
+          <FavoriteButton
+            providerId={p.id}
+            providerName={p.displayName}
+            className="size-12 bg-white"
+          />
+          <Button
+            asChild
+            size="lg"
+            className="h-12 flex-1 rounded-full bg-secondary px-7 text-base font-semibold text-primary shadow-pop hover:bg-background has-[>svg]:px-7 sm:flex-none"
+          >
+            <Link to={requestUrl}>
+              <Mail aria-hidden />
+              Contacter le prestataire
+            </Link>
+          </Button>
+        </div>
+      )}
     </header>
   );
 }

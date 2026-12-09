@@ -1,4 +1,6 @@
 import { Link } from 'react-router';
+import { accountUrlFor } from '@/features/auth/lib/areaAccess';
+import { useSessionStore } from '@/stores/session';
 import { StaticPage, StaticSection } from '../components/StaticPage';
 
 /*
@@ -107,6 +109,8 @@ export function LegalNoticePage() {
 }
 
 export function PrivacyPage() {
+  // Un prestataire connecté gère son compte dans son espace (/pro/compte, V2-1a).
+  const user = useSessionStore((state) => state.user);
   return (
     <StaticPage
       title="Politique de confidentialité"
@@ -143,7 +147,10 @@ export function PrivacyPage() {
       <StaticSection title="Vos droits">
         <p>
           Vous pouvez consulter et corriger vos informations dans{' '}
-          <Link to="/espace/compte" className="text-primary underline">
+          <Link
+            to={user ? accountUrlFor(user) : '/espace/compte'}
+            className="text-primary underline"
+          >
             Mon compte
           </Link>
           , et supprimer votre compte depuis la même page : vos informations personnelles sont alors

@@ -255,3 +255,31 @@ describe('Profil prestataire (P5)', () => {
     expect(useNavbarOverlayStore.getState().requests).toBe(0);
   });
 });
+
+describe('Profil prestataire vu par un prestataire (V2-1a)', () => {
+  it('sa propre page : un aperçu, sans favoris, ni demande de devis, ni événement', async () => {
+    renderRoute(URL, { as: 'user-saveurs-de-dakar' });
+
+    await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
+    expect(await screen.findByText('Aperçu de ta page publique')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Modifier mon profil' })).toHaveAttribute(
+      'href',
+      '/pro/profil',
+    );
+    expect(
+      screen.queryByRole('link', { name: /Contacter le prestataire/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Demander un devis/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Favori/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Traiteurs' })).not.toBeInTheDocument();
+  });
+
+  it('la page d’un autre prestataire : retour au tableau de bord', async () => {
+    const { router } = renderRoute('/prestataires/mama-coiffure', { as: 'user-saveurs-de-dakar' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pro');
+  });
+});

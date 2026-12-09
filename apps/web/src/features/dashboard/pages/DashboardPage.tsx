@@ -1,7 +1,7 @@
-import { useProviderDashboard } from '@afro/common';
+import { ApiError, useMyProviderProfile, useProviderDashboard } from '@afro/common';
 import { CalendarCheck, FileText, Star } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { BookingCard } from '@/features/bookings/components/BookingCard';
@@ -39,8 +39,14 @@ function StatTile({
 /** S2 : le tableau de bord du prestataire. 3 chiffres simples et les listes récentes. */
 export function DashboardPage() {
   const dashboard = useProviderDashboard();
+  const myProfile = useMyProviderProfile();
   const firstName = useSessionStore((state) => state.user?.firstName);
   usePageMeta('Tableau de bord');
+
+  // V2-1a : un prestataire tout neuf n'a pas encore de profil → on commence par le créer.
+  if (myProfile.error instanceof ApiError && myProfile.error.status === 404) {
+    return <Navigate to="/pro/onboarding" replace />;
+  }
 
   return (
     <section aria-labelledby="dashboard-title" className="flex flex-col gap-8">

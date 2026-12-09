@@ -2,23 +2,32 @@ import type { User } from '@afro/common';
 import { useSearchParams } from 'react-router';
 import { SpaceBanner } from '@/components/layout/SpaceBanner';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { accountUrlFor } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
 import { AccountNavigation } from '../components/AccountNavigation';
 import { AccountPreferences } from '../components/AccountPreferences';
 import { NotificationSettings } from '../components/NotificationSettings';
 import { PersonalInformation } from '../components/PersonalInformation';
 import { SecuritySettings } from '../components/SecuritySettings';
-import { accountSectionFrom, type AccountSectionId } from '../lib/accountSections';
+import {
+  accountSectionFrom,
+  accountSectionsFor,
+  ACCOUNT_SECTIONS,
+  type AccountSectionId,
+} from '../lib/accountSections';
 
 /**
  * C8 « Mon compte » : bannière, menu des rubriques (colonne à gauche sur ordinateur, pastilles
  * défilantes en dessous de 1024 px), puis la rubrique choisie (`?rubrique=`, « Informations
  * personnelles » par défaut). Chaque rubrique enregistre ses propres champs.
+ * V2-1a : la même page sert aux deux espaces (`/espace/compte` et `/pro/compte`) ; un prestataire n'a pas
+ * la rubrique « Préférences ».
  */
 export function AccountPage() {
   const user = useSessionStore((state) => state.user);
   const [params] = useSearchParams();
-  const section = accountSectionFrom(params.get('rubrique'));
+  const sections = user ? accountSectionsFor(user.accountType) : ACCOUNT_SECTIONS;
+  const section = accountSectionFrom(params.get('rubrique'), sections);
   usePageMeta(section.id === 'informations' ? 'Mon compte' : `${section.title} · Mon compte`);
   // <RequireAuth> garantit un utilisateur ; ce cas ne se produit qu'à la déconnexion.
   if (!user) return null;
@@ -35,7 +44,7 @@ export function AccountPage() {
       />
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <AccountNavigation active={section.id} />
+        <AccountNavigation active={section.id} sections={sections} base={accountUrlFor(user)} />
 
         <section
           key={section.id}

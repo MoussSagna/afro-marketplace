@@ -42,30 +42,29 @@ function draftFor(overrides: Partial<ProviderProfile> = {}) {
 const profile = () => mockDb.data.providers.find((p) => p.userId === 'user-khadija')!;
 const next = () => userEvent.click(screen.getByRole('button', { name: 'Continuer' }));
 
-describe('Devenir prestataire (P6)', () => {
-  it('un compte prestataire crée son profil et ouvre l’onboarding', async () => {
-    renderRoute('/devenir-prestataire', { as: 'user-khadija' });
-    expect(await screen.findByText('Gratuit au lancement')).toBeInTheDocument();
-    const [cta] = screen.getAllByRole('button', { name: 'Créer mon profil gratuitement' });
-    await userEvent.click(cta!);
-
-    expect(await screen.findByRole('heading', { name: 'Qui es-tu ?' })).toBeInTheDocument();
-    expect(useSessionStore.getState().user?.accountType).toBe('provider');
-    expect(profile()).toMatchObject({ status: 'draft', onboardingStep: 1 });
-  });
-
-  it('V2-1a : un compte client reçoit le refus du serveur', async () => {
-    renderRoute('/devenir-prestataire', { as: 'user-aissatou' });
-    const [cta] = await screen.findAllByRole('button', { name: 'Créer mon profil gratuitement' });
-    await userEvent.click(cta!);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Réservé aux comptes prestataire');
-    expect(mockDb.data.providers.some((p) => p.userId === 'user-aissatou')).toBe(false);
-  });
-
-  it('un visiteur est invité à se connecter d’abord', async () => {
+describe('Devenir prestataire (P6) et premier profil (V2-1a)', () => {
+  it('un visiteur est invité à créer un compte prestataire', async () => {
     renderRoute('/devenir-prestataire');
     const [cta] = await screen.findAllByRole('link', { name: 'Créer mon profil gratuitement' });
-    expect(cta).toHaveAttribute('href', '/connexion?retour=%2Fdevenir-prestataire');
+    expect(cta).toHaveAttribute('href', '/inscription?type=prestataire&retour=%2Fpro%2Fonboarding');
+  });
+
+  it.each([
+    ['user-khadija', '/pro'],
+    ['user-aissatou', '/espace/demandes'],
+  ])('un compte connecté (%s) retourne dans son espace', async (as, home) => {
+    const { router } = renderRoute('/devenir-prestataire', { as });
+    await waitFor(() => expect(router.state.location.pathname).not.toBe('/devenir-prestataire'));
+    expect(router.state.location.pathname.startsWith(home)).toBe(true);
+  });
+
+  it('un compte prestataire sans profil : le brouillon se crée tout seul', async () => {
+    const { router } = renderRoute('/pro', { as: 'user-khadija' });
+
+    expect(await screen.findByRole('heading', { name: 'Qui es-tu ?' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pro/onboarding');
+    expect(useSessionStore.getState().user?.accountType).toBe('provider');
+    expect(profile()).toMatchObject({ status: 'draft', onboardingStep: 1 });
   });
 });
 

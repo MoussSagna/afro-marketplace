@@ -31,7 +31,7 @@ describe('Pied de page', () => {
     expect(within(footer).getByText(/Wenzee\. Tous droits réservés\./)).toBeInTheDocument();
   });
 
-  it('est le même dans les espaces (ici l’espace pro)', async () => {
+  it('V2-1a : dans l’espace pro, aucun lien vers le côté client ni « Je suis »', async () => {
     renderRoute('/pro', { as: 'user-saveurs-de-dakar' });
 
     await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' });
@@ -41,8 +41,27 @@ describe('Pied de page', () => {
     ).toBeInTheDocument();
     expect(within(footer).getByRole('link', { name: 'Wenzee, accueil' })).toHaveAttribute(
       'href',
-      '/',
+      '/pro',
     );
+    const hrefs = within(footer)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+    for (const clientPath of ['/recherche', '/favoris', '/evenements', '/devenir-prestataire']) {
+      expect(hrefs).not.toContain(clientPath);
+    }
+    expect(within(footer).queryByRole('heading', { name: 'Je suis' })).not.toBeInTheDocument();
+  });
+
+  it('V2-1a : une cliente garde les liens du côté client, sans « Je suis »', async () => {
+    renderRoute('/espace/demandes', { as: 'user-aissatou' });
+
+    await screen.findByRole('heading', { level: 1, name: 'Mes demandes' });
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'Favoris' })).toHaveAttribute(
+      'href',
+      '/favoris',
+    );
+    expect(within(footer).queryByRole('heading', { name: 'Je suis' })).not.toBeInTheDocument();
   });
 
   it('les réseaux sociaux sans compte ne sont pas des liens', async () => {

@@ -136,6 +136,28 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
     }
   });
 
+  it('V2-1a : un prestataire ne voit que la navigation pro, aucun lien du côté client', async () => {
+    renderRoute('/faq', { as: 'user-saveurs-de-dakar' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+    const nav = within(dialog).getByRole('navigation', { name: 'Navigation principale' });
+
+    const href = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href');
+    expect(href('Tableau de bord')).toBe('/pro');
+    expect(href('Demandes reçues')).toBe('/pro/demandes');
+    expect(href('Agenda')).toBe('/pro/agenda');
+    expect(href('Messages')).toBe('/pro/messages');
+    expect(href('Mon profil')).toBe('/pro/profil');
+    expect(href('Mon compte')).toBe('/pro/compte');
+    expect(href('Notifications')).toBe('/pro/compte?rubrique=notifications');
+    const hrefs = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href') ?? '');
+    for (const target of hrefs) {
+      expect(target === '/pro' || target.startsWith('/pro/')).toBe(true);
+    }
+  });
+
   it('connecté : « Se déconnecter » en rouge (token destructive du thème), texte et icône', async () => {
     renderRoute('/faq', { as: 'user-aissatou' });
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));

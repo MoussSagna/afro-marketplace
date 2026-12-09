@@ -8,13 +8,10 @@ export type Space = 'client' | 'provider' | 'admin';
 interface SessionState {
   user: User | null;
   token: string | null;
-  /** Le dernier espace utilisé, pour y revenir depuis le menu (compte à deux rôles). */
-  lastSpace: Space;
   signIn(session: Session): void;
   signOut(): void;
-  /** Met à jour l'utilisateur connecté (ex. : rôle prestataire obtenu au lot 7). */
+  /** Met à jour l'utilisateur connecté (ex. : après « Mon compte »). */
   setUser(user: User): void;
-  setLastSpace(space: Space): void;
 }
 
 /**
@@ -30,11 +27,9 @@ export const useSessionStore = create<SessionState>()(
     (set) => ({
       user: null,
       token: null,
-      lastSpace: 'client',
-      signIn: ({ user, token }) => set({ user, token, lastSpace: defaultSpaceFor(user) }),
-      signOut: () => set({ user: null, token: null, lastSpace: 'client' }),
+      signIn: ({ user, token }) => set({ user, token }),
+      signOut: () => set({ user: null, token: null }),
       setUser: (user) => set({ user }),
-      setLastSpace: (lastSpace) => set({ lastSpace }),
     }),
     {
       name: 'afro-marketplace:session',

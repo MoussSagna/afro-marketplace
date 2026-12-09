@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { resetDemoData, USES_MOCKS } from '@/lib/resetDemoData';
+import { accountUrlFor } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
 import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 
@@ -71,15 +72,17 @@ export function UserMenu({ label }: UserMenuProps = {}) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link to="/espace/demandes">
-              <User /> Mon espace client
-            </Link>
-          </DropdownMenuItem>
-          {user.accountType === 'provider' && (
+          {/* V2-1a : l'espace du compte seulement (client OU prestataire). */}
+          {user.accountType === 'provider' ? (
             <DropdownMenuItem asChild>
               <Link to="/pro">
                 <Briefcase /> Mon espace prestataire
+              </Link>
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem asChild>
+              <Link to="/espace/demandes">
+                <User /> Mon espace client
               </Link>
             </DropdownMenuItem>
           )}
@@ -91,7 +94,7 @@ export function UserMenu({ label }: UserMenuProps = {}) {
             </DropdownMenuItem>
           )}
           <DropdownMenuItem asChild>
-            <Link to="/espace/compte">
+            <Link to={accountUrlFor(user)}>
               <Settings /> Mon compte
             </Link>
           </DropdownMenuItem>

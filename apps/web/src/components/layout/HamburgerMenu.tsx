@@ -1,6 +1,9 @@
 import {
   Bell,
   CalendarDays,
+  FileText,
+  LayoutDashboard,
+  MessageCircle,
   Check,
   ChevronDown,
   Globe,
@@ -33,7 +36,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
-import { PROFILE_URL } from './ProfileLink';
+import { accountUrlFor } from '@/features/auth/lib/areaAccess';
 import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 
 interface HamburgerMenuProps {
@@ -45,8 +48,10 @@ interface HamburgerMenuProps {
  * Le menu Hamburger de la navbar V2. Il dépend de l'état de connexion existant (`useSessionStore`) :
  * - visiteur : le menu déroulant façon Airbnb (`GuestMenu`) : Langue, Devenir prestataire, Se connecter ou s'inscrire
  *   (qui ouvre la modal `AuthModal`) ;
- * - connecté : le menu latéral (`SignedInMenu`) : Recherche, Favoris, Événements, Profil | Notifications, Langue |
- *   Se déconnecter (en rouge, avec confirmation).
+ * - client connecté : le menu latéral (`SignedInMenu`) : Recherche, Favoris, Événements, Profil | Notifications,
+ *   Langue | Se déconnecter (en rouge, avec confirmation) ;
+ * - prestataire connecté (V2-1a) : le même menu avec les pages de son espace pro (tableau de bord, demandes, agenda,
+ *   messages, profil, compte), sans rien du côté client.
  */
 export function HamburgerMenu({ triggerClassName }: HamburgerMenuProps) {
   const user = useSessionStore((state) => state.user);
@@ -170,15 +175,25 @@ function GuestMenu({ triggerClassName }: HamburgerMenuProps) {
   );
 }
 
-/** Les pages du menu connecté, dans l'ordre de la barre d'onglets de l'app (« Recherche » = l'accueil du site). */
-const PAGES: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
+type MenuPage = { to: string; label: string; icon: LucideIcon; end?: boolean };
+
+/** Les pages du menu d'un CLIENT, dans l'ordre de la barre d'onglets de l'app (« Recherche » = l'accueil du site). */
+const CLIENT_PAGES: MenuPage[] = [
   { to: '/', label: 'Recherche', icon: Search, end: true },
   { to: '/favoris', label: 'Favoris', icon: Heart },
   { to: '/evenements', label: 'Événements', icon: CalendarDays, end: true },
-  { to: PROFILE_URL, label: 'Profil', icon: UserRound, end: true },
+  { to: '/espace/compte', label: 'Profil', icon: UserRound, end: true },
 ];
-/** « Notifications » : la rubrique de « Mon compte » qui règle les notifications. */
-const NOTIFICATIONS_URL = `${PROFILE_URL}?rubrique=notifications`;
+
+/** Les pages du menu d'un PRESTATAIRE (V2-1a) : son espace pro seulement. */
+const PRO_PAGES: MenuPage[] = [
+  { to: '/pro', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
+  { to: '/pro/demandes', label: 'Demandes reçues', icon: FileText },
+  { to: '/pro/agenda', label: 'Agenda', icon: CalendarDays },
+  { to: '/pro/messages', label: 'Messages', icon: MessageCircle },
+  { to: '/pro/profil', label: 'Mon profil', icon: Store },
+  { to: '/pro/compte', label: 'Mon compte', icon: UserRound, end: true },
+];
 
 /** Une entrée du menu connecté : icône Lucide et libellé, 48 px de haut. */
 const signedInItem =
@@ -194,6 +209,11 @@ const signedInItem =
  */
 function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
   const navigate = useNavigate();
+  const user = useSessionStore((state) => state.user);
+  // V2-1a : chaque type de compte ne voit que son côté.
+  const pages = user?.accountType === 'provider' ? PRO_PAGES : CLIENT_PAGES;
+  // « Notifications » : la rubrique de « Mon compte » qui règle les notifications.
+  const notificationsUrl = `${user ? accountUrlFor(user) : '/espace/compte'}?rubrique=notifications`;
   // « Se déconnecter » demande une confirmation (comme « Mon compte ») avant de passer par /deconnexion.
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -218,7 +238,7 @@ function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
           <DialogDescription className="sr-only">Les pages du site Wenzee</DialogDescription>
           <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-2">
             <ul className="flex flex-col gap-1">
-              {PAGES.map(({ to, label, icon: Icon, end }) => (
+              {pages.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
                   <NavLink
                     to={to}
@@ -237,7 +257,7 @@ function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
             <div role="separator" aria-orientation="horizontal" className={SEPARATOR} />
             <ul className="flex flex-col gap-1">
               <li>
-                <Link to={NOTIFICATIONS_URL} onClick={close} className={signedInItem}>
+                <Link to={notificationsUrl} onClick={close} className={signedInItem}>
                   <Bell aria-hidden />
                   Notifications
                 </Link>

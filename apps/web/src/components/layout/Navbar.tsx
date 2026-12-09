@@ -115,7 +115,9 @@ export function Navbar({
   const searchOpen = showSearch && searchStep !== null;
   const location = useLocation();
   // Téléphone : là où la barre d'onglets du bas s'affiche, pas de barre en haut (comme dans l'app mobile).
-  const showsTabBar = !appShell && tabBar && hasTabBar(location.pathname);
+  // V2-1a : les onglets du bas sont ceux du côté client ; un prestataire garde la barre du haut (son menu).
+  const isProvider = user?.accountType === 'provider';
+  const showsTabBar = !appShell && tabBar && !isProvider && hasTabBar(location.pathname);
   // Téléphone : une page avec son propre en-tête (fiche prestataire) masque aussi la barre du haut.
   const pageHeaderOnPhone = usePhoneNavbarStore((state) => state.requests > 0);
   // Transparente en haut de la page, fond blanc dès qu'on défile (le back-office garde sa barre brune).
@@ -161,7 +163,8 @@ export function Navbar({
           <div className="flex shrink-0 items-center gap-2">
             {leading}
             <Link
-              to="/"
+              // Prestataire (V2-1a) : le logo mène à son tableau de bord, pas à l'accueil du côté client.
+              to={isProvider ? '/pro' : '/'}
               aria-label="Wenzee, accueil"
               className={cn('rounded-md', appShell ? focusRingDark : focusRing)}
             >

@@ -39,7 +39,8 @@ export function MyProfilePage() {
     return <Skeleton className="h-96 rounded-xl" role="status" aria-label="Chargement" />;
   if (details.isError) {
     if (details.error instanceof ApiError && details.error.status === 404) {
-      return <Navigate to="/devenir-prestataire" replace />;
+      // Pas encore de profil : on commence par le créer (V2-1a).
+      return <Navigate to="/pro/onboarding" replace />;
     }
     return (
       <p role="alert" className="rounded-lg bg-red-50 p-4 text-destructive">

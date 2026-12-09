@@ -1,4 +1,4 @@
-import { ApiError, useStartGoogleSignIn } from '@afro/common';
+import { ApiError, useStartGoogleSignIn, type AccountType } from '@afro/common';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -17,6 +17,11 @@ interface SocialButtonsProps {
   retour?: string;
   /** Hauteur et coins des boutons, si le gabarit diffère (modal). */
   buttonClassName?: string;
+  /**
+   * V2-1a : le type choisi sur la page d'inscription. Il voyage dans l'adresse de retour (`?type=`) et ne
+   * compte que si Google crée un compte NOUVEAU (un compte existant garde son type). Absent : client.
+   */
+  accountType?: AccountType;
 }
 
 /** Le « G » multicolore de Google (marque officielle, pour le bouton « Continuer avec Google »). */
@@ -66,6 +71,7 @@ export function SocialButtons({
   availableOnly = false,
   retour,
   buttonClassName,
+  accountType,
 }: SocialButtonsProps) {
   const providers = availableOnly ? AVAILABLE_PROVIDERS : PROVIDERS;
   const [tapped, setTapped] = useState<Provider | null>(null);
@@ -81,6 +87,7 @@ export function SocialButtons({
     const backTo = retour ?? searchParams.get('retour');
     const back = new URL('/connexion/google', window.location.origin);
     if (backTo) back.searchParams.set('retour', backTo);
+    if (accountType) back.searchParams.set('type', accountType);
     startGoogle.mutate({ redirectTo: back.toString() }, { onSuccess: ({ url }) => leavePage(url) });
   }
 

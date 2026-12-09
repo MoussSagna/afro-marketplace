@@ -31,8 +31,9 @@ test.describe('connexion de démo', () => {
       await page.getByRole('button', { name: `Se connecter : ${account}` }).click();
 
       if (isMobile) {
-        // Venu de l'onglet Profil : retour sur « Mon compte ».
-        await expect(page).toHaveURL('/espace/compte');
+        // Venu de l'onglet Profil : retour sur « Mon compte » (côté client). Un prestataire n'entre pas
+        // dans l'espace client (V2-1a) : il arrive sur son tableau de bord.
+        await expect(page).toHaveURL(url === '/pro' ? '/pro' : '/espace/compte');
         return;
       }
       await expect(page).toHaveURL(url);

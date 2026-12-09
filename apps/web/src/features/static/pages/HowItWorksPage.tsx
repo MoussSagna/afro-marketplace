@@ -1,10 +1,17 @@
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { HowItWorksSection } from '@/features/home/components/HowItWorksSection';
+import { useSessionStore } from '@/stores/session';
 import { StaticPage, StaticSection } from '../components/StaticPage';
 
-/** P7 : comment ça marche, côté client et côté prestataire. */
+/**
+ * P7 : comment ça marche, côté client et côté prestataire.
+ * Comptes séparés (V2-1a) : « Trouver un prestataire » est caché à un prestataire connecté, et
+ * « Devenir prestataire » n'est proposé qu'aux visiteurs.
+ */
 export function HowItWorksPage() {
+  const user = useSessionStore((state) => state.user);
+  const isProvider = user?.accountType === 'provider';
   return (
     <>
       <StaticPage
@@ -28,9 +35,11 @@ export function HowItWorksPage() {
             </li>
             <li>Après l’événement, votre avis aide toute la communauté.</li>
           </ul>
-          <Button asChild variant="cta" className="mt-2 w-fit">
-            <Link to="/recherche">Trouver un prestataire</Link>
-          </Button>
+          {!isProvider && (
+            <Button asChild variant="cta" className="mt-2 w-fit">
+              <Link to="/recherche">Trouver un prestataire</Link>
+            </Button>
+          )}
         </StaticSection>
         <StaticSection title="Vous êtes prestataire">
           <ul className="list-disc space-y-1 pl-5">
@@ -39,9 +48,11 @@ export function HowItWorksPage() {
             <li>Recevez des demandes qualifiées (date, lieu, budget) et répondez par devis.</li>
             <li>Gérez votre agenda : une date réservée est bloquée automatiquement.</li>
           </ul>
-          <Button asChild variant="outline" className="mt-2 w-fit">
-            <Link to="/devenir-prestataire">Devenir prestataire</Link>
-          </Button>
+          {!user && (
+            <Button asChild variant="outline" className="mt-2 w-fit">
+              <Link to="/devenir-prestataire">Devenir prestataire</Link>
+            </Button>
+          )}
         </StaticSection>
       </div>
     </>

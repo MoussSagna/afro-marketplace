@@ -70,9 +70,13 @@ describe('Demande de devis (C1)', () => {
     ).toBeInTheDocument();
   });
 
-  it('règle n° 4 : un prestataire ne peut pas se demander un devis', async () => {
-    renderRoute('/prestataires/saveurs-de-dakar/demande', { as: 'user-saveurs-de-dakar' });
-    expect(await screen.findByText(/C’est ton propre profil/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Envoyer ma demande' })).toBeDisabled();
+  it('V2-1a : un prestataire qui ouvre une demande de devis part sur son tableau de bord', async () => {
+    const { router } = renderRoute('/prestataires/saveurs-de-dakar/demande', {
+      as: 'user-saveurs-de-dakar',
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pro');
   });
 });
