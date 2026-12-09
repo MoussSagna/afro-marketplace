@@ -7,7 +7,7 @@ const dayMonth = new Intl.DateTimeFormat('fr-FR', {
 });
 
 /** « 2099-11-29 » → « 29 nov. » : sans le jour de la semaine, la barre compacte est étroite. */
-function formatDayMonth(day: string) {
+export function formatDayMonth(day: string) {
   return dayMonth.format(new Date(`${day}T00:00:00Z`));
 }
 

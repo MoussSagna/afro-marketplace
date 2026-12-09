@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -17,6 +17,18 @@ async function resultNames() {
 /** La recherche du haut (la pilule de l'accueil, tablette et ordinateur). */
 function topSearch() {
   return screen.getByRole('search', { name: 'Rechercher un prestataire' });
+}
+
+/**
+ * jsdom ne joue pas les animations : le panneau du bas (vaul) attendrait sans fin la fin de son
+ * animation de sortie. On l'annonce comme le navigateur (même nom d'animation que celle en cours).
+ */
+function endCloseAnimation(element: HTMLElement) {
+  const event = new Event('animationend', { bubbles: true });
+  Object.assign(event, { animationName: getComputedStyle(element).animationName });
+  act(() => {
+    element.dispatchEvent(event);
+  });
 }
 
 /** Ouvre une section repliable de la colonne de filtres (« Budget », « Note et confiance »…). */
@@ -460,6 +472,62 @@ describe('Barre compacte du téléphone (façon Airbnb, comme l’app)', () => {
     await user.keyboard('{Escape}');
     // Le focus revient sur le bouton qui a ouvert le panneau.
     await waitFor(() => expect(filters).toHaveFocus());
+  });
+
+  it('Filtres ouvre le panneau du bas : un brouillon, appliqué seulement par « Afficher »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?note=4');
+    await resultNames();
+    const header = screen.getByTestId('compact-search-header');
+    const openSheet = async () => {
+      await user.click(within(header).getByRole('button', { name: /^Filtres/ }));
+      return screen.findByRole('dialog', { name: 'Filtres' });
+    };
+
+    let sheet = await openSheet();
+    // La section Note a un filtre actif : ouverte d'office, sa valeur résumée dans l'en-tête.
+    const note = within(sheet).getByRole('button', { name: /^Note, 4 étoiles et plus/ });
+    expect(note).toHaveAttribute('aria-expanded', 'true');
+    expect(within(sheet).getByRole('button', { name: /^Budget, Tous les prix/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    // Changer la note ne touche pas à l'adresse…
+    await user.click(within(sheet).getByRole('button', { name: '5 étoiles' }));
+    expect(within(sheet).getByRole('button', { name: /^Note, 5 étoiles/ })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?note=4');
+    // …et fermer avec la croix ne l'applique pas.
+    await user.click(within(sheet).getByRole('button', { name: 'Fermer les filtres' }));
+    // jsdom ne joue pas l'animation de sortie : on annonce sa fin, comme le ferait le navigateur.
+    await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
+    endCloseAnimation(sheet);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(router.state.location.search).toBe('?note=4');
+
+    // Rouvrir : le brouillon repart des filtres en cours.
+    sheet = await openSheet();
+    expect(within(sheet).getByRole('button', { name: '4 étoiles et plus' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // « Effacer » vide le brouillon seulement.
+    await user.click(within(sheet).getByRole('button', { name: 'Effacer' }));
+    expect(
+      within(sheet).getByRole('button', { name: /^Note, Toutes les notes/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?note=4');
+
+    // Tri, puis « Afficher N prestataires » applique le brouillon.
+    await user.click(within(sheet).getByRole('button', { name: /^Trier par/ }));
+    await user.click(within(sheet).getByRole('radio', { name: 'Meilleures notes' }));
+    await user.click(
+      await within(sheet).findByRole('button', { name: 'Afficher 33 prestataires' }),
+    );
+    await waitFor(() => expect(router.state.location.search).toBe('?tri=note'));
+    await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
+    expect(await screen.findByText('33 prestataires')).toBeInTheDocument();
   });
 
   it('la flèche quitte la recherche et revient à l’accueil', async () => {
