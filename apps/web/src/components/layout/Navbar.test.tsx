@@ -147,16 +147,21 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
     expect(router.state.location.pathname).toBe('/faq');
   });
 
-  it('dans un espace : badge de l’espace, bascule de mode, Profil et Hamburger', async () => {
+  it('dans l’espace pro : badge, Profil et Hamburger, sans bascule de mode (V2-1a)', async () => {
     renderRoute('/pro', { as: 'user-saveurs-de-dakar' });
 
     await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' });
     const header = screen.getByRole('banner');
     expect(within(header).getByText('Espace pro')).toBeInTheDocument();
-    expect(within(header).getByRole('link', { name: 'Passer en mode client' })).toBeInTheDocument();
+    expect(within(header).queryByRole('link', { name: /mode client/i })).not.toBeInTheDocument();
     expect(within(header).getByRole('link', { name: 'Profil de Mamadou' })).toHaveAttribute(
       'href',
-      '/espace/compte',
+      '/pro/compte',
+    );
+    // Le logo mène au tableau de bord, pas à l'accueil du côté client.
+    expect(within(header).getByRole('link', { name: 'Wenzee, accueil' })).toHaveAttribute(
+      'href',
+      '/pro',
     );
     expect(within(header).getByRole('button', { name: 'Ouvrir le menu' })).toBeInTheDocument();
     // Les onglets du bas sont ceux du client : pas dans l'espace pro.

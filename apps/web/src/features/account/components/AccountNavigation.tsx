@@ -4,8 +4,8 @@ import { Link, useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { cn } from '@/lib/utils';
 import {
-  ACCOUNT_SECTIONS,
   accountSectionHref,
+  type AccountSection,
   type AccountSectionId,
 } from '../lib/accountSections';
 
@@ -19,7 +19,17 @@ const ITEM_COMPACT = 'h-11 border px-4 lg:h-auto lg:border-0';
  * qui défile sous 1024 px. Les rubriques sont des liens (`?rubrique=`), pas des ancres.
  * « Déconnexion » demande une confirmation puis passe par `/deconnexion`, comme le menu du compte.
  */
-export function AccountNavigation({ active }: { active: AccountSectionId }) {
+export function AccountNavigation({
+  active,
+  sections,
+  base,
+}: {
+  active: AccountSectionId;
+  /** Les rubriques du compte (`accountSectionsFor`). */
+  sections: readonly AccountSection[];
+  /** « Mon compte » de l'espace : `/espace/compte` ou `/pro/compte`. */
+  base: string;
+}) {
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
@@ -46,12 +56,12 @@ export function AccountNavigation({ active }: { active: AccountSectionId }) {
         ref={listRef}
         className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:flex-col lg:gap-1.5 lg:overflow-visible lg:px-0 lg:pb-0"
       >
-        {ACCOUNT_SECTIONS.map(({ id, label, icon: Icon }) => {
+        {sections.map(({ id, label, icon: Icon }) => {
           const current = id === active;
           return (
             <li key={id} className="shrink-0">
               <Link
-                to={accountSectionHref(id)}
+                to={accountSectionHref(id, base)}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
                   ITEM,

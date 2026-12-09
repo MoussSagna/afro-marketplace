@@ -20,6 +20,8 @@ interface ProviderMobileHeaderProps {
   showTitle: boolean;
   onBack(): void;
   onShare(): void;
+  /** Aperçu par le prestataire lui-même (V2-1a) : pas de cœur des favoris. */
+  preview?: boolean;
 }
 
 /**
@@ -39,6 +41,7 @@ export function ProviderMobileHeader({
   showTitle,
   onBack,
   onShare,
+  preview = false,
 }: ProviderMobileHeaderProps) {
   useHidePhoneNavbar();
   const solid = useScrolledPast(SOLID_AFTER);
@@ -73,7 +76,7 @@ export function ProviderMobileHeader({
           >
             <Share2 className="size-5" strokeWidth={2.2} aria-hidden />
           </button>
-          <FavoriteButton providerId={providerId} providerName={providerName} />
+          {!preview && <FavoriteButton providerId={providerId} providerName={providerName} />}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { ApiError, useCompleteGoogleSignIn } from '@afro/common';
+import { ApiError, accountTypeSchema, useCompleteGoogleSignIn } from '@afro/common';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -10,11 +10,13 @@ import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
  * /connexion/google (S12) : la page où Google renvoie la personne. L'adresse porte un code
  * (`?code=…`), échangé contre une session ; puis, comme après toute connexion, la page demandée
  * (`?retour=`) ou l'accueil de l'espace. Si la personne a annulé chez Google, `?error=…`.
+ * V2-1a : `?type=` (client | provider), choisi sur la page d'inscription, sert si le compte est nouveau.
  */
 export function GoogleCallbackPage() {
   usePageMeta('Connexion avec Google');
   const [searchParams] = useSearchParams();
   const code = searchParams.get('code');
+  const accountType = accountTypeSchema.safeParse(searchParams.get('type')).data;
   const complete = useCompleteGoogleSignIn();
   const completeSignIn = useCompleteSignIn();
   const authLink = useAuthLink();
@@ -24,8 +26,8 @@ export function GoogleCallbackPage() {
   useEffect(() => {
     if (!code || sent.current) return;
     sent.current = true;
-    complete.mutate({ code }, { onSuccess: completeSignIn });
-  }, [code, complete, completeSignIn]);
+    complete.mutate({ code, accountType }, { onSuccess: completeSignIn });
+  }, [code, accountType, complete, completeSignIn]);
 
   const failed = !code || complete.isError;
   if (!failed) {

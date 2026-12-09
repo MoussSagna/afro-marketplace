@@ -24,6 +24,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { AccountTypeChoice } from './AccountTypeChoice';
 import { FormAlert, OrDivider } from './AuthHeading';
 import { AuthInput, PasswordInput } from './AuthInput';
 import { PasswordRules } from './PasswordRules';
@@ -156,7 +157,8 @@ interface SignUpPanelProps {
 
 /**
  * Onglet « S'inscrire », en deux étapes comme la page `/inscription` :
- * 1. prénom, e-mail, mot de passe (et sa confirmation), conditions → `useSignUp` « envoie » un code ;
+ * 1. type de compte (V2-1a), prénom, e-mail, mot de passe (et sa confirmation), conditions → `useSignUp`
+ *    « envoie » un code ;
  * 2. le code à 6 chiffres → `useVerifyOtp` crée le compte et ouvre la session.
  * Pas de champ « Nom » : l'API d'inscription ne le prend pas (question ouverte).
  */
@@ -216,6 +218,17 @@ function SignUpStep({
           aria-label="Créer un compte"
           className="flex flex-col gap-4"
         >
+          <FormField
+            control={form.control}
+            name="accountType"
+            render={({ field }) => (
+              <AccountTypeChoice
+                compact
+                value={field.value ?? 'client'}
+                onChange={field.onChange}
+              />
+            )}
+          />
           <FormField
             control={form.control}
             name="firstName"

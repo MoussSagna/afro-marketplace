@@ -121,6 +121,7 @@ function AuthModalBody({ onDone }: { onDone(): void }) {
   const signUpForm = useForm<SignUpWithConfirmFormValues>({
     resolver: zodResolver(signUpWithConfirmFormSchema),
     defaultValues: {
+      accountType: 'client',
       firstName: '',
       email: '',
       password: '',

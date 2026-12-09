@@ -13,7 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyRound, Loader2, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -24,9 +24,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { AuthHeading, FormAlert } from '../components/AuthHeading';
+import { AccountTypeChoice, accountTypeFromParam } from '../components/AccountTypeChoice';
+import { AuthHeading, FormAlert, OrDivider } from '../components/AuthHeading';
 import { AuthInput, PasswordInput } from '../components/AuthInput';
 import { PasswordRules } from '../components/PasswordRules';
+import { SocialButtons } from '../components/SocialButtons';
 import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
 
 const LABEL = 'text-base font-semibold';
@@ -36,7 +38,9 @@ const SUBMIT = 'mt-2 h-14 w-full rounded-full text-lg font-semibold';
  * Inscription (nouvelle page, même authentification simulée que la connexion) :
  * 1. prénom, email, mot de passe, conditions → `useSignUp` « envoie » un code ;
  * 2. le code à 6 chiffres (toujours `123456` en démo) → `useVerifyOtp` crée le compte et ouvre la session.
- * Puis, comme à la connexion : la page demandée (`?retour=`) ou l'espace client.
+ * Puis, comme à la connexion : la page demandée (`?retour=`) ou l'espace du compte.
+ * V2-1a : on choisit d'abord son type de compte (client ou prestataire, `?type=prestataire` le préremplit) ;
+ * le bouton Google transmet ce choix, pour un compte Google créé ici.
  */
 export function SignUpPage() {
   usePageMeta('Créer un compte');
@@ -51,11 +55,19 @@ export function SignUpPage() {
 function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
   const signUp = useSignUp();
   const authLink = useAuthLink();
+  const [searchParams] = useSearchParams();
   const form = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpFormSchema),
-    defaultValues: { firstName: '', email: '', password: '', acceptTerms: false },
+    defaultValues: {
+      accountType: accountTypeFromParam(searchParams.get('type')),
+      firstName: '',
+      email: '',
+      password: '',
+      acceptTerms: false,
+    },
   });
   const password = useWatch({ control: form.control, name: 'password' });
+  const accountType = useWatch({ control: form.control, name: 'accountType' }) ?? 'client';
 
   const onSubmit = form.handleSubmit((values) =>
     signUp.mutate(
@@ -77,7 +89,9 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
   return (
     <>
       <AuthHeading title="Créer un compte">
-        Gratuit, en moins d’une minute. Trouvez ensuite les talents de vos événements.
+        {accountType === 'provider'
+          ? 'Gratuit, en moins d’une minute. Créez ensuite votre profil de prestataire.'
+          : 'Gratuit, en moins d’une minute. Trouvez ensuite les talents de vos événements.'}
       </AuthHeading>
 
       {serverError && (
@@ -95,6 +109,13 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
           aria-label="Créer un compte"
           className="flex w-full flex-col gap-6"
         >
+          <FormField
+            control={form.control}
+            name="accountType"
+            render={({ field }) => (
+              <AccountTypeChoice value={field.value ?? 'client'} onChange={field.onChange} />
+            )}
+          />
           <FormField
             control={form.control}
             name="firstName"
@@ -202,6 +223,9 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
           </Button>
         </form>
       </Form>
+
+      <OrDivider />
+      <SocialButtons accountType={accountType} />
 
       <p className="text-center text-[17px]">
         Déjà un compte ?{' '}

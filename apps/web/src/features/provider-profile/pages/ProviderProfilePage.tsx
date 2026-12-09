@@ -6,16 +6,29 @@ import {
   languageLabel,
   useCategories,
   useCulturalOrigins,
+  useMyProviderProfile,
   useProvider,
 } from '@afro/common';
-import { Clock, Globe2, Languages, MapPin, PackageOpen, ShieldCheck, Users } from 'lucide-react';
+import {
+  Clock,
+  Eye,
+  Globe2,
+  Languages,
+  MapPin,
+  PackageOpen,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { EmptyState } from '@/components/EmptyState';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { buildProviderJsonLd } from '@/lib/seo';
+import { PRO_HOME } from '@/features/auth/lib/areaAccess';
+import { useSessionStore } from '@/stores/session';
 import { AboutSection, type AboutFact, type AboutTag } from '../components/AboutSection';
 import { AvailabilityCalendar } from '../components/AvailabilityCalendar';
 import { AddToEventButton } from '@/features/events/components/AddToEventButton';
@@ -46,9 +59,14 @@ import { useInView } from '../lib/useInView';
  * Téléphone (moins de 768 px), comme dans l'app mobile : pas de navbar, mais un en-tête fixe (Retour, Partager,
  * Favoris ; le nom au centre dès que le h1 sort de l'écran) et un pied fixe (prix, « Demander un devis »).
  * Tablette et ordinateur : inchangés.
+ *
+ * Comptes séparés (V2-1a) : un prestataire connecté ne voit que SA page, en aperçu (ni favoris, ni demande de
+ * devis, ni « Ajouter à un événement ») ; la page d'un autre prestataire le renvoie à son tableau de bord.
  */
 export function ProviderProfilePage() {
   const { slug = '' } = useParams();
+  const isProvider = useSessionStore((state) => state.user?.accountType === 'provider');
+  const mine = useMyProviderProfile({ enabled: isProvider });
   const provider = useProvider(slug);
   const categories = useCategories();
   const origins = useCulturalOrigins();
@@ -66,7 +84,12 @@ export function ProviderProfilePage() {
 
   usePageMeta(profile && `${profile.displayName}, ${profile.city}`, profile?.bio.slice(0, 160));
 
-  if (provider.isPending) {
+  if (isProvider && !mine.isPending && mine.data?.profile.slug !== slug) {
+    return <Navigate to={PRO_HOME} replace />;
+  }
+  const preview = isProvider;
+
+  if (provider.isPending || (isProvider && mine.isPending)) {
     return (
       <div className="flex flex-col gap-6 pb-12" role="status" aria-label="Chargement">
         <Skeleton className="h-[420px] w-full rounded-none sm:h-[500px]" />
@@ -172,8 +195,10 @@ export function ProviderProfilePage() {
     ),
   };
 
-  // Retour : la page précédente ; arrivé directement sur la fiche (lien partagé, `key` « default »), l'accueil.
-  const goBack = () => void (location.key === 'default' ? navigate('/') : navigate(-1));
+  // Retour : la page précédente ; arrivé directement sur la fiche (lien partagé, `key` « default »), l'accueil
+  // (en aperçu : « Mon profil »).
+  const goBack = () =>
+    void (location.key === 'default' ? navigate(preview ? '/pro/profil' : '/') : navigate(-1));
 
   return (
     <article className="pb-16 lg:pb-24">
@@ -183,6 +208,7 @@ export function ProviderProfilePage() {
         showTitle={!titleInView}
         onBack={goBack}
         onShare={() => void shareProvider(p.displayName)}
+        preview={preview}
       />
 
       {/* Données structurées pour Google (note, ville, prix). « < » échappé : pas d'injection. */}
@@ -203,6 +229,7 @@ export function ProviderProfilePage() {
           groupName={group?.name}
           requestUrl={requestUrl}
           titleRef={titleRef}
+          preview={preview}
         />
       </ProfileCover>
 
@@ -212,23 +239,41 @@ export function ProviderProfilePage() {
           onValueChange={setTab}
           panels={panels}
           aside={
-            <aside aria-label="Contacter le prestataire" data-testid="profile-contact">
-              <ContactPanel
-                requestUrl={requestUrl}
-                addToEvent={<AddToEventButton providerId={p.id} providerName={p.displayName} />}
-                responseTime={responseTime}
-                highlights={[
-                  'Devis gratuit et sans engagement',
-                  `Se déplace jusqu’à ${p.travelRadiusKm} km autour de ${p.city}`,
-                  `Annulation ${cancellationLabel.toLowerCase()}`,
-                ]}
-              />
-            </aside>
+            preview ? (
+              <aside
+                aria-label="Aperçu de ta page"
+                className="flex flex-col gap-3 rounded-2xl border bg-card p-5"
+              >
+                <p className="flex items-center gap-2 font-semibold">
+                  <Eye className="size-5 text-primary" aria-hidden />
+                  Aperçu de ta page publique
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  C’est ce que voient les clients. Les boutons de contact sont masqués pour toi.
+                </p>
+                <Button asChild variant="outline" className="w-fit">
+                  <Link to="/pro/profil">Modifier mon profil</Link>
+                </Button>
+              </aside>
+            ) : (
+              <aside aria-label="Contacter le prestataire" data-testid="profile-contact">
+                <ContactPanel
+                  requestUrl={requestUrl}
+                  addToEvent={<AddToEventButton providerId={p.id} providerName={p.displayName} />}
+                  responseTime={responseTime}
+                  highlights={[
+                    'Devis gratuit et sans engagement',
+                    `Se déplace jusqu’à ${p.travelRadiusKm} km autour de ${p.city}`,
+                    `Annulation ${cancellationLabel.toLowerCase()}`,
+                  ]}
+                />
+              </aside>
+            )
           }
         />
       </div>
 
-      <ProviderMobileFooter priceFrom={p.priceFrom} requestUrl={requestUrl} />
+      {!preview && <ProviderMobileFooter priceFrom={p.priceFrom} requestUrl={requestUrl} />}
 
       <PhotoLightbox
         images={images}

@@ -331,3 +331,20 @@ describe('Mon compte : préférences', () => {
     expect(router.state.location.search).toBe('?rubrique=notifications');
   });
 });
+
+describe('« Mon compte » d’un prestataire (V2-1a)', () => {
+  it('vit dans l’espace pro, sans la rubrique « Préférences »', async () => {
+    renderRoute('/pro/compte?rubrique=preferences', { as: 'user-saveurs-de-dakar' });
+
+    const nav = await screen.findByRole('navigation', { name: 'Rubriques du compte' });
+    expect(within(nav).getByRole('link', { name: 'Sécurité' })).toHaveAttribute(
+      'href',
+      '/pro/compte?rubrique=securite',
+    );
+    expect(within(nav).queryByRole('link', { name: 'Préférences' })).not.toBeInTheDocument();
+    // Une rubrique absente revient à la première.
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Informations personnelles' }),
+    ).toBeInTheDocument();
+  });
+});

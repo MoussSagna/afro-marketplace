@@ -222,6 +222,39 @@ describe('Création de compte (simulée)', () => {
     expect(useSessionStore.getState().user?.firstName).toBe('Awa');
   });
 
+  it('V2-1a : client par défaut, « Je suis prestataire » crée un compte prestataire', async () => {
+    const { router } = renderRoute('/inscription');
+
+    const client = await screen.findByRole('radio', { name: /Je cherche des prestataires/ });
+    const provider = screen.getByRole('radio', { name: /Je suis prestataire/ });
+    expect(client).toBeChecked();
+    await userEvent.click(provider);
+    expect(provider).toBeChecked();
+
+    await userEvent.type(screen.getByLabelText('Prénom'), 'Moussa');
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'moussa.dj@example.com');
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+    await userEvent.type(await screen.findByLabelText('Code à 6 chiffres'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
+
+    // Un prestataire tout neuf arrive sur la création de son profil.
+    await waitFor(() => expect(router.state.location.pathname).toBe('/pro/onboarding'));
+    expect(useSessionStore.getState().user?.accountType).toBe('provider');
+  });
+
+  it('V2-1a : ?type=prestataire préremplit le choix, et Google l’emporte avec lui', async () => {
+    renderRoute('/inscription?type=prestataire');
+
+    expect(await screen.findByRole('radio', { name: /Je suis prestataire/ })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer avec Google' }));
+    await waitFor(() => expect(leavePage).toHaveBeenCalled());
+    const url = new URL(vi.mocked(leavePage).mock.calls.at(-1)![0]);
+    expect(url.pathname).toBe('/connexion/google');
+    expect(url.searchParams.get('type')).toBe('provider');
+  });
+
   it('signale sous le champ un email déjà inscrit', async () => {
     renderRoute('/inscription');
 
@@ -288,6 +321,16 @@ describe('Retour de Google (S12)', () => {
     expect(useSessionStore.getState().user).toMatchObject({
       email: 'google.demo@example.com',
       authProvider: 'google',
+    });
+  });
+
+  it('V2-1a : un nouveau compte Google prend le type choisi (?type=provider)', async () => {
+    const { router } = renderRoute('/connexion/google?code=demo-google&type=provider');
+
+    await waitFor(() => expect(router.state.location.pathname.startsWith('/pro')).toBe(true));
+    expect(useSessionStore.getState().user).toMatchObject({
+      authProvider: 'google',
+      accountType: 'provider',
     });
   });
 

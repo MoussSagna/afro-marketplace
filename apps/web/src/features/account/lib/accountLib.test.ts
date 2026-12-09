@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { samePrefs } from './accountForm';
-import { accountSectionFrom, accountSectionHref, initialsOf, memberSince } from './accountSections';
+import {
+  accountSectionFrom,
+  accountSectionHref,
+  accountSectionsFor,
+  initialsOf,
+  memberSince,
+} from './accountSections';
 
 const channels = (email: boolean) => ({ email, push: false, sms: false });
 const prefs = {
@@ -20,6 +26,17 @@ describe('rubriques de « Mon compte »', () => {
   it('construit l’adresse d’une rubrique (la première sans paramètre)', () => {
     expect(accountSectionHref('informations')).toBe('/espace/compte');
     expect(accountSectionHref('notifications')).toBe('/espace/compte?rubrique=notifications');
+    // V2-1a : « Mon compte » d'un prestataire est dans l'espace pro.
+    expect(accountSectionHref('securite', '/pro/compte')).toBe('/pro/compte?rubrique=securite');
+  });
+
+  it('V2-1a : un prestataire n’a pas la rubrique « Préférences » (favoris)', () => {
+    const ids = (type: 'client' | 'provider') => accountSectionsFor(type).map((s) => s.id);
+    expect(ids('client')).toContain('preferences');
+    expect(ids('provider')).toEqual(['informations', 'notifications', 'securite']);
+    expect(accountSectionFrom('preferences', accountSectionsFor('provider')).id).toBe(
+      'informations',
+    );
   });
 
   it('écrit « Membre depuis » en UTC, et les initiales en majuscules', () => {

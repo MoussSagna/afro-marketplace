@@ -9,14 +9,18 @@ import {
 import { ArrowLeft, ArrowRight, PartyPopper } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { StartOnboarding } from '../components/StartOnboarding';
 import { SubmitStep } from '../components/SubmitStep';
 import { PROFILE_STEPS, SUMMARY_STEP, resumeStep } from '../lib/steps';
 
-/** S1 : l'onboarding en étapes. Reprenable : on repart de `onboardingStep`. */
+/**
+ * S1 : l'onboarding en étapes. Reprenable : on repart de `onboardingStep`.
+ * Pas encore de profil (compte prestataire tout neuf) : on le crée tout de suite (V2-1a).
+ */
 export function OnboardingPage() {
   const details = useMyProviderProfile();
   usePageMeta('Créer mon profil');
@@ -25,7 +29,7 @@ export function OnboardingPage() {
     return <Skeleton className="h-96 rounded-xl" role="status" aria-label="Chargement" />;
   if (details.isError) {
     if (details.error instanceof ApiError && details.error.status === 404) {
-      return <Navigate to="/devenir-prestataire" replace />;
+      return <StartOnboarding />;
     }
     return (
       <p role="alert" className="rounded-lg bg-red-50 p-4 text-destructive">
