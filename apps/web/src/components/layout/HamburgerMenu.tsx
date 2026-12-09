@@ -1,5 +1,17 @@
-import { useCategories } from '@afro/common';
-import { Check, ChevronDown, Globe, LogOut, Menu, Store, UserRound } from 'lucide-react';
+import {
+  Bell,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  Globe,
+  Heart,
+  LogOut,
+  Menu,
+  Search,
+  Store,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -21,28 +33,48 @@ import {
 import { cn } from '@/lib/utils';
 import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
+import { PROFILE_URL } from './ProfileLink';
 import { useBelowHeaderOffset } from './useBelowHeaderOffset';
 
 interface HamburgerMenuProps {
   /** Le style du bouton rond (fourni par la navbar : blanc sur la photo, clair ailleurs). */
   triggerClassName: string;
-  /** La connexion, avec le retour sur la page en cours (`/connexion?retour=…`). */
-  loginUrl: string;
 }
 
 /**
  * Le menu Hamburger de la navbar V2. Il dépend de l'état de connexion existant (`useSessionStore`) :
  * - visiteur : le menu déroulant façon Airbnb (`GuestMenu`) : Langue, Devenir prestataire, Se connecter ou s'inscrire
  *   (qui ouvre la modal `AuthModal`) ;
- * - connecté : pour l'instant, le menu latéral avec les pages du site (`SignedInMenu`), en attendant sa propre story.
- * Pour la variante connectée, il suffira de remplacer `SignedInMenu`.
+ * - connecté : le menu latéral (`SignedInMenu`) : Recherche, Favoris, Événements, Profil | Notifications, Langue |
+ *   Se déconnecter (en rouge, avec confirmation).
  */
-export function HamburgerMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
+export function HamburgerMenu({ triggerClassName }: HamburgerMenuProps) {
   const user = useSessionStore((state) => state.user);
   return user ? (
-    <SignedInMenu triggerClassName={triggerClassName} loginUrl={loginUrl} />
+    <SignedInMenu triggerClassName={triggerClassName} />
   ) : (
     <GuestMenu triggerClassName={triggerClassName} />
+  );
+}
+
+/** Le trait fin entre deux groupes d'entrées, le même dans les deux menus (celui de `DropdownMenuSeparator`). */
+const SEPARATOR = 'mx-3 my-1 h-px shrink-0 bg-border/70';
+
+/** « Langue » déplié : le site n'existe qu'en français (pas de sélecteur à réutiliser). */
+function LanguagePanel({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn('rounded-xl bg-muted px-4 py-3 text-sm', className)}
+      data-testid="language-panel"
+    >
+      <p className="flex items-center justify-between font-semibold">
+        Français
+        <Check className="size-4 text-ochre" aria-label="langue actuelle" />
+      </p>
+      <p className="mt-1 text-muted-foreground">
+        Le site est disponible en français uniquement pour l’instant.
+      </p>
+    </div>
   );
 }
 
@@ -58,7 +90,7 @@ const guestItem = cn(
  * le clavier (flèches) et le focus ; l'animation (fondu + léger zoom) vient de `tw-animate-css` et se coupe
  * avec « réduire les animations ».
  */
-function GuestMenu({ triggerClassName }: Pick<HamburgerMenuProps, 'triggerClassName'>) {
+function GuestMenu({ triggerClassName }: HamburgerMenuProps) {
   // « Langue » : le site n'existe qu'en français (pas de sélecteur à réutiliser) ; l'entrée déplie l'information.
   const [languageOpen, setLanguageOpen] = useState(false);
   // Le panneau s'ouvre sous la barre, comme le menu du compte.
@@ -112,28 +144,15 @@ function GuestMenu({ triggerClassName }: Pick<HamburgerMenuProps, 'triggerClassN
             )}
           />
         </DropdownMenuItem>
-        {languageOpen && (
-          <div
-            className="mx-2 mb-1 rounded-xl bg-muted px-4 py-3 text-sm"
-            data-testid="language-panel"
-          >
-            <p className="flex items-center justify-between font-semibold">
-              Français
-              <Check className="size-4 text-ochre" aria-label="langue actuelle" />
-            </p>
-            <p className="mt-1 text-muted-foreground">
-              Le site est disponible en français uniquement pour l’instant.
-            </p>
-          </div>
-        )}
-        <DropdownMenuSeparator className="mx-3 my-1 bg-border/70" />
+        {languageOpen && <LanguagePanel className="mx-2 mb-1" />}
+        <DropdownMenuSeparator className={SEPARATOR} />
         <DropdownMenuItem asChild className={guestItem}>
           <Link to="/devenir-prestataire">
             <Store aria-hidden />
             Devenir prestataire
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuSeparator className="mx-3 my-1 bg-border/70" />
+        <DropdownMenuSeparator className={SEPARATOR} />
         <DropdownMenuItem
           className={guestItem}
           aria-haspopup="dialog"
@@ -151,23 +170,45 @@ function GuestMenu({ triggerClassName }: Pick<HamburgerMenuProps, 'triggerClassN
   );
 }
 
+/** Les pages du menu connecté, dans l'ordre de la barre d'onglets de l'app (« Recherche » = l'accueil du site). */
+const PAGES: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
+  { to: '/', label: 'Recherche', icon: Search, end: true },
+  { to: '/favoris', label: 'Favoris', icon: Heart },
+  { to: '/evenements', label: 'Événements', icon: CalendarDays, end: true },
+  { to: PROFILE_URL, label: 'Profil', icon: UserRound, end: true },
+];
+/** « Notifications » : la rubrique de « Mon compte » qui règle les notifications. */
+const NOTIFICATIONS_URL = `${PROFILE_URL}?rubrique=notifications`;
+
+/** Une entrée du menu connecté : icône Lucide et libellé, 48 px de haut. */
+const signedInItem =
+  'flex min-h-12 w-full items-center gap-3.5 rounded-xl px-3 text-left text-lg font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0';
+
 /**
- * Le menu d'un compte connecté : le menu latéral avec les pages du site, et « Se déconnecter » en bas.
- * Les espaces (client, prestataire…) s'ouvrent depuis le bouton de profil (`UserMenu`), plus d'ici (07/12/2026).
+ * Le menu d'un compte connecté (08/12/2026) : un menu latéral, à droite.
+ * - Recherche, Favoris, Événements, Profil (« Mon compte ») ;
+ * - séparateur ; Notifications (la rubrique de « Mon compte »), Langue (déplie l'information) ;
+ * - tout en bas du menu : séparateur ; « Se déconnecter », en rouge (token `destructive` du thème), qui demande
+ *   une confirmation.
+ * Les espaces (client, prestataire…) s'ouvrent depuis le bouton de profil, plus d'ici (07/12/2026).
  */
-function SignedInMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
-  const user = useSessionStore((state) => state.user);
+function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
   const navigate = useNavigate();
   // « Se déconnecter » demande une confirmation (comme « Mon compte ») avant de passer par /deconnexion.
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const categories = useCategories();
-  const mainCategories = categories.data?.filter((category) => !category.parentId) ?? [];
   const [menuOpen, setMenuOpen] = useState(false);
-  const signUpUrl = loginUrl.replace('/connexion', '/inscription');
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const close = () => setMenuOpen(false);
 
   return (
     <>
-      <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+      <Dialog
+        open={menuOpen}
+        onOpenChange={(open) => {
+          setMenuOpen(open);
+          if (!open) setLanguageOpen(false);
+        }}
+      >
         <DialogTrigger aria-label="Ouvrir le menu" className={triggerClassName}>
           <Menu className="size-5" strokeWidth={2} aria-hidden />
         </DialogTrigger>
@@ -175,17 +216,70 @@ function SignedInMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
           <Logo className="h-9 self-start" />
           <DialogTitle className="sr-only">Menu</DialogTitle>
           <DialogDescription className="sr-only">Les pages du site Wenzee</DialogDescription>
-          <MobileMenu
-            categories={mainCategories}
-            signedIn={!!user}
-            loginUrl={loginUrl}
-            signUpUrl={signUpUrl}
-            onNavigate={() => setMenuOpen(false)}
-            onSignOut={() => {
-              setMenuOpen(false);
-              setConfirmOpen(true);
-            }}
-          />
+          <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-2">
+            <ul className="flex flex-col gap-1">
+              {PAGES.map(({ to, label, icon: Icon, end }) => (
+                <li key={to}>
+                  <NavLink
+                    to={to}
+                    end={end}
+                    onClick={close}
+                    className={({ isActive }) =>
+                      cn(signedInItem, isActive && 'bg-muted font-semibold text-primary')
+                    }
+                  >
+                    <Icon aria-hidden />
+                    {label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+            <div role="separator" aria-orientation="horizontal" className={SEPARATOR} />
+            <ul className="flex flex-col gap-1">
+              <li>
+                <Link to={NOTIFICATIONS_URL} onClick={close} className={signedInItem}>
+                  <Bell aria-hidden />
+                  Notifications
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  aria-expanded={languageOpen}
+                  onClick={() => setLanguageOpen((open) => !open)}
+                  className={signedInItem}
+                >
+                  <Globe aria-hidden />
+                  <span className="flex-1">Langue</span>
+                  <span className="text-sm font-normal text-muted-foreground">Français</span>
+                  <ChevronDown
+                    aria-hidden
+                    className={cn(
+                      'transition-transform motion-reduce:transition-none',
+                      languageOpen && 'rotate-180',
+                    )}
+                  />
+                </button>
+                {languageOpen && <LanguagePanel className="mt-1" />}
+              </li>
+            </ul>
+            {/* Tout en bas du menu. */}
+            <div className="mt-auto flex flex-col gap-2">
+              <div role="separator" aria-orientation="horizontal" className={SEPARATOR} />
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  close();
+                  setConfirmOpen(true);
+                }}
+                className={cn(signedInItem, 'text-destructive hover:bg-destructive/10')}
+              >
+                <LogOut aria-hidden />
+                Se déconnecter
+              </button>
+            </div>
+          </nav>
         </DialogContent>
       </Dialog>
       <ConfirmDialog
@@ -201,109 +295,5 @@ function SignedInMenu({ triggerClassName, loginUrl }: HamburgerMenuProps) {
         }}
       />
     </>
-  );
-}
-
-/**
- * Les liens du menu latéral (le hamburger). « Prestataires » (avec ses catégories) est inséré en 2ᵉ position.
- * « Offres & Deals » (page pas encore construite) a laissé sa place à « Favoris » (02/12/2026).
- * « Notre mission » a été retirée du menu (07/12/2026) : la page reste accessible depuis le pied de page.
- */
-const LINKS_BEFORE = [{ to: '/', label: 'Accueil', end: true }];
-const LINKS_AFTER = [
-  { to: '/evenements', label: 'Événements', end: false },
-  { to: '/favoris', label: 'Favoris', end: false },
-];
-
-interface MobileMenuProps {
-  categories: { id: string; slug: string; name: string }[];
-  signedIn: boolean;
-  loginUrl: string;
-  signUpUrl: string;
-  onNavigate: () => void;
-  /** « Se déconnecter » : ferme le menu et ouvre la confirmation. */
-  onSignOut: () => void;
-}
-
-/** Le contenu du menu latéral (le hamburger, à toutes les tailles d’écran) : les pages du site. */
-function MobileMenu({
-  categories,
-  signedIn,
-  loginUrl,
-  signUpUrl,
-  onNavigate,
-  onSignOut,
-}: MobileMenuProps) {
-  const itemClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'flex min-h-12 items-center rounded-md px-3 text-lg font-medium hover:bg-muted',
-      isActive && 'bg-muted font-semibold text-primary',
-    );
-  return (
-    <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-6">
-      <ul className="flex flex-col gap-1">
-        {LINKS_BEFORE.map((link) => (
-          <li key={link.to}>
-            <NavLink to={link.to} end={link.end} className={itemClass} onClick={onNavigate}>
-              {link.label}
-            </NavLink>
-          </li>
-        ))}
-        <li>
-          <NavLink to="/recherche" className={itemClass} onClick={onNavigate}>
-            Prestataires
-          </NavLink>
-          <ul className="ml-3 flex flex-col border-l pl-3">
-            {categories.map((category) => (
-              <li key={category.id}>
-                <Link
-                  to={`/categories/${category.slug}`}
-                  onClick={onNavigate}
-                  className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  {category.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </li>
-        {LINKS_AFTER.map((link) => (
-          <li key={link.to}>
-            <NavLink to={link.to} end={link.end} className={itemClass} onClick={onNavigate}>
-              {link.label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-auto flex flex-col gap-3">
-        {signedIn ? (
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="flex h-12 items-center justify-center gap-2 rounded-full border-2 border-foreground font-semibold hover:bg-muted"
-          >
-            <LogOut className="size-5" aria-hidden />
-            Se déconnecter
-          </button>
-        ) : (
-          <>
-            <Link
-              to={loginUrl}
-              onClick={onNavigate}
-              className="flex h-12 items-center justify-center rounded-full border-2 border-foreground font-semibold"
-            >
-              Se connecter
-            </Link>
-            <Link
-              to={signUpUrl}
-              onClick={onNavigate}
-              className="flex h-12 items-center justify-center rounded-full bg-cta font-semibold text-cta-foreground hover:bg-cta-hover"
-            >
-              S’inscrire
-            </Link>
-          </>
-        )}
-      </div>
-    </nav>
   );
 }

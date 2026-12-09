@@ -100,17 +100,78 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
-  it('connecté : le menu latéral des pages, sans « Notre mission » ni « Mon espace »', async () => {
+  it('connecté : Recherche, Favoris, Événements, Profil | Notifications, Langue | Se déconnecter', async () => {
     renderRoute('/faq', { as: 'user-aissatou' });
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
-
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
-    expect(within(dialog).getByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('link', { name: 'Notre mission' })).not.toBeInTheDocument();
-    expect(within(dialog).queryByRole('link', { name: 'Mon espace' })).not.toBeInTheDocument();
-    expect(
-      within(dialog).queryByRole('link', { name: 'Se connecter ou s’inscrire' }),
-    ).not.toBeInTheDocument();
+    const nav = within(dialog).getByRole('navigation', { name: 'Navigation principale' });
+
+    // L'ordre exact, séparateurs compris.
+    const sequence = [...nav.querySelectorAll('a, button, [role="separator"]')].map((element) =>
+      element.getAttribute('role') === 'separator' ? '—' : element.textContent,
+    );
+    expect(sequence).toEqual([
+      'Recherche',
+      'Favoris',
+      'Événements',
+      'Profil',
+      '—',
+      'Notifications',
+      'LangueFrançais',
+      '—',
+      'Se déconnecter',
+    ]);
+    expect(within(nav).getAllByRole('separator')).toHaveLength(2);
+
+    // Les adresses : « Recherche » remplace « Accueil », « Profil » mène à « Mon compte ».
+    const href = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href');
+    expect(href('Recherche')).toBe('/');
+    expect(href('Favoris')).toBe('/favoris');
+    expect(href('Événements')).toBe('/evenements');
+    expect(href('Profil')).toBe('/espace/compte');
+    expect(href('Notifications')).toBe('/espace/compte?rubrique=notifications');
+    // Plus d'« Accueil », de « Prestataires », de « Notre mission » ni de « Mon espace ».
+    for (const name of ['Accueil', 'Prestataires', 'Notre mission', 'Mon espace']) {
+      expect(within(nav).queryByRole('link', { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it('connecté : « Se déconnecter » en rouge (token destructive du thème), texte et icône', async () => {
+    renderRoute('/faq', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+
+    const signOut = within(dialog).getByRole('button', { name: 'Se déconnecter' });
+    // L'icône hérite de la couleur du texte (`currentColor`).
+    expect(signOut).toHaveClass('text-destructive');
+    expect(signOut.querySelector('svg')).toHaveAttribute('stroke', 'currentColor');
+    expect(signOut).toHaveAttribute('aria-haspopup', 'dialog');
+  });
+
+  it('connecté : « Langue » déplie l’information sans fermer le menu', async () => {
+    renderRoute('/faq', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+    const language = within(dialog).getByRole('button', { name: /Langue/ });
+    expect(language).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(language);
+    expect(language).toHaveAttribute('aria-expanded', 'true');
+    expect(within(dialog).getByTestId('language-panel')).toHaveTextContent(
+      'Le site est disponible en français uniquement pour l’instant.',
+    );
+  });
+
+  it('connecté : « Profil » ouvre « Mon compte » et ferme le menu', async () => {
+    const { router } = renderRoute('/faq', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+
+    await userEvent.click(within(dialog).getByRole('link', { name: 'Profil' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/compte'));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument(),
+    );
   });
 
   it('connecté : « Se déconnecter » demande confirmation ; « Annuler » garde la session', async () => {

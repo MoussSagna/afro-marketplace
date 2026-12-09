@@ -155,6 +155,16 @@ describe('Modifier un événement', () => {
   });
 });
 
+/**
+ * Ouvre le mariage d'Aïssatou et attend les familles de prestataires (catégories chargées) : la liste ne se
+ * réorganise plus ensuite, un élément trouvé reste le bon.
+ */
+async function showWedding() {
+  const result = renderRoute(WEDDING, { as: 'user-aissatou' });
+  await screen.findByRole('heading', { name: 'Traiteur & boissons (1)' });
+  return result;
+}
+
 describe('Détail d’un événement', () => {
   it('indicateurs, prestataires groupés par famille, statuts tirés des demandes', async () => {
     renderRoute(WEDDING, { as: 'user-aissatou' });
@@ -167,7 +177,8 @@ describe('Détail d’un événement', () => {
     expect(stats).toHaveTextContent('1devis reçu');
     expect(stats).toHaveTextContent('0retenu');
     expect(screen.getByRole('heading', { name: 'Prestataires de l’événement (4)' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Traiteur & boissons (1)' })).toBeVisible();
+    // Les familles s'affichent une fois les catégories chargées.
+    expect(await screen.findByRole('heading', { name: 'Traiteur & boissons (1)' })).toBeVisible();
     const saveurs = screen.getByRole('link', { name: 'Saveurs de Dakar' }).closest('li')!;
     expect(saveurs).toHaveTextContent('Devis demandé');
     const akwaba = screen.getByRole('link', { name: 'Compagnie Akwaba' }).closest('li')!;
@@ -183,7 +194,7 @@ describe('Détail d’un événement', () => {
   });
 
   it('retirer un prestataire : confirmation, seule l’association disparaît', async () => {
-    renderRoute(WEDDING, { as: 'user-aissatou' });
+    await showWedding();
     const requests = mockDb.data.quoteRequests.length;
     await userEvent.click(await screen.findByRole('button', { name: 'Retirer Saveurs de Dakar' }));
     const dialog = await screen.findByRole('dialog', { name: 'Retirer le prestataire ?' });
@@ -202,7 +213,7 @@ describe('Détail d’un événement', () => {
   });
 
   it('supprimer puis « Annuler » restaure l’événement et ses prestataires', async () => {
-    const { router } = renderRoute(WEDDING, { as: 'user-aissatou' });
+    const { router } = await showWedding();
     await userEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
     const dialog = await screen.findByRole('dialog', { name: 'Supprimer l’événement ?' });
     expect(dialog).toHaveTextContent('Les comptes des prestataires ne sont pas supprimés.');
@@ -224,7 +235,7 @@ describe('Détail d’un événement', () => {
   });
 
   it('retenir un prestataire après son devis (pas une réservation)', async () => {
-    renderRoute(WEDDING, { as: 'user-aissatou' });
+    await showWedding();
     const akwaba = (await screen.findByRole('link', { name: 'Compagnie Akwaba' })).closest('li')!;
     await userEvent.click(within(akwaba).getByRole('button', { name: 'Retenir' }));
     expect(await screen.findByText('Prestataire retenu')).toBeVisible();
