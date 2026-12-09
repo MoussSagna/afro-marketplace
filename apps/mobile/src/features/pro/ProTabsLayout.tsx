@@ -56,7 +56,7 @@ export function ProTabsLayout() {
 
 /** Les demandes à traiter, seulement pour un prestataire connecté (sinon le serveur refuse). */
 function usePendingCount() {
-  const isProvider = useSessionStore((s) => s.user?.roles.includes('provider') ?? false);
+  const isProvider = useSessionStore((s) => s.user?.accountType === 'provider');
   const dashboard = useProviderDashboard({ enabled: isProvider });
   return isProvider ? (dashboard.data?.pendingRequestsCount ?? 0) : 0;
 }

@@ -12,12 +12,13 @@ afterAll(() => server.close());
 describe('connexion de démo', () => {
   const api = createHttpApiClient();
 
-  it('liste les 3 comptes de démo', async () => {
+  it('liste les 4 comptes de démo', async () => {
     const accounts = await api.listDemoAccounts();
     expect(accounts.map((a) => a.label)).toEqual([
       'Aïssatou, cliente',
       'Saveurs de Dakar, prestataire',
       'Admin',
+      'Khadija, nouvelle prestataire',
     ]);
   });
 
@@ -43,7 +44,7 @@ describe('connexion de démo', () => {
 
   it('getMe renvoie l’utilisateur du jeton, ou une 401 sans jeton', async () => {
     const authed = createHttpApiClient({ getToken: () => 'demo:user-saveurs-de-dakar' });
-    expect((await authed.getMe()).roles).toEqual(['client', 'provider']);
+    expect(await authed.getMe()).toMatchObject({ accountType: 'provider', isAdmin: false });
     await expect(api.getMe()).rejects.toMatchObject({ status: 401, code: 'unauthenticated' });
   });
 });
@@ -67,7 +68,8 @@ describe('connexion et inscription par email (lot M5, simulées)', () => {
     expect(session?.user).toMatchObject({
       email: 'fatou.diop@email.fr',
       firstName: 'Fatou',
-      roles: ['client'],
+      accountType: 'client',
+      isAdmin: false,
       status: 'active',
     });
     expect(session?.token).toBe(`demo:${session?.user.id}`);

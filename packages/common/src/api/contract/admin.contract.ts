@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_PASSWORD } from '../../schemas';
+import type { AccountType } from '../../types';
 import { HIDDEN_MESSAGE } from '../../utils/adminViews';
 import { addDays } from '../../utils/dates';
 import { ApiError, type ApiClient } from '../ApiClient';
@@ -18,10 +19,10 @@ const today = () => new Date().toISOString().slice(0, 10);
  * créés par chaque scénario : les données de démo ne bougent pas.
  */
 export function adminContract(h: ContractHarness) {
-  async function signedUp(firstName = 'Awa') {
+  async function signedUp(firstName = 'Awa', accountType: AccountType = 'client') {
     const api = h.newClient();
     const email = freshEmail('admin');
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true, accountType });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return { api, email, me: await api.getMe() };
   }
@@ -35,7 +36,7 @@ export function adminContract(h: ContractHarness) {
 
   /** Un profil prestataire neuf, complet et envoyé en validation. */
   async function submittedProvider() {
-    const owner = await signedUp('Fatou');
+    const owner = await signedUp('Fatou', 'provider');
     const api = owner.api;
     await api.startProviderOnboarding();
     const categoryId = (await api.listCategories()).find((c) => c.parentId)!.id;

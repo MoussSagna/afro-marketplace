@@ -65,7 +65,7 @@ export function AccountScreen() {
   if (!user) return null;
   const name =
     user.lastName && user.lastName !== '-' ? `${user.firstName} ${user.lastName}` : user.firstName;
-  const isProvider = user.roles.includes('provider');
+  const isProvider = user.accountType === 'provider';
   const languageLabel = (value: LanguagePreference) =>
     value === 'system' ? t('account.themes.system') : t(`account.languages.${value}`);
   const open = (path: string) => void Linking.openURL(siteUrl(path));

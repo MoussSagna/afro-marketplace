@@ -41,8 +41,11 @@ export interface MockDb {
   enablePersistence(storage: KeyValueStorage): void;
 }
 
-/** v3 (27/11/2026) : tables `events` et `eventProviders` ; la démo repart du seed qui les contient. */
-export const DEFAULT_STORAGE_KEY = 'afro-marketplace:mock-db:v3';
+/**
+ * v4 (09/12/2026) : comptes séparés client / prestataire (`accountType`, `isAdmin` à la place de `roles`).
+ * v3 (27/11/2026) : tables `events` et `eventProviders`. La démo repart du seed à chaque changement.
+ */
+export const DEFAULT_STORAGE_KEY = 'afro-marketplace:mock-db:v4';
 
 /**
  * La base de données en mémoire utilisée par les handlers MSW.

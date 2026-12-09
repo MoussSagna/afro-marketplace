@@ -25,4 +25,15 @@ describe('connexion avec Google simulée (faux serveur)', () => {
       .completeGoogleSignIn({ code: back.searchParams.get('code')! });
     expect(again.user.id).toBe(first.user.id);
   });
+
+  it('V2-1a : le type choisi compte pour un compte NOUVEAU, pas pour un compte existant', async () => {
+    const created = await h
+      .newClient()
+      .completeGoogleSignIn({ code: 'demo-google', accountType: 'provider' });
+    expect(created.user).toMatchObject({ accountType: 'provider', isAdmin: false });
+    const again = await h
+      .newClient()
+      .completeGoogleSignIn({ code: 'demo-google', accountType: 'client' });
+    expect(again.user).toMatchObject({ id: created.user.id, accountType: 'provider' });
+  });
 });

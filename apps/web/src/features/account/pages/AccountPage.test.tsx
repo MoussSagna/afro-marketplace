@@ -18,8 +18,8 @@ function deletableUserId() {
   const today = mockDb.now().toISOString().slice(0, 10);
   return mockDb.data.users.find(
     (u) =>
-      u.roles.length === 1 &&
-      u.roles[0] === 'client' &&
+      u.accountType === 'client' &&
+      !u.isAdmin &&
       !mockDb.data.bookings.some(
         (b) => b.clientId === u.id && b.status === 'confirmed' && b.eventDate >= today,
       ),

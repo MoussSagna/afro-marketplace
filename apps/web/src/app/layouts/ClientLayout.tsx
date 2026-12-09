@@ -27,7 +27,7 @@ export function ClientLayout() {
   const items = baseItems.map((item) =>
     item.to.endsWith('/messages') ? { ...item, badge: unread } : item,
   );
-  const isProvider = useSessionStore((state) => state.user?.roles.includes('provider'));
+  const isProvider = useSessionStore((state) => state.user?.accountType === 'provider');
   // La clé du fondu : la section (`/espace/messages/conv-1` → `messages`), pas l'adresse complète,
   // pour ne pas rejouer l'animation en ouvrant une conversation ou un filtre.
   const section = useLocation().pathname.split('/')[2] ?? '';

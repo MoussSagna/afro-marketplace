@@ -1,5 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 import {
+  ACCOUNT_TYPE_ERRORS,
+  canAccessClientArea,
   canChangeQuoteRequestStatus,
   canSendQuoteRequest,
   computeQuoteRequestExpiresAt,
@@ -71,6 +73,10 @@ export function sendQuoteRequest(
       message: verdict.message,
     };
   }
+
+  // V2-1a : un compte prestataire ne demande pas de devis. Vérifié en dernier, comme le trigger
+  // de la base (quote_requests_client_only) qui refuse l'insertion.
+  if (!canAccessClientArea(user)) return { ok: false, ...ACCOUNT_TYPE_ERRORS.clientOnly };
 
   const request = db.update(() => {
     const at = now.toISOString();

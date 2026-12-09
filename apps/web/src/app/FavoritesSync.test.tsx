@@ -23,7 +23,9 @@ function fakeAccount(remote: string[], { unpublished = [] as string[] } = {}) {
 
 const signIn = (id = 'user-awa') =>
   act(() =>
-    useSessionStore.getState().signIn({ user: { id, roles: ['client'] } as User, token: 't' }),
+    useSessionStore
+      .getState()
+      .signIn({ user: { id, accountType: 'client', isAdmin: false } as User, token: 't' }),
   );
 
 describe('FavoritesSync (favoris reliés au compte)', () => {

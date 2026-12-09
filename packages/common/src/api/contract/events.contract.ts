@@ -174,15 +174,10 @@ export function eventsContract(h: ContractHarness) {
       expect(gone).toMatchObject({ status: 404, code: 'event_provider_not_found' });
     });
 
-    it('un prestataire ne s’ajoute pas lui-même', async () => {
+    it('V2-1a : un compte prestataire ne crée pas d’événement', async () => {
       const provider = await demoProvider();
-      const event = await provider.createEvent(await eventInput());
-      try {
-        const own = await errorOf(provider.addEventProvider(event.id, dakarId()));
-        expect(own).toMatchObject({ status: 403, code: 'own_provider' });
-      } finally {
-        await provider.deleteEvent(event.id);
-      }
+      const error = await errorOf(provider.createEvent(await eventInput()));
+      expect(error).toMatchObject({ status: 403, code: 'client_account_only' });
     });
   });
 

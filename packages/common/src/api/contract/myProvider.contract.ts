@@ -28,7 +28,13 @@ export function myProviderContract(h: ContractHarness) {
   async function newUser(firstName = 'Fatou'): Promise<ApiClient> {
     const api = h.newClient();
     const email = freshEmail('pro');
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({
+      firstName,
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+      accountType: 'provider',
+    });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return api;
   }
@@ -64,7 +70,7 @@ export function myProviderContract(h: ContractHarness) {
   }
 
   describe('onboarding', () => {
-    it('« Créer mon profil » : un brouillon et le rôle prestataire (règle n° 1)', async () => {
+    it('« Créer mon profil » : un brouillon pour un compte prestataire (règle n° 1)', async () => {
       const api = await newUser('Fatou');
       const before = await errorOf(api.getMyProviderProfile());
       expect(before).toMatchObject({ status: 404, code: 'no_provider_profile' });
@@ -72,7 +78,7 @@ export function myProviderContract(h: ContractHarness) {
       const profile = await api.startProviderOnboarding();
       expect(profile).toMatchObject({ status: 'draft', onboardingStep: 1, isProVerified: false });
       expect(profile.slug).toMatch(/^fatou(-\d+)?$/);
-      expect((await api.getMe()).roles).toContain('provider');
+      expect(await api.getMe()).toMatchObject({ accountType: 'provider' });
       // Deuxième appel : le même profil.
       expect((await api.startProviderOnboarding()).id).toBe(profile.id);
       await expect(api.getMyProviderProfile()).resolves.toMatchObject({

@@ -11,7 +11,7 @@ import type * as s from '../schemas';
  */
 
 // Comptes
-export type UserRole = z.infer<typeof s.userRoleSchema>;
+export type AccountType = z.infer<typeof s.accountTypeSchema>;
 export type UserStatus = z.infer<typeof s.userStatusSchema>;
 export type AuthProvider = z.infer<typeof s.authProviderSchema>;
 export type NotificationPrefs = z.infer<typeof s.notificationPrefsSchema>;

@@ -7,16 +7,17 @@ async function signInAs(page: Page, account: string, retour: string) {
   await expect(page).toHaveURL(retour);
 }
 
-test('parcours 5 : une cliente devient prestataire et envoie son profil en validation', async ({
+test('parcours 5 : une nouvelle prestataire crée son profil et l’envoie en validation', async ({
   page,
 }) => {
-  await signInAs(page, 'Aïssatou, cliente', '/devenir-prestataire');
+  // V2-1a : seul un compte prestataire crée un profil (Khadija vient de s'inscrire comme prestataire).
+  await signInAs(page, 'Khadija, nouvelle prestataire', '/devenir-prestataire');
   await page.getByRole('button', { name: 'Créer mon profil gratuitement' }).first().click();
   await expect(page).toHaveURL('/pro/onboarding');
   const next = page.getByRole('button', { name: 'Continuer' });
 
   // 1. Identité
-  await page.getByLabel('Nom commercial').fill('Les Délices d’Aïssatou');
+  await page.getByLabel('Nom commercial').fill('Les Délices de Khadija');
   await next.click();
   // 2. Catégories
   await expect(page.getByRole('heading', { name: 'Ce que tu proposes' })).toBeVisible();

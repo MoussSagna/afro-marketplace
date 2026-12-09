@@ -165,7 +165,7 @@ describe('Connexion par email (simulée)', () => {
     const demo = await screen.findByRole('region', { name: 'Version de démonstration' });
     expect(demo).toHaveTextContent(DEMO_PASSWORD);
     expect(await within(demo).findAllByRole('button', { name: /^Se connecter : / })).toHaveLength(
-      3,
+      4,
     );
   });
 });

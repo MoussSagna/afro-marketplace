@@ -1,5 +1,6 @@
 import type { Session as AuthSession, SupabaseClient } from '@supabase/supabase-js';
 import {
+  accountTypeSchema,
   changePasswordInputSchema,
   completeGoogleSignInInputSchema,
   DEMO_PASSWORD,
@@ -10,9 +11,9 @@ import {
   signUpInputSchema,
   startGoogleSignInInputSchema,
   updateMeInputSchema,
-  userRoleSchema,
   verifyOtpInputSchema,
 } from '../../schemas';
+import { DEFAULT_ACCOUNT_TYPE } from '../../rules/accountType';
 import type { Session, User } from '../../types';
 import { ApiError, type ApiClient } from '../ApiClient';
 import {
@@ -115,14 +116,15 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
     async listDemoAccounts() {
       const { data, error } = await supabase
         .from('demo_accounts')
-        .select('user_id, label, description, roles')
+        .select('user_id, label, description, account_type, is_admin')
         .order('position');
       if (error) throw fromDbError(error);
       return data.map((row) => ({
         userId: row.user_id as string,
         label: row.label as string,
         description: row.description as string,
-        roles: userRoleSchema.array().parse(row.roles),
+        accountType: accountTypeSchema.parse(row.account_type),
+        isAdmin: row.is_admin === true,
       }));
     },
 
@@ -142,11 +144,14 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
 
     // ------------------------------------------------------------ Inscription
     async signUp(input) {
-      const { email, firstName, password } = parseInput(signUpInputSchema, input);
+      const { email, firstName, password, accountType } = parseInput(signUpInputSchema, input);
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { first_name: firstName } },
+        // Le trigger handle_new_user lit le prénom et le type de compte (V2-1a) dans ces métadonnées.
+        options: {
+          data: { first_name: firstName, account_type: accountType ?? DEFAULT_ACCOUNT_TYPE },
+        },
       });
       if (error) throw fromAuthError(error);
       // Supabase ne dit pas « email déjà pris » (pour ne pas révéler qui est inscrit) :
@@ -226,7 +231,7 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
     },
 
     async completeGoogleSignIn(input) {
-      const { code } = parseInput(completeGoogleSignInInputSchema, input);
+      const { code, accountType } = parseInput(completeGoogleSignInInputSchema, input);
       const { data, error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) {
         throw new ApiError(
@@ -235,6 +240,12 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
           'google_sign_in_failed',
         );
       }
+      // Google n'envoie pas nos métadonnées : le type de compte (V2-1a) est donné juste après.
+      // Sans effet pour un compte qui existait déjà (son type ne change pas).
+      const { error: typeError } = await supabase.rpc('choose_my_account_type', {
+        p_account_type: accountType ?? DEFAULT_ACCOUNT_TYPE,
+      });
+      if (typeError) throw fromDbError(typeError);
       return toSession(data.session);
     },
 

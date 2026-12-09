@@ -1,4 +1,5 @@
 export * from './ruleResult';
+export * from './accountType';
 export * from './providerProfile';
 export * from './offering';
 export * from './isProviderAvailable';

@@ -40,7 +40,7 @@ async function open(slug = SLUG, prepare?: (ctx: ReturnType<typeof demoApi>) => 
 }
 
 async function signInAsClient() {
-  const account = seedDemoAccounts.find((a) => a.roles.length === 1 && a.roles[0] === 'client')!;
+  const account = seedDemoAccounts.find((a) => a.accountType === 'client' && !a.isAdmin)!;
   const { db } = demoApi();
   const user = db.data.users.find((u) => u.id === account.userId)!;
   await act(() => useSessionStore.getState().signIn({ user, token: `demo:${user.id}` }));

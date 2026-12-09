@@ -1,4 +1,5 @@
 import { delay, http, HttpResponse } from 'msw';
+import { DEFAULT_ACCOUNT_TYPE } from '../../rules/accountType';
 import { completeGoogleSignInInputSchema, startGoogleSignInInputSchema } from '../../schemas';
 import type { User } from '../../types';
 import type { MockDb } from '../db';
@@ -49,7 +50,8 @@ export function googleHandlers(db: MockDb) {
           email: DEMO_GOOGLE_EMAIL,
           firstName: 'Awa',
           lastName: 'Google',
-          roles: ['client'],
+          accountType: parsed.data.accountType ?? DEFAULT_ACCOUNT_TYPE,
+          isAdmin: false,
           authProvider: 'google',
           status: 'active',
           notificationPrefs: {

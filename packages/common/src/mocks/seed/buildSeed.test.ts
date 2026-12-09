@@ -10,7 +10,13 @@ import {
 } from '../../rules';
 import { mockDataSchema } from '../data';
 import { buildSeed } from './buildSeed';
-import { DEMO_CLIENT_ID, DEMO_PASSWORD, DEMO_PROVIDER_ID, seedDemoAccounts } from './people';
+import {
+  DEMO_CLIENT_ID,
+  DEMO_NEW_PROVIDER_ID,
+  DEMO_PASSWORD,
+  DEMO_PROVIDER_ID,
+  seedDemoAccounts,
+} from './people';
 
 const NOW = new Date('2026-11-22T12:00:00Z');
 const TODAY = '2026-11-22';
@@ -101,12 +107,28 @@ describe('le jeu de données de démo', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it('propose les 3 comptes de démo, qui existent bien', () => {
-    expect(seedDemoAccounts).toHaveLength(3);
+  it('propose les 4 comptes de démo, qui existent bien', () => {
+    expect(seedDemoAccounts).toHaveLength(4);
     for (const account of seedDemoAccounts) {
       const user = data.users.find((u) => u.id === account.userId);
-      expect(user?.roles).toEqual(account.roles);
+      expect(user).toMatchObject({ accountType: account.accountType, isAdmin: account.isAdmin });
     }
+  });
+
+  it('V2-1a : un profil prestataire appartient à un compte prestataire, et inversement', () => {
+    const owners = new Set(data.providers.map((p) => p.userId));
+    for (const user of data.users) {
+      if (owners.has(user.id)) expect(user.accountType).toBe('provider');
+      else if (user.id !== DEMO_NEW_PROVIDER_ID) expect(user.accountType).toBe('client');
+    }
+    expect(owners.has(DEMO_NEW_PROVIDER_ID)).toBe(false);
+  });
+
+  it('V2-1a : seuls des comptes client demandent des devis, créent des événements et des favoris', () => {
+    const clients = new Set(data.users.filter((u) => u.accountType === 'client').map((u) => u.id));
+    expect(data.quoteRequests.every((r) => clients.has(r.clientId))).toBe(true);
+    expect(data.events.every((e) => clients.has(e.clientId))).toBe(true);
+    expect(data.favorites.every((f) => clients.has(f.userId))).toBe(true);
   });
 
   it('a des demandes dans chaque statut', () => {
@@ -121,13 +143,11 @@ describe('le jeu de données de démo', () => {
     expect(new Set(mine.map((r) => r.status)).size).toBe(6);
   });
 
-  it('donne au prestataire de démo des demandes reçues ET envoyées (compte à deux rôles)', () => {
+  it('donne au prestataire de démo des demandes reçues à traiter', () => {
     const profile = data.providers.find((p) => p.userId === DEMO_PROVIDER_ID)!;
     const received = data.quoteRequests.filter((r) => r.providerId === profile.id);
-    const sent = data.quoteRequests.filter((r) => r.clientId === DEMO_PROVIDER_ID);
     expect(received.some((r) => r.status === 'pending')).toBe(true);
     expect(received.some((r) => r.status === 'quoted')).toBe(true);
-    expect(sent.length).toBeGreaterThan(0);
   });
 
   it('a des devis et des réservations dans des statuts variés', () => {

@@ -8,7 +8,7 @@ import { SignInRequired } from '../auth/SignInRequired';
 /** La garde du mode pro : il faut être connecté, et prestataire (comme RequireRole sur le site). */
 export function ProOnly({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useTranslation();
-  const isProvider = useSessionStore((s) => s.user?.roles.includes('provider') ?? false);
+  const isProvider = useSessionStore((s) => s.user?.accountType === 'provider');
   return (
     <SignInRequired title={title} reason={t('pro.signIn')}>
       {isProvider ? (

@@ -1,4 +1,4 @@
-import type { Session, User, UserRole } from '@afro/common';
+import { canAccessAdminArea, canAccessProArea, type Session, type User } from '@afro/common';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -31,7 +31,7 @@ export const useSessionStore = create<SessionState>()(
       user: null,
       token: null,
       lastSpace: 'client',
-      signIn: ({ user, token }) => set({ user, token, lastSpace: defaultSpaceFor(user.roles) }),
+      signIn: ({ user, token }) => set({ user, token, lastSpace: defaultSpaceFor(user) }),
       signOut: () => set({ user: null, token: null, lastSpace: 'client' }),
       setUser: (user) => set({ user }),
       setLastSpace: (lastSpace) => set({ lastSpace }),
@@ -44,9 +44,9 @@ export const useSessionStore = create<SessionState>()(
 );
 
 /** L'espace où l'on arrive après la connexion : admin > prestataire > client. */
-export function defaultSpaceFor(roles: readonly UserRole[]): Space {
-  if (roles.includes('admin')) return 'admin';
-  if (roles.includes('provider')) return 'provider';
+export function defaultSpaceFor(user: Pick<User, 'accountType' | 'isAdmin'>): Space {
+  if (canAccessAdminArea(user)) return 'admin';
+  if (canAccessProArea(user)) return 'provider';
   return 'client';
 }
 

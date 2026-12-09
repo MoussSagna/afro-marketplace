@@ -4,11 +4,12 @@ Construites par `buildSeed(now)` (`packages/common/src/mocks/seed/`). Dates rela
 
 ## Comptes de démo (page de connexion du lot 2)
 
-| Compte                            | id                      | Rôles             | Ce qu'il permet de montrer                                                                                         |
-| --------------------------------- | ----------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Aïssatou Ndiaye, cliente          | `user-aissatou`         | client            | Une demande dans chaque statut, une réservation à venir, un avis à laisser                                         |
-| Mamadou Sow, « Saveurs de Dakar » | `user-saveurs-de-dakar` | client + provider | Demandes reçues (en attente, devis envoyé, réservée, annulée), agenda ; il a aussi envoyé une demande comme client |
-| Nadia, admin                      | `user-admin`            | client + admin    | Profils à valider, signalements ouverts                                                                            |
+| Compte                            | id                      | Rôles          | Ce qu'il permet de montrer                                                                            |
+| --------------------------------- | ----------------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
+| Aïssatou Ndiaye, cliente          | `user-aissatou`         | client         | Une demande dans chaque statut, une réservation à venir, un avis à laisser                            |
+| Mamadou Sow, « Saveurs de Dakar » | `user-saveurs-de-dakar` | provider       | Demandes reçues (en attente, devis envoyé, réservée, annulée), agenda                                 |
+| Nadia, admin                      | `user-admin`            | client + admin | Profils à valider, signalements ouverts                                                               |
+| Khadija Sow, nouvelle prestataire | `user-khadija`          | provider       | Compte prestataire sans profil : pour tester l'onboarding (créer son profil, l'envoyer en validation) |
 
 Jeton de démo : `demo:<id>` (en-tête `Authorization: Bearer demo:user-aissatou`).
 

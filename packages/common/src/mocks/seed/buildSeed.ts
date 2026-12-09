@@ -27,13 +27,7 @@ import { formatPrice } from '../../utils/formatPrice';
 import { addDays, parseIsoDate, toIsoDate } from '../../utils/dates';
 import type { MockData } from '../data';
 import { seedCategories, seedCulturalOrigins } from './catalogue';
-import {
-  DEMO_ADMIN_ID,
-  DEMO_CLIENT_ID,
-  DEMO_PASSWORD,
-  DEMO_PROVIDER_ID,
-  seedPeople,
-} from './people';
+import { DEMO_ADMIN_ID, DEMO_CLIENT_ID, DEMO_PASSWORD, seedPeople } from './people';
 import { seedProviderDefinitions } from './providers';
 
 /*
@@ -121,7 +115,8 @@ export function buildSeed(now: Date): MockData {
       firstName: def.owner.firstName,
       lastName: def.owner.lastName,
       email: `${def.slug}@example.com`,
-      roles: ['client', 'provider'],
+      accountType: 'provider',
+      isAdmin: false,
       authProvider: 'email',
       status: 'active',
       notificationPrefs: defaultPrefs,
@@ -477,7 +472,7 @@ export function buildSeed(now: Date): MockData {
     3: ['Correct, mais la communication avant l’événement était compliquée.'],
   };
   const historicalClients = seedPeople
-    .filter((p) => p.id !== DEMO_ADMIN_ID && p.id !== DEMO_CLIENT_ID)
+    .filter((p) => p.accountType === 'client' && !p.isAdmin && p.id !== DEMO_CLIENT_ID)
     .map((p) => p.id);
   const eventTypes: EventType[] = ['wedding', 'birthday', 'baptism', 'corporate', 'other'];
 
@@ -735,16 +730,16 @@ export function buildSeed(now: Date): MockData {
     });
   }
 
-  // 11. Mamadou (compte à deux rôles) réserve en tant que CLIENT chez Rire au Pays.
+  // 11. Moussa demande un maître de cérémonie à Rire au Pays (V2-1a : un prestataire ne réserve plus).
   addRequest({
-    clientId: DEMO_PROVIDER_ID,
+    clientId: 'user-moussa',
     providerSlug: 'rire-au-pays',
     eventType: 'corporate',
     eventDate: day(50),
     createdAt: at(-2, 14),
     guestCount: 100,
     message:
-      'Bonjour, je fête les 10 ans de mon restaurant et cherche un maître de cérémonie drôle et chaleureux.',
+      'Bonjour, je fête les 10 ans de mon entreprise et cherche un maître de cérémonie drôle et chaleureux.',
   });
 
   // 12. Kévin → Saveurs de Dakar : une deuxième demande en attente.

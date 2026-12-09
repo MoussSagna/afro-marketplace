@@ -103,7 +103,7 @@ describe('Onglets du mode client (lots M4 et M4 bis)', () => {
 
   it('affiche les messages non lus de la personne connectée sur l’onglet Messages', async () => {
     const { db, api } = demoApi();
-    const client = seedDemoAccounts.find((a) => a.roles.includes('client'))!;
+    const client = seedDemoAccounts.find((a) => a.accountType === 'client')!;
     const user = db.data.users.find((u) => u.id === client.userId)!;
     useSessionStore.getState().signIn({ user, token: `demo:${user.id}` });
     const conversations = await api.listConversations('client');

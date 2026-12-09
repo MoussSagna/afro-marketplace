@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  accountTypeSchema,
   bookingSchema,
   categorySchema,
   conversationSchema,
@@ -62,6 +63,7 @@ export const mockDataSchema = z.object({
         email: z.string(),
         firstName: z.string(),
         password: z.string(),
+        accountType: accountTypeSchema.optional(),
         createdAt: z.string(),
       }),
     )

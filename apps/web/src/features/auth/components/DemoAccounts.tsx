@@ -52,9 +52,9 @@ export function DemoAccounts() {
       {accounts.isSuccess && (
         <ul className="flex flex-wrap gap-2">
           {accounts.data.map((account) => {
-            const Icon = account.roles.includes('admin')
+            const Icon = account.isAdmin
               ? Shield
-              : account.roles.includes('provider')
+              : account.accountType === 'provider'
                 ? Briefcase
                 : UserRound;
             return (
