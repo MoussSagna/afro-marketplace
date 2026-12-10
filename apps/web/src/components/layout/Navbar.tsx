@@ -9,6 +9,7 @@ import {
 } from '@/features/search/components/guided-search/HeaderSearch';
 import { MobileSearch } from '@/features/search/components/guided-search/MobileSearch';
 import { useHeroSearchInView, type SearchStep } from '@/features/search/lib/searchDraft';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { useScrollHeader } from '@/hooks/useScrollHeader';
 import { cn } from '@/lib/utils';
 import { useAuthModalStore } from '@/stores/authModal';
@@ -16,6 +17,7 @@ import { useSessionStore } from '@/stores/session';
 import { usePhoneNavbarStore } from '@/stores/phoneNavbar';
 import { HamburgerMenu } from './HamburgerMenu';
 import { MobileTabBar } from './MobileTabBar';
+import { PhoneFallbackHeader } from './PhoneFallbackHeader';
 import { hasTabBar } from './mobileTabs';
 import { ProfileLink } from './ProfileLink';
 import { UserMenu } from './UserMenu';
@@ -114,12 +116,17 @@ export function Navbar({
   const closeSearch = useCallback(() => setSearchStep(null), []);
   const searchOpen = showSearch && searchStep !== null;
   const location = useLocation();
-  // Téléphone : là où la barre d'onglets du bas s'affiche, pas de barre en haut (comme dans l'app mobile).
-  // V2-1a : les onglets du bas sont ceux du côté client ; un prestataire garde la barre du haut (son menu).
+  // Téléphone, côté client et visiteur : plus de barre en haut, nulle part (demande de Mouss, 10/12/2026), comme
+  // dans l'app mobile : la barre d'onglets du bas, ou l'en-tête de la page (`MobilePageHeader`).
+  // V2-1a : un prestataire garde la barre du haut (son seul menu), le back-office aussi (son tiroir).
   const isProvider = user?.accountType === 'provider';
-  const showsTabBar = !appShell && tabBar && !isProvider && hasTabBar(location.pathname);
-  // Téléphone : une page avec son propre en-tête (fiche prestataire) masque aussi la barre du haut.
+  const clientSide = !appShell && tabBar && !isProvider;
+  const showsTabBar = clientSide && hasTabBar(location.pathname);
+  // Une page avec son propre en-tête (fiche prestataire, « Mon événement »…) masque aussi la barre du haut.
   const pageHeaderOnPhone = usePhoneNavbarStore((state) => state.requests > 0);
+  // Ni onglets ni en-tête de page : un en-tête de secours avec « Retour » (sinon, aucune navigation).
+  const isPhone = useIsPhone();
+  const needsFallbackHeader = isPhone && clientSide && !showsTabBar && !pageHeaderOnPhone;
   // Transparente en haut de la page, fond blanc dès qu'on défile (le back-office garde sa barre brune).
   const solid = scrolled || searchOpen;
   const onPhoto = overlay && !solid;
@@ -136,7 +143,7 @@ export function Navbar({
           hidden &&
             '-translate-y-full focus-within:translate-y-0 has-[[data-state=open]]:translate-y-0',
           overlay ? 'fixed' : 'sticky',
-          (showsTabBar || pageHeaderOnPhone) && 'max-md:hidden',
+          (clientSide || pageHeaderOnPhone) && 'max-md:hidden',
           appShell
             ? 'bg-foreground/95 text-white shadow-pop backdrop-blur-md backdrop-saturate-150'
             : [
@@ -271,6 +278,7 @@ export function Navbar({
         )}
       </header>
       {showsTabBar && <MobileTabBar />}
+      {needsFallbackHeader && <PhoneFallbackHeader />}
     </>
   );
 }

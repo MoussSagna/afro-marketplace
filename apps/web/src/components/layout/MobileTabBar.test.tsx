@@ -118,15 +118,16 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
     ).toHaveClass('max-md:hidden');
   });
 
-  it('sans onglets ni en-tête propre (fiche introuvable), la barre du haut reste', async () => {
+  it('sans onglets ni en-tête propre (fiche introuvable) : la barre du haut reste masquée sur téléphone', async () => {
     renderRoute('/prestataires/nimporte-quoi');
 
     await screen.findByRole('heading', { name: 'Page introuvable' });
     expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
-    // Sinon : plus aucune navigation.
+    // Côté client et visiteur, plus de barre du haut sur téléphone ; l'en-tête de secours prend le relais
+    // (PhoneFallbackHeader.test.tsx).
     expect(
       screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header'),
-    ).not.toHaveClass('max-md:hidden');
+    ).toHaveClass('max-md:hidden');
   });
 
   it('verre lisible : voile, voile de repli et flou partagés, halo autour des icônes et des noms', async () => {

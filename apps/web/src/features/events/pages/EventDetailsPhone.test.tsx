@@ -120,18 +120,22 @@ describe('« Mon événement » sur téléphone', () => {
     expect(tabs).toHaveClass('max-md:sticky', 'max-md:top-[calc(64px+env(safe-area-inset-top))]');
   });
 
-  it('chargement : la navbar reste (l’en-tête attend l’événement)', async () => {
+  it('chargement : l’en-tête de secours (Retour), puis celui de la page', async () => {
     renderRoute(WEDDING, { as: 'user-aissatou' });
     expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument();
+    expect(screen.getByTestId('phone-fallback-header')).toBeInTheDocument();
     expect(screen.queryByTestId('mobile-page-header')).toBeNull();
-    expect(usePhoneNavbarStore.getState().requests).toBe(0);
     await screen.findByTestId('mobile-page-header');
+    expect(screen.queryByTestId('phone-fallback-header')).toBeNull();
   });
 
-  it('événement introuvable : pas d’en-tête, la navbar reste', async () => {
+  it('événement introuvable : pas de navbar, l’en-tête de secours permet de repartir', async () => {
     renderRoute(WEDDING, { as: 'user-ibrahim' });
     expect(await screen.findByRole('heading', { name: /introuvable|n’existe pas/i })).toBeVisible();
     expect(screen.queryByTestId('mobile-page-header')).toBeNull();
     expect(usePhoneNavbarStore.getState().requests).toBe(0);
+    expect(
+      within(screen.getByTestId('phone-fallback-header')).getByRole('button', { name: 'Retour' }),
+    ).toBeInTheDocument();
   });
 });
