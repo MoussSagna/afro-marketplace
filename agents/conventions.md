@@ -95,7 +95,15 @@
 - Rayons : `rounded-md` (10 px) boutons et champs, `rounded-xl` (16 px) cartes, `rounded-full` pastilles.
 - Logo : toujours le composant `Logo` (`components/Logo.tsx`), jamais un nom écrit à la main ; sur photo ou fond sombre, `variant="light"`.
 - En-tête et pied de page : une seule navbar (`components/layout/Navbar.tsx`) et un seul pied de page
-  (`components/layout/SiteFooter.tsx`) pour tout le site ; ne pas en recréer pour une page. Les SVG de la marque (versions claire, noire, blanche, icône) sont dans `/mnt/project-files/marque-wenzee/`.
+  (`components/layout/SiteFooter.tsx`) pour tout le site ; ne pas en recréer pour une page.
+- **Page plein écran sur téléphone = `MobilePageHeader`** (`components/layout/MobilePageHeader.tsx`, 10/12/2026) :
+  Retour à gauche, titre au centre quand le h1 sort de l'écran (`useInView` du h1 avec
+  `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`), actions à droite en `MobileHeaderButton`. Il masque la navbar
+  lui-même (`useHidePhoneNavbar`) et n'est rendu qu'une fois la page chargée (chargement, erreur et 404 gardent la
+  navbar). **Ne pas recopier l'en-tête** : fiche prestataire (`ProviderMobileHeader`, une fine couche) et « Mon
+  événement » l'utilisent. Le visuel du haut passe dessous (marges de la page annulées, contenu décalé de 64 px +
+  zone de sécurité) ; une barre collante se pose à `top-[calc(64px+env(safe-area-inset-top))]`. Une seule
+  commande par action : pas de second bouton retour ou « ⋮ » dans la page sur téléphone. Les SVG de la marque (versions claire, noire, blanche, icône) sont dans `/mnt/project-files/marque-wenzee/`.
 - Piège du `Button` shadcn : avec une icône dedans, `has-[>svg]:px-3` écrase les marges passées en `className`.
   Pour élargir un bouton avec icône, ajouter aussi `has-[>svg]:px-…`.
 - Piège des marges responsives : un raccourci `lg:p-8` réécrit les 4 marges et efface un `md:pl-…` plus spécifique ;

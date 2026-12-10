@@ -1,3 +1,5 @@
+import { MOBILE_PAGE_HEADER_HEIGHT } from '@/components/layout/MobilePageHeader';
+import { useInView } from '@/hooks/useInView';
 import {
   ApiError,
   describeCancellationPolicy,
@@ -40,13 +42,12 @@ import { ProfileCover } from '../components/ProfileCover';
 import { ProfileTabs } from '../components/ProfileTabs';
 import { ProviderIdentity } from '../components/ProviderIdentity';
 import { ProviderMobileFooter } from '../components/ProviderMobileFooter';
-import { PROVIDER_HEADER_HEIGHT, ProviderMobileHeader } from '../components/ProviderMobileHeader';
+import { ProviderMobileHeader } from '../components/ProviderMobileHeader';
 import { ReviewList } from '../components/ReviewList';
 import { categoryIcon } from '../lib/categoryIcon';
 import { formatResponseTime, maxGuestsOf } from '../lib/profileDisplay';
 import type { ProfileTab } from '../lib/profileTabs';
 import { shareProvider } from '../lib/shareProvider';
-import { useInView } from '../lib/useInView';
 
 /**
  * P5 : la page publique d'un prestataire, pensée comme une vitrine.
@@ -78,7 +79,7 @@ export function ProviderProfilePage() {
   const navigate = useNavigate();
   // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran.
   const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
-    `-${PROVIDER_HEADER_HEIGHT}px 0px 0px 0px`,
+    `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
   );
   const profile = provider.data?.profile;
 

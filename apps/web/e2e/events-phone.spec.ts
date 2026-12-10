@@ -1,0 +1,116 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * « Mon événement » sur téléphone (comme l'app, et comme la fiche prestataire) : pas de navbar, l'en-tête de
+ * page `MobilePageHeader` (Retour, « ⋮ » ; le nom au centre quand le h1 du bandeau sort de l'écran), les
+ * onglets collés dessous. Ordinateur : la navbar reste.
+ */
+const WEDDING = '/evenements/evt-mariage-aissatou';
+
+async function signIn(page: Page, retour: string) {
+  await page.goto(`/connexion?retour=${encodeURIComponent(retour)}`);
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page).toHaveURL(retour);
+}
+
+test.describe('téléphone (390 × 844)', () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'téléphone seulement');
+    await page.setViewportSize({ width: 390, height: 844 });
+  });
+
+  test('pas de navbar ; en-tête transparent puis plein ; nom au centre ; onglets collés', async ({
+    page,
+  }) => {
+    await signIn(page, WEDDING);
+    const title = page.getByRole('heading', { level: 1, name: 'Mariage de Aïssatou' });
+    await expect(title).toBeVisible();
+
+    // Ni navbar ni bouton Hamburger : l'en-tête de page à leur place.
+    await expect(page.getByRole('banner')).toBeHidden();
+    await expect(page.getByRole('button', { name: /menu/i })).toBeHidden();
+    const header = page.getByTestId('mobile-page-header');
+    await expect(header).toHaveCSS('position', 'fixed');
+    await expect(header).toHaveAttribute('data-solid', 'false');
+    for (const name of ['Retour à mes événements', 'Options']) {
+      const box = (await header.getByRole('button', { name }).boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
+    // Le bandeau touche le haut de l'écran, sous l'en-tête ; le h1 commence sous l'en-tête.
+    const hero = page.locator('header', { has: title });
+    expect(Math.round((await hero.boundingBox())!.y)).toBe(0);
+    const headerBox = (await header.boundingBox())!;
+    expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+    const sticky = page.getByTestId('sticky-title');
+    await expect(sticky).toHaveCSS('opacity', '0');
+
+    // Un peu de défilement : le fond apparaît, le h1 est encore là.
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await expect(header).toHaveAttribute('data-solid', 'true');
+    await expect(sticky).toHaveCSS('opacity', '0');
+
+    // Le h1 passe sous l'en-tête : le nom apparaît au centre ; les onglets se collent sous l'en-tête.
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(sticky).toHaveCSS('opacity', '1');
+    await expect(sticky).toHaveText('Mariage de Aïssatou');
+    const tabs = page.getByRole('tablist', { name: 'Sections de l’événement' });
+    await expect
+      .poll(async () => Math.round((await tabs.boundingBox())!.y))
+      .toBe(Math.round(headerBox.y + headerBox.height));
+    await tabs.getByRole('tab', { name: 'Prestataires' }).click();
+    await expect(tabs.getByRole('tab', { name: 'Prestataires' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    // Retour en haut : l'en-tête redevient transparent.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(header).toHaveAttribute('data-solid', 'false');
+    await expect(sticky).toHaveCSS('opacity', '0');
+  });
+
+  test('les actions du bas ne chevauchent rien ; pas de barre d’onglets du bas', async ({
+    page,
+  }) => {
+    await signIn(page, WEDDING);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('[data-mobile-tab-bar]')).toHaveCount(0);
+    const add = page.getByRole('link', { name: 'Ajouter un prestataire' }).last();
+    await expect(add).toBeVisible();
+    const box = (await add.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    // Collé en bas de l'écran pendant le défilement.
+    await page.evaluate(() => window.scrollTo(0, 500));
+    const after = (await add.boundingBox())!;
+    expect(Math.round(after.y)).toBe(Math.round(box.y));
+  });
+
+  test('Retour ramène à « Mes événements » ; le menu « ⋮ » de l’en-tête fonctionne', async ({
+    page,
+  }) => {
+    await signIn(page, '/evenements');
+    await page.getByRole('list', { name: 'Mes événements' }).getByRole('link').first().click();
+    await expect(page).toHaveURL(WEDDING);
+    const header = page.getByTestId('mobile-page-header');
+    await header.getByRole('button', { name: 'Options' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Supprimer l’événement' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await header.getByRole('button', { name: 'Retour à mes événements' }).click();
+    await expect(page).toHaveURL('/evenements');
+    await expect(page.getByRole('heading', { level: 1, name: 'Mes événements' })).toBeVisible();
+  });
+});
+
+test('ordinateur (1280 × 800) : la navbar reste, pas d’en-tête de page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'ordinateur seulement');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signIn(page, WEDDING);
+  await expect(page.getByRole('heading', { level: 1, name: 'Mariage de Aïssatou' })).toBeVisible();
+  await expect(page.getByRole('banner').first()).toBeVisible();
+  await expect(page.getByTestId('mobile-page-header')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Mes événements' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Options' })).toBeVisible();
+});

@@ -15,7 +15,6 @@ import {
   type EventDetails,
 } from '@afro/common';
 import {
-  ArrowLeft,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -36,9 +35,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import {
+  MOBILE_PAGE_HEADER_HEIGHT,
+  MobileHeaderButton,
+  MobilePageHeader,
+} from '@/components/layout/MobilePageHeader';
 import { Rating } from '@/components/Rating';
 import { Button } from '@/components/ui/button';
 import {
@@ -50,7 +54,10 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { groupIcon } from '@/features/search/lib/searchDraft';
+import { useInView } from '@/hooks/useInView';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { cn } from '@/lib/utils';
 import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
 import { EventBudgetCard } from '../components/EventBudgetCard';
@@ -120,6 +127,15 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   const restore = useRestoreEvent();
   const retain = useSetEventProviderRetained(event.id);
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
+  const isPhone = useIsPhone();
+  const location = useLocation();
+  // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran : le nom s'affiche au centre.
+  const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
+    `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
+  );
+  // Retour : la page précédente du site ; arrivé directement (lien, rechargement : `key` « default »),
+  // « Mes événements ».
+  const goBack = () => void (location.key === 'default' ? navigate('/evenements') : navigate(-1));
 
   const toFind = groupsToFind(
     event.desiredGroups,
@@ -348,66 +364,81 @@ function EventDetailsView({ details }: { details: EventDetails }) {
 
   const days = daysBetween(todayInParis(), event.date);
 
+  /** Le menu « ⋮ » : un seul, dans l'en-tête sur téléphone, au-dessus du bandeau ailleurs. */
+  const optionsMenu = (trigger: React.ReactElement) => (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-52 rounded-xl p-1.5">
+        <DropdownMenuItem asChild className="min-h-11 text-[15px]">
+          <Link to={editUrl}>
+            <Pencil aria-hidden />
+            Modifier l’événement
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          variant="destructive"
+          className="min-h-11 text-[15px]"
+          onSelect={() => setDeleting(true)}
+        >
+          <Trash2 aria-hidden />
+          Supprimer l’événement
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
     <section aria-labelledby="event-title" className="flex flex-col gap-4 sm:gap-5">
-      {/* Barre du haut : retour, (téléphone) « Mon événement », options. */}
-      <div className="-mx-2 flex items-center gap-2 sm:mx-0">
-        <Link
-          to="/evenements"
-          aria-label="Retour à mes événements"
-          className="flex size-11 items-center justify-center rounded-full hover:bg-muted sm:hidden"
-        >
-          <ArrowLeft className="size-6" aria-hidden />
-        </Link>
-        <Link
-          to="/evenements"
-          className="hidden min-h-11 items-center gap-1.5 text-[15px] font-extrabold text-primary hover:underline sm:flex"
-        >
-          <ChevronLeft className="size-[18px]" aria-hidden />
-          Mes événements
-        </Link>
-        <span
-          aria-hidden
-          className="flex-1 text-center font-sans text-[19px] font-extrabold sm:invisible"
-        >
-          Mon événement
-        </span>
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
+      {isPhone ? (
+        // Téléphone : l'en-tête de page (pas de navbar), comme la fiche prestataire.
+        <MobilePageHeader
+          title={event.name}
+          showTitle={!titleInView}
+          onBack={goBack}
+          backLabel="Retour à mes événements"
+          actions={optionsMenu(
+            <MobileHeaderButton aria-label="Options">
+              <EllipsisVertical className="size-5" strokeWidth={2.2} aria-hidden />
+            </MobileHeaderButton>,
+          )}
+        />
+      ) : (
+        // Tablette et ordinateur : la navbar du site, puis le retour et les options au-dessus du bandeau.
+        <div className="flex items-center gap-2">
+          <Link
+            to="/evenements"
+            className="flex min-h-11 items-center gap-1.5 text-[15px] font-extrabold text-primary hover:underline"
+          >
+            <ChevronLeft className="size-[18px]" aria-hidden />
+            Mes événements
+          </Link>
+          <span className="flex-1" />
+          {optionsMenu(
             <Button
               variant="ghost"
               size="icon"
               aria-label="Options"
-              className="size-11 rounded-full sm:rounded-xl sm:border sm:bg-card"
+              className="size-11 rounded-xl border bg-card"
             >
               <EllipsisVertical className="size-[22px]" aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-52 rounded-xl p-1.5">
-            <DropdownMenuItem asChild className="min-h-11 text-[15px]">
-              <Link to={editUrl}>
-                <Pencil aria-hidden />
-                Modifier l’événement
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              variant="destructive"
-              className="min-h-11 text-[15px]"
-              onSelect={() => setDeleting(true)}
-            >
-              <Trash2 aria-hidden />
-              Supprimer l’événement
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+            </Button>,
+          )}
+        </div>
+      )}
 
       {/* Bandeau : type, nom, date, lieu, invités, « Modifier ». */}
-      <header className="relative overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_85%_30%,#e7a64a_0,#b8641f_30%,#5a2410_70%,#3d180b_100%)] px-[18px] pt-[18px] pb-16 text-primary-foreground sm:min-h-[210px] sm:px-8 sm:py-7">
+      {/* Téléphone : il passe sous l'en-tête fixe et touche le haut de l'écran (on annule les marges de la page),
+          son contenu commence sous l'en-tête (64 px + zone de sécurité). */}
+      <header
+        className={cn(
+          'relative overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_85%_30%,#e7a64a_0,#b8641f_30%,#5a2410_70%,#3d180b_100%)] px-[18px] pt-[18px] pb-16 text-primary-foreground md:min-h-[210px] md:px-8 md:py-7',
+          'max-md:-mx-4 max-md:-mt-6 max-md:rounded-t-none max-md:pt-[calc(64px+env(safe-area-inset-top)+8px)] sm:max-md:-mt-8',
+        )}
+      >
         <svg
           aria-hidden
           viewBox="0 0 100 100"
-          className="absolute -top-5 -right-8 size-[190px] opacity-20 sm:top-[-10px] sm:right-10 sm:size-[260px]"
+          className="absolute top-8 -right-8 size-[190px] opacity-20 md:top-[-10px] md:right-10 md:size-[260px]"
         >
           <g fill="none" stroke="currentColor" strokeWidth="1.4">
             <circle cx="40" cy="55" r="22" />
@@ -420,8 +451,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           {PLANNED_EVENT_TYPE_LABELS[event.type]}
         </span>
         <h1
+          ref={titleRef}
           id="event-title"
-          className="relative mt-2.5 font-sans text-[25px] leading-tight font-extrabold sm:text-[34px]"
+          className="relative mt-2.5 font-sans text-[25px] leading-tight font-extrabold md:text-[34px]"
         >
           {event.name}
         </h1>
@@ -436,7 +468,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         </ul>
         <Link
           to={editUrl}
-          className="absolute right-3.5 bottom-3.5 flex h-10 items-center gap-1.5 rounded-full bg-primary-foreground px-3.5 text-sm font-extrabold text-foreground hover:bg-muted sm:right-6 sm:bottom-6"
+          className="absolute right-3.5 bottom-3.5 flex h-10 items-center gap-1.5 rounded-full bg-primary-foreground px-3.5 text-sm font-extrabold text-foreground hover:bg-muted md:right-6 md:bottom-6"
         >
           <Pencil className="size-[15px]" aria-hidden />
           Modifier
@@ -446,7 +478,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
       <Tabs value={tab} onValueChange={(v) => isTab(v) && showTab(v)} className="gap-0">
         <TabsList
           aria-label="Sections de l’événement"
-          className="-mx-4 flex h-auto w-auto justify-start gap-1.5 overflow-x-auto bg-transparent px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0"
+          data-testid="event-tabs"
+          // Téléphone : collés sous l'en-tête fixe au défilement, avec un fond (toujours à portée de pouce).
+          className="-mx-4 flex h-auto w-auto justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent px-4 pb-1 [scrollbar-width:none] max-md:sticky max-md:top-[calc(64px+env(safe-area-inset-top))] max-md:z-30 max-md:bg-background/95 max-md:py-2 max-md:backdrop-blur-md sm:mx-0 sm:px-0 sm:max-md:-mx-4 sm:max-md:px-4"
         >
           {TABS.map(({ id, label, icon: Icon }) => (
             <TabsTrigger
