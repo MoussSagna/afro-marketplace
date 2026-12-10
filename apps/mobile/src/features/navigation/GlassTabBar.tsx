@@ -95,6 +95,7 @@ export function GlassTabBar({
   const { width } = useWindowDimensions();
   const collapsed = useTabBarStore((s) => s.collapsed);
   const expand = useTabBarStore((s) => s.expand);
+  const hidden = useTabBarStore((s) => s.hiddenBy > 0);
   const reduceMotion = useReduceMotion();
   const scheme = useColorSchemeName();
   const glass = GLASS[variant === 'pro' ? 'pro' : scheme];
@@ -156,6 +157,9 @@ export function GlassTabBar({
   const activeOptions = descriptors[activeRoute.key]!.options;
   const ActiveIcon = icons[activeRoute.name] ?? House;
   const activeBadge = Number(activeOptions.tabBarBadge ?? 0);
+
+  // Un écran a posé sa propre barre à la place (ex. les actions du mode sélection de Messages).
+  if (hidden) return null;
 
   return (
     <Animated.View

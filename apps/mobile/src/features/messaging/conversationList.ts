@@ -1,8 +1,13 @@
-import type { ConversationSummary, QuoteRequestSummary, Side } from '@afro/common';
+import {
+  isInArchiveView,
+  type ConversationSummary,
+  type QuoteRequestSummary,
+  type Side,
+} from '@afro/common';
 import { clientName } from '../pro/clientName';
 
-/** Les trois pastilles au-dessus de la liste. */
-export const CONVERSATION_FILTERS = ['all', 'unread', 'quotes'] as const;
+/** Les pastilles au-dessus de la liste (« Archivées » en dernier, comme sur le site). */
+export const CONVERSATION_FILTERS = ['all', 'unread', 'quotes', 'archived'] as const;
 export type ConversationFilter = (typeof CONVERSATION_FILTERS)[number];
 
 /**
@@ -66,8 +71,13 @@ export function searchable(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-/** La pastille choisie : toutes, celles qui ont des non-lus, ou celles où un devis a été envoyé. */
+/**
+ * La pastille choisie : toutes, celles qui ont des non-lus, celles où un devis a été envoyé, ou les
+ * archivées. Une conversation archivée ne se montre QUE dans « Archivées » (règle partagée avec le site,
+ * `isInArchiveView` de `@afro/common`).
+ */
 export function matchesFilter(entry: ConversationEntry, filter: ConversationFilter): boolean {
+  if (!isInArchiveView(entry.summary, filter === 'archived')) return false;
   if (filter === 'unread') return entry.summary.unreadCount > 0;
   if (filter === 'quotes') return entry.hasQuote;
   return true;
@@ -89,13 +99,16 @@ export function visibleConversations(
   return entries.filter((e) => matchesFilter(e, filter) && matchesQuery(e, query));
 }
 
-/** Le nombre de conversations derrière chaque pastille (« Non lus (2) »). */
+/** Le nombre de conversations derrière chaque pastille (« Non lus (2) »), archivées à part. */
 export function conversationCounts(
   entries: readonly ConversationEntry[],
 ): Record<ConversationFilter, number> {
+  const count = (filter: ConversationFilter) =>
+    entries.filter((e) => matchesFilter(e, filter)).length;
   return {
-    all: entries.length,
-    unread: entries.filter((e) => matchesFilter(e, 'unread')).length,
-    quotes: entries.filter((e) => matchesFilter(e, 'quotes')).length,
+    all: count('all'),
+    unread: count('unread'),
+    quotes: count('quotes'),
+    archived: count('archived'),
   };
 }

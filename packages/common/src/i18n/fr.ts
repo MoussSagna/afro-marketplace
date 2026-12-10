@@ -609,6 +609,9 @@ export const fr = {
     noQuotesTitle: 'Aucun devis pour l’instant',
     noQuotesHint: 'Les conversations avec un devis apparaîtront ici.',
     showAll: 'Voir toutes les conversations',
+    allArchivedTitle: 'Toutes tes discussions sont archivées',
+    allArchivedHint: 'Elles reviennent ici dès qu’on t’écrit.',
+    showArchived: 'Voir les archivées',
     loadErrorTitle: 'Impossible de charger tes messages',
     loadErrorHint: 'Vérifie ta connexion, puis réessaie.',
     /** Le mode sélection (« ⋮ » → « Choisir des discussions ») : mêmes textes que le site. */

@@ -74,14 +74,15 @@ describe('liste des conversations : filtres et recherche', () => {
       unread = 0,
       hasQuote = false,
       subtitle,
-    }: { unread?: number; hasQuote?: boolean; subtitle?: string },
+      archived = false,
+    }: { unread?: number; hasQuote?: boolean; subtitle?: string; archived?: boolean },
   ) =>
     ({
       name,
       subtitle,
       hasQuote,
       verified: false,
-      summary: { conversation: { id: name }, unreadCount: unread },
+      summary: { conversation: { id: name }, unreadCount: unread, archived },
     }) as unknown as ConversationEntry;
 
   const entries = [
@@ -93,8 +94,29 @@ describe('liste des conversations : filtres et recherche', () => {
   const names = (list: ConversationEntry[]) => list.map((e) => e.name);
 
   it('compte les conversations derrière chaque pastille', () => {
-    expect(conversationCounts(entries)).toEqual({ all: 4, unread: 2, quotes: 2 });
-    expect(conversationCounts([])).toEqual({ all: 0, unread: 0, quotes: 0 });
+    expect(conversationCounts(entries)).toEqual({ all: 4, unread: 2, quotes: 2, archived: 0 });
+    expect(conversationCounts([])).toEqual({ all: 0, unread: 0, quotes: 0, archived: 0 });
+  });
+
+  it('une conversation archivée ne se montre que dans « Archivées », et ne compte pas ailleurs', () => {
+    const withArchived = [
+      ...entries,
+      entry('Ndiaye Photo', { archived: true, unread: 3, hasQuote: true, subtitle: 'Photo' }),
+    ];
+    expect(conversationCounts(withArchived)).toEqual({
+      all: 4,
+      unread: 2,
+      quotes: 2,
+      archived: 1,
+    });
+    for (const filter of ['all', 'unread', 'quotes'] as const) {
+      expect(names(visibleConversations(withArchived, filter, ''))).not.toContain('Ndiaye Photo');
+    }
+    expect(names(visibleConversations(withArchived, 'archived', ''))).toEqual(['Ndiaye Photo']);
+    expect(names(visibleConversations(withArchived, 'archived', 'photo'))).toEqual([
+      'Ndiaye Photo',
+    ]);
+    expect(visibleConversations(withArchived, 'archived', 'dakar')).toEqual([]);
   });
 
   it('Tous / Non lus / Devis', () => {
