@@ -101,7 +101,11 @@ export function useUpdateConversations() {
   return useMutation({
     mutationFn: ({ ids, action }: { ids: string[]; action: ConversationAction }) =>
       api.updateConversations(ids, action),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all }),
+    // On ne renvoie PAS la promesse : l'action est finie dès que le serveur a répondu (toast, sortie du
+    // mode sélection), sans attendre le rechargement de la liste, qui suit tout seul.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all });
+    },
   });
 }
 

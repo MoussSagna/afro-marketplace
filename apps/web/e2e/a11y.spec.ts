@@ -91,3 +91,25 @@ test('accessibilité : messagerie (liste filtrée, recherche, fil)', async ({ pa
   await expect(page.getByRole('region', { name: /^Conversation avec/ })).toBeVisible();
   await expectNoSeriousViolations(page);
 });
+
+test('accessibilité : messagerie, mode sélection et confirmation de suppression', async ({
+  page,
+}) => {
+  await page.goto('/connexion?retour=%2Fespace%2Fmessages');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByRole('list', { name: 'Conversations' })).toBeVisible();
+  await page.getByRole('button', { name: 'Options' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('menuitem', { name: 'Choisir des discussions' }).click();
+  await page.getByRole('checkbox').first().click();
+  await expectNoSeriousViolations(page);
+
+  await page
+    .getByRole('toolbar', { name: 'Actions sur les discussions choisies' })
+    .getByRole('button', { name: 'Supprimer' })
+    .click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoSeriousViolations(page);
+});

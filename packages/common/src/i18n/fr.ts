@@ -5,6 +5,7 @@ import { reviewReplyMessages } from '../schemas/review';
 import { quoteRequestMessages } from '../schemas/quoteRequest';
 import { userMessages } from '../schemas/user';
 import { eventMessages } from '../schemas/event';
+import { conversationSelectionTexts } from '../utils/conversationSelection';
 import { profileFormMessages } from '../utils/profileForms';
 import { quoteFormMessages } from '../utils/quoteForm';
 import { reviewMessages } from '../utils/reviewForm';
@@ -610,6 +611,8 @@ export const fr = {
     showAll: 'Voir toutes les conversations',
     loadErrorTitle: 'Impossible de charger tes messages',
     loadErrorHint: 'Vérifie ta connexion, puis réessaie.',
+    /** Le mode sélection (« ⋮ » → « Choisir des discussions ») : mêmes textes que le site. */
+    selection: conversationSelectionTexts.fr,
   },
   /** Un devis affiché dans le fil de la conversation (maquette C4). */
   quoteCard: {

@@ -87,9 +87,7 @@ export function MessagesPage({ side }: { side: Side }) {
           !conversationId && 'mt-6',
         )}
       >
-        <div
-          className={cn('min-h-0 overflow-y-auto border-r', conversationId && 'hidden md:block')}
-        >
+        <div className={cn('min-h-0 border-r', conversationId && 'hidden md:block')}>
           <ConversationList side={side} activeId={conversationId} />
         </div>
         <div className={cn('min-h-0 min-w-0', !conversationId && 'hidden md:block')}>

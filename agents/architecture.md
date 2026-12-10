@@ -204,6 +204,12 @@ comptes séparés, V2-1a).
   téléphone (`useIsPhone`), `PhoneConversationList` (titre, loupe, pastilles `?filtre=`, lignes façon app) et le fil en plein
   écran ; `lib/conversationFilters.ts` (filtres, recherche, étiquettes, séparateurs de jour). Le statut des demandes vient de
   `useQuoteRequests`, comme `useConversationList` dans l'app : le résumé d'une conversation ne le contient pas.
+  Liste commune téléphone / ordinateur : `lib/useConversationRows.ts` (pastilles, filtre, lignes), `ConversationFilterPills`.
+  Mode sélection (« ⋮ » → « Choisir des discussions ») : `lib/useConversationSelection.ts` (`useSelectionMode` :
+  sélection, actions, confirmation) et `components/selection/SelectionControls.tsx` (menu, en-tête, case ronde, barre
+  d'actions, confirmation) ; textes et logique dans `@afro/common` `utils/conversationSelection.ts` (mêmes textes que
+  l'app, `messages.selection` de l'i18n). Sur téléphone, la barre d'actions remplace la barre d'onglets
+  (`stores/mobileTabBar.ts`, `useHideMobileTabBar`).
 - `src/features/account/` (« Mon compte », C8) : `AccountPage` (rubrique dans `?rubrique=`, `lib/accountSections.ts` ;
   sur téléphone, `useIsPhone` : accueil façon app `AccountHome` + `lib/accountHome.ts`, puis rubrique en plein écran),
   `AccountNavigation`, `PersonalInformation` + `ProfilePhotoEditor`, `NotificationSettings`, `SecuritySettings`

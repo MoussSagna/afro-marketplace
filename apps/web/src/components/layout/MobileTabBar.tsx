@@ -21,6 +21,7 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePrefersDark } from '@/hooks/usePrefersDark';
 import { useSessionStore } from '@/stores/session';
+import { useMobileTabBarStore } from '@/stores/mobileTabBar';
 import { hasTabBar, MOBILE_TABS, mobileTabHref, mobileTabLabel } from './mobileTabs';
 import { useTabBarCollapse } from './useTabBarCollapse';
 
@@ -49,7 +50,9 @@ export function MobileTabBar() {
   const reduceMotion = useReducedMotion() ?? false;
   const active = MOBILE_TABS.find((tab) => tab.match.test(pathname));
   const { collapsed, expand } = useTabBarCollapse(active?.route ?? pathname);
-  const visible = hasTabBar(pathname);
+  // Une page peut poser sa propre barre à la place (mode sélection de la messagerie).
+  const replaced = useMobileTabBarStore((state) => state.requests > 0);
+  const visible = hasTabBar(pathname) && !replaced;
 
   // 0 = dépliée, 1 = rond : la durée et la courbe de l'app.
   const progress = useMotionValue(collapsed ? 1 : 0);

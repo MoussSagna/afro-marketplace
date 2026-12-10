@@ -1,3 +1,4 @@
+import { conversationSelectionTexts } from '../utils/conversationSelection';
 import type { Translations } from './types';
 
 /** The app texts in English. Same keys as fr.ts (TypeScript checks it). */
@@ -580,6 +581,7 @@ export const en: Translations = {
     showAll: 'See all conversations',
     loadErrorTitle: 'Couldn’t load your messages',
     loadErrorHint: 'Check your connection, then try again.',
+    selection: conversationSelectionTexts.en,
   },
   quoteCard: {
     title: 'Quote v{{version}}',

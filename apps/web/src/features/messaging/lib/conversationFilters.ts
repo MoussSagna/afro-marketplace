@@ -1,13 +1,21 @@
-import type { ConversationSummary, QuoteRequestStatus, Side } from '@afro/common';
+import {
+  isInArchiveView,
+  selectionText,
+  type ConversationSummary,
+  type QuoteRequestStatus,
+  type Side,
+} from '@afro/common';
 
-/** Les pastilles de filtre de la liste (téléphone), dans l'ordre. Valeur de `?filtre=` (absente : « Toutes »). */
-export type ConversationFilter = 'toutes' | 'non-lus' | 'devis' | 'reservations';
+/** Les pastilles de filtre de la liste, dans l'ordre. Valeur de `?filtre=` (absente : « Toutes »). */
+export type ConversationFilter = 'toutes' | 'non-lus' | 'devis' | 'reservations' | 'archivees';
 
 export const CONVERSATION_FILTERS: readonly { id: ConversationFilter; label: string }[] = [
   { id: 'toutes', label: 'Toutes' },
   { id: 'non-lus', label: 'Non lus' },
   { id: 'devis', label: 'Devis' },
   { id: 'reservations', label: 'Réservations' },
+  // Les conversations que j'ai archivées (mode sélection) : seulement ici, plus dans les autres filtres.
+  { id: 'archivees', label: selectionText('filterArchived') },
 ];
 
 /** Le filtre lu dans l'adresse ; une valeur inconnue revient à « Toutes ». */
@@ -56,6 +64,7 @@ const normalize = (text: string) =>
  * - « Non lus » : `unreadCount > 0` ;
  * - « Devis » : un devis attend une réponse (demande `quoted`) ;
  * - « Réservations » : la demande est acceptée (`accepted`) ;
+ * - « Archivées » : celles que j'ai archivées, qui n'apparaissent dans aucun autre filtre ;
  * - la recherche porte sur le nom affiché.
  */
 export function filterConversations(
@@ -67,8 +76,10 @@ export function filterConversations(
   const needle = normalize(query);
   return rows.filter((row) => {
     if (needle && !normalize(conversationName(row.summary, side)).includes(needle)) return false;
+    if (!isInArchiveView(row.summary, filter === 'archivees')) return false;
     switch (filter) {
       case 'toutes':
+      case 'archivees':
         return true;
       case 'non-lus':
         return row.summary.unreadCount > 0;
@@ -80,9 +91,9 @@ export function filterConversations(
   });
 }
 
-/** Le nombre de conversations non lues (la pastille de « Non lus »). */
+/** Le nombre de conversations non lues (la pastille de « Non lus », archivées non comprises). */
 export function unreadConversationCount(rows: readonly ConversationRow[]): number {
-  return rows.filter((row) => row.summary.unreadCount > 0).length;
+  return rows.filter((row) => !row.summary.archived && row.summary.unreadCount > 0).length;
 }
 
 export type ConversationTagTone = 'quote' | 'booked' | 'pending';
