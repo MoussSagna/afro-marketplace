@@ -123,6 +123,25 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   message de 20 caractères minimum, sinon présentation automatique de l'événement).
 - Supprimer un événement est « doux » (`deletedAt`, restaurable) et ne touche pas aux demandes déjà envoyées.
 
+## Événements : budget exact et prestations souhaitées (refonte, PR 1, 10/12/2026)
+
+- `budgetAmount` : le budget **exact**, en centimes, entier de 0 à 10 000 000 (100 000 €), ou `null`
+  (« Je ne sais pas encore »). **Privé** : seul le client le lit (table `events` et vue `my_events`, RLS inchangée).
+  Les prestataires ne voient que la fourchette `budget` (décision n° 58).
+- `budgetRangeFromAmount` : la fourchette est **déduite** du montant (borne basse comprise : 1 000 € → « 1 000 –
+  3 000 € » ; `null` → « undecided »). Le serveur l'impose aussi (trigger `check_event_budget_groups`) : avec un
+  montant, la fourchette envoyée est ignorée. Les demandes de devis gardent les bornes de la fourchette.
+- `resolveEventBudget` (création, modification) : sans montant envoyé (ancienne app), on garde l'ancien s'il colle à
+  la fourchette choisie, sinon on l'efface (question n° 82).
+- `desiredGroups` : les familles souhaitées (catégories **sans parent**, mêmes ids que `providerGroupId`), au moins
+  une, sans doublon ; sinon 400 `invalid_input`. Absentes à la création → `suggestedGroups(type)` :
+  mariage = lieux, traiteur, musique, déco, photo, mode, beauté ; soirée = lieux, traiteur, musique, déco ;
+  baptême = lieux, traiteur, déco, photo ; anniversaire = traiteur, musique, déco ; conférence = lieux, traiteur,
+  services, photo ; autre = lieux, traiteur.
+- `computeEventBudget` : `committed` = somme des derniers devis **acceptés** des prestataires de l'événement ;
+  `remaining = total − committed` (négatif si dépassement, `overBudget`) ; `percent` arrondi. Sans total : seulement
+  l'engagé. Total à 0 € : 0 %, ou 100 % (dépassé) dès qu'un devis est accepté.
+
 ## Comptes séparés client / prestataire (V2-1a, 09/12/2026)
 
 Un compte est **client OU prestataire**, jamais les deux (`rules/accountType.ts` : `canAccessClientArea`,

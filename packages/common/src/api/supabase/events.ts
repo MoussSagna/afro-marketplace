@@ -6,6 +6,7 @@ import {
   computeEventProviderStatus,
   computeEventStatus,
   countEventProviders,
+  resolveEventBudget,
   toQuoteEventType,
 } from '../../rules';
 import {
@@ -18,15 +19,19 @@ import type {
   EventDetails,
   EventInput,
   QuoteRequestStatus,
+  QuoteStatus,
   RequestEventQuotesResult,
 } from '../../types';
+import { suggestedGroups } from '../../utils/eventPlanning';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { fromDbError, parseInput, unauthenticated } from './errors';
 import {
+  toCategory,
   toEvent,
   toEventProvider,
   toProviderCard,
   type CardRow,
+  type CategoryRow,
   type EventProviderRow,
   type EventRow,
 } from './mappers';
@@ -59,6 +64,8 @@ interface MyEventRow {
     link: EventProviderRow;
     request_status: QuoteRequestStatus | null;
     provider: CardRow;
+    /** Le dernier devis de la demande liée (montant et statut), s'il y en a un. */
+    latest_quote: { total_amount: number; status: QuoteStatus } | null;
   }[];
 }
 
@@ -77,6 +84,9 @@ function toDetails(row: MyEventRow): EventDetails {
       quoteRequestStatus: p.request_status ?? undefined,
     }),
     provider: toProviderCard(p.provider),
+    ...(p.latest_quote && {
+      latestQuote: { totalAmount: p.latest_quote.total_amount, status: p.latest_quote.status },
+    }),
   }));
   const statuses = providers.map((p) => p.status);
   return {
@@ -88,8 +98,15 @@ function toDetails(row: MyEventRow): EventDetails {
   };
 }
 
-/** Les colonnes écrites depuis le formulaire (création et modification). */
-function eventColumns(input: EventInput) {
+/**
+ * Les colonnes écrites depuis le formulaire (création et modification). Le budget est déjà résolu
+ * (`resolveEventBudget`) ; les groupes ne sont écrits que s'ils sont donnés.
+ */
+function eventColumns(
+  input: EventInput,
+  budget: ReturnType<typeof resolveEventBudget>,
+  desiredGroups: string[] | undefined,
+) {
   return {
     type: input.type,
     name: input.name,
@@ -97,7 +114,9 @@ function eventColumns(input: EventInput) {
     city: input.city,
     postal_code: input.postalCode,
     guest_count: input.guestCount,
-    budget: input.budget ?? null,
+    budget: budget.budget ?? null,
+    budget_amount: budget.budgetAmount,
+    ...(desiredGroups && { desired_groups: desiredGroups }),
     description: input.description ?? '',
   };
 }
@@ -134,6 +153,13 @@ export function eventsApi(supabase: SupabaseClient): EventsApi {
     return toDetails(data);
   }
 
+  /** Les groupes du catalogue (catégories sans parent), pour les groupes suggérés. */
+  async function groupCategories() {
+    const { data, error } = await supabase.from('categories').select('*').is('parent_id', null);
+    if (error) throw fromDbError(error);
+    return (data as CategoryRow[]).map(toCategory);
+  }
+
   return {
     async listEvents() {
       await requireSession();
@@ -159,10 +185,12 @@ export function eventsApi(supabase: SupabaseClient): EventsApi {
     async createEvent(input) {
       await requireSession();
       const data = parseInput(eventInputSchema, input);
+      // Sans groupes (app mobile d'avant ce champ) : ceux suggérés pour le type.
+      const groups = data.desiredGroups ?? suggestedGroups(data.type, await groupCategories());
       // La date passée est refusée par la base (422 date_in_past).
       const { data: row, error } = await supabase
         .from('events')
-        .insert(eventColumns(data))
+        .insert(eventColumns(data, resolveEventBudget(data), groups))
         .select('*')
         .single<EventRow>();
       if (error) throw fromDbError(error);
@@ -173,9 +201,20 @@ export function eventsApi(supabase: SupabaseClient): EventsApi {
       await requireSession();
       if (!UUID.test(eventId)) throw eventNotFound();
       const data = parseInput(eventInputSchema, input);
+      // Sans montant (app mobile d'avant ce champ) : on relit l'ancien pour le garder s'il colle encore.
+      let existing: { budgetAmount: number | null } | undefined;
+      if (data.budgetAmount === undefined) {
+        const { data: current, error: readError } = await supabase
+          .from('events')
+          .select('budget_amount')
+          .eq('id', eventId)
+          .maybeSingle<{ budget_amount: number | null }>();
+        if (readError) throw fromDbError(readError);
+        existing = current ? { budgetAmount: current.budget_amount } : undefined;
+      }
       const { data: row, error } = await supabase
         .from('events')
-        .update(eventColumns(data))
+        .update(eventColumns(data, resolveEventBudget(data, existing), data.desiredGroups))
         .eq('id', eventId)
         .is('deleted_at', null)
         .select('*')

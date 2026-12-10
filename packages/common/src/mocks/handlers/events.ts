@@ -10,6 +10,7 @@ import {
   computeEventStatus,
   countEventProviders,
   isValidEventDate,
+  resolveEventBudget,
   toQuoteEventType,
 } from '../../rules';
 import {
@@ -27,6 +28,7 @@ import type {
   RequestEventQuotesResult,
   User,
 } from '../../types';
+import { categoryGroups, suggestedGroups } from '../../utils/eventPlanning';
 import { expireStaleQuoteRequests } from '../conversations';
 import type { MockDb } from '../db';
 import { toProviderCard } from '../mappers';
@@ -73,7 +75,18 @@ export function eventHandlers(db: MockDb) {
   function toDetails(event: PlannedEvent): EventDetails {
     const providers = linksOf(event.id).flatMap((link) => {
       const profile = db.data.providers.find((p) => p.id === link.providerId);
-      return profile ? [{ link, status: statusOf(link), provider: toProviderCard(profile) }] : [];
+      if (!profile) return [];
+      const quote = db.data.quotes
+        .filter((q) => link.quoteRequestId && q.quoteRequestId === link.quoteRequestId)
+        .sort((a, b) => b.version - a.version)[0];
+      return [
+        {
+          link,
+          status: statusOf(link),
+          provider: toProviderCard(profile),
+          ...(quote && { latestQuote: { totalAmount: quote.totalAmount, status: quote.status } }),
+        },
+      ];
     });
     return { ...toSummary(event), providers };
   }
@@ -88,6 +101,15 @@ export function eventHandlers(db: MockDb) {
   }
 
   const authError = () => apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+
+  /** Des groupes qui ne sont pas des familles du catalogue : 400, comme la base (trigger). */
+  function invalidGroups(groupIds: string[] | undefined) {
+    if (!groupIds) return undefined;
+    const known = new Set(categoryGroups(db.data.categories).map((c) => c.id));
+    return groupIds.every((id) => known.has(id))
+      ? undefined
+      : apiError(400, 'invalid_input', eventMessages.groupsRequired);
+  }
 
   return [
     http.get('*/api/events', async ({ request }) => {
@@ -121,12 +143,18 @@ export function eventHandlers(db: MockDb) {
       if (!isValidEventDate(input.date, today())) {
         return apiError(422, 'date_in_past', eventMessages.dateInPast);
       }
+      const groupsError = invalidGroups(input.desiredGroups);
+      if (groupsError) return groupsError;
       const created = db.update(() => {
         const at = db.now().toISOString();
+        const { budget, budgetAmount } = resolveEventBudget(input);
         const event: PlannedEvent = {
           id: db.newId('evt'),
           clientId: user.id,
           ...input,
+          ...(budget && { budget }),
+          budgetAmount,
+          desiredGroups: input.desiredGroups ?? suggestedGroups(input.type, db.data.categories),
           description: input.description ?? '',
           createdAt: at,
           updatedAt: at,
@@ -151,9 +179,14 @@ export function eventHandlers(db: MockDb) {
       if (input.date !== event.date && !isValidEventDate(input.date, today())) {
         return apiError(422, 'date_in_past', eventMessages.dateInPast);
       }
+      const groupsError = invalidGroups(input.desiredGroups);
+      if (groupsError) return groupsError;
       db.update(() => {
-        const { budget, ...rest } = input;
+        const { budget, budgetAmount } = resolveEventBudget(input, event);
+        const { budget: _range, budgetAmount: _amount, desiredGroups, ...rest } = input;
         Object.assign(event, rest, {
+          budgetAmount,
+          desiredGroups: desiredGroups ?? event.desiredGroups,
           description: input.description ?? '',
           updatedAt: db.now().toISOString(),
         });

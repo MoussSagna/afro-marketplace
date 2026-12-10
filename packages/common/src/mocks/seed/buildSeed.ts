@@ -7,6 +7,7 @@ import {
   maskContactDetails,
   nextQuoteVersion,
   shouldMaskContactDetails,
+  budgetRangeFromAmount,
 } from '../../rules';
 import type {
   Booking,
@@ -25,6 +26,7 @@ import type {
 } from '../../types';
 import { formatPrice } from '../../utils/formatPrice';
 import { addDays, parseIsoDate, toIsoDate } from '../../utils/dates';
+import { providerGroupId, suggestedGroups } from '../../utils/eventPlanning';
 import type { MockData } from '../data';
 import { seedCategories, seedCulturalOrigins } from './catalogue';
 import { DEMO_ADMIN_ID, DEMO_CLIENT_ID, DEMO_PASSWORD, seedPeople } from './people';
@@ -837,6 +839,12 @@ export function buildSeed(now: Date): MockData {
           r.providerId === provider(slug).id &&
           r.eventDate === day(75),
       )?.id;
+    /** Les familles (sans doublon) d'une liste de prestataires, comme la migration des anciens. */
+    const groupsOf = (slugs: string[]) => [
+      ...new Set(
+        slugs.flatMap((slug) => providerGroupId(provider(slug).categoryIds, data.categories) ?? []),
+      ),
+    ];
     const addEvent = (
       event: Omit<PlannedEvent, 'clientId' | 'createdAt' | 'updatedAt'>,
       createdAt: string,
@@ -864,7 +872,10 @@ export function buildSeed(now: Date): MockData {
         city: 'Paris',
         postalCode: '75011',
         guestCount: 150,
-        budget: 'over_20000',
+        // Le budget exact (privé) et la fourchette qu'en voient les prestataires.
+        budgetAmount: 1_500_000,
+        budget: budgetRangeFromAmount(1_500_000),
+        desiredGroups: suggestedGroups('wedding', data.categories),
         description:
           'Mariage traditionnel et moderne. Nous souhaitons une ambiance afro-chic avec des prestataires expérimentés.',
       },
@@ -885,7 +896,10 @@ export function buildSeed(now: Date): MockData {
         city: 'Saint-Denis',
         postalCode: '93200',
         guestCount: 80,
+        // Créé avant le budget exact : la fourchette seule, et les familles de ses prestataires.
         budget: '3000_5000',
+        budgetAmount: null,
+        desiredGroups: groupsOf(['dj-makossa-vibes', 'douceurs-creoles', 'selfie-box-ambiance']),
         description: '',
       },
       at(-3, 18),

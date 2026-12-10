@@ -1,10 +1,16 @@
 import { z } from 'zod';
 import { bookingSchema } from './booking';
 import { mediaSchema, offeringSchema } from './catalogue';
-import { idSchema, isoDateSchema, isoDateTimeSchema, paginated } from './common';
+import {
+  amountInCentsSchema,
+  idSchema,
+  isoDateSchema,
+  isoDateTimeSchema,
+  paginated,
+} from './common';
 import { conversationSchema, messageSchema } from './messaging';
 import { providerCardSchema, providerProfileSchema, publicProviderProfileSchema } from './provider';
-import { quoteSchema } from './quote';
+import { quoteSchema, quoteStatusSchema } from './quote';
 import { quoteRequestSchema } from './quoteRequest';
 import { reviewSchema } from './review';
 import {
@@ -182,6 +188,13 @@ export const eventDetailsSchema = eventSummarySchema.extend({
       link: eventProviderSchema,
       status: eventProviderStatusSchema,
       provider: providerCardSchema,
+      /**
+       * Le dernier devis de la demande liée (montant et statut), pour le budget de l'événement :
+       * « engagé » = devis acceptés (`computeEventBudget`).
+       */
+      latestQuote: z
+        .object({ totalAmount: amountInCentsSchema, status: quoteStatusSchema })
+        .optional(),
     }),
   ),
 });
