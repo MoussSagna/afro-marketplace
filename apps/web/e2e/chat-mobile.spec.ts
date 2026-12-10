@@ -116,7 +116,10 @@ test('onglets : icônes seules sur téléphone si un libellé passerait sur 2 li
     [600, false],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
-    await openSaveursDeDakar(page);
+    // Sur téléphone, « Messages » s'affiche façon app, sans ces onglets : on les regarde sur « Mes demandes ».
+    await page.goto('/connexion?retour=%2Fespace%2Fdemandes');
+    await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+    await expect(page).toHaveURL('/espace/demandes');
     const nav = page.getByRole('navigation', { name: 'Espace client' });
     const state = await nav.evaluate((element) => ({
       iconsOnly: element.querySelector('[data-icons-only]') !== null,
@@ -132,7 +135,7 @@ test('onglets : icônes seules sur téléphone si un libellé passerait sur 2 li
     else expect(state.lines.every((n) => n === 1)).toBe(true);
     // Les libellés restent les noms accessibles des onglets.
     await expect(nav.getByRole('link', { name: 'Mes demandes' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: /Messages/ })).toHaveAttribute(
+    await expect(nav.getByRole('link', { name: 'Mes demandes' })).toHaveAttribute(
       'aria-current',
       'page',
     );

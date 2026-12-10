@@ -1,22 +1,27 @@
 import {
   EVENT_TYPE_LABELS,
+  formatPrice,
   isQuoteRequestOpen,
+  useCategories,
   useConversations,
   useMarkConversationRead,
   useMessages,
   useQuoteRequest,
   type Side,
 } from '@afro/common';
-import { ArrowLeft, BadgeCheck, CheckCircle2 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { ArrowLeft, BadgeCheck, CheckCircle2, FileText, Store } from 'lucide-react';
+import { Fragment, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { RequestStatusBadge } from '@/features/quote-requests/components/RequestStatusBadge';
+import { requestStatusDisplay } from '@/features/quote-requests/lib/requestStatus';
 import { SPACE_PATHS } from '@/features/quote-requests/lib/spacePaths';
 import { useSessionStore } from '@/stores/session';
 import { MessageBubble } from './MessageBubble';
 import { MessageComposer } from './MessageComposer';
+import { messageDayLabel } from '../lib/conversationFilters';
 
 /** « mer. 10 févr. 2027 » : la date de l'événement, courte pour tenir dans l'en-tête sur téléphone. */
 const shortDate = new Intl.DateTimeFormat('fr-FR', {
@@ -29,6 +34,8 @@ const shortDate = new Intl.DateTimeFormat('fr-FR', {
 
 /**
  * Le fil d'une conversation : en-tête (demande liée), messages, zone d'écriture.
+ * Sur téléphone (maquette du 10/12/2026) : en-tête blanc (retour, avatar, nom, « catégorie · ville », fiche
+ * du prestataire), carte de la demande liée, séparateurs de jour (« Hier », « Aujourd'hui »).
  * Mise en page en colonne flexible : en-tête et zone d'écriture à hauteur fixe, la liste des messages
  * prend le reste et est la SEULE zone qui défile (verticalement).
  */
@@ -48,6 +55,8 @@ export function ConversationThread({
   const markRead = useMarkConversationRead();
   const listRef = useRef<HTMLDivElement>(null);
   const paths = SPACE_PATHS[side];
+  const isPhone = useIsPhone();
+  const categories = useCategories();
 
   // À l'ouverture, et dès qu'un nouveau message arrive : la conversation est lue.
   const unreadCount = summary?.unreadCount ?? 0;
@@ -82,6 +91,24 @@ export function ConversationThread({
   const avatarUrl =
     side === 'client' ? request.data?.provider.coverUrl : summary?.otherParticipant.avatarUrl;
   const verified = side === 'client' && request.data?.provider.isProVerified;
+  // « Traiteur · Paris » : la catégorie et la ville du prestataire, si elles sont déjà là.
+  const provider = side === 'client' ? request.data?.provider : undefined;
+  const category = provider && categories.data?.find((c) => c.id === provider.categoryIds[0]);
+  const subtitle = provider ? [category?.name, provider.city].filter(Boolean).join(' · ') : '';
+  // « 120 invités · Devis reçu : 1 450 € » : invités, puis le statut (avec le montant du dernier devis).
+  const latestQuote = request.data?.latestQuote;
+  const requestDetails = quoteRequest
+    ? [
+        quoteRequest.guestCount && `${quoteRequest.guestCount} invités`,
+        `${requestStatusDisplay(quoteRequest, side).label}${
+          quoteRequest.status === 'quoted' && latestQuote
+            ? ` : ${formatPrice(latestQuote.totalAmount)}`
+            : ''
+        }`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
   const isClosed =
     quoteRequest !== undefined &&
     !isQuoteRequestOpen(quoteRequest.status) &&
@@ -92,52 +119,91 @@ export function ConversationThread({
       aria-label={name ? `Conversation avec ${name}` : 'Conversation'}
       className="flex h-full min-h-0 flex-col"
     >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-3 sm:flex-nowrap sm:px-5">
-        <Link
-          to={paths.messages}
-          className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-full text-primary outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring md:hidden"
-          aria-label="Retour aux conversations"
-        >
-          <ArrowLeft className="size-5" />
-        </Link>
-        <Avatar className="size-10 shrink-0 sm:size-12">
-          {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="object-cover" />}
-          <AvatarFallback>{name?.charAt(0)}</AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <h2 className="flex min-w-0 items-center gap-1.5 font-sans text-base font-semibold sm:text-lg">
-            {name ? <span className="truncate">{name}</span> : <Skeleton className="h-5 w-40" />}
-            {verified && (
-              <span title="Pro vérifié" className="inline-flex shrink-0">
-                <BadgeCheck
-                  aria-hidden
-                  className="size-5 fill-ochre text-white"
-                  strokeWidth={2.2}
-                />
-                <span className="sr-only">Pro vérifié</span>
-              </span>
+      {isPhone ? (
+        <PhoneThreadHeader
+          name={name}
+          avatarUrl={avatarUrl}
+          verified={Boolean(verified)}
+          subtitle={subtitle}
+          backTo={paths.messages}
+          profileTo={
+            side === 'client' && request.data
+              ? `/prestataires/${request.data.provider.slug}`
+              : undefined
+          }
+        />
+      ) : (
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-3 sm:flex-nowrap sm:px-5">
+          <Link
+            to={paths.messages}
+            className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-full text-primary outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring md:hidden"
+            aria-label="Retour aux conversations"
+          >
+            <ArrowLeft className="size-5" />
+          </Link>
+          <Avatar className="size-10 shrink-0 sm:size-12">
+            {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="object-cover" />}
+            <AvatarFallback>{name?.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <h2 className="flex min-w-0 items-center gap-1.5 font-sans text-base font-semibold sm:text-lg">
+              {name ? <span className="truncate">{name}</span> : <Skeleton className="h-5 w-40" />}
+              {verified && (
+                <span title="Pro vérifié" className="inline-flex shrink-0">
+                  <BadgeCheck
+                    aria-hidden
+                    className="size-5 fill-ochre text-white"
+                    strokeWidth={2.2}
+                  />
+                  <span className="sr-only">Pro vérifié</span>
+                </span>
+              )}
+            </h2>
+            {quoteRequest && (
+              <p className="truncate text-sm text-muted-foreground first-letter:uppercase">
+                {EVENT_TYPE_LABELS[quoteRequest.eventType]} ·{' '}
+                {shortDate.format(new Date(`${quoteRequest.eventDate}T00:00:00Z`))}
+              </p>
             )}
-          </h2>
+          </div>
           {quoteRequest && (
-            <p className="truncate text-sm text-muted-foreground first-letter:uppercase">
+            // Téléphone : sur une 2ᵉ ligne, sous l'en-tête ; grand écran : à droite.
+            <div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 sm:basis-auto sm:flex-col sm:flex-nowrap sm:items-end sm:gap-1">
+              <RequestStatusBadge request={quoteRequest} side={side} />
+              <Link
+                to={`${paths.requests}/${quoteRequest.id}`}
+                className="rounded-sm text-sm font-medium whitespace-nowrap text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+              >
+                Voir la demande
+              </Link>
+            </div>
+          )}
+        </header>
+      )}
+
+      {isPhone && quoteRequest && (
+        <Link
+          to={`${paths.requests}/${quoteRequest.id}`}
+          className="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3 text-foreground shadow-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <span
+            aria-hidden
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning-muted text-warning"
+          >
+            <FileText className="size-5" strokeWidth={2} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-sm font-bold first-letter:uppercase">
               {EVENT_TYPE_LABELS[quoteRequest.eventType]} ·{' '}
               {shortDate.format(new Date(`${quoteRequest.eventDate}T00:00:00Z`))}
-            </p>
-          )}
-        </div>
-        {quoteRequest && (
-          // Téléphone : sur une 2ᵉ ligne, sous l'en-tête ; grand écran : à droite.
-          <div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 sm:basis-auto sm:flex-col sm:flex-nowrap sm:items-end sm:gap-1">
-            <RequestStatusBadge request={quoteRequest} side={side} />
-            <Link
-              to={`${paths.requests}/${quoteRequest.id}`}
-              className="rounded-sm text-sm font-medium whitespace-nowrap text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
-            >
-              Voir la demande
-            </Link>
-          </div>
-        )}
-      </header>
+            </span>
+            <span className="truncate text-[13px] text-muted-foreground">{requestDetails}</span>
+          </span>
+          <span className="shrink-0 text-[13px] font-extrabold text-primary">
+            Voir<span className="sr-only"> la demande</span>
+          </span>
+        </Link>
+      )}
 
       {searchParams.get('envoyee') === '1' && (
         <p
@@ -145,8 +211,22 @@ export function ConversationThread({
           className="m-3 flex items-center gap-2 rounded-lg bg-success-muted p-3 text-sm text-success"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-          Ta demande est envoyée ! Le prestataire te répondra ici. Tu retrouveras aussi cette
-          demande dans « Mes demandes ».
+          <span>
+            Ta demande est envoyée ! Le prestataire te répondra ici. Tu retrouveras aussi cette
+            demande dans{' '}
+            {isPhone ? (
+              // Téléphone : pas de rangée d'onglets en haut, donc un vrai lien vers « Mes demandes ».
+              <Link
+                to={paths.requests}
+                className="rounded-sm font-bold underline underline-offset-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              >
+                « Mes demandes »
+              </Link>
+            ) : (
+              '« Mes demandes »'
+            )}
+            .
+          </span>
         </p>
       )}
 
@@ -159,13 +239,28 @@ export function ConversationThread({
         )}
         {messages.isSuccess && (
           <ol className="flex flex-col gap-3" aria-label="Messages">
-            {messages.data.map((message) => (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                isMine={message.senderId === userId}
-              />
-            ))}
+            {messages.data.map((message, index) => {
+              const day = messageDayLabel(message.createdAt);
+              const previous = messages.data[index - 1];
+              const newDay = isPhone && (!previous || messageDayLabel(previous.createdAt) !== day);
+              return (
+                <Fragment key={message.id}>
+                  {newDay && (
+                    <li
+                      data-day-separator
+                      className="my-1 self-center text-xs font-bold text-muted-foreground"
+                    >
+                      {day}
+                    </li>
+                  )}
+                  <MessageBubble
+                    message={message}
+                    isMine={message.senderId === userId}
+                    timeOnly={isPhone}
+                  />
+                </Fragment>
+              );
+            })}
           </ol>
         )}
       </div>
@@ -178,5 +273,65 @@ export function ConversationThread({
         <MessageComposer conversationId={conversationId} />
       )}
     </section>
+  );
+}
+
+/** L'en-tête du fil sur téléphone : blanc, fixe en haut de l'écran (le fil défile dessous). */
+function PhoneThreadHeader({
+  name,
+  avatarUrl,
+  verified,
+  subtitle,
+  backTo,
+  profileTo,
+}: {
+  name: string | undefined;
+  avatarUrl: string | undefined;
+  verified: boolean;
+  subtitle: string;
+  backTo: string;
+  profileTo: string | undefined;
+}) {
+  return (
+    <header className="flex shrink-0 items-center gap-2.5 border-b bg-card px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5">
+      <Link
+        to={backTo}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
+        aria-label="Retour aux conversations"
+      >
+        <ArrowLeft className="size-6" strokeWidth={2.2} aria-hidden />
+      </Link>
+      <Avatar className="size-[42px] shrink-0">
+        {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="object-cover" />}
+        <AvatarFallback className="bg-secondary font-extrabold text-primary">
+          {name?.charAt(0)}
+        </AvatarFallback>
+      </Avatar>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h2 className="flex min-w-0 items-center gap-1 font-sans text-base font-extrabold">
+          {name ? <span className="truncate">{name}</span> : <Skeleton className="h-5 w-32" />}
+          {verified && (
+            <span title="Pro vérifié" className="inline-flex shrink-0">
+              <BadgeCheck
+                aria-hidden
+                className="size-4.5 fill-primary text-white"
+                strokeWidth={2.2}
+              />
+              <span className="sr-only">Pro vérifié</span>
+            </span>
+          )}
+        </h2>
+        {subtitle && <p className="truncate text-[13px] text-muted-foreground">{subtitle}</p>}
+      </div>
+      {profileTo && (
+        <Link
+          to={profileTo}
+          aria-label="Voir la fiche du prestataire"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <Store className="size-5" strokeWidth={2.2} aria-hidden />
+        </Link>
+      )}
+    </header>
   );
 }

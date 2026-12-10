@@ -75,3 +75,19 @@ test('accessibilité : espace client (Mon compte, réservations)', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expectNoSeriousViolations(page);
 });
+
+test('accessibilité : messagerie (liste filtrée, recherche, fil)', async ({ page }) => {
+  await page.goto('/connexion?retour=%2Fespace%2Fmessages');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  const list = page.getByRole('list', { name: 'Conversations' });
+  await expect(list).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.goto('/espace/messages?filtre=non-lus');
+  await expect(list).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await list.getByRole('link').first().click();
+  await expect(page.getByRole('region', { name: /^Conversation avec/ })).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
