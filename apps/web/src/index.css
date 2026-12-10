@@ -33,6 +33,16 @@
 }
 
 /*
+ * Téléphone (sous `sm`, comme la barre) : une barre d'actions fixée en bas de l'écran (« Mon événement ») ; on
+ * réserve sa hauteur en bas de la page : 12 + 48 + 12 px + la bordure (1 px), plus la zone de sécurité.
+ */
+@media (width < 40rem) {
+  body:has([data-phone-action-bar]) {
+    padding-bottom: calc(73px + env(safe-area-inset-bottom));
+  }
+}
+
+/*
  * Le verre de la barre d'onglets (MobileTabBar) : flou + voile, valeurs de `TAB_BAR_GLASS` / `TAB_BAR_BLUR_PX`
  * (@afro/common) posées par la barre en variables. Un navigateur sans `backdrop-filter` n'a pas de flou : on y
  * met le voile presque opaque (`solidVeil`), sinon les onglets se confondraient avec la page derrière.
