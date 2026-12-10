@@ -3,7 +3,7 @@ import { fr } from '@afro/common/i18n';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
-import { MOBILE_TABS } from './mobileTabs';
+import { MOBILE_TABS, mobileTabLabel, TAB_LABELS } from './mobileTabs';
 
 describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)', () => {
   it('ordre et adresses lus dans CLIENT_TABS (partagé avec l’app)', () => {
@@ -22,13 +22,37 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
   });
 
   it('mêmes onglets, même ordre, mêmes mots que l’app', () => {
-    expect(MOBILE_TABS.map((tab) => tab.label)).toEqual([
+    expect(MOBILE_TABS.map((tab) => mobileTabLabel(tab, true))).toEqual([
       fr.tabs.search,
       fr.tabs.favorites,
       fr.tabs.events,
       fr.tabs.messages,
       fr.tabs.profile,
     ]);
+    // Tous les libellés écrits dans le site sont ceux de l'app (« Connexion » compris).
+    for (const [key, label] of Object.entries(TAB_LABELS)) {
+      expect(label).toBe(fr.tabs[key as keyof typeof TAB_LABELS]);
+    }
+  });
+
+  it('déconnecté, le dernier onglet s’appelle « Connexion » et mène à la connexion', async () => {
+    renderRoute('/');
+    const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
+    expect(within(tabs).getByRole('link', { name: 'Connexion' })).toHaveAttribute(
+      'href',
+      '/connexion?retour=%2Fespace%2Fcompte',
+    );
+    expect(within(tabs).queryByRole('link', { name: 'Profil' })).not.toBeInTheDocument();
+  });
+
+  it('connecté, le dernier onglet redevient « Profil » vers « Mon compte »', async () => {
+    renderRoute('/', { as: 'user-aissatou' });
+    const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
+    expect(within(tabs).getByRole('link', { name: 'Profil' })).toHaveAttribute(
+      'href',
+      '/espace/compte',
+    );
+    expect(within(tabs).queryByRole('link', { name: 'Connexion' })).not.toBeInTheDocument();
   });
 
   it('5 onglets vers les pages existantes, Recherche active sur l’accueil', async () => {
@@ -43,7 +67,7 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
       '/favoris',
       '/evenements',
       '/espace/messages',
-      '/espace/compte',
+      '/connexion?retour=%2Fespace%2Fcompte', // déconnecté : « Connexion »
     ]);
     expect(within(tabs).getByRole('link', { name: 'Recherche' })).toHaveAttribute(
       'aria-current',

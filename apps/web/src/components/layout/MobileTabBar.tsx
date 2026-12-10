@@ -13,7 +13,7 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePrefersDark } from '@/hooks/usePrefersDark';
 import { useSessionStore } from '@/stores/session';
-import { hasTabBar, MOBILE_TABS } from './mobileTabs';
+import { hasTabBar, MOBILE_TABS, mobileTabHref, mobileTabLabel } from './mobileTabs';
 import { useTabBarCollapse } from './useTabBarCollapse';
 
 const S = TAB_BAR_SIZE;
@@ -113,7 +113,7 @@ export function MobileTabBar() {
             return (
               <li key={tab.to}>
                 <Link
-                  to={tab.to}
+                  to={mobileTabHref(tab, !!user)}
                   aria-current={focused ? 'page' : undefined}
                   className="relative flex flex-col items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                   style={{ width: S.tabWidth, height: S.tabHeight, color }}
@@ -135,7 +135,7 @@ export function MobileTabBar() {
                       opacity: labelsOpacity,
                     }}
                   >
-                    {tab.label}
+                    {mobileTabLabel(tab, !!user)}
                   </motion.span>
                   {tab.route === 'messages' && user && <UnreadBadge glass={glass} place="inTab" />}
                 </Link>
@@ -159,7 +159,7 @@ export function MobileTabBar() {
           <button
             type="button"
             onClick={expand}
-            aria-label={`Afficher les onglets, ${active?.label ?? 'Recherche'} actif`}
+            aria-label={`Afficher les onglets, ${active ? mobileTabLabel(active, !!user) : 'Recherche'} actif`}
             className="relative flex size-full items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {ActiveIcon && (

@@ -49,10 +49,28 @@ describe('Mes événements', () => {
     expect(await screen.findByText('Impossible de charger vos événements.')).toBeVisible();
   });
 
-  it('visiteur non connecté : renvoyé vers la connexion, puis ramené ici', async () => {
+  it('visiteur non connecté : « Connecte-toi » sur place, onglet Événements actif', async () => {
     const { router } = renderRoute('/evenements');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Événements' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Connecte-toi pour planifier tes événements.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
+      'href',
+      '/connexion?retour=%2Fevenements',
+    );
+    expect(router.state.location.pathname).toBe('/evenements');
+    const nav = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(within(nav).getByRole('link', { name: /Événements/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('visiteur non connecté : une autre page d’événement renvoie vers la connexion', async () => {
+    const { router } = renderRoute('/evenements/nouveau');
     await waitFor(() => expect(router.state.location.pathname).toBe('/connexion'));
-    expect(router.state.location.search).toBe('?retour=%2Fevenements');
+    expect(router.state.location.search).toBe('?retour=%2Fevenements%2Fnouveau');
   });
 
   it('les onglets du bas (téléphone) marquent « Événements » comme page active', async () => {

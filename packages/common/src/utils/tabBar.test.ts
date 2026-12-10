@@ -5,6 +5,7 @@ import {
   badgeLabel,
   CLIENT_TABS,
   scrollDecision,
+  tabLabelKey,
   TAB_BAR_ANIMATION,
   TAB_BAR_GLASS,
   TAB_BAR_SCROLL,
@@ -95,5 +96,26 @@ describe('badgeLabel', () => {
     expect(badgeLabel(3)).toBe('3');
     expect(badgeLabel(99)).toBe('99');
     expect(badgeLabel(100)).toBe('99+');
+  });
+});
+
+describe('tabLabelKey : le libellé du dernier onglet selon la connexion', () => {
+  const profile = CLIENT_TABS.find((tab) => tab.route === 'compte')!;
+
+  it('déconnecté : « Connexion » (tabs.signIn) ; connecté : « Profil » (tabs.profile)', () => {
+    expect(tabLabelKey(profile, false)).toBe('signIn');
+    expect(tabLabelKey(profile, true)).toBe('profile');
+  });
+
+  it('les autres onglets gardent leur nom, connecté ou non', () => {
+    for (const tab of CLIENT_TABS.filter((t) => t.route !== 'compte')) {
+      expect(tabLabelKey(tab, false)).toBe(tab.labelKey);
+      expect(tabLabelKey(tab, true)).toBe(tab.labelKey);
+    }
+  });
+
+  it('la clé existe en français et en anglais', () => {
+    expect(fr.tabs.signIn).toBe('Connexion');
+    expect(en.tabs.signIn).toBe('Log in');
   });
 });

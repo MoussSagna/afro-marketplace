@@ -62,18 +62,20 @@ describe('Connexion de démo', () => {
 
 describe('Gardes de routes', () => {
   it('renvoie vers la connexion, puis vers la page demandée', async () => {
-    const { router } = renderRoute('/espace/messages');
+    const { router } = renderRoute('/espace/reservations');
 
     await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Wenzee' });
     expect(router.state.location.pathname).toBe('/connexion');
-    expect(router.state.location.search).toBe('?retour=%2Fespace%2Fmessages');
+    expect(router.state.location.search).toBe('?retour=%2Fespace%2Freservations');
 
     await userEvent.click(
       await screen.findByRole('button', { name: 'Se connecter : Aïssatou, cliente' }),
     );
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Messages' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/espace/messages');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mes réservations' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/espace/reservations');
   });
 
   it('ignore une adresse de retour vers un autre site', async () => {

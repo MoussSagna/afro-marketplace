@@ -24,6 +24,21 @@ export const CLIENT_TABS: readonly ClientTab[] = [
   { route: 'compte', labelKey: 'profile', webPath: '/espace/compte' },
 ];
 
+/** La clé du libellé d'un onglet (`tabs.<clé>`), qui peut dépendre de la connexion. */
+export type ClientTabLabelKey = ClientTab['labelKey'] | 'signIn';
+
+/**
+ * Le libellé à afficher pour un onglet, au même endroit pour le site et l'app : déconnecté, le dernier onglet
+ * (« Profil ») s'appelle « Connexion » (`tabs.signIn`), car le toucher ouvre la connexion. Les autres onglets
+ * gardent leur nom.
+ */
+export function tabLabelKey(
+  tab: Pick<ClientTab, 'labelKey'>,
+  isSignedIn: boolean,
+): ClientTabLabelKey {
+  return tab.labelKey === 'profile' && !isSignedIn ? 'signIn' : tab.labelKey;
+}
+
 /** Les dimensions, en pixels (points sur le téléphone). */
 export const TAB_BAR_SIZE = {
   /** Hauteur de la barre dépliée. */

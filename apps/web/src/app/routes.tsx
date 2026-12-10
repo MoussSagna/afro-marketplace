@@ -1,6 +1,7 @@
 import type { Side } from '@afro/common';
 import type { RouteObject } from 'react-router';
 import { ClientSideOnly, RequireAuth, VisitorOnly } from '@/features/auth/components/RequireAuth';
+import { SIGN_IN_REASONS, SignInRequired } from '@/features/auth/components/SignInRequired';
 import { AdminLayout } from './layouts/AdminLayout';
 import { EventsLayout } from './layouts/EventsLayout';
 import { ClientLayout } from './layouts/ClientLayout';
@@ -219,18 +220,30 @@ export const routes: RouteObject[] = [
       {
         // Planificateur d'événements (page « Événements » de la navbar) : comptes client (V2-1a).
         // Gabarit à part : la navbar du site, sans la section « Espace client ».
+        // Déconnecté : la liste (/evenements) montre « Connecte-toi » sur place (SignInRequired, comme l'app) ;
+        // les autres pages renvoient vers la connexion (RequireAuth).
         path: 'evenements',
-        element: <RequireAuth area="client" />,
+        element: <EventsLayout />,
         children: [
           {
-            element: <EventsLayout />,
+            element: <SignInRequired title="Événements" reason={SIGN_IN_REASONS.events} />,
             children: [
               {
-                index: true,
-                lazy: async () => ({
-                  Component: (await import('@/features/events/pages/EventsPage')).EventsPage,
-                }),
+                element: <RequireAuth area="client" />,
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import('@/features/events/pages/EventsPage')).EventsPage,
+                    }),
+                  },
+                ],
               },
+            ],
+          },
+          {
+            element: <RequireAuth area="client" />,
+            children: [
               ...['nouveau', ':eventId/modifier'].map((path) => ({
                 path,
                 lazy: async () => ({
@@ -264,13 +277,26 @@ export const routes: RouteObject[] = [
       },
       {
         // Espace client (C2 à C8) : comptes client (V2-1a).
+        // Déconnecté : « Messages » (/espace/messages et ses conversations, une seule et même page) montre
+        // « Connecte-toi » sur place (SignInRequired) ; les autres pages renvoient vers la connexion (RequireAuth).
         path: 'espace',
-        element: <RequireAuth area="client" />,
+        element: <ClientLayout />,
         children: [
           {
-            element: <ClientLayout />,
+            element: <SignInRequired title="Messages" reason={SIGN_IN_REASONS.messages} />,
             children: [
-              ...spacePages('client'),
+              {
+                element: <RequireAuth area="client" />,
+                children: spacePages('client').filter((route) =>
+                  route.path?.startsWith('messages'),
+                ),
+              },
+            ],
+          },
+          {
+            element: <RequireAuth area="client" />,
+            children: [
+              ...spacePages('client').filter((route) => !route.path?.startsWith('messages')),
               {
                 path: 'reservations',
                 lazy: async () => ({
