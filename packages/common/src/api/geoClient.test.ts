@@ -1,0 +1,77 @@
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { geoHandlers } from '../mocks';
+import { communeLabel, GEO_API_URL, searchCommunes, singlePostalCode } from './geoClient';
+
+const server = setupServer(...geoHandlers);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+describe('searchCommunes (API Géo)', () => {
+  it('trouve les communes par le début du nom, les plus peuplées d’abord', async () => {
+    const communes = await searchCommunes('saint-d');
+    expect(communes.map(communeLabel)).toEqual(['Saint-Denis (974)', 'Saint-Denis (93)']);
+  });
+
+  it('ignore les accents et trouve un mot au milieu du nom', async () => {
+    const communes = await searchCommunes('courcouronnes');
+    expect(communes[0]?.nom).toBe('Évry-Courcouronnes');
+    expect((await searchCommunes('creteil'))[0]?.nom).toBe('Créteil');
+  });
+
+  it('n’appelle pas l’API avant 2 lettres', async () => {
+    let calls = 0;
+    server.use(
+      http.get(`${GEO_API_URL}/communes`, () => {
+        calls += 1;
+        return HttpResponse.json([]);
+      }),
+    );
+    expect(await searchCommunes(' p ')).toEqual([]);
+    expect(calls).toBe(0);
+  });
+
+  it('envoie les bons paramètres (champs, tri par population, limite)', async () => {
+    let url: URL | undefined;
+    server.use(
+      http.get(`${GEO_API_URL}/communes`, ({ request }) => {
+        url = new URL(request.url);
+        return HttpResponse.json([]);
+      }),
+    );
+    await searchCommunes('Lyon', { limit: 5 });
+    expect(url?.searchParams.get('nom')).toBe('Lyon');
+    expect(url?.searchParams.get('boost')).toBe('population');
+    expect(url?.searchParams.get('limit')).toBe('5');
+    expect(url?.searchParams.get('fields')).toContain('codesPostaux');
+  });
+
+  it('signale une erreur du service', async () => {
+    server.use(http.get(`${GEO_API_URL}/communes`, () => new HttpResponse(null, { status: 503 })));
+    await expect(searchCommunes('Paris')).rejects.toThrow('503');
+  });
+
+  it('valide la réponse avec Zod', async () => {
+    server.use(
+      http.get(`${GEO_API_URL}/communes`, () => HttpResponse.json([{ nom: 'Sans code' }])),
+    );
+    await expect(searchCommunes('Sans')).rejects.toThrow();
+  });
+});
+
+describe('outils d’affichage', () => {
+  const base = { nom: 'Bobigny', code: '93008', codesPostaux: ['93000'], codeDepartement: '93' };
+
+  it('communeLabel ajoute le département', () => {
+    expect(communeLabel(base)).toBe('Bobigny (93)');
+    expect(communeLabel({ ...base, codeDepartement: undefined })).toBe('Bobigny');
+  });
+
+  it('singlePostalCode ne choisit pas à la place de l’utilisateur', () => {
+    expect(singlePostalCode(base)).toBe('93000');
+    expect(singlePostalCode({ ...base, codesPostaux: ['75001', '75011'] })).toBeUndefined();
+  });
+});

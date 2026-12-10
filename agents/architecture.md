@@ -26,7 +26,7 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 | `schemas/` | Schémas Zod : entités, formulaires (`…InputSchema`), vues renvoyées par l'API (`views.ts`)                                                                                                                                 | **Source de vérité.** Un fichier par bloc du modèle                                                             |
 | `types/`   | Types déduits des schémas (`z.infer`, `z.input` pour les formulaires)                                                                                                                                                      | Ne jamais écrire un type à la main s'il peut être déduit                                                        |
 | `rules/`   | Règles métier en fonctions pures                                                                                                                                                                                           | Voir [`regles-metier.md`](regles-metier.md). Pas d'accès réseau, pas de `Date.now()` : la date est un paramètre |
-| `api/`     | Interface `ApiClient` (toutes les opérations du MVP) + `createHttpApiClient`                                                                                                                                               | Chaque réponse est validée par Zod. Erreurs : `ApiError { status, code, message }`                              |
+| `api/`     | Interface `ApiClient` (toutes les opérations du MVP) + `createHttpApiClient` ; `geoClient.ts` : l'API Géo de l'État (communes), hors `ApiClient`                                                                           | Chaque réponse est validée par Zod. Erreurs : `ApiError { status, code, message }`                              |
 | `queries/` | Hooks TanStack Query + `queryKeys`                                                                                                                                                                                         | Un hook par opération, ajoutés lot par lot                                                                      |
 | `mocks/`   | Seed, base en mémoire, handlers MSW                                                                                                                                                                                        | Voir ci-dessous                                                                                                 |
 | `utils/`   | `formatPrice`, outils de dates, formulaires partagés site + app (`quoteForm`, `profileForms`, `eventForm`, `eventPlanning`, `money`…), brouillon du panneau des filtres (`filterDraft`), curseur de budget (`budgetRange`) | Les messages d'erreur des formulaires sont des constantes, traduites via `errorKeyOf`                           |
@@ -102,6 +102,14 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   `handlers/http.ts` : `apiError(status, code, message)` et `currentUser(db, request)`.
 - `mocks/mappers.ts` : `toProviderCard`, `toPublicUser` (ce qu'on a le droit de montrer).
 - `mocks/index.ts` exporte le singleton **`mockDb`** et **`handlers`** (branchés dessus).
+
+### L'API Géo (autocomplétion des villes)
+
+`api/geoClient.ts` appelle directement `https://geo.api.gouv.fr/communes` (service public, sans clé) : ce n'est pas
+notre back-end, donc pas dans l'`ApiClient`, et le même appel sert en mode mock et Supabase. `useCommuneSearch(texte)`
+(`queries/`) attend 300 ms après la frappe. Le faux service est `geoHandlers` (`mocks/handlers/geo.ts`), **pas** dans
+`handlers` : on l'ajoute là où on veut couper Internet (tests Vitest, Playwright en mode `e2e`). Côté site, le champ
+réutilisable est `components/CityCombobox.tsx` (shadcn Command + Popover).
 
 Authentification mockée : le jeton est `demo:<userId>`, envoyé en `Authorization: Bearer …`
 (option `getToken` de `createHttpApiClient`).
@@ -256,7 +264,7 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 - `public/images/hero/` et `public/images/categories/` : photos WebP de l'ancien accueil, encore utilisées par la
   connexion, « Mon compte », le tableau de bord client et les événements.
 - `src/components/ui/` : composants shadcn/ui copiés dans le projet (modifiables).
-- `src/test/` : `setup.ts`, `server.ts` (MSW Node), `renderRoute.tsx`.
+- `src/test/` : `setup.ts`, `server.ts` (MSW Node : `handlers` + `geoHandlers`), `renderRoute.tsx`.
 - `e2e/` : Playwright (projets `desktop` et `mobile`).
 - MSW actif si `VITE_USE_MOCKS=true` ; sinon le site parle à Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) (`.env.development`, `.env.e2e`, et `.env.production` pour le site
   Vercel tant qu'il n'y a pas de back-end).

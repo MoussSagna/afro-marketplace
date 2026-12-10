@@ -170,6 +170,29 @@ describe('Créer un événement : le parcours', () => {
     });
   });
 
+  it('la ville se choisit parmi les communes de France ; le code postal se remplit s’il est unique', async () => {
+    renderRoute('/evenements/nouveau', { as: 'user-aissatou' });
+    await heading('Quel type d’événement organises-tu ?');
+    await userEvent.click(screen.getByRole('radio', { name: /Anniversaire/ }));
+    await next();
+    await heading('Quand et où ?');
+    const city = screen.getByLabelText('Ville');
+    const postalCode = screen.getByLabelText('Code postal');
+
+    await userEvent.type(city, 'bobi');
+    await userEvent.click(await screen.findByRole('option', { name: /Bobigny/ }));
+    expect(city).toHaveValue('Bobigny');
+    expect(postalCode).toHaveValue('93000');
+
+    // Paris a plusieurs codes postaux : on ne choisit pas à la place de l'utilisateur.
+    await userEvent.clear(postalCode);
+    await userEvent.clear(city);
+    await userEvent.type(city, 'Paris');
+    await userEvent.click(await screen.findByRole('option', { name: /Paris/ }));
+    expect(city).toHaveValue('Paris');
+    expect(postalCode).toHaveValue('');
+  });
+
   it('date passée refusée', async () => {
     renderRoute('/evenements/nouveau?etape=1', { as: 'user-aissatou' });
     await userEvent.click(await screen.findByRole('radio', { name: /Mariage/ }));

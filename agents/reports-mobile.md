@@ -81,6 +81,12 @@ Le site n'a plus de page « Ajouter un prestataire » : il ouvre sa recherche av
 | ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
 | M-13 | (À décider) Recherche « pour un événement » : `evenement` dans les paramètres de la Recherche, bandeau, « Ajouter » par carte | `paramsFromFilters`, `useEvent`, `useAddEventProvider` (logique du site : `features/events/lib/eventSearch.ts`) | Note seulement |
 
+## Autocomplétion des villes (site, 10/12/2026)
+
+| #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ |
+| M-14 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ☐      |
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans

@@ -48,6 +48,15 @@ class IntersectionObserverStub {
 globalThis.IntersectionObserver ??=
   IntersectionObserverStub as unknown as typeof IntersectionObserver;
 
+// jsdom n'a ni ResizeObserver ni scrollIntoView, utilisés par cmdk (la liste du CityCombobox mesure sa
+// hauteur et fait défiler l'option active). Des faux silencieux suffisent.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+Element.prototype.scrollIntoView ??= () => {};
+
 // MSW côté Node : mêmes handlers que dans le navigateur.
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 // Les pages chargées à la demande (lazy) sont chargées une fois ici, avant les tests du fichier :
