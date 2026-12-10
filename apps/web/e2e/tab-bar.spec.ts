@@ -1,3 +1,4 @@
+import { TAB_BAR_GLASS } from '../../../packages/common/src/utils/tabBar'; // le fichier seul : pas de JSX côté Node
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -89,7 +90,8 @@ test('thème sombre du téléphone : verre fumé, onglet actif soleil', async ({
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/favoris');
   const glass = page.getByTestId('tab-bar-glass');
-  await expect(glass).toHaveCSS('background-color', 'rgba(38, 25, 18, 0.62)');
+  // Le voile du verre sombre, valeur partagée (@afro/common).
+  await expect(glass).toHaveCSS('background-color', TAB_BAR_GLASS.dark.veil);
   await expect(
     page.getByRole('navigation', { name: 'Onglets' }).getByRole('link', { name: 'Favoris' }),
   ).toHaveCSS('color', 'rgb(243, 182, 24)');

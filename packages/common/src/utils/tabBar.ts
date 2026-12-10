@@ -103,47 +103,70 @@ export const TAB_BAR_ANIMATION = {
   ballFade: [0.6, 1] as const,
 };
 
-/** Un verre : teinte du flou, couleurs des onglets, voile, bord, ombre, bord des pastilles. */
+/** Un verre : teinte du flou, couleurs des onglets, voile, bord, ombre, bord des pastilles, halo, voile de repli. */
 export interface TabBarGlass {
   tint: 'light' | 'dark';
   active: string;
   inactive: string;
+  /** Le voile posé sur le flou : assez opaque pour couvrir un texte noir ou une photo sombre (voir plus bas). */
   veil: string;
   edge: string;
   shadow: string;
   badgeEdge: string;
+  /** Le halo autour des icônes et des libellés, de la couleur du verre : ils se détachent d'un fond chargé. */
+  halo: string;
+  /** Le voile sans flou (navigateur sans `backdrop-filter`) : presque opaque. */
+  solidVeil: string;
 }
 
-/** Les verres de la maquette : clair (section 6), fumé (thème sombre, section 7), brun du mode prestataire. */
+/**
+ * Les verres de la maquette : clair (section 6), fumé (thème sombre, section 7), brun du mode prestataire.
+ *
+ * Lisibilité (10/12/2026) : le flou n'efface pas un texte noir de 16 px. On calcule donc le contraste dans le
+ * PIRE cas, le voile mélangé à un fond uni noir (verre clair) ou blanc (verres sombres), et on exige au moins
+ * 4,5:1 pour les libellés (donc aussi 3:1 pour les icônes, de la même couleur). Résultats (test `tabBar.test.ts`) :
+ * clair (voile 0,80 sur noir → #CCCCCC) actif 6,4:1, inactif 4,65:1 ; sombre (0,85 sur blanc → #473C36) actif
+ * 5,85:1, inactif 4,6:1 ; pro (0,85 sur blanc → #594840) actif 4,75:1, inactif 4,6:1. Les gris inactifs gardent
+ * leur teinte, juste plus foncés (clair) ou plus clairs (sombre, pro). Sur un fond clair uni, c'est encore mieux.
+ */
 export const TAB_BAR_GLASS: Record<'light' | 'dark' | 'pro', TabBarGlass> = {
   light: {
     tint: 'light',
     active: '#7A1F0E',
-    inactive: '#7D6A5E', // gris chaud, plus effacé que l'onglet actif (contraste 4,6:1 sur le verre clair)
-    veil: 'rgba(255, 255, 255, 0.45)',
+    inactive: '#615249', // gris chaud, plus effacé que l'onglet actif
+    veil: 'rgba(255, 255, 255, 0.8)',
     edge: 'rgba(255, 255, 255, 0.6)',
     shadow: '0 10px 30px rgba(43, 26, 18, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
     badgeEdge: '#FFFFFF',
+    halo: 'rgba(255, 255, 255, 0.9)',
+    solidVeil: 'rgba(255, 255, 255, 0.95)',
   },
   dark: {
     tint: 'dark',
     active: '#F3B618',
-    inactive: '#9C8574',
-    veil: 'rgba(38, 25, 18, 0.62)',
+    inactive: '#B8A89B',
+    veil: 'rgba(38, 25, 18, 0.85)',
     edge: 'rgba(235, 217, 198, 0.14)',
     shadow: '0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
     badgeEdge: '#261912',
+    halo: 'rgba(38, 25, 18, 0.9)',
+    solidVeil: 'rgba(38, 25, 18, 0.95)',
   },
   pro: {
     tint: 'dark',
     active: '#F3B618',
-    inactive: '#AE9886',
-    veil: 'rgba(60, 40, 30, 0.62)',
+    inactive: '#C9BBAF',
+    veil: 'rgba(60, 40, 30, 0.85)',
     edge: 'rgba(235, 217, 198, 0.18)',
     shadow: '0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
     badgeEdge: '#2B1A12',
+    halo: 'rgba(60, 40, 30, 0.9)',
+    solidVeil: 'rgba(60, 40, 30, 0.95)',
   },
 };
+
+/** Le flou du verre sur le site (`backdrop-filter`), en pixels. L'app a son échelle à elle (ci-dessous). */
+export const TAB_BAR_BLUR_PX = 28;
 
 /** Intensité du flou derrière le verre (`expo-blur` : 0 à 100). */
 export const TAB_BAR_BLUR_INTENSITY = 50;

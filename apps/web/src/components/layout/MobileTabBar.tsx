@@ -2,13 +2,21 @@ import {
   badgeLabel,
   TAB_BAR_ANIMATION,
   TAB_BAR_BADGE,
+  TAB_BAR_BLUR_PX,
   TAB_BAR_GLASS,
   TAB_BAR_SIZE,
   TAB_BAR_SPACE,
   useUnreadCount,
   type TabBarGlass,
 } from '@afro/common';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionStyle,
+} from 'motion/react';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePrefersDark } from '@/hooks/usePrefersDark';
@@ -24,6 +32,8 @@ const A = TAB_BAR_ANIMATION;
  * Toutes ses valeurs (onglets, dimensions, seuils, durée, courbe, fondus, verres) viennent de `@afro/common`
  * (`utils/tabBar.ts`), lues aussi par l'app.
  * - Dépliée : pilule de verre flottante (flou + voile), onglet actif en terre (soleil en sombre), noms sous les icônes.
+ *   Voile assez opaque et halo autour des icônes et des noms : lisible même au-dessus d'un texte noir ou d'une
+ *   photo sombre (calcul du pire cas dans `tabBar.ts`).
  * - Rétractée (on descend, `useTabBarCollapse`) : un rond de 60 px qui ne garde que l'onglet actif et sa pastille ;
  *   le toucher, remonter ou changer d'onglet la redéplie. Une seule progression 0 → 1 pilote tout, comme dans l'app.
  * - « Réduire les animations » : change d'état sans mouvement.
@@ -34,6 +44,8 @@ export function MobileTabBar() {
   const { pathname } = useLocation();
   const user = useSessionStore((state) => state.user);
   const glass = TAB_BAR_GLASS[usePrefersDark() ? 'dark' : 'light'];
+  // Un léger halo de la couleur du verre autour des icônes et des noms : ils se détachent d'un fond chargé.
+  const halo = `drop-shadow(0 0 2px ${glass.halo})`;
   const reduceMotion = useReducedMotion() ?? false;
   const active = MOBILE_TABS.find((tab) => tab.match.test(pathname));
   const { collapsed, expand } = useTabBarCollapse(active?.route ?? pathname);
@@ -84,14 +96,20 @@ export function MobileTabBar() {
     >
       <motion.div
         data-testid="tab-bar-glass"
-        className="absolute bottom-0 left-0 overflow-hidden rounded-full border backdrop-blur-[20px] backdrop-saturate-150"
-        style={{
-          width,
-          height,
-          borderColor: glass.edge,
-          backgroundColor: glass.veil,
-          boxShadow: glass.shadow,
-        }}
+        // Flou, voile et repli sans flou : `[data-tab-bar-glass]` dans index.css.
+        data-tab-bar-glass
+        className="absolute bottom-0 left-0 overflow-hidden rounded-full border"
+        style={
+          {
+            width,
+            height,
+            borderColor: glass.edge,
+            boxShadow: glass.shadow,
+            '--tab-veil': glass.veil,
+            '--tab-veil-solid': glass.solidVeil,
+            '--tab-blur': `${TAB_BAR_BLUR_PX}px`,
+          } as MotionStyle
+        }
       >
         {/* Les 5 onglets (barre dépliée). Toute la largeur, même quand le verre se resserre. */}
         <motion.ul
@@ -122,6 +140,7 @@ export function MobileTabBar() {
                     aria-hidden
                     size={S.iconSize}
                     strokeWidth={focused ? S.activeStroke : S.inactiveStroke}
+                    style={{ filter: halo }}
                   />
                   {/* Le nom : s'efface un peu avant les icônes. */}
                   <motion.span
@@ -133,6 +152,7 @@ export function MobileTabBar() {
                       lineHeight: `${S.labelLineHeight}px`,
                       fontWeight: focused ? 700 : 500,
                       opacity: labelsOpacity,
+                      filter: halo,
                     }}
                   >
                     {mobileTabLabel(tab, !!user)}
@@ -168,6 +188,7 @@ export function MobileTabBar() {
                 size={S.ballIconSize}
                 strokeWidth={S.activeStroke}
                 color={glass.active}
+                style={{ filter: halo }}
               />
             )}
             {active?.route === 'messages' && user && <UnreadBadge glass={glass} place="inBall" />}

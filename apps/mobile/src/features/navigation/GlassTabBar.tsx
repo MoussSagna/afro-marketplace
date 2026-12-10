@@ -225,7 +225,13 @@ export function GlassTabBar({
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
                 testID={`tab-label-${route.name}`}
-                style={[styles.label, { color }, focused && styles.labelActive, labelStyle]}
+                style={[
+                  styles.label,
+                  // Halo de la couleur du verre : le nom se détache d'une photo ou d'un texte sombre derrière.
+                  { color, textShadowColor: glass.halo, textShadowRadius: 2 },
+                  focused && styles.labelActive,
+                  labelStyle,
+                ]}
               >
                 {label}
               </Animated.Text>

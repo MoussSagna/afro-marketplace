@@ -7,6 +7,7 @@ import {
   scrollDecision,
   tabLabelKey,
   TAB_BAR_ANIMATION,
+  TAB_BAR_BLUR_PX,
   TAB_BAR_GLASS,
   TAB_BAR_SCROLL,
   TAB_BAR_SIZE,
@@ -63,8 +64,8 @@ describe('barre d’onglets : valeurs partagées (app mobile = référence)', ()
   it('verre clair, fumé et pro', () => {
     expect(TAB_BAR_GLASS.light).toMatchObject({
       active: '#7A1F0E',
-      inactive: '#7D6A5E',
-      veil: 'rgba(255, 255, 255, 0.45)',
+      inactive: '#615249',
+      veil: 'rgba(255, 255, 255, 0.8)',
     });
     expect(TAB_BAR_GLASS.dark).toMatchObject({ active: '#F3B618', tint: 'dark' });
     expect(TAB_BAR_GLASS.pro.tint).toBe('dark');
@@ -117,5 +118,60 @@ describe('tabLabelKey : le libellé du dernier onglet selon la connexion', () =>
   it('la clé existe en français et en anglais', () => {
     expect(fr.tabs.signIn).toBe('Connexion');
     expect(en.tabs.signIn).toBe('Log in');
+  });
+});
+
+/** Le contraste WCAG entre deux couleurs opaques (« #RRGGBB » ou « rgb(…) »). */
+function luminance([r, g, b]: number[]): number {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
+}
+function contrast(a: number[], b: number[]): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+const hex = (value: string) => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
+/** « rgba(r, g, b, a) » posé sur un fond opaque : la couleur obtenue. */
+function blend(rgba: string, background: number[]): number[] {
+  const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number);
+  return [r!, g!, b!].map((c, i) => Math.round(c * a! + background[i]! * (1 - a!)));
+}
+
+describe('verre lisible sur n’importe quel fond (pire cas)', () => {
+  const BLACK = [0, 0, 0];
+  const WHITE = [255, 255, 255];
+  // Le pire fond derrière chaque verre : du texte noir sous le verre clair, du blanc sous les verres sombres.
+  const worst = { light: BLACK, dark: WHITE, pro: WHITE } as const;
+
+  it.each(Object.keys(worst) as (keyof typeof worst)[])(
+    'verre %s : libellés et icônes, actifs et inactifs, au moins 4,5:1',
+    (name) => {
+      const glass = TAB_BAR_GLASS[name];
+      const behind = blend(glass.veil, worst[name]);
+      for (const color of [glass.active, glass.inactive]) {
+        // 4,5:1 pour le texte ; les icônes ont la même couleur, donc bien au-delà des 3:1 demandés.
+        expect(contrast(hex(color), behind)).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+
+  it('l’ancien voile (0,45) ne tenait pas : la preuve que le calcul détecte le problème', () => {
+    expect(contrast(hex('#7D6A5E'), blend('rgba(255, 255, 255, 0.45)', BLACK))).toBeLessThan(1.5);
+  });
+
+  it('voiles plus opaques, flou 28 px, halo et repli presque opaque', () => {
+    const alpha = (rgba: string) => Number(rgba.match(/[\d.]+/g)!.at(-1));
+    expect(alpha(TAB_BAR_GLASS.light.veil)).toBe(0.8);
+    expect(alpha(TAB_BAR_GLASS.dark.veil)).toBe(0.85);
+    expect(alpha(TAB_BAR_GLASS.pro.veil)).toBe(0.85);
+    for (const glass of Object.values(TAB_BAR_GLASS)) {
+      expect(alpha(glass.solidVeil)).toBe(0.95);
+      expect(alpha(glass.halo)).toBe(0.9);
+    }
+    expect(TAB_BAR_BLUR_PX).toBeGreaterThanOrEqual(24);
+    expect(TAB_BAR_BLUR_PX).toBeLessThanOrEqual(30);
   });
 });
