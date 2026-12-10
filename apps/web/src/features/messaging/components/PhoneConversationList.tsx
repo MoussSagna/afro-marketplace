@@ -152,7 +152,9 @@ export function PhoneConversationList({ side }: { side: Side }) {
             transition={{ duration: 0.28, ease }}
           >
             <motion.div
-              className="origin-right px-4 pb-2.5"
+              // pt-1 : le contour de focus (3 px) dépasse du champ ; sans cette marge, la boîte qui
+              // se déplie (overflow-hidden, pour animer la hauteur) le couperait en haut.
+              className="origin-right px-4 pt-1 pb-2"
               initial={reduceMotion ? false : { scaleX: 0.25, x: 24 }}
               animate={{ scaleX: 1, x: 0 }}
               exit={reduceMotion ? undefined : { scaleX: 0.25, x: 24 }}
