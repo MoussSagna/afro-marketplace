@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
@@ -59,9 +60,12 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
   const { start: startSelection } = selection;
   const archivedView = filter === 'archived';
 
+  // Le titre « Messages » revient en fondu après le mode sélection (pas à l'ouverture de l'onglet).
+  const [selectedOnce, setSelectedOnce] = useState(false);
   // Entrer dans le mode sélection ferme la recherche (comme sur le site).
   const startSelecting = useCallback(
     (firstId?: string) => {
+      setSelectedOnce(true);
       setSearching(false);
       setQuery('');
       startSelection(firstId);
@@ -193,21 +197,23 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
           onToggleAll={selection.toggleAll}
         />
       ) : (
-        <MessagesHeader
-          searching={searching}
-          onToggleSearch={toggleSearch}
-          query={query}
-          onChangeQuery={setQuery}
-          canCompose={side === 'client'}
-          placeholder={t(
-            side === 'client' ? 'messages.searchPlaceholder' : 'messages.searchPlaceholderPro',
-          )}
-          options={
-            list.entries.length > 0 ? (
-              <MessagesOptionsMenu onChoose={() => startSelecting()} />
-            ) : null
-          }
-        />
+        <Animated.View entering={selectedOnce ? FadeIn.duration(180) : undefined}>
+          <MessagesHeader
+            searching={searching}
+            onToggleSearch={toggleSearch}
+            query={query}
+            onChangeQuery={setQuery}
+            canCompose={side === 'client'}
+            placeholder={t(
+              side === 'client' ? 'messages.searchPlaceholder' : 'messages.searchPlaceholderPro',
+            )}
+            options={
+              list.entries.length > 0 ? (
+                <MessagesOptionsMenu onChoose={() => startSelecting()} />
+              ) : null
+            }
+          />
+        </Animated.View>
       )}
       {list.entries.length > 0 ? (
         <MessagesFilters value={filter} onChange={setFilter} counts={counts} />

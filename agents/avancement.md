@@ -20,6 +20,9 @@ Même comportement que le site (PR 2), dans l'onglet Messages de l'app (client e
   compteurs (corrige le point 3 de la question n° 81). Si tout est archivé, « Tous » affiche « Toutes tes discussions
   sont archivées » + « Voir les archivées » (au lieu de « Pas encore de messages »).
 - **Supprimer** : `ConfirmModal` (comme les autres suppressions de l'app). **Toasts** : le `Toaster` existant, 3 s.
+- **Animation légère** (demande de Mouss) : en entrant, l'en-tête apparaît en fondu, les cases rondes en petit zoom,
+  la barre d'actions monte du bas (et y redescend en sortant) ; le titre « Messages » revient en fondu. Reanimated, qui
+  suit « Réduire les animations ».
 - **Correctif vu sur le simulateur** : la roue « tirer pour rafraîchir » tournait aussi pendant le rechargement
   automatique (toutes les 7 s, et après chaque action), ce qui faisait sauter la liste vers le bas. Elle ne tourne
   plus que si on a tiré.

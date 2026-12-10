@@ -13,11 +13,21 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, FadeOutDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { Heading, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
+
+/*
+ * Animations légères (Reanimated, qui suit le réglage « Réduire les animations » du téléphone) : l'en-tête
+ * apparaît en fondu, les cases rondes en petit zoom, la barre d'actions monte du bas (et y redescend).
+ */
+const HEADER_IN = FadeIn.duration(180);
+const CIRCLE_IN = ZoomIn.duration(160);
+const BAR_IN = FadeInDown.duration(220);
+const BAR_OUT = FadeOutDown.duration(160);
 
 /*
  * Les morceaux du mode sélection de l'onglet Messages, les mêmes que sur le site
@@ -108,7 +118,10 @@ export function SelectionHeader({
 }) {
   const { t } = useTranslation();
   return (
-    <View className="h-[52px] flex-row items-center justify-between gap-2 px-3 pt-2">
+    <Animated.View
+      entering={HEADER_IN}
+      className="h-[52px] flex-row items-center justify-between gap-2 px-3 pt-2"
+    >
       <HeaderTextButton label={t('messages.selection.cancel')} onPress={onCancel} />
       <Heading level={3} numberOfLines={1} className="flex-1 text-center">
         {count === 0 ? t('messages.selection.choose') : t('messages.selection.selected', { count })}
@@ -119,7 +132,7 @@ export function SelectionHeader({
         disabled={!canSelect}
         bold
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -158,7 +171,8 @@ function HeaderTextButton({
 export function SelectCircle({ checked }: { checked: boolean }) {
   const colors = useThemeColors();
   return (
-    <View
+    <Animated.View
+      entering={CIRCLE_IN}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
       className={cn(
@@ -167,7 +181,7 @@ export function SelectCircle({ checked }: { checked: boolean }) {
       )}
     >
       {checked ? <Check size={15} color={colors['primary-foreground']} strokeWidth={3} /> : null}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -188,7 +202,9 @@ export function SelectionActionBar({
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   return (
-    <View
+    <Animated.View
+      entering={BAR_IN}
+      exiting={BAR_OUT}
       accessibilityRole="toolbar"
       accessibilityLabel={t('messages.selection.actions')}
       testID="selection-action-bar"
@@ -226,7 +242,7 @@ export function SelectionActionBar({
           </Pressable>
         );
       })}
-    </View>
+    </Animated.View>
   );
 }
 
