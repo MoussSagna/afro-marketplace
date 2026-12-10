@@ -84,6 +84,23 @@ describe('Recherche en pilule (ordinateur)', () => {
     expect(router.state.location.search).toBe('?q=maf%C3%A9&ville=Rouen');
   });
 
+  it('« Où ? » propose les communes de France (API Géo) avec leur département', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/');
+    const pill = await heroPill();
+
+    await user.type(within(pill).getByLabelText('Où ?'), 'saint-d');
+    await within(pill).findByRole('option', { name: /La Réunion/ });
+    const option = within(pill).getByRole('option', { name: /Seine-Saint-Denis/ });
+    expect(option).toHaveTextContent('Saint-Denis');
+    await user.click(option);
+    expect(within(pill).getByLabelText('Où ?')).toHaveValue('Saint-Denis');
+
+    await user.click(within(pill).getByRole('button', { name: 'Rechercher' }));
+    await screen.findByRole('heading', { level: 1, name: 'Rechercher un prestataire' });
+    expect(router.state.location.search).toBe('?ville=Saint-Denis');
+  });
+
   it('la croix efface un champ ; sans critère, on voit toutes les annonces', async () => {
     const user = userEvent.setup();
     const { router } = renderRoute('/');

@@ -2,6 +2,7 @@ import {
   PLANNED_EVENT_TYPE_LABELS,
   formatPrice,
   plannedEventTypeSchema,
+  singlePostalCode,
   type Category,
   type EventDraft,
   type PlannedEventType,
@@ -16,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
+import { CityCombobox } from '@/components/CityCombobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -248,19 +250,21 @@ export function PlaceStep({
         </Field>
         <Field label="Ville" error={errors.city}>
           {(props) => (
-            <div className="relative">
-              <MapPin className={iconClass} aria-hidden />
-              <Input
-                {...props}
-                name="city"
-                maxLength={80}
-                autoComplete="address-level2"
-                placeholder="Ex. Paris"
-                value={draft.city}
-                onChange={(e) => patch({ city: e.target.value })}
-                className={cn(inputClass, 'pl-10')}
-              />
-            </div>
+            <CityCombobox
+              label="Ville"
+              name="city"
+              aria-invalid={props['aria-invalid']}
+              aria-describedby={props['aria-describedby']}
+              value={draft.city}
+              onValueChange={(city) => patch({ city })}
+              // Une seule possibilité de code postal : on le remplit ; sinon (Paris…), on laisse choisir.
+              onCommuneSelect={(commune) => {
+                const postalCode = singlePostalCode(commune);
+                if (postalCode) patch({ postalCode });
+              }}
+              icon={<MapPin className={iconClass} aria-hidden />}
+              inputClassName={cn(inputClass, 'pl-10')}
+            />
           )}
         </Field>
         <Field label="Code postal" error={errors.postalCode}>
