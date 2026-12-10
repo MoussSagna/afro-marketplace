@@ -162,6 +162,20 @@ schéma et la même règle de date que `validateEventStep` (l'app garde ce derni
 - Prestations pré-cochées avec `suggestedGroups(type)` ; changer de type les remplace seulement si elles n'ont pas été
   choisies à la main. Le nom proposé (`SUGGESTED_EVENT_NAMES`) suit la même règle.
 
+## Recherche « pour un événement » (site, 10/12/2026)
+
+- Adresse : `/recherche?evenement=<id>` + les filtres habituels (`categorie`, `ville`, `date`, mêmes noms que
+  `filtersFromParams` / `paramsFromFilters`). `evenement` n'est **pas un filtre** : il ne change pas les résultats,
+  il ajoute un bandeau « Pour : … » et un bouton « Ajouter » (un clic) sur chaque carte. On construit toujours
+  l'adresse avec `eventSearchUrl(event, groupSlug?)` : ville et date de l'événement (seulement les prestataires
+  disponibles ce jour-là, règle n° 3), et la famille si on la donne.
+- Le contexte est gardé à chaque changement de filtre (et « Effacer les filtres ») ; seule la croix du bandeau le
+  retire. Une fiche ouverte depuis une carte le garde (`/prestataires/<slug>?evenement=<id>`) : « Ajouter à
+  <événement> » en un clic, « Autre événement… » pour la fenêtre habituelle.
+- Contexte **ignoré sans erreur** (la recherche marche normalement) : visiteur non connecté, compte prestataire,
+  événement introuvable, supprimé ou d'un autre compte (le serveur répond 404).
+- `/evenements/:id/ajouter` n'est plus une page : redirection vers `eventSearchUrl(event, categorie)`.
+
 ## Comptes séparés client / prestataire (V2-1a, 09/12/2026)
 
 Un compte est **client OU prestataire**, jamais les deux (`rules/accountType.ts` : `canAccessClientArea`,

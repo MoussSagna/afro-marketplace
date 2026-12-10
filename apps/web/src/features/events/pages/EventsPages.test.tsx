@@ -86,28 +86,8 @@ describe('Mes événements', () => {
 
 // « Mon événement » (détail, onglets, budget) : EventDetailsPage.test.tsx.
 
-describe('Ajouter un prestataire', () => {
-  it('ajoute depuis la recherche ; un prestataire déjà là affiche « Ajouté »', async () => {
-    renderRoute(`${WEDDING}/ajouter?categorie=beaute-soins`, { as: 'user-aissatou' });
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Ajouter un prestataire' }),
-    ).toBeVisible();
-    await waitFor(() => expect(screen.getByLabelText('Catégorie')).toHaveValue('beaute-soins'));
-    const button = await screen.findByRole('button', { name: 'Ajouter Glow by Aminata' });
-    await userEvent.click(button);
-    expect(await screen.findByText('Prestataire ajouté')).toBeVisible();
-    expect(
-      linksOf('evt-mariage-aissatou').some((l) => l.providerId === providerId('glow-by-aminata')),
-    ).toBe(true);
-    const row = screen.getByRole('link', { name: 'Glow by Aminata' }).closest('li')!;
-    await waitFor(() => expect(within(row).getByRole('button', { name: /Ajouté/ })).toBeDisabled());
-  });
-
-  it('aucun résultat', async () => {
-    renderRoute(`${WEDDING}/ajouter?q=zzzzzz`, { as: 'user-aissatou' });
-    expect(await screen.findByRole('heading', { name: 'Aucun prestataire trouvé' })).toBeVisible();
-  });
-});
+// « Ajouter un prestataire » : la recherche « pour un événement » et la redirection de l'ancienne
+// adresse /evenements/:id/ajouter sont testées dans features/search/pages/SearchPageEvent.test.tsx.
 
 describe('Demander les devis', () => {
   it('coche les prestataires « Ajouté », envoie une vraie demande à chacun', async () => {

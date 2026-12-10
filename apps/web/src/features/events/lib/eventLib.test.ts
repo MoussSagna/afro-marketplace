@@ -10,7 +10,6 @@ import {
 import {
   budgetSummary,
   firstIncompleteStep,
-  groupSearchHref,
   stepText,
   validateStep,
   visibleRangeLabel,
@@ -88,12 +87,6 @@ describe('parcours : réponses et étapes atteignables', () => {
     expect(visibleRangeLabel({ ...flow, budgetAmount: '' })).toBe('À définir');
     expect(stepText(3)).toBe('Étape 3 sur 5');
     expect(stepText(6)).toBe('Récapitulatif');
-  });
-
-  it('lien vers la recherche filtrée (famille + ville)', () => {
-    expect(groupSearchHref({ slug: 'photo-video' }, 'Saint-Denis')).toBe(
-      '/recherche?categorie=photo-video&ville=Saint-Denis',
-    );
   });
 });
 

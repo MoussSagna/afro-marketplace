@@ -70,6 +70,7 @@ import {
   plural,
   todayInParis,
 } from '../lib/eventDisplay';
+import { eventSearchUrl } from '../lib/eventSearch';
 
 /**
  * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Budget / Prestataires,
@@ -144,7 +145,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     categories,
   );
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
-  const addUrl = `/evenements/${event.id}/ajouter`;
+  // « Ajouter un prestataire » et « Trouver » : la recherche du site « pour cet événement ».
+  const addUrl = eventSearchUrl(event);
   const editUrl = `/evenements/${event.id}/modifier`;
 
   function showTab(id: TabId) {
@@ -323,7 +325,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
               return (
                 <li key={group.id} className="border-b last:border-b-0">
                   <Link
-                    to={`${addUrl}?categorie=${group.slug}`}
+                    to={eventSearchUrl(event, group.slug)}
                     aria-label={`Trouver : ${group.name}`}
                     className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted"
                   >

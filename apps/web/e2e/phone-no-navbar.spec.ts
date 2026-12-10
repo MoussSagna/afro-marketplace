@@ -38,13 +38,12 @@ test('visiteur : aucune page n’affiche la navbar', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('cliente : événements, ajout, devis, demande de devis, sans navbar ; Retour unique', async ({
+test('cliente : événements, devis, demande de devis, sans navbar ; Retour unique', async ({
   page,
 }) => {
   await signIn(page, 'Aïssatou, cliente', '/evenements');
   await expect(navbarLogo(page)).toBeHidden();
   for (const [url, title, back] of [
-    ['/evenements/evt-mariage-aissatou/ajouter', 'Ajouter un prestataire', 'Retour à l’événement'],
     ['/evenements/evt-mariage-aissatou/devis', 'Demander les devis', 'Retour à l’événement'],
     ['/prestataires/glow-by-aminata/demande', 'Demander un devis', 'Retour au profil'],
   ] as const) {

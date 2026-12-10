@@ -4,11 +4,11 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { groupIcon } from '@/features/search/lib/searchDraft';
-import { groupSearchHref } from '../../lib/eventSteps';
+import { eventSearchUrl } from '../../lib/eventSearch';
 
 /**
- * « Ton événement est prêt ! » : les prestations choisies, chacune mène à la recherche filtrée sur cette
- * famille et la ville ; puis « Voir mon événement ».
+ * « Ton événement est prêt ! » : les prestations choisies, chacune mène à la recherche « pour cet événement »
+ * (`eventSearchUrl` : famille, ville, date, et un bouton « Ajouter » par carte) ; puis « Voir mon événement ».
  */
 export function EventCreatedScreen({
   event,
@@ -72,7 +72,7 @@ export function EventCreatedScreen({
                 return (
                   <li key={group.id} className="border-t border-border">
                     <Link
-                      to={groupSearchHref(group, event.city)}
+                      to={eventSearchUrl(event, group.slug)}
                       className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted"
                     >
                       <span

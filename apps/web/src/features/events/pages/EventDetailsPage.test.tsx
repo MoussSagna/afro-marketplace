@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
+import { eventSearchUrl } from '../lib/eventSearch';
 
 /**
  * « Mon événement » (refonte Événements, PR 3). Démo : le mariage d'Aïssatou, budget 15 000 €, 4
@@ -187,7 +188,7 @@ describe('Mon événement : prestataires et « À trouver »', () => {
     expect(within(all).queryByRole('button', { name: 'Tout voir' })).toBeNull();
   });
 
-  it('« À trouver » : les prestations souhaitées sans prestataire, vers l’ajout filtré', async () => {
+  it('« À trouver » : les prestations souhaitées sans prestataire, vers la recherche pour l’événement', async () => {
     await showWedding();
     const section = screen.getByRole('region', { name: 'À trouver' });
     expect(
@@ -199,10 +200,15 @@ describe('Mon événement : prestataires et « À trouver »', () => {
       'Trouver : Mode & tenues',
       'Trouver : Beauté & soins',
     ]);
+    const wedding = mockDb.data.events.find((e) => e.id === 'evt-mariage-aissatou')!;
     expect(within(section).getByRole('link', { name: 'Trouver : Beauté & soins' })).toHaveAttribute(
       'href',
-      `${WEDDING}/ajouter?categorie=beaute-soins`,
+      eventSearchUrl(wedding, 'beaute-soins'),
     );
+    // « Ajouter un prestataire » : la même recherche, sans famille (plus de page /ajouter).
+    for (const link of screen.getAllByRole('link', { name: 'Ajouter un prestataire' })) {
+      expect(link).toHaveAttribute('href', eventSearchUrl(wedding));
+    }
   });
 
   it('retirer un prestataire : confirmation, seule l’association disparaît', async () => {
