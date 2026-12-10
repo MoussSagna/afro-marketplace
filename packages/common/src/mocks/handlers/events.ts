@@ -9,6 +9,7 @@ import {
   computeEventProviderStatus,
   computeEventStatus,
   countEventProviders,
+  summarizeEventBudget,
   isValidEventDate,
   resolveEventBudget,
   toQuoteEventType,
@@ -61,6 +62,14 @@ export function eventHandlers(db: MockDb) {
     });
   }
 
+  /** Le dernier devis (montant et statut) de la demande liée à un prestataire de l'événement. */
+  function latestQuoteOf(link: EventProvider) {
+    const quote = db.data.quotes
+      .filter((q) => link.quoteRequestId && q.quoteRequestId === link.quoteRequestId)
+      .sort((a, b) => b.version - a.version)[0];
+    return quote && { totalAmount: quote.totalAmount, status: quote.status };
+  }
+
   function toSummary(event: PlannedEvent): EventSummary {
     const links = linksOf(event.id);
     const statuses = links.map(statusOf);
@@ -69,6 +78,10 @@ export function eventHandlers(db: MockDb) {
       providerIds: links.map((l) => l.providerId),
       status: computeEventStatus(event, statuses, today()),
       counts: countEventProviders(statuses),
+      budget: summarizeEventBudget({
+        event,
+        providers: links.map((link) => ({ latestQuote: latestQuoteOf(link) })),
+      }),
     };
   }
 
@@ -76,15 +89,13 @@ export function eventHandlers(db: MockDb) {
     const providers = linksOf(event.id).flatMap((link) => {
       const profile = db.data.providers.find((p) => p.id === link.providerId);
       if (!profile) return [];
-      const quote = db.data.quotes
-        .filter((q) => link.quoteRequestId && q.quoteRequestId === link.quoteRequestId)
-        .sort((a, b) => b.version - a.version)[0];
+      const latestQuote = latestQuoteOf(link);
       return [
         {
           link,
           status: statusOf(link),
           provider: toProviderCard(profile),
-          ...(quote && { latestQuote: { totalAmount: quote.totalAmount, status: quote.status } }),
+          ...(latestQuote && { latestQuote }),
         },
       ];
     });

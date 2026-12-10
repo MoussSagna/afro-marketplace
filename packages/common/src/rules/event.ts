@@ -2,6 +2,7 @@ import type {
   EventBudget,
   EventCounts,
   EventDetails,
+  EventPeriod,
   EventProviderStatus,
   EventStatus,
   EventType,
@@ -67,6 +68,17 @@ export function computeEventStatus(
   if (daysBetween(today, event.date) < 0) return 'past';
   if (statuses.includes('requested') && !statuses.includes('added')) return 'quotes';
   return 'preparation';
+}
+
+/**
+ * La période d'un événement par rapport à aujourd'hui (jours ISO, en UTC) : `ongoing` le jour même,
+ * `past` avant, `upcoming` après. Règle pure : on passe `today`, elle ne lit pas l'horloge.
+ * Différente de `computeEventStatus` (préparation, devis en cours, passé), que l'app utilise et qui ne change pas.
+ */
+export function eventPeriod(date: string, today: string): EventPeriod {
+  const days = daysBetween(today, date);
+  if (days === 0) return 'ongoing';
+  return days < 0 ? 'past' : 'upcoming';
 }
 
 /** La date d'un événement : aujourd'hui ou plus tard (les devis, eux, exigent demain au plus tôt). */
@@ -180,9 +192,13 @@ export interface EventBudgetSummary {
   percent: number | null;
 }
 
-export function computeEventBudget(
-  details: Pick<EventDetails, 'event' | 'providers'>,
-): EventBudgetSummary {
+/** Ce dont `computeEventBudget` a besoin : le budget exact et le dernier devis de chaque prestataire. */
+export interface EventBudgetInput {
+  event: Pick<PlannedEvent, 'budgetAmount'>;
+  providers: readonly Pick<EventDetails['providers'][number], 'latestQuote'>[];
+}
+
+export function computeEventBudget(details: EventBudgetInput): EventBudgetSummary {
   const sumOf = (status: 'accepted' | 'sent') =>
     details.providers.reduce(
       (sum, p) => sum + (p.latestQuote?.status === status ? p.latestQuote.totalAmount : 0),
@@ -202,6 +218,18 @@ export function computeEventBudget(
     overBudget: committed > total,
     percent: total === 0 ? (committed > 0 ? 100 : 0) : Math.round((committed * 100) / total),
   };
+}
+
+/**
+ * Le budget du résumé d'un événement (`EventSummary.budget`, carte de « Mes événements ») : `total` et
+ * `committed` de `computeEventBudget`, sans deuxième formule. Utilisé par le faux serveur et par Supabase.
+ */
+export function summarizeEventBudget(details: EventBudgetInput): {
+  total: number | null;
+  committed: number;
+} {
+  const { total, committed } = computeEventBudget(details);
+  return { total, committed };
 }
 
 /**

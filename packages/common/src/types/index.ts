@@ -128,6 +128,7 @@ export type PlannedEvent = z.infer<typeof s.eventSchema>;
 export type EventProvider = z.infer<typeof s.eventProviderSchema>;
 export type EventProviderStatus = z.infer<typeof s.eventProviderStatusSchema>;
 export type EventStatus = z.infer<typeof s.eventStatusSchema>;
+export type EventPeriod = z.infer<typeof s.eventPeriodSchema>;
 export type EventCounts = z.infer<typeof s.eventCountsSchema>;
 export type EventInput = z.input<typeof s.eventInputSchema>;
 export type RequestEventQuotesInput = z.input<typeof s.requestEventQuotesInputSchema>;
