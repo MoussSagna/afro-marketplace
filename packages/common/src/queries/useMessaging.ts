@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import type { Side } from '../api';
-import type { CreateReportInput, Message, SendMessageInput } from '../types';
+import type { ConversationAction, CreateReportInput, Message, SendMessageInput } from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
 
@@ -87,6 +87,20 @@ export function useMarkConversationRead() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (conversationId: string) => api.markConversationRead(conversationId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all }),
+  });
+}
+
+/**
+ * Mode sélection : une action (lu, non lu, archiver, désarchiver, supprimer) sur plusieurs
+ * conversations. Seulement pour moi. La liste et les fils sont rechargés ensuite.
+ */
+export function useUpdateConversations() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, action }: { ids: string[]; action: ConversationAction }) =>
+      api.updateConversations(ids, action),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all }),
   });
 }

@@ -4,7 +4,7 @@ import { offeringInputSchema } from './catalogue';
 import { moderateProviderInputSchema, updateProviderProfileInputSchema } from './provider';
 import { createQuoteInputSchema } from './quote';
 import { createQuoteRequestInputSchema } from './quoteRequest';
-import { sendMessageInputSchema } from './messaging';
+import { sendMessageInputSchema, updateConversationsInputSchema } from './messaging';
 import { createReviewInputSchema } from './review';
 import { updateMeInputSchema } from './user';
 
@@ -220,4 +220,25 @@ describe('autres formulaires', () => {
       expect(result.success).toBe(true);
     },
   );
+});
+
+describe('actions sur plusieurs conversations', () => {
+  it('accepte une action connue sur une ou plusieurs conversations', () => {
+    for (const action of ['read', 'unread', 'archive', 'unarchive', 'delete']) {
+      expect(
+        updateConversationsInputSchema.safeParse({ ids: ['conv-1', 'conv-2'], action }).success,
+      ).toBe(true);
+    }
+  });
+
+  it('refuse une liste vide, avec un message clair', () => {
+    const result = updateConversationsInputSchema.safeParse({ ids: [], action: 'read' });
+    expect(errorsOf(result)).toEqual({ ids: 'Choisis au moins une conversation' });
+  });
+
+  it('refuse une action inconnue', () => {
+    expect(
+      updateConversationsInputSchema.safeParse({ ids: ['conv-1'], action: 'erase' }).success,
+    ).toBe(false);
+  });
 });

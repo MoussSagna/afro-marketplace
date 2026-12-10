@@ -68,6 +68,8 @@ export type Booking = z.infer<typeof s.bookingSchema>;
 export type Conversation = z.infer<typeof s.conversationSchema>;
 export type MessageKind = z.infer<typeof s.messageKindSchema>;
 export type Message = z.infer<typeof s.messageSchema>;
+export type ConversationAction = z.infer<typeof s.conversationActionSchema>;
+export type ConversationState = z.infer<typeof s.conversationStateSchema>;
 export type Review = z.infer<typeof s.reviewSchema>;
 export type ReviewStatus = z.infer<typeof s.reviewStatusSchema>;
 
@@ -92,6 +94,7 @@ export type QuoteLineInput = z.input<typeof s.quoteLineInputSchema>;
 export type AcceptQuoteInput = z.input<typeof s.acceptQuoteInputSchema>;
 export type CancelBookingInput = z.input<typeof s.cancelBookingInputSchema>;
 export type SendMessageInput = z.input<typeof s.sendMessageInputSchema>;
+export type UpdateConversationsInput = z.input<typeof s.updateConversationsInputSchema>;
 export type CreateReviewInput = z.input<typeof s.createReviewInputSchema>;
 export type ReplyToReviewInput = z.input<typeof s.replyToReviewInputSchema>;
 export type CreateReportInput = z.input<typeof s.createReportInputSchema>;

@@ -176,6 +176,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       request('POST', `/conversations/${id(conversationId)}/messages`, messageSchema, input),
     markConversationRead: (conversationId) =>
       request('POST', `/conversations/${id(conversationId)}/read`, noContent),
+    updateConversations: (ids, action) =>
+      request('POST', '/conversations/actions', noContent, { ids, action }),
     // Pas de temps réel avec le faux serveur : les écrans redemandent régulièrement.
     subscribeToMessaging: () => null,
 

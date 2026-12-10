@@ -72,8 +72,10 @@ export const conversationSummarySchema = z.object({
   /** Nom du prestataire concerné (« Saveurs de Dakar »). */
   providerName: z.string().min(1),
   lastMessage: messageSchema.optional(),
-  /** Non-lus pour l'utilisateur connecté. */
+  /** Non-lus pour l'utilisateur connecté (au moins 1 s'il l'a marquée « non lue »). */
   unreadCount: z.number().int().nonnegative(),
+  /** Archivée par l'utilisateur connecté (filtre « Archivées »). L'autre personne ne le voit pas. */
+  archived: z.boolean(),
 });
 
 /** Une réservation avec ce qu'il faut pour l'afficher dans une liste. */

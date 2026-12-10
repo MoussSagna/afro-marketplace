@@ -78,6 +78,7 @@ export function buildSeed(now: Date): MockData {
     events: [],
     eventProviders: [],
     favorites: [],
+    conversationStates: [],
     pendingSignUps: [],
   };
 

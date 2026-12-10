@@ -54,7 +54,8 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
   `public_reviews` et appelle les fonctions SQL `search_providers`, `search_price_histogram`, `provider_unavailable_dates` par `rpc`),
   `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`), `requests.ts` (S5 :
-  demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`), `bookings.ts` (S6 : devis,
+  demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging` ;
+  actions du mode sélection par la fonction `update_my_conversations`, état par participant dans `conversation_states`), `bookings.ts` (S6 : devis,
   réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
   `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger), `events.ts` (S8 : planificateur,
   vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL

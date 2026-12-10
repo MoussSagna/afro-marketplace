@@ -49,6 +49,15 @@ connexion et d'inscription : rien à reporter tel quel, seulement la confirmatio
 | --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------- |
 | M-9 | Inscription : champ « Confirmation du mot de passe » (message si les deux diffèrent) | `signUpWithConfirmFormSchema`, `authFormMessages.passwordMismatch` (déjà traduit : `errors.passwordMismatch`) | À faire |
 
+## Messagerie : actions sur plusieurs conversations (site, 10/12/2026)
+
+Côté serveur : PR 1 (cette PR) ; écran du site : PR 2. L'app n'a **aucun code changé** : elle cache déjà les
+conversations supprimées sur le site, mais affiche les archivées avec les autres (question n° 81).
+
+| #    | Report                                                                                                                                             | Déjà prêt dans `@afro/common`                                                                                       | Statut  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------- |
+| M-10 | Mode sélection dans la liste des Messages : cocher des conversations, puis Lu / Non lu / Archiver (Désarchiver) / Supprimer ; filtre « Archivées » | `useUpdateConversations`, `updateConversations(ids, action)`, `conversationActionSchema`, `archived` dans le résumé | À faire |
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans

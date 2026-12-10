@@ -135,3 +135,31 @@ comme dans Supabase (triggers de la migration `20261209120000_comptes_separes.sq
 
 Les lectures (mes favoris, mes événements) ne sont pas refusées : la liste est vide. La recherche et les fiches
 restent publiques (question n° 76).
+
+## Messagerie : actions sur plusieurs conversations (10/12/2026)
+
+Bouton « ⋮ » de la liste des messages → « Choisir des discussions » (écran de la PR 2), puis une action sur les
+conversations cochées. Serveur : fonction SQL `update_my_conversations(p_ids, p_action)` et table
+`conversation_states` (migration `20261210100000_actions_conversations.sql`) ; faux serveur :
+`applyConversationAction` et voisines dans `mocks/conversations.ts`, route `POST /api/conversations/actions` ; client :
+`updateConversations(ids, action)`, hook `useUpdateConversations`. Mêmes scénarios de contrat sur les deux
+(`requests.contract.ts`, « mode sélection »).
+
+- **Seulement pour moi.** Une conversation est partagée entre le client et le prestataire : chaque action est rangée
+  dans un état **par participant** (`conversation_states` : `archived_at`, `deleted_at`, `marked_unread`). L'autre
+  personne ne voit aucun changement. La demande de devis, les devis et la réservation liés ne changent pas.
+- **Tout ou rien** : si une seule des conversations n'est pas à moi, rien ne change (404 `conversation_not_found`).
+  Action inconnue ou liste vide : 400 `invalid_input`. Sans session : 401.
+- **Lu** (`read`) : comme ouvrir la conversation (`mark_conversation_read`) : mes non-lus à 0, les messages reçus
+  marqués lus.
+- **Non lu** (`unread`) : la conversation compte pour **au moins 1** non-lu pour moi (pastille, filtre « Non lus »),
+  jusqu'à ce que je l'ouvre ou la marque lue. _Par défaut_ : un indicateur `marked_unread`, le vrai compteur de
+  messages n'est pas touché (question n° 81).
+- **Archiver** (`archive`) / **Désarchiver** (`unarchive`) : `archived` dans le résumé (`ConversationSummary`) ; le site
+  la sortira de « Toutes » pour la ranger dans « Archivées ». _Par défaut_ : elle se **désarchive toute seule** quand
+  l'autre personne écrit (trigger `messages_unarchive_conversation` ; mon propre message ne la désarchive pas).
+- **Supprimer** (`delete`) : elle disparaît de ma liste, mes non-lus repartent à 0 (sans marquer les messages « lus »
+  pour l'autre). _Par défaut_ : elle **réapparaît** dès qu'un message plus récent arrive (la liste compare
+  `last_message_at` et `deleted_at`), avec **seulement les messages d'après** la suppression. Les messages ne sont
+  **jamais effacés** en base : l'admin et la modération les voient toujours.
+- Ouvrir une conversation (ou « Lu ») retire « non lue ». « Supprimer » retire aussi « archivée » et « non lue ».
