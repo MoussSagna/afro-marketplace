@@ -5,7 +5,7 @@ import {
   type QuoteRequestStatus,
   type Side,
 } from '@afro/common';
-import { Search, X } from 'lucide-react';
+import { EllipsisVertical, Search, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -134,6 +134,20 @@ export function PhoneConversationList({ side }: { side: Side }) {
               )}
             </motion.span>
           </AnimatePresence>
+        </button>
+        {/*
+          Le menu « Options » (« Choisir des discussions », puis « Marquer comme lu / non lu ») viendra dans
+          une prochaine PR (question n° 80). En attendant, le bouton est là mais ne fait rien : `aria-disabled`
+          le dit aux lecteurs d'écran, sans le retirer du parcours au clavier.
+        */}
+        <button
+          type="button"
+          aria-label="Options (bientôt disponible)"
+          aria-disabled="true"
+          title="Bientôt disponible"
+          className="flex size-11 items-center justify-center rounded-full bg-muted text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-disabled:cursor-default"
+        >
+          <EllipsisVertical className="size-5" strokeWidth={2.4} aria-hidden />
         </button>
       </div>
 

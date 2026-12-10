@@ -27,6 +27,11 @@ test.describe('téléphone', () => {
     // Ni la rangée de liens de l'espace client, ni Archives, ni bouton « nouveau message ».
     await expect(page.getByRole('navigation', { name: 'Espace client' })).toBeHidden();
     await expect(page.getByRole('tab', { name: /Archives/ })).toHaveCount(0);
+    // À côté de la loupe, le bouton « Options » (⋮), pas encore actif.
+    await expect(page.getByRole('button', { name: /^Options/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     const tabs = page.getByRole('tablist', { name: 'Filtrer les conversations' });
     await expect(tabs.getByRole('tab')).toHaveText(['Toutes', /^Non lus/, 'Devis', 'Réservations']);

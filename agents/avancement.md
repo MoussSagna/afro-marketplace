@@ -26,7 +26,8 @@ Demande de Mouss, d'après la maquette validée (écrans « Messages (liste) » 
   de « Messages » sur téléphone (comme « Mon compte ») ; et la loupe s'anime : le champ de recherche se déplie en
   glissant depuis la loupe, qui tourne en croix (coupé par « réduire les animations »). Après l'envoi d'une
   demande, « Ta demande est envoyée » contient un lien vers « Mes demandes » (téléphone), puisque la rangée n'est plus là.
-- Pas de menu « trois points » ni de sélection multiple dans cette PR (prochaine étape, question n° 80).
+- Bouton « Options » (⋮) à côté de la loupe, **sans action pour l'instant** (demande de Mouss ; `aria-disabled`, « Bientôt
+  disponible ») : le menu et la sélection multiple viendront dans la prochaine PR (question n° 80).
 - Tests : Vitest `conversationFilters.test.ts` (filtres, recherche, étiquettes, jours) et `MessagesPhone.test.tsx`
   (téléphone simulé, `src/test/phoneViewport.ts`) ; Playwright `messages-phone.spec.ts` (téléphone : filtres, recherche,
   fil, envoi, retour ; ordinateur : inchangé) et `a11y.spec.ts` (liste filtrée et fil).

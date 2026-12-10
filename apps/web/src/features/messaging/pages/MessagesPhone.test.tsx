@@ -37,7 +37,12 @@ describe('Messagerie sur téléphone : la liste', () => {
     expect(rows()).toHaveLength(conversationsOf(CLIENT).length);
     // Pas d'onglet « Archives » ni de bouton « nouveau message ».
     expect(screen.queryByRole('tab', { name: /Archives/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Nouveau message|Options/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Nouveau message/ })).toBeNull();
+    // Le bouton « Options » (⋮) est là, mais ne fait encore rien.
+    const options = screen.getByRole('button', { name: /^Options/ });
+    expect(options).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(options);
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 
   it('filtre Non lus, Devis, Réservations ; le filtre vit dans l’adresse', async () => {
