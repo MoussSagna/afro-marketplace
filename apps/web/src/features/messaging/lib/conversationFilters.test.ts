@@ -11,12 +11,18 @@ import {
 } from './conversationFilters';
 
 /** Une conversation de test : seuls les champs utiles au filtre comptent. */
-function summary(id: string, providerName: string, unreadCount: number): ConversationSummary {
+function summary(
+  id: string,
+  providerName: string,
+  unreadCount: number,
+  archived = false,
+): ConversationSummary {
   return {
     conversation: { id, quoteRequestId: `req-${id}` },
     otherParticipant: { firstName: 'Aïssatou', lastNameInitial: 'N.' },
     providerName,
     unreadCount,
+    archived,
   } as unknown as ConversationSummary;
 }
 
@@ -49,6 +55,23 @@ describe('filtres de la messagerie (téléphone)', () => {
     expect(names(filterConversations(rows, 'reservations', '', 'client'))).toEqual([
       'DJ Makossa Vibes',
     ]);
+  });
+
+  it('Archivées : les conversations archivées, absentes des autres filtres', () => {
+    const withArchived = withRequestStatus(
+      [summary('1', 'Saveurs de Dakar', 2, true), summary('2', 'DJ Makossa Vibes', 0)],
+      statuses,
+    );
+    expect(names(filterConversations(withArchived, 'archivees', '', 'client'))).toEqual([
+      'Saveurs de Dakar',
+    ]);
+    expect(names(filterConversations(withArchived, 'toutes', '', 'client'))).toEqual([
+      'DJ Makossa Vibes',
+    ]);
+    expect(filterConversations(withArchived, 'non-lus', '', 'client')).toEqual([]);
+    expect(filterConversations(withArchived, 'devis', '', 'client')).toEqual([]);
+    expect(unreadConversationCount(withArchived)).toBe(0);
+    expect(conversationFilterFrom('archivees')).toBe('archivees');
   });
 
   it('compte les conversations non lues (pas les messages)', () => {

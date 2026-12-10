@@ -51,12 +51,13 @@ connexion et d'inscription : rien à reporter tel quel, seulement la confirmatio
 
 ## Messagerie : actions sur plusieurs conversations (site, 10/12/2026)
 
-Côté serveur : PR 1 (cette PR) ; écran du site : PR 2. L'app n'a **aucun code changé** : elle cache déjà les
+Côté serveur : PR 1 (#138) ; écran du site : PR 2 ; app : PR 3. Textes et logique de sélection déjà partagés
+(`utils/conversationSelection.ts`, `messages.selection` de l'i18n). L'app n'a **aucun code changé** : elle cache déjà les
 conversations supprimées sur le site, mais affiche les archivées avec les autres (question n° 81).
 
-| #    | Report                                                                                                                                             | Déjà prêt dans `@afro/common`                                                                                       | Statut  |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------- |
-| M-10 | Mode sélection dans la liste des Messages : cocher des conversations, puis Lu / Non lu / Archiver (Désarchiver) / Supprimer ; filtre « Archivées » | `useUpdateConversations`, `updateConversations(ids, action)`, `conversationActionSchema`, `archived` dans le résumé | À faire |
+| #    | Report                                                                                                                                             | Déjà prêt dans `@afro/common`                                                                                                                                                                                                       | Statut  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| M-10 | Mode sélection dans la liste des Messages : cocher des conversations, puis Lu / Non lu / Archiver (Désarchiver) / Supprimer ; filtre « Archivées » | `useUpdateConversations`, `updateConversations(ids, action)`, `conversationActionSchema`, `archived` dans le résumé, `selectionActions`, `toggleAllVisible`, `keepVisibleSelection`, `isInArchiveView`, textes `messages.selection` | À faire |
 
 ## Plus tard
 

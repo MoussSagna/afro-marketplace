@@ -163,3 +163,7 @@ conversations cochées. Serveur : fonction SQL `update_my_conversations(p_ids, p
   `last_message_at` et `deleted_at`), avec **seulement les messages d'après** la suppression. Les messages ne sont
   **jamais effacés** en base : l'admin et la modération les voient toujours.
 - Ouvrir une conversation (ou « Lu ») retire « non lue ». « Supprimer » retire aussi « archivée » et « non lue ».
+- **Écran du site** (PR 2, 10/12/2026) : le filtre « Archivées » (dernière pastille, `?filtre=archivees`) montre les
+  archivées, qui sortent de tous les autres filtres et du nombre de « Non lus ». La sélection ne porte que sur les
+  conversations affichées (filtre et recherche). Sur ordinateur, « Non lu », « Archiver », « Désarchiver » ou « Supprimer »
+  sur la conversation ouverte ferme son fil (sinon il la remarquerait aussitôt comme lue).

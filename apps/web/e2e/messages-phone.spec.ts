@@ -24,17 +24,22 @@ test.describe('téléphone', () => {
   test('liste : filtres, recherche, barre d’onglets', async ({ page }, testInfo) => {
     await signIn(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
-    // Ni la rangée de liens de l'espace client, ni Archives, ni bouton « nouveau message ».
+    // Ni la rangée de liens de l'espace client, ni bouton « nouveau message ».
     await expect(page.getByRole('navigation', { name: 'Espace client' })).toBeHidden();
-    await expect(page.getByRole('tab', { name: /Archives/ })).toHaveCount(0);
-    // À côté de la loupe, le bouton « Options » (⋮), pas encore actif.
-    await expect(page.getByRole('button', { name: /^Options/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    // À côté de la loupe, le bouton « Options » (⋮) et son menu (voir messages-selection.spec.ts).
+    await expect(page.getByRole('button', { name: 'Options' })).toHaveAttribute(
+      'aria-haspopup',
+      'menu',
     );
 
     const tabs = page.getByRole('tablist', { name: 'Filtrer les conversations' });
-    await expect(tabs.getByRole('tab')).toHaveText(['Toutes', /^Non lus/, 'Devis', 'Réservations']);
+    await expect(tabs.getByRole('tab')).toHaveText([
+      'Toutes',
+      /^Non lus/,
+      'Devis',
+      'Réservations',
+      'Archivées',
+    ]);
     await expect(tabs.getByRole('tab', { name: 'Toutes' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -122,11 +127,11 @@ test.describe('téléphone', () => {
   });
 });
 
-test('ordinateur : la messagerie n’a pas changé', async ({ page, isMobile }) => {
+test('ordinateur : liste à gauche, fil à droite', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Vue ordinateur');
   await signIn(page);
-  // Liste à gauche, fil à droite, sans pastilles de filtre.
-  await expect(page.getByRole('tablist', { name: 'Filtrer les conversations' })).toHaveCount(0);
+  // Liste à gauche (avec ses pastilles de filtre et le bouton « Options »), fil à droite.
+  await expect(page.getByRole('tablist', { name: 'Filtrer les conversations' })).toBeVisible();
   await expect(page.getByText('Choisis une conversation.')).toBeVisible();
   await list(page)
     .getByRole('link', { name: /Saveurs de Dakar/ })
