@@ -32,7 +32,8 @@ interface MobilePageHeaderProps {
   title: string;
   /** Vrai quand le h1 de la page est sorti de l'écran : le titre apparaît au centre. */
   showTitle: boolean;
-  onBack(): void;
+  /** Absent : pas de bouton Retour (page racine d'un onglet), une place vide de la même largeur garde le titre centré. */
+  onBack?: () => void;
   backLabel?: string;
   /** Les boutons de droite (des `MobileHeaderButton`). */
   actions?: ReactNode;
@@ -43,6 +44,12 @@ interface MobilePageHeaderProps {
   titleTestId?: string;
   /** Faux pour l'en-tête de secours de la navbar : il ne se déclare pas comme en-tête de page. */
   registers?: boolean;
+  /**
+   * Page racine d'un onglet (`useTabRootHeader`) : en haut de la page, TOUTE la barre est invisible (pas seulement son
+   * fond), ne prend aucun clic et est cachée aux lecteurs d'écran ; elle apparaît en fondu, fond plein, quand
+   * `showTitle` est vrai (le h1 est sorti de l'écran), et disparaît quand il revient.
+   */
+  revealOnScroll?: boolean;
 }
 
 /**
@@ -54,6 +61,8 @@ interface MobilePageHeaderProps {
  * - Après `solidAfter` px de défilement : un fond crème flouté, une bordure et une ombre légères apparaissent en
  *   fondu (250 ms ; un calque derrière les boutons : aucun saut de mise en page).
  * - Le titre au centre : `StickyTitle`, piloté par la page (le h1 est-il visible ?).
+ *
+ * - `revealOnScroll` (page racine d'un onglet, sans Retour) : rien en haut ; la barre entière apparaît avec le titre.
  *
  * Toute page plein écran sur téléphone l'utilise : ne pas recopier l'en-tête (`conventions.md`).
  */
@@ -67,15 +76,28 @@ export function MobilePageHeader({
   testId = 'mobile-page-header',
   titleTestId,
   registers = true,
+  revealOnScroll = false,
 }: MobilePageHeaderProps) {
   useHidePhoneNavbar(registers);
-  const solid = useScrolledPast(solidAfter);
+  const scrolledPast = useScrolledPast(solidAfter);
+  // Révélée au défilement : quand elle se montre, c'est toujours avec son fond plein.
+  const solid = revealOnScroll || scrolledPast;
+  const hidden = revealOnScroll && !showTitle;
 
   return (
     <div
       data-testid={testId}
       data-solid={solid}
-      className="fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] md:hidden"
+      data-revealed={revealOnScroll ? !hidden : undefined}
+      // Invisible : ni clic, ni lecteur d'écran, ni tabulation (`inert`) vers ses boutons.
+      aria-hidden={hidden || undefined}
+      inert={hidden}
+      className={cn(
+        'fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] md:hidden',
+        revealOnScroll &&
+          'transition-opacity duration-[250ms] ease-out motion-reduce:transition-none',
+        hidden && 'pointer-events-none opacity-0',
+      )}
     >
       <div
         aria-hidden
@@ -88,9 +110,18 @@ export function MobilePageHeader({
         className="relative flex items-center justify-between px-3"
         style={{ height: MOBILE_PAGE_HEADER_HEIGHT }}
       >
-        <MobileHeaderButton aria-label={backLabel} onClick={onBack}>
-          <ArrowLeft className="size-5" strokeWidth={2.2} aria-hidden />
-        </MobileHeaderButton>
+        {onBack ? (
+          <MobileHeaderButton aria-label={backLabel} onClick={onBack}>
+            <ArrowLeft className="size-5" strokeWidth={2.2} aria-hidden />
+          </MobileHeaderButton>
+        ) : (
+          // La place du bouton Retour : le titre reste centré, les actions restent à droite.
+          <span
+            aria-hidden
+            data-testid="mobile-page-header-back-placeholder"
+            className="size-11 shrink-0"
+          />
+        )}
         <StickyTitle title={title} visible={showTitle} testId={titleTestId} />
         <div className="flex items-center gap-2">{actions}</div>
       </div>

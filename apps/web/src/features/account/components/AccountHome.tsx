@@ -3,6 +3,7 @@ import { ChevronRight, LogOut, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { useTabRootHeader } from '@/components/layout/useTabRootHeader';
 import {
   accountHomeGroups,
   accountSectionScreenHref,
@@ -28,12 +29,19 @@ export function AccountHome({ user, base }: { user: User; base: string }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const groups = accountHomeGroups(user.accountType, base);
   const infoHref = accountSectionScreenHref('informations', base);
+  // La barre « Profil » (le nom de l'onglet) apparaît quand l'en-tête du profil (photo, nom) sort de l'écran.
+  // Un prestataire (/pro/compte) garde sa navbar du haut : pas de barre.
+  const { header, titleRef } = useTabRootHeader({
+    title: 'Profil',
+    enabled: user.accountType !== 'provider',
+  });
 
   return (
     <div data-testid="account-home" className="flex flex-col gap-4">
+      {header}
       <h1 className="sr-only">Mon compte</h1>
 
-      <div className="flex items-center gap-4 px-1 pt-2 pb-2">
+      <div ref={titleRef} className="flex items-center gap-4 px-1 pt-2 pb-2">
         <HomePhoto user={user} />
         <Link
           to={infoHref}
