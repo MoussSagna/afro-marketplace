@@ -49,6 +49,10 @@
   appelé dans `setup.ts`) : sur la CI, compiler une page à la volée au moment d'une navigation dépassait parfois les
   5 s d'attente (le test voyait encore la page d'avant). Le vrai chargement à la demande est couvert par Playwright.
 - Le seed a ses propres tests de cohérence (`mocks/seed/buildSeed.test.ts`) : si tu modifies le seed, ils doivent rester verts.
+- **« Aujourd'hui » dans un test web** : le seed date en UTC (`day(0)`), l'écran lit le jour à Paris (`todayInParis`).
+  Un test qui dépend du jour (« En cours », « dans N jours ») appelle `pinClockAtNoonUtc()` en haut de son
+  `describe` (`apps/web/src/test/noonClock.ts`) : `Date` figée à midi UTC, seed reconstruit ; sinon il échoue entre
+  minuit à Paris et minuit UTC. En Playwright, ne vérifier que des nombres indépendants de l'heure.
 
 ## Style
 
@@ -110,6 +114,12 @@ actions? })` renvoie `{ header, titleRef }` : `titleRef` sur le grand titre, rie
   Retour (la barre d'onglets sert à naviguer). `registers={false}` : elle ne masque pas de navbar (ces pages n'en ont
   pas sur téléphone, et l'espace pro garde la sienne) ; l'en-tête de secours n'apparaît pas (il y a des onglets).
   Actions à droite : `MobileHeaderButton`, ou un `Link` avec `MOBILE_HEADER_BUTTON_CLASS` pour une navigation.
+- **Carte cliquable avec des actions** (« Mes événements », 11/12/2026) : un lien « étiré » sur le titre (`after:absolute
+after:inset-0`) couvre toute la carte ; les boutons (⋮) et autres liens passent au-dessus (`relative z-10`). Jamais
+  un bouton dans un lien. Pas de soulèvement au survol (`hover:-translate-y`) : la carte bouge sous la souris et
+  oscille au bord.
+- **Supprimer un événement** : `DeleteEventDialog` (`features/events/components/`), partagé par le détail et la
+  liste (confirmation `ConfirmDialog`, puis « Annuler » dans le message pour restaurer).
 - **Page plein écran sur téléphone = `MobilePageHeader`** (`components/layout/MobilePageHeader.tsx`, 10/12/2026) :
   Retour à gauche, titre au centre quand le h1 sort de l'écran (`useInView` du h1 avec
   `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`), actions à droite en `MobileHeaderButton`. Il masque la navbar

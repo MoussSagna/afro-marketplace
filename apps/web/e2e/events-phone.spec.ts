@@ -93,7 +93,10 @@ test.describe('téléphone (390 × 844)', () => {
     page,
   }) => {
     await signIn(page, '/evenements');
-    await page.getByRole('list', { name: 'Mes événements' }).getByRole('link').first().click();
+    await page
+      .getByRole('list', { name: 'Mes événements' })
+      .getByRole('link', { name: 'Mariage de Aïssatou' })
+      .click();
     await expect(page).toHaveURL(WEDDING);
     const header = page.getByTestId('mobile-page-header');
     await header.getByRole('button', { name: 'Options' }).click();

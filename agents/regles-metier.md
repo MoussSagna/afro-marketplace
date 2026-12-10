@@ -158,6 +158,12 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
 - `EventSummary.budget = { total, committed }` (centimes) : `summarizeEventBudget`, c'est-à-dire `total` et
   `committed` de `computeEventBudget` (seuls les devis **acceptés** sont engagés). Budget exact privé : seulement
   dans les vues du client.
+- `budgetPercent(total, committed)` : la part engagée, arrondie, au-delà de 100 si dépassement ; budget de 0 €,
+  100 % dès qu'un montant est engagé. Carte du site (PR B) : barre orange, verte à 100 %, rouge « Dépassé » si
+  `committed > total` ; pas de barre pour un événement passé (« Budget final » si `committed > 0`).
+- Liste du site : filtres par période (`?filtre=a-venir|en-cours|passes`), recherche sans accents ni majuscules
+  sur le nom et la ville (les nombres des puces en tiennent compte), ordre en cours → à venir (plus proche
+  d'abord) → passés (plus récent d'abord) : `apps/web/src/features/events/lib/eventList.ts`.
 
 ## Parcours « Créer un événement » en 5 étapes (site, refonte PR 2, 10/12/2026)
 
