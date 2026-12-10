@@ -7,6 +7,7 @@ import {
   computeEventStatus,
   countEventProviders,
   resolveEventBudget,
+  summarizeEventBudget,
   toQuoteEventType,
 } from '../../rules';
 import {
@@ -94,6 +95,7 @@ function toDetails(row: MyEventRow): EventDetails {
     providerIds: providers.map((p) => p.link.providerId),
     status: computeEventStatus(event, statuses, today()),
     counts: countEventProviders(statuses),
+    budget: summarizeEventBudget({ event, providers }),
     providers,
   };
 }
@@ -171,8 +173,8 @@ export function eventsApi(supabase: SupabaseClient): EventsApi {
         .order('date');
       if (error) throw fromDbError(error);
       return (data as MyEventRow[]).map((row) => {
-        const { event, providerIds, status, counts } = toDetails(row);
-        return { event, providerIds, status, counts };
+        const { event, providerIds, status, counts, budget } = toDetails(row);
+        return { event, providerIds, status, counts, budget };
       });
     },
 

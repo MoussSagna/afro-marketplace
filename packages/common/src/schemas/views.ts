@@ -179,6 +179,15 @@ export const eventSummarySchema = z.object({
   counts: eventCountsSchema,
   /** Les prestataires de l'événement (« Ajouter à un événement » sait s'il y est déjà). */
   providerIds: z.array(idSchema),
+  /**
+   * Le budget de la carte de « Mes événements », en centimes, calculé par `computeEventBudget` :
+   * `total` = le budget exact (`null` sans budget), `committed` = la somme des devis acceptés.
+   * Le budget exact est privé : ce résumé n'existe que dans les vues du client (ses propres événements).
+   */
+  budget: z.object({
+    total: amountInCentsSchema.nullable(),
+    committed: amountInCentsSchema,
+  }),
 });
 
 /** Le détail d'un événement : ses prestataires, chacun avec son statut calculé. */
