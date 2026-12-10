@@ -36,17 +36,20 @@ test('mise en page : bannière, 3 chiffres, demandes, sans débordement', async 
   }
 });
 
-test('les chiffres et les onglets mènent aux bonnes pages', async ({ page }) => {
+test('les chiffres et les onglets mènent aux bonnes pages', async ({ page, isMobile }) => {
   await signInAsClient(page);
 
   await page.getByRole('link', { name: /Messages non lus/ }).click();
   await expect(page).toHaveURL('/espace/messages');
   await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Espace client' })
-    .getByRole('link', { name: 'Mes demandes' })
-    .click();
+  // Sur téléphone, « Messages » n'a plus les grands onglets en haut (écran façon app).
+  if (isMobile) await page.goto('/espace/demandes');
+  else
+    await page
+      .getByRole('navigation', { name: 'Espace client' })
+      .getByRole('link', { name: 'Mes demandes' })
+      .click();
   await page.getByRole('link', { name: /Réservations à venir/ }).click();
   await expect(page).toHaveURL('/espace/reservations');
   await expect(page.getByRole('heading', { level: 1, name: 'Mes réservations' })).toBeVisible();

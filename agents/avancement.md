@@ -22,6 +22,9 @@ Demande de Mouss, d'après la maquette validée (écrans « Messages (liste) » 
   de jour (« Hier », « Aujourd'hui »…) et l'heure seule dans les bulles, bulles blanches pour l'autre, messages système
   en bandeau doré, « Coordonnées masquées » en encadré, bouton Envoyer orange. Pas de trombone : l'envoi de pièce jointe
   n'existe pas encore.
+- **Demande de Mouss en cours de route** : la rangée Mes demandes / Réservations / Messages / Mon compte est retirée en haut
+  de « Messages » sur téléphone (comme « Mon compte ») ; et la loupe s'anime : le champ de recherche se déplie en
+  glissant depuis la loupe, qui tourne en croix (coupé par « réduire les animations »).
 - Pas de menu « trois points » ni de sélection multiple dans cette PR (prochaine étape, question n° 80).
 - Tests : Vitest `conversationFilters.test.ts` (filtres, recherche, étiquettes, jours) et `MessagesPhone.test.tsx`
   (téléphone simulé, `src/test/phoneViewport.ts`) ; Playwright `messages-phone.spec.ts` (téléphone : filtres, recherche,

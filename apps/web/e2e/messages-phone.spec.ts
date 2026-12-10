@@ -24,7 +24,8 @@ test.describe('téléphone', () => {
   test('liste : filtres, recherche, barre d’onglets', async ({ page }, testInfo) => {
     await signIn(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
-    // Ni Archives, ni bouton « nouveau message ».
+    // Ni la rangée de liens de l'espace client, ni Archives, ni bouton « nouveau message ».
+    await expect(page.getByRole('navigation', { name: 'Espace client' })).toBeHidden();
     await expect(page.getByRole('tab', { name: /Archives/ })).toHaveCount(0);
 
     const tabs = page.getByRole('tablist', { name: 'Filtrer les conversations' });
@@ -67,9 +68,18 @@ test.describe('téléphone', () => {
 
     await tabs.getByRole('tab', { name: 'Toutes' }).click();
     await page.getByRole('button', { name: 'Rechercher une conversation' }).click();
-    await page.getByRole('searchbox', { name: 'Rechercher un prestataire' }).fill('dakar');
+    // Le champ se déplie en glissant depuis la loupe, et prend le focus.
+    const search = page.getByRole('searchbox', { name: 'Rechercher un prestataire' });
+    await expect(search).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Fermer la recherche' })).toBeVisible();
+    await search.fill('dakar');
     await expect(list(page).getByRole('listitem')).toHaveCount(1);
     await expect(list(page)).toContainText('Saveurs de Dakar');
+
+    // La croix referme le champ (il se replie) et remet toute la liste.
+    await page.getByRole('button', { name: 'Fermer la recherche' }).click();
+    await expect(search).toHaveCount(0);
+    await expect(list(page).getByRole('listitem')).toHaveCount(all);
   });
 
   test('conversation : ouvrir, écrire, revenir', async ({ page }, testInfo) => {

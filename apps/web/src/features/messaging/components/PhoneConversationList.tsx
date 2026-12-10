@@ -6,6 +6,7 @@ import {
   type Side,
 } from '@afro/common';
 import { Search, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -54,6 +55,9 @@ export function PhoneConversationList({ side }: { side: Side }) {
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const paths = SPACE_PATHS[side];
+  // « Réduire les animations » : le champ apparaît d'un coup, sans glisser.
+  const reduceMotion = useReducedMotion() ?? false;
+  const ease = [0.22, 1, 0.36, 1] as const;
 
   const statusKnown = requests.isSuccess;
   const filters = CONVERSATION_FILTERS.filter(
@@ -113,28 +117,61 @@ export function PhoneConversationList({ side }: { side: Side }) {
           aria-controls="messages-search"
           className="flex size-11 items-center justify-center rounded-full bg-muted text-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring"
         >
-          {searchOpen ? (
-            <X className="size-5" strokeWidth={2.4} aria-hidden />
-          ) : (
-            <Search className="size-5" strokeWidth={2.4} aria-hidden />
-          )}
+          {/* La loupe tourne et devient une croix (et inversement). */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={searchOpen ? 'fermer' : 'loupe'}
+              className="flex"
+              initial={reduceMotion ? false : { rotate: -90, scale: 0.6, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              exit={reduceMotion ? undefined : { rotate: 90, scale: 0.6, opacity: 0 }}
+              transition={{ duration: 0.18, ease }}
+            >
+              {searchOpen ? (
+                <X className="size-5" strokeWidth={2.4} aria-hidden />
+              ) : (
+                <Search className="size-5" strokeWidth={2.4} aria-hidden />
+              )}
+            </motion.span>
+          </AnimatePresence>
         </button>
       </div>
 
-      {searchOpen && (
-        <div className="px-4 pb-2.5">
-          <input
-            ref={searchRef}
-            id="messages-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Rechercher un prestataire"
-            placeholder="Rechercher un prestataire"
-            className="h-11 w-full rounded-full border border-border bg-card px-4 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
-          />
-        </div>
-      )}
+      {/*
+        Le champ se déplie sous le titre : la hauteur s'ouvre, et le champ glisse depuis la loupe
+        (à droite) en s'élargissant. À la fermeture, le mouvement inverse.
+      */}
+      <AnimatePresence initial={false}>
+        {searchOpen && (
+          <motion.div
+            key="recherche"
+            className="overflow-hidden"
+            initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.28, ease }}
+          >
+            <motion.div
+              className="origin-right px-4 pb-2.5"
+              initial={reduceMotion ? false : { scaleX: 0.25, x: 24 }}
+              animate={{ scaleX: 1, x: 0 }}
+              exit={reduceMotion ? undefined : { scaleX: 0.25, x: 24 }}
+              transition={{ duration: 0.28, ease }}
+            >
+              <input
+                ref={searchRef}
+                id="messages-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label="Rechercher un prestataire"
+                placeholder="Rechercher un prestataire"
+                className="h-11 w-full rounded-full border border-border bg-card px-4 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div
         role="tablist"

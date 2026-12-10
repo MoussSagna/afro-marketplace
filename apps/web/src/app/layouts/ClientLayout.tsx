@@ -31,8 +31,10 @@ export function ClientLayout() {
     <div className="flex min-h-dvh flex-col">
       <Navbar spaceLabel={signedIn ? 'Espace client' : undefined} />
       <div className="mx-auto w-full max-w-[1458px] flex-1 px-4 pt-5 pb-16 sm:pt-6 lg:pb-24">
-        {/* Téléphone, « Mon compte » : écran façon app, sans les grands onglets (la barre du bas suffit). */}
-        {signedIn && <ClientSpaceNav hideOnPhone={section === 'compte'} />}
+        {/* Téléphone, « Mon compte » et « Messages » : écrans façon app, sans les grands onglets (choix de Mouss, 10/12/2026). */}
+        {signedIn && (
+          <ClientSpaceNav hideOnPhone={section === 'compte' || section === 'messages'} />
+        )}
         {/* Fondu CSS (tw-animate-css), sans déplacement : rien ne bouge sous le doigt ; coupé par « réduire les animations ». */}
         <main key={section} className="animate-in duration-300 fade-in motion-reduce:animate-none">
           <Outlet />
