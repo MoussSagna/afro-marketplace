@@ -17,6 +17,10 @@ Suite de la PR 1 (#141). Maquette : écrans « Créer un événement (parcours) 
 - **Téléphone** : plein écran (navbar et barre d'onglets masquées, posé dans `body` par un portail), en-tête retour /
   « Étape x sur 5 » / croix (confirmation si le brouillon a changé), barre de progression, « Continuer » collé en bas,
   grisé tant que l'étape n'est pas valide (un appui montre alors les erreurs).
+- **Quitter une création pas terminée** (demande de Mouss) : dès qu'une réponse est donnée, partir par la croix,
+  « Annuler la création », un lien de la navbar ou des onglets, ou le bouton « retour » du navigateur ouvre « Quitter la
+  création ? » (`useBlocker`) ; « Quitter » vide le brouillon. Fermer l'onglet ou recharger : l'avertissement du
+  navigateur (`beforeunload`). Changer d'étape, créer ou enregistrer ne demandent rien.
 - **Ordinateur** : colonne des étapes (320 px) avec ronds numérotés, coche et réponse donnée ; clic sur une étape
   atteignable ; contenu de 680 px, « Retour » / « Continuer » en bas ; types sur 3 colonnes, prestations sur 2.
 - **Partagé** (`@afro/common`) : `validateEventFlowStep`, `emptyEventFlowDraft`, `flowDraftFromEvent`,

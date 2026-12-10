@@ -18,7 +18,7 @@ import {
 import { ArrowRight, CircleAlert, LogOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
@@ -157,7 +157,6 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
   }));
   const [errors, setErrors] = useState<EventFlowErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
-  const [quitOpen, setQuitOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   // Les prestations décochées / cochées à la main : on ne les remplace plus par la suggestion.
   const draftTouchedGroups = useRef(false);
@@ -253,11 +252,29 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
 
   const back = editing ? `/evenements/${existing.id}` : backTo || '/evenements';
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
-  const quit = () => {
+  // Une fois l'événement enregistré, on part sans rien demander.
+  const saved = useRef(false);
+  /*
+   * Quitter le parcours alors qu'il n'est pas terminé (croix, « Annuler la création », un lien de la navbar ou
+   * des onglets, le bouton « retour » du navigateur) : confirmation si une réponse a été donnée. Changer
+   * d'étape (`?etape=`) reste sur la même page : rien n'est demandé.
+   */
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty && !saved.current && currentLocation.pathname !== nextLocation.pathname,
+  );
+  // Fermer l'onglet ou recharger : l'avertissement du navigateur (son texte ne se personnalise pas).
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  const askQuit = () => navigate(back);
+  const leave = () => {
     clearDraft();
-    navigate(back);
+    blocker.proceed?.();
   };
-  const askQuit = () => (dirty ? setQuitOpen(true) : quit());
 
   const stepErrors = step < RECAP_STEP ? validateStep(step, draft, today, keepDate) : {};
   const stepValid = Object.keys(stepErrors).length === 0;
@@ -269,6 +286,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
     try {
       if (existing) {
         await update.mutateAsync(input);
+        saved.current = true;
         clearDraft();
         toast({
           title: 'Modifications enregistrées',
@@ -278,6 +296,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
         return;
       }
       const created = await create.mutateAsync(input);
+      saved.current = true;
       clearDraft();
       if (fromProviderId) {
         await addProvider
@@ -460,8 +479,10 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
         </form>
       </OnPhoneAboveAll>
       <ConfirmDialog
-        open={quitOpen}
-        onOpenChange={setQuitOpen}
+        open={blocker.state === 'blocked'}
+        onOpenChange={(open) => {
+          if (!open && blocker.state === 'blocked') blocker.reset();
+        }}
         icon={LogOut}
         title={editing ? 'Abandonner les modifications ?' : 'Quitter la création ?'}
         description={
@@ -470,7 +491,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
             : 'Ton événement n’est pas encore créé : tes réponses seront perdues.'
         }
         confirmLabel="Quitter"
-        onConfirm={quit}
+        onConfirm={leave}
         sheetOnPhone
       />
     </>

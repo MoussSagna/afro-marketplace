@@ -185,6 +185,47 @@ describe('Créer un événement : le parcours', () => {
   });
 });
 
+describe('Quitter une création pas terminée', () => {
+  it('un lien du site ou le bouton « retour » demande confirmation ; changer d’étape non', async () => {
+    const { router } = renderRoute('/evenements/nouveau', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('radio', { name: /Mariage/ }));
+    await next();
+    await heading('Quand et où ?');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Un lien de la navbar (ou « retour ») : la navigation est retenue.
+    await router.navigate('/favoris');
+    const dialog = await screen.findByRole('dialog', { name: 'Quitter la création ?' });
+    expect(dialog).toHaveTextContent('tes réponses seront perdues');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(router.state.location.pathname).toBe('/evenements/nouveau');
+    expect(screen.getByLabelText('Nom de l’événement')).toHaveValue('Mon mariage');
+
+    await router.navigate('/favoris');
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Quitter' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe('/favoris'));
+    expect(sessionStorage.getItem('wenzee:event-draft')).toBeNull();
+  });
+
+  it('rien de saisi : on part sans question', async () => {
+    const { router } = renderRoute('/evenements/nouveau', { as: 'user-aissatou' });
+    await heading('Quel type d’événement organises-tu ?');
+    await router.navigate('/favoris');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/favoris'));
+  });
+
+  it('fermer l’onglet pendant la création : l’avertissement du navigateur', async () => {
+    renderRoute('/evenements/nouveau', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('radio', { name: /Mariage/ }));
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+});
+
 describe('Modifier un événement : le même parcours', () => {
   it('pré-rempli ; on va directement au récapitulatif, description comprise', async () => {
     const { router } = renderRoute(`${WEDDING}/modifier`, { as: 'user-aissatou' });
