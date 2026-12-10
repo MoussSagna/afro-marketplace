@@ -1,6 +1,6 @@
 import type { ProviderCard as ProviderCardData } from '@afro/common';
 import { BadgeCheck, MapPin } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Rating } from '@/components/Rating';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,10 @@ interface ProviderCardProps {
   tags?: string[];
   /** `grid` : carte verticale, grande photo au-dessus ; `list` : carte horizontale, photo à gauche. */
   layout?: ResultsView;
+  /** L'adresse de la fiche (par défaut `/prestataires/<slug>`) : la recherche « pour un événement » y ajoute `?evenement=`. */
+  profileHref?: string;
+  /** Un bouton en bas de la carte, au-dessus du lien (recherche « pour un événement » : « Ajouter »). */
+  action?: ReactNode;
   className?: string;
 }
 
@@ -27,13 +31,16 @@ const MAX_TAGS = 3;
  * Volontairement épurée : photo, nom, ville, note, une phrase de présentation et des pastilles.
  * Pas de prix ni de bouton « Voir le profil » : toute la carte est cliquable. Le lien est sur le nom
  * et une astuce CSS (`after:absolute after:inset-0`) étend sa zone de clic à toute la carte,
- * sans imbriquer d'éléments interactifs. Seul le cœur (favoris) est un autre bouton, posé au-dessus.
+ * sans imbriquer d'éléments interactifs. Seul le cœur (favoris) est un autre bouton, posé au-dessus
+ * (et, dans la recherche « pour un événement », le bouton `action` en bas de la carte).
  */
 export function ProviderCard({
   provider,
   categoryName,
   tags = [],
   layout = 'grid',
+  profileHref,
+  action,
   className,
 }: ProviderCardProps) {
   // Si la photo ne se charge pas, on retombe sur le dégradé avec l'initiale (pas d'image cassée).
@@ -111,7 +118,7 @@ export function ProviderCard({
             )}
           >
             <Link
-              to={`/prestataires/${provider.slug}`}
+              to={profileHref ?? `/prestataires/${provider.slug}`}
               className="outline-none after:absolute after:inset-0 after:rounded-[1.375rem] after:content-['']"
             >
               {provider.displayName}
@@ -177,6 +184,19 @@ export function ProviderCard({
               </li>
             )}
           </ul>
+        )}
+
+        {action && (
+          // Au-dessus du lien qui couvre la carte (`z-10`), comme le cœur : cliquer n'ouvre pas la fiche.
+          <div
+            className={cn(
+              'relative z-10 pt-3',
+              visibleTags.length === 0 && 'mt-auto',
+              list && 'sm:self-start',
+            )}
+          >
+            {action}
+          </div>
         )}
       </div>
     </article>

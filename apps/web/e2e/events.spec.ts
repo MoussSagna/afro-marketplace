@@ -88,16 +88,16 @@ test('créer un événement, ajouter un prestataire, lui demander un devis', asy
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  // Ajouter un prestataire depuis la recherche.
+  // Ajouter un prestataire depuis la recherche du site, « pour cet événement » (ville et date).
   await page.getByRole('link', { name: 'Ajouter un prestataire' }).first().click();
-  await page.getByLabel('Rechercher').fill('Douceurs');
-  await page.getByRole('button', { name: 'Ajouter Douceurs Créoles' }).click();
-  await expect(page.getByText('Prestataire ajouté')).toBeVisible();
+  await expect(page).toHaveURL(/\/recherche\?evenement=.+&ville=Montreuil/);
+  await expect(page.getByTestId('event-search-banner')).toContainText('Anniversaire de Moussa');
+  await page
+    .getByRole('button', { name: 'Ajouter Douceurs Créoles à Anniversaire de Moussa' })
+    .click();
+  await expect(page.getByText('Ajouté à Anniversaire de Moussa')).toBeVisible();
   await expect(
-    page
-      .getByRole('listitem')
-      .filter({ hasText: 'Douceurs Créoles' })
-      .getByRole('button', { name: /Ajouté/ }),
+    page.getByRole('button', { name: 'Douceurs Créoles est dans Anniversaire de Moussa' }),
   ).toBeDisabled();
   await expectNoHorizontalOverflow(page);
 
@@ -158,9 +158,10 @@ test.describe('parcours « Créer un événement » (refonte, 5 étapes)', () =>
     const box = await cta.boundingBox();
     expect(box!.y + box!.height).toBeGreaterThan(844 - 120);
     await createThroughFlow(page, { name: 'Baptême de Kofi', type: /Baptême/ });
-    // « Prestataires à trouver » : la recherche filtrée sur la famille et la ville.
+    // « Prestataires à trouver » : la recherche « pour cet événement », filtrée sur la famille et la ville.
     await page.getByRole('link', { name: /Photo & vidéo/ }).click();
-    await expect(page).toHaveURL(/\/recherche\?categorie=photo-video&ville=Montreuil/);
+    await expect(page).toHaveURL(/\/recherche\?evenement=.+&categorie=photo-video&ville=Montreuil/);
+    await expect(page.getByTestId('event-search-banner')).toContainText('Baptême de Kofi');
   });
 
   test('sur ordinateur (1280 × 800) : colonne des étapes, retour à une étape faite', async ({

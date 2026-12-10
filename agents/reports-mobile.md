@@ -70,6 +70,17 @@ PR 1 (#141, modèle et base), PR 2 (#142, parcours du site) puis PR 3 (page « M
 | M-11 | Parcours « Créer un événement » en 5 étapes (Type, Date et lieu, Invités, Budget exact, Prestations) + récapitulatif + « Ton événement est prêt » ; même parcours pour la modification                                                                | `validateEventFlowStep`, `EVENT_FLOW_STEP_FIELDS`, `emptyEventFlowDraft`, `flowDraftFromEvent`, `draftBudgetAmount`, `SUGGESTED_EVENT_NAMES`, `suggestedGroups`, `categoryGroups`, `budgetRangeFromAmount` | ☐      |
 | M-12 | Page « Mon événement » : bandeau, onglets Vue d'ensemble / Budget / Prestataires, jauge du budget (`react-native-svg`, déjà installé), « Devis reçus », « Ajouter un budget », détail par prestataire, « À trouver » ; suppression dans le menu « ⋮ » | `computeEventBudget` (avec `pending`), `eventBudgetLineState`, `groupsToFind`, `ringGeometry`                                                                                                              | ☐      |
 
+## « Ajouter un prestataire » par la recherche du site (site, 10/12/2026)
+
+Le site n'a plus de page « Ajouter un prestataire » : il ouvre sa recherche avec `?evenement=<id>` (bandeau
+« Pour : … », bouton « Ajouter » sur chaque carte). L'app a déjà son propre « Ajouter à un événement » en bottom sheet
+(`AddToEventSheet`) et son écran d'ajout : **rien à reporter tout de suite**. À décider plus tard : aligner l'app
+(ouvrir sa Recherche avec le même paramètre, que `filtersFromParams` ignore déjà) ou garder son écran.
+
+| #    | Report                                                                                                                        | Déjà prêt dans `@afro/common`                                                                                   | Statut         |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
+| M-13 | (À décider) Recherche « pour un événement » : `evenement` dans les paramètres de la Recherche, bandeau, « Ajouter » par carte | `paramsFromFilters`, `useEvent`, `useAddEventProvider` (logique du site : `features/events/lib/eventSearch.ts`) | Note seulement |
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans

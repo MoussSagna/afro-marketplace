@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
+import { eventSearchUrl } from '../lib/eventSearch';
 
 /*
  * Le parcours « Créer un événement » en 5 étapes + récapitulatif + succès (refonte Événements, PR 2),
@@ -130,14 +131,14 @@ describe('Créer un événement : le parcours', () => {
       new Set([groupId('Traiteur & boissons'), groupId('Photo & vidéo')]),
     );
 
-    // Succès : chaque prestation mène à la recherche filtrée (famille + ville).
+    // Succès : chaque prestation mène à la recherche « pour cet événement » (famille, ville, date).
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Ton événement est prêt !' }),
     ).toBeVisible();
     expect(router.state.location.search).toBe(`?cree=${created.id}`);
     expect(screen.getByRole('link', { name: /Photo & vidéo/ })).toHaveAttribute(
       'href',
-      '/recherche?categorie=photo-video&ville=Montreuil',
+      eventSearchUrl(created, 'photo-video'),
     );
     await userEvent.click(screen.getByRole('link', { name: 'Voir mon événement' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/evenements/${created.id}`));

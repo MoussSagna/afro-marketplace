@@ -129,7 +129,7 @@ Dans les tests web, `apps/web/src/test/setup.ts` appelle `mockDb.reset()` après
 | Visiteurs        | `/devenir-prestataire`                                                                          | `<VisitorOnly />` : connecté → son espace                        | `PublicLayout`                            |
 | Authentification | `/connexion`, `/inscription`, `/mot-de-passe-oublie`                                            | aucune                                                           | `AuthLayout` (écran partagé, sans navbar) |
 | Client           | `/espace/…` (demandes, reservations, messages, avis, compte), `/prestataires/:slug/demande`     | `<RequireAuth area="client" />` : prestataire → `/pro`           | `ClientLayout` (onglets)                  |
-| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, ajouter, devis)              | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
+| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, devis ; `ajouter` redirige)  | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
 | Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, compte, onboarding) | `<RequireAuth area="provider" />` : client → `/espace/demandes`  | `ProLayout` (menu latéral)                |
 | Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                           | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu latéral, sans pied)   |
 
@@ -197,8 +197,10 @@ comptes séparés, V2-1a).
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`
   pour les décisions à motif.
 - `src/features/events/` (planificateur, page « Événements ») : `EventsPage`, `EventFormPage` (création ET
-  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `AddEventProviderPage`
-  (recherche `useProviderSearch`), `RequestQuotesPage` ; `components/AddToEventButton` (fiche prestataire).
+  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `AddProviderRedirect`
+  (ancienne adresse `/ajouter` → recherche « pour un événement »), `RequestQuotesPage` ; `components/AddToEventButton`
+  (fiche prestataire), `EventSearchBanner` et `AddToEventCardButton` (recherche « pour un événement »,
+  `lib/eventSearch.ts`, `lib/useEventSearchContext.ts`).
   Affichage : `lib/eventDisplay.ts` (icônes et photos par type, tons des statuts, familles conseillées).
 - `src/features/messaging/` (messagerie C4 / S5) : `MessagesPage` (liste OU fil sur téléphone, selon l'adresse) ; sur
   téléphone (`useIsPhone`), `PhoneConversationList` (titre, loupe, pastilles `?filtre=`, lignes façon app) et le fil en plein
