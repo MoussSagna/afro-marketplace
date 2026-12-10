@@ -90,6 +90,7 @@ ne sert qu'à la fiche prestataire et au détail d'un événement.
 | #    | Report                                                                                                                                                              | Déjà prêt dans `@afro/common` / l'app                                          | Statut |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
 | M-14 | Écrans d'onglet Favoris, Événements, Messages, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ☐      |
+
 ## Autocomplétion des villes (site, 10/12/2026)
 
 | #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut |
