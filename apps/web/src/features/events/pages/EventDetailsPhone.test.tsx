@@ -1,7 +1,8 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { usePhoneNavbarStore } from '@/stores/phoneNavbar';
+import { controlIntersectionObserver } from '@/test/intersectionObserver';
 import { simulatePhoneViewport } from '@/test/phoneViewport';
 import { renderRoute } from '@/test/renderRoute';
 
@@ -10,49 +11,7 @@ simulatePhoneViewport();
 
 const WEDDING = '/evenements/evt-mariage-aissatou';
 
-/** Un faux `IntersectionObserver` : le test dit quand le h1 sort de l'écran (jsdom ne calcule rien). */
-const observers: {
-  callback: IntersectionObserverCallback;
-  targets: Element[];
-  rootMargin?: string;
-}[] = [];
-class ControlledObserver {
-  private readonly entry: (typeof observers)[number];
-  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-    this.entry = { callback, targets: [], rootMargin: options?.rootMargin };
-    observers.push(this.entry);
-  }
-  observe(target: Element) {
-    this.entry.targets.push(target);
-  }
-  unobserve() {}
-  disconnect() {
-    this.entry.targets = [];
-  }
-  takeRecords() {
-    return [];
-  }
-}
-function setVisible(target: Element, isIntersecting: boolean) {
-  act(() => {
-    for (const { callback, targets } of observers) {
-      if (targets.includes(target))
-        callback(
-          [{ target, isIntersecting } as IntersectionObserverEntry],
-          {} as IntersectionObserver,
-        );
-    }
-  });
-}
-
-const original = globalThis.IntersectionObserver;
-beforeEach(() => {
-  observers.length = 0;
-  globalThis.IntersectionObserver = ControlledObserver as unknown as typeof IntersectionObserver;
-});
-afterEach(() => {
-  globalThis.IntersectionObserver = original;
-});
+const { setVisible, observers } = controlIntersectionObserver();
 
 async function openWedding(path = WEDDING) {
   const result = renderRoute(path, { as: 'user-aissatou' });

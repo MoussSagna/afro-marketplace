@@ -3,6 +3,7 @@ import { FileText, Heart, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
+import { useTabRootHeader } from '@/components/layout/useTabRootHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddToEventButton } from '@/features/events/components/AddToEventButton';
@@ -25,6 +26,8 @@ const GRID_CLASS = 'grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-
  */
 export function FavoritesPage() {
   usePageMeta('Favoris', 'Retrouve ici les prestataires que tu as mis de côté.');
+  // Téléphone : la barre « Favoris » apparaît quand le grand titre sort de l'écran (page racine d'un onglet).
+  const { header, titleRef } = useTabRootHeader({ title: 'Favoris' });
   const [selected, setSelected] = useState<string | null>(null);
   const favorites = useFavoriteProviders(selected);
   const origins = useCulturalOrigins();
@@ -38,8 +41,11 @@ export function FavoritesPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      {header}
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-bold md:text-4xl">Favoris</h1>
+        <h1 ref={titleRef} className="font-display text-3xl font-bold md:text-4xl">
+          Favoris
+        </h1>
         {favorites.total > 0 && (
           <p className="text-muted-foreground">
             {favorites.total} prestataire{favorites.total > 1 ? 's' : ''} mis de côté

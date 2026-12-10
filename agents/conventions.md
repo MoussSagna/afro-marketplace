@@ -102,6 +102,14 @@
   titre au centre ; retirer alors le lien « Retour » de la page sur téléphone). Sinon, `Navbar` pose l'en-tête de
   secours `PhoneFallbackHeader` (« Retour » seul : chargement, erreur, « introuvable »). L'espace pro et l'admin
   gardent leur navbar (leur seul menu).
+- **Page racine d'un onglet = `useTabRootHeader`** (`components/layout/useTabRootHeader.tsx`, 11/12/2026 : Favoris,
+  Mes événements, Profil) ; **page de détail = `usePhonePageHeader` ou `MobilePageHeader`**. `useTabRootHeader({ title,
+actions? })` renvoie `{ header, titleRef }` : `titleRef` sur le grand titre, rien de réservé en haut. La barre
+  (`MobilePageHeader` sans `onBack`, `revealOnScroll`) est invisible, `aria-hidden`, `inert` et sans clic en haut de
+  la page ; elle apparaît en fondu, fond plein, quand le titre passe sous elle **et** que la page a défilé, sans
+  Retour (la barre d'onglets sert à naviguer). `registers={false}` : elle ne masque pas de navbar (ces pages n'en ont
+  pas sur téléphone, et l'espace pro garde la sienne) ; l'en-tête de secours n'apparaît pas (il y a des onglets).
+  Actions à droite : `MobileHeaderButton`, ou un `Link` avec `MOBILE_HEADER_BUTTON_CLASS` pour une navigation.
 - **Page plein écran sur téléphone = `MobilePageHeader`** (`components/layout/MobilePageHeader.tsx`, 10/12/2026) :
   Retour à gauche, titre au centre quand le h1 sort de l'écran (`useInView` du h1 avec
   `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`), actions à droite en `MobileHeaderButton`. Il masque la navbar
