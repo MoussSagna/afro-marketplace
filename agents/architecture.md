@@ -199,6 +199,10 @@ comptes séparés, V2-1a).
   modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `AddEventProviderPage`
   (recherche `useProviderSearch`), `RequestQuotesPage` ; `components/AddToEventButton` (fiche prestataire).
   Affichage : `lib/eventDisplay.ts` (icônes et photos par type, tons des statuts, familles conseillées).
+- `src/features/messaging/` (messagerie C4 / S5) : `MessagesPage` (liste OU fil sur téléphone, selon l'adresse) ; sur
+  téléphone (`useIsPhone`), `PhoneConversationList` (titre, loupe, pastilles `?filtre=`, lignes façon app) et le fil en plein
+  écran ; `lib/conversationFilters.ts` (filtres, recherche, étiquettes, séparateurs de jour). Le statut des demandes vient de
+  `useQuoteRequests`, comme `useConversationList` dans l'app : le résumé d'une conversation ne le contient pas.
 - `src/features/account/` (« Mon compte », C8) : `AccountPage` (rubrique dans `?rubrique=`, `lib/accountSections.ts` ;
   sur téléphone, `useIsPhone` : accueil façon app `AccountHome` + `lib/accountHome.ts`, puis rubrique en plein écran),
   `AccountNavigation`, `PersonalInformation` + `ProfilePhotoEditor`, `NotificationSettings`, `SecuritySettings`

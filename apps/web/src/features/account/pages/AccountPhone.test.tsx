@@ -1,8 +1,8 @@
 import { mockDb } from '@afro/common/mocks';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PHONE_QUERY } from '@/hooks/useIsPhone';
+import { describe, expect, it } from 'vitest';
+import { simulatePhoneViewport } from '@/test/phoneViewport';
 import { renderRoute } from '@/test/renderRoute';
 
 const CLIENT = 'user-aissatou';
@@ -10,23 +10,7 @@ const savedUser = () => mockDb.data.users.find((u) => u.id === CLIENT)!;
 const PROVIDER = () =>
   mockDb.data.users.find((u) => u.accountType === 'provider' && !u.isAdmin)!.id;
 
-/** Simule un téléphone : `matchMedia` répond « oui » à la requête du téléphone (moins de 768 px). */
-beforeEach(() => {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn((query: string) => ({
-      matches: query === PHONE_QUERY,
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      onchange: null,
-      dispatchEvent: () => false,
-    })),
-  );
-});
-afterEach(() => vi.unstubAllGlobals());
+simulatePhoneViewport();
 
 const home = () => screen.getByTestId('account-home');
 
