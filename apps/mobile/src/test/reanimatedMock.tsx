@@ -64,6 +64,8 @@ export const reanimatedMock = {
   FadeIn: layoutAnimation(),
   FadeInDown: layoutAnimation(),
   FadeOut: layoutAnimation(),
+  FadeOutDown: layoutAnimation(),
+  ZoomIn: layoutAnimation(),
   ZoomOut: layoutAnimation(),
   LinearTransition: layoutAnimation(),
   ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },

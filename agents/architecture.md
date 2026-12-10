@@ -209,7 +209,8 @@ comptes séparés, V2-1a).
   sélection, actions, confirmation) et `components/selection/SelectionControls.tsx` (menu, en-tête, case ronde, barre
   d'actions, confirmation) ; textes et logique dans `@afro/common` `utils/conversationSelection.ts` (mêmes textes que
   l'app, `messages.selection` de l'i18n). Sur téléphone, la barre d'actions remplace la barre d'onglets
-  (`stores/mobileTabBar.ts`, `useHideMobileTabBar`).
+  (`stores/mobileTabBar.ts`, `useHideMobileTabBar`). Dans l'app, même découpage : `features/messaging/selection/`
+  (`useSelectionMode`, `SelectionControls`).
 - `src/features/account/` (« Mon compte », C8) : `AccountPage` (rubrique dans `?rubrique=`, `lib/accountSections.ts` ;
   sur téléphone, `useIsPhone` : accueil façon app `AccountHome` + `lib/accountHome.ts`, puis rubrique en plein écran),
   `AccountNavigation`, `PersonalInformation` + `ProfilePhotoEditor`, `NotificationSettings`, `SecuritySettings`
@@ -329,6 +330,7 @@ apps/mobile/
   src/components/QueryState.tsx Chargement → erreur (« Réessayer ») → contenu
   src/features/auth/   Connexion simulée : écrans, SignInRequired (garde), authFlowStore (où revenir), useFinishAuth
   src/features/navigation/ Barre d'onglets en verre rétractable (GlassTabBar, tabBarStore, useCollapseOnScroll), non-lus ;
+                         un écran peut la cacher (useHideTabBar : mode sélection de Messages) ;
                        libellés sous les icônes, en fondu sur la valeur `progress` de la rétractation
   src/test/            Outils de test : demoApi (client branché sur une base de démo), faux Reanimated
                        (branché par moduleNameMapper dans jest.config.js, voir reanimatedJest*.js)
