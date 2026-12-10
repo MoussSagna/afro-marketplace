@@ -94,4 +94,70 @@ describe('MobilePageHeader', () => {
     unmount();
     expect(usePhoneNavbarStore.getState().requests).toBe(0);
   });
+
+  it('sans onBack : pas de bouton Retour, une place vide de la même largeur garde le titre centré', () => {
+    render(
+      <MobilePageHeader
+        title="Favoris"
+        showTitle
+        actions={<MobileHeaderButton aria-label="Créer">+</MobileHeaderButton>}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Retour' })).toBeNull();
+    const placeholder = screen.getByTestId('mobile-page-header-back-placeholder');
+    // Même largeur que le bouton rond (44 px) : marges égales de part et d'autre du titre.
+    expect(placeholder).toHaveClass('size-11', 'shrink-0');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    expect(placeholder.parentElement).toHaveClass('justify-between');
+    expect(screen.getByTestId('sticky-title')).toHaveClass('inset-x-[7.25rem]', 'text-center');
+    expect(screen.getByRole('button', { name: 'Créer' })).toBeInTheDocument();
+  });
+
+  it('revealOnScroll : invisible, sans clic et aria-hidden en haut ; visible et pleine avec showTitle', () => {
+    const { rerender } = render(
+      <MobilePageHeader
+        title="Favoris"
+        showTitle={false}
+        revealOnScroll
+        actions={<MobileHeaderButton aria-label="Créer">+</MobileHeaderButton>}
+      />,
+    );
+    const header = screen.getByTestId('mobile-page-header');
+    expect(header).toHaveAttribute('data-revealed', 'false');
+    expect(header).toHaveAttribute('aria-hidden', 'true');
+    expect(header).toHaveAttribute('inert');
+    expect(header).toHaveClass(
+      'fixed',
+      'opacity-0',
+      'pointer-events-none',
+      'motion-reduce:transition-none',
+    );
+    // Ses boutons ne sont ni annoncés ni atteignables.
+    expect(screen.queryByRole('button', { name: 'Créer' })).toBeNull();
+
+    rerender(
+      <MobilePageHeader
+        title="Favoris"
+        showTitle
+        revealOnScroll
+        actions={<MobileHeaderButton aria-label="Créer">+</MobileHeaderButton>}
+      />,
+    );
+    expect(header).toHaveAttribute('data-revealed', 'true');
+    expect(header).not.toHaveAttribute('aria-hidden');
+    expect(header).not.toHaveAttribute('inert');
+    expect(header).not.toHaveClass('opacity-0', 'pointer-events-none');
+    // Fond plein dès qu'elle apparaît, sans attendre le seuil de défilement.
+    expect(header).toHaveAttribute('data-solid', 'true');
+    expect(screen.getByTestId('sticky-title')).toHaveAttribute('data-visible', 'true');
+    expect(screen.getByRole('button', { name: 'Créer' })).toBeInTheDocument();
+  });
+
+  it('sans revealOnScroll : rien ne change (ni aria-hidden, ni opacité sur toute la barre)', () => {
+    render(<MobilePageHeader title="Ma page" showTitle={false} onBack={() => {}} />);
+    const header = screen.getByTestId('mobile-page-header');
+    expect(header).not.toHaveAttribute('aria-hidden');
+    expect(header).not.toHaveAttribute('data-revealed');
+    expect(header).not.toHaveClass('opacity-0');
+  });
 });

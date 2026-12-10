@@ -1,7 +1,8 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { usePhoneNavbarStore } from '@/stores/phoneNavbar';
+import { controlIntersectionObserver } from '@/test/intersectionObserver';
 import { simulatePhoneViewport } from '@/test/phoneViewport';
 import { renderRoute } from '@/test/renderRoute';
 
@@ -10,49 +11,7 @@ simulatePhoneViewport();
 
 const WEDDING = '/evenements/evt-mariage-aissatou';
 
-/** Un faux `IntersectionObserver` : le test dit quand le h1 sort de l'écran (jsdom ne calcule rien). */
-const observers: {
-  callback: IntersectionObserverCallback;
-  targets: Element[];
-  rootMargin?: string;
-}[] = [];
-class ControlledObserver {
-  private readonly entry: (typeof observers)[number];
-  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-    this.entry = { callback, targets: [], rootMargin: options?.rootMargin };
-    observers.push(this.entry);
-  }
-  observe(target: Element) {
-    this.entry.targets.push(target);
-  }
-  unobserve() {}
-  disconnect() {
-    this.entry.targets = [];
-  }
-  takeRecords() {
-    return [];
-  }
-}
-function setVisible(target: Element, isIntersecting: boolean) {
-  act(() => {
-    for (const { callback, targets } of observers) {
-      if (targets.includes(target))
-        callback(
-          [{ target, isIntersecting } as IntersectionObserverEntry],
-          {} as IntersectionObserver,
-        );
-    }
-  });
-}
-
-const original = globalThis.IntersectionObserver;
-beforeEach(() => {
-  observers.length = 0;
-  globalThis.IntersectionObserver = ControlledObserver as unknown as typeof IntersectionObserver;
-});
-afterEach(() => {
-  globalThis.IntersectionObserver = original;
-});
+const { setVisible, observers } = controlIntersectionObserver();
 
 async function openWedding(path = WEDDING) {
   const result = renderRoute(path, { as: 'user-aissatou' });
@@ -120,18 +79,22 @@ describe('« Mon événement » sur téléphone', () => {
     expect(tabs).toHaveClass('max-md:sticky', 'max-md:top-[calc(64px+env(safe-area-inset-top))]');
   });
 
-  it('chargement : la navbar reste (l’en-tête attend l’événement)', async () => {
+  it('chargement : l’en-tête de secours (Retour), puis celui de la page', async () => {
     renderRoute(WEDDING, { as: 'user-aissatou' });
     expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument();
+    expect(screen.getByTestId('phone-fallback-header')).toBeInTheDocument();
     expect(screen.queryByTestId('mobile-page-header')).toBeNull();
-    expect(usePhoneNavbarStore.getState().requests).toBe(0);
     await screen.findByTestId('mobile-page-header');
+    expect(screen.queryByTestId('phone-fallback-header')).toBeNull();
   });
 
-  it('événement introuvable : pas d’en-tête, la navbar reste', async () => {
+  it('événement introuvable : pas de navbar, l’en-tête de secours permet de repartir', async () => {
     renderRoute(WEDDING, { as: 'user-ibrahim' });
     expect(await screen.findByRole('heading', { name: /introuvable|n’existe pas/i })).toBeVisible();
     expect(screen.queryByTestId('mobile-page-header')).toBeNull();
     expect(usePhoneNavbarStore.getState().requests).toBe(0);
+    expect(
+      within(screen.getByTestId('phone-fallback-header')).getByRole('button', { name: 'Retour' }),
+    ).toBeInTheDocument();
   });
 });

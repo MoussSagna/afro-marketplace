@@ -1,15 +1,18 @@
 import { expect, test } from '@playwright/test';
 
+// Téléphone : plus de navbar côté client et visiteur (10/12/2026), donc plus de menu Hamburger : ces tests ne
+// concernent que les grands écrans.
+test.skip(({ isMobile }) => isMobile, 'navbar absente sur téléphone');
+
 /**
  * Menu Hamburger V2, visiteur (non connecté) : Langue, Devenir prestataire, Se connecter ou s'inscrire.
- * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets ni en-tête propre (ici, une fiche inconnue :
- * la page « introuvable »).
+ * Grands écrans seulement : sur téléphone, plus de navbar côté client et visiteur (10/12/2026).
  */
 test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion', async ({
   page,
   isMobile,
 }) => {
-  await page.goto(isMobile ? '/prestataires/fiche-inconnue' : '/');
+  await page.goto('/');
   const trigger = page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' });
   const menu = page.getByRole('menu', { name: 'Ouvrir le menu' });
 
@@ -68,13 +71,12 @@ test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion
  */
 test('menu connecté : ordre, séparateurs, « Se déconnecter » en rouge et sa confirmation', async ({
   page,
-  isMobile,
 }) => {
   await page.goto('/connexion');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/espace/demandes');
 
-  await page.goto(isMobile ? '/prestataires/fiche-inconnue' : '/');
+  await page.goto('/');
   await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await expect(menu).toBeVisible();
@@ -143,12 +145,12 @@ test('menu connecté : ordre, séparateurs, « Se déconnecter » en rouge et sa
 });
 
 /** L'avatar à côté du Hamburger, connecté : un lien direct vers le profil (« Mon compte »), sans menu (07/12/2026). */
-test('connecté : l’avatar mène directement au profil', async ({ page, isMobile }) => {
+test('connecté : l’avatar mène directement au profil', async ({ page }) => {
   await page.goto('/connexion');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/espace/demandes');
 
-  await page.goto(isMobile ? '/prestataires/saveurs-de-dakar' : '/');
+  await page.goto('/');
   await page.getByRole('banner').getByRole('link', { name: 'Profil de Aïssatou' }).click();
   await expect(page).toHaveURL('/espace/compte');
   await expect(page.getByRole('menu')).toHaveCount(0);

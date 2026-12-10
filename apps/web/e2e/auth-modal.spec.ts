@@ -1,15 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+// Téléphone : plus de navbar côté client et visiteur (10/12/2026), donc ni icône Profil ni menu Hamburger :
+// on passe par l'onglet « Connexion » (phone-no-navbar.spec.ts). Ces tests ne concernent que les grands écrans.
+test.skip(({ isMobile }) => isMobile, 'navbar absente sur téléphone');
+
 /**
  * Modal « Se connecter ou s'inscrire » (V2) : ouverte par l'icône Profil ou le menu Hamburger de la navbar.
- * Sur téléphone, la barre du haut n'existe que sur les pages sans onglets ni en-tête propre (la fiche prestataire
- * a le sien) : on teste sur une page « introuvable » (fiche inconnue), publique et sans onglets.
+ * Grands écrans seulement : sur téléphone, plus de navbar côté client et visiteur (10/12/2026).
  */
 const TITLE = 'Se connecter ou s’inscrire';
 
-function startPage(isMobile: boolean) {
-  return isMobile ? '/prestataires/fiche-inconnue' : '/';
+function startPage(_isMobile: boolean) {
+  return '/';
 }
 
 async function openFromProfile(page: Page) {

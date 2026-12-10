@@ -2,6 +2,7 @@ import type {
   ClientType,
   EventBudget,
   EventProviderStatus,
+  EventPeriod,
   EventStatus,
   EventType,
   PlannedEventType,
@@ -145,6 +146,13 @@ export const EVENT_BUDGET_LABELS: Record<EventBudget, string> = {
 export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   preparation: 'En préparation',
   quotes: 'Devis en cours',
+  past: 'Passé',
+};
+
+/** La période d'un événement (`eventPeriod`) : pastilles et filtres de « Mes événements ». */
+export const EVENT_PERIOD_LABELS: Record<EventPeriod, string> = {
+  upcoming: 'À venir',
+  ongoing: 'En cours',
   past: 'Passé',
 };
 
