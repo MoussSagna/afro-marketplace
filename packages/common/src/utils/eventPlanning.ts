@@ -71,3 +71,48 @@ export function missingGroups(type: PlannedEventType, presentGroupIds: Iterable<
   const present = new Set(presentGroupIds);
   return RECOMMENDED_GROUPS[type].filter((id) => !present.has(id)).slice(0, max);
 }
+
+/**
+ * « À trouver » (page « Mon événement ») : les prestations souhaitées (`desiredGroups`) qui n'ont encore
+ * aucun prestataire dans l'événement, dans l'ordre du catalogue. Remplace `missingGroups` sur le site
+ * (identifiants de la démo écrits en dur, faux avec Supabase : question n° 82).
+ */
+export function groupsToFind(
+  desiredGroups: string[],
+  providerCategoryIds: string[][],
+  categories: Category[],
+): Category[] {
+  const present = new Set(
+    providerCategoryIds.flatMap((ids) => providerGroupId(ids, categories) ?? []),
+  );
+  const desired = new Set(desiredGroups);
+  return categoryGroups(categories).filter((g) => desired.has(g.id) && !present.has(g.id));
+}
+
+/** Le dessin d'une jauge en anneau (`BudgetRing` du site, et plus tard de l'app avec react-native-svg). */
+export interface RingGeometry {
+  /** Centre du cercle (x = y), en px. */
+  center: number;
+  /** Rayon du cercle, au milieu du trait (le trait tient entièrement dans le carré `size`). */
+  radius: number;
+  /** Longueur du cercle : la valeur de `strokeDasharray`. */
+  circumference: number;
+  /** La partie NON remplie : la valeur de `strokeDashoffset` (0 = anneau plein). */
+  dashOffset: number;
+}
+
+/**
+ * La géométrie d'un anneau de progression : `percent` est bloqué entre 0 et 100 (un dépassement
+ * remplit l'anneau, sans faire de deuxième tour) ; `null` (pas de budget) donne un anneau vide.
+ */
+export function ringGeometry(
+  percent: number | null,
+  size: number,
+  strokeWidth: number,
+): RingGeometry {
+  const center = size / 2;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const filled = Math.min(Math.max(percent ?? 0, 0), 100) / 100;
+  return { center, radius, circumference, dashOffset: circumference * (1 - filled) };
+}

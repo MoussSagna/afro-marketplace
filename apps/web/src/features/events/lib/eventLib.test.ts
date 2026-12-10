@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { emptyDraft, toEventInput } from './eventDraft';
-import { formatEventDay, missingGroups, plural, providerGroupId } from './eventDisplay';
+import {
+  daysUntilLabel,
+  formatEventDay,
+  missingGroups,
+  plural,
+  providerGroupId,
+} from './eventDisplay';
 import {
   budgetSummary,
   firstIncompleteStep,
@@ -134,5 +140,15 @@ describe('affichage', () => {
   it('pluriel', () => {
     expect(plural(1, 'invité')).toBe('1 invité');
     expect(plural(150, 'invité')).toBe('150 invités');
+  });
+});
+
+describe('daysUntilLabel', () => {
+  it('le temps qui reste avant l’événement', () => {
+    expect(daysUntilLabel(185)).toBe('dans 185 jours');
+    expect(daysUntilLabel(1)).toBe('demain');
+    expect(daysUntilLabel(0)).toBe('aujourd’hui');
+    expect(daysUntilLabel(-1)).toBe('hier');
+    expect(daysUntilLabel(-3)).toBe('il y a 3 jours');
   });
 });

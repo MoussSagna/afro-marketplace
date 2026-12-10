@@ -84,107 +84,7 @@ describe('Mes événements', () => {
 
 // Créer / modifier un événement (parcours en 5 étapes) : EventFormPage.test.tsx.
 
-/**
- * Ouvre le mariage d'Aïssatou et attend les familles de prestataires (catégories chargées) : la liste ne se
- * réorganise plus ensuite, un élément trouvé reste le bon.
- */
-async function showWedding() {
-  const result = renderRoute(WEDDING, { as: 'user-aissatou' });
-  await screen.findByRole('heading', { name: 'Traiteur & boissons (1)' });
-  return result;
-}
-
-describe('Détail d’un événement', () => {
-  it('indicateurs, prestataires groupés par famille, statuts tirés des demandes', async () => {
-    renderRoute(WEDDING, { as: 'user-aissatou' });
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Mariage de Aïssatou' }),
-    ).toBeVisible();
-    const stats = screen.getByRole('list', { name: 'Indicateurs' });
-    expect(stats).toHaveTextContent('4prestataires ajoutés');
-    expect(stats).toHaveTextContent('2devis demandés');
-    expect(stats).toHaveTextContent('1devis reçu');
-    expect(stats).toHaveTextContent('0retenu');
-    expect(screen.getByRole('heading', { name: 'Prestataires de l’événement (4)' })).toBeVisible();
-    // Les familles s'affichent une fois les catégories chargées.
-    expect(await screen.findByRole('heading', { name: 'Traiteur & boissons (1)' })).toBeVisible();
-    const saveurs = screen.getByRole('link', { name: 'Saveurs de Dakar' }).closest('li')!;
-    expect(saveurs).toHaveTextContent('Devis demandé');
-    const akwaba = screen.getByRole('link', { name: 'Compagnie Akwaba' }).closest('li')!;
-    expect(akwaba).toHaveTextContent('Devis reçu');
-  });
-
-  it('« Complétez votre événement » : « Découvrir » ouvre la recherche filtrée', async () => {
-    renderRoute(WEDDING, { as: 'user-aissatou' });
-    const section = await screen.findByRole('region', { name: 'Complétez votre événement' });
-    expect(
-      within(section).getByRole('link', { name: 'Découvrir : Beauté & soins' }),
-    ).toHaveAttribute('href', `${WEDDING}/ajouter?categorie=beaute-soins`);
-  });
-
-  it('retirer un prestataire : confirmation, seule l’association disparaît', async () => {
-    await showWedding();
-    const requests = mockDb.data.quoteRequests.length;
-    await userEvent.click(await screen.findByRole('button', { name: 'Retirer Saveurs de Dakar' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Retirer le prestataire ?' });
-    expect(dialog).toHaveTextContent('« Saveurs de Dakar »');
-    // Déjà contacté : on prévient que la demande reste dans « Mes demandes ».
-    expect(dialog).toHaveTextContent('Sa demande de devis reste dans « Mes demandes »');
-    expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Retirer' }));
-
-    expect(await screen.findByText('Prestataire retiré')).toBeVisible();
-    expect(linksOf('evt-mariage-aissatou')).toHaveLength(3);
-    expect(mockDb.data.quoteRequests.length).toBe(requests);
-    expect(
-      await screen.findByRole('heading', { name: 'Prestataires de l’événement (3)' }),
-    ).toBeVisible();
-  });
-
-  it('supprimer puis « Annuler » restaure l’événement et ses prestataires', async () => {
-    const { router } = await showWedding();
-    await userEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Supprimer l’événement ?' });
-    expect(dialog).toHaveTextContent('Les comptes des prestataires ne sont pas supprimés.');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
-    expect(await screen.findByText('Événement supprimé')).toBeVisible();
-    const list = await screen.findByRole('list', { name: 'Mes événements' });
-    await waitFor(() => expect(within(list).getAllByRole('link')).toHaveLength(1));
-
-    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
-    expect(await screen.findByText('Événement restauré')).toBeVisible();
-    await waitFor(() =>
-      expect(
-        within(screen.getByRole('list', { name: 'Mes événements' })).getAllByRole('link'),
-      ).toHaveLength(2),
-    );
-    expect(linksOf('evt-mariage-aissatou')).toHaveLength(4);
-  });
-
-  it('retenir un prestataire après son devis (pas une réservation)', async () => {
-    await showWedding();
-    const akwaba = (await screen.findByRole('link', { name: 'Compagnie Akwaba' })).closest('li')!;
-    await userEvent.click(within(akwaba).getByRole('button', { name: 'Retenir' }));
-    expect(await screen.findByText('Prestataire retenu')).toBeVisible();
-    await waitFor(() => expect(akwaba).toHaveTextContent('Retenu'));
-    expect(
-      linksOf('evt-mariage-aissatou').find((l) => l.providerId === providerId('compagnie-akwaba'))!
-        .retained,
-    ).toBe(true);
-    expect(
-      mockDb.data.bookings.some(
-        (b) => b.clientId === 'user-aissatou' && b.providerId === providerId('compagnie-akwaba'),
-      ),
-    ).toBe(false);
-  });
-
-  it('événement d’un autre client : page introuvable', async () => {
-    renderRoute(WEDDING, { as: 'user-ibrahim' });
-    expect(await screen.findByRole('heading', { name: /introuvable|n’existe pas/i })).toBeVisible();
-  });
-});
+// « Mon événement » (détail, onglets, budget) : EventDetailsPage.test.tsx.
 
 describe('Ajouter un prestataire', () => {
   it('ajoute depuis la recherche ; un prestataire déjà là affiche « Ajouté »', async () => {
@@ -230,8 +130,8 @@ describe('Demander les devis', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(WEDDING));
     expect(mockDb.data.quoteRequests.length).toBe(before + 2);
     expect(await screen.findByText('Demandes de devis envoyées')).toBeVisible();
-    const stats = await screen.findByRole('list', { name: 'Indicateurs' });
-    await waitFor(() => expect(stats).toHaveTextContent('4devis demandés'));
+    const wax = (await screen.findByRole('link', { name: 'Wax & Wedding Déco' })).closest('li')!;
+    await waitFor(() => expect(wax).toHaveTextContent('Devis demandé'));
   });
 
   it('dit clairement ce que les règles ont refusé', async () => {

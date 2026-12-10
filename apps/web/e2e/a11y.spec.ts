@@ -113,3 +113,20 @@ test('accessibilité : messagerie, mode sélection et confirmation de suppressio
   await expect(page.getByRole('dialog')).toBeVisible();
   await expectNoSeriousViolations(page);
 });
+
+test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Options)', async ({
+  page,
+}) => {
+  await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByRole('img', { name: /^Budget engagé/ })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('tab', { name: 'Budget' }).click();
+  await expect(page.getByRole('list', { name: 'Détail par prestataire' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: 'Options' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expectNoSeriousViolations(page);
+});

@@ -3,7 +3,12 @@ import { seedCategories } from '../mocks/seed/catalogue';
 import { eventInputSchema } from '../schemas/event';
 import type { EventDetails } from '../types';
 import { suggestedGroups } from '../utils/eventPlanning';
-import { budgetRangeFromAmount, computeEventBudget, resolveEventBudget } from './event';
+import {
+  budgetRangeFromAmount,
+  computeEventBudget,
+  eventBudgetLineState,
+  resolveEventBudget,
+} from './event';
 
 describe('budgetRangeFromAmount : la fourchette vue par les prestataires', () => {
   it('suit les bornes de eventBudgetSchema (borne basse comprise)', () => {
@@ -70,6 +75,7 @@ describe('computeEventBudget', () => {
     expect(summary).toEqual({
       total: 1_500_000,
       committed: 450_000,
+      pending: 300_000,
       remaining: 1_050_000,
       overBudget: false,
       percent: 30,
@@ -87,8 +93,33 @@ describe('computeEventBudget', () => {
     expect(computeEventBudget(details(null, [quote(200_000, 'accepted')]))).toEqual({
       total: null,
       committed: 200_000,
+      pending: 0,
       remaining: null,
       overBudget: false,
+      percent: null,
+    });
+  });
+
+  it('pending : somme des derniers devis envoyés, jamais comptée dans l’engagé', () => {
+    const summary = computeEventBudget(
+      details(1_000_000, [
+        quote(55_000, 'sent'),
+        quote(120_000, 'sent'),
+        quote(400_000, 'accepted'),
+        quote(90_000, 'superseded'),
+        { latestQuote: { totalAmount: 70_000, status: 'declined' } },
+        {},
+      ]),
+    );
+    expect(summary).toMatchObject({
+      committed: 400_000,
+      pending: 175_000,
+      remaining: 600_000,
+      percent: 40,
+    });
+    expect(computeEventBudget(details(null, [quote(55_000, 'sent')]))).toMatchObject({
+      pending: 55_000,
+      committed: 0,
       percent: null,
     });
   });
@@ -99,6 +130,37 @@ describe('computeEventBudget', () => {
       percent: 100,
       overBudget: true,
     });
+  });
+});
+
+describe('eventBudgetLineState : la ligne d’un prestataire dans l’onglet Budget', () => {
+  it('accepté → engagé ; envoyé → devis reçu ; demandé sans devis → en attente', () => {
+    expect(
+      eventBudgetLineState({
+        status: 'booked',
+        latestQuote: { totalAmount: 1, status: 'accepted' },
+      }),
+    ).toBe('committed');
+    expect(
+      eventBudgetLineState({ status: 'received', latestQuote: { totalAmount: 1, status: 'sent' } }),
+    ).toBe('quoted');
+    expect(eventBudgetLineState({ status: 'requested' })).toBe('waiting');
+  });
+
+  it('pas contacté, devis refusé ou expiré : pas de ligne', () => {
+    expect(eventBudgetLineState({ status: 'added' })).toBeNull();
+    expect(
+      eventBudgetLineState({
+        status: 'closed',
+        latestQuote: { totalAmount: 1, status: 'declined' },
+      }),
+    ).toBeNull();
+    expect(
+      eventBudgetLineState({
+        status: 'closed',
+        latestQuote: { totalAmount: 1, status: 'expired' },
+      }),
+    ).toBeNull();
   });
 });
 

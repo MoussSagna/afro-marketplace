@@ -61,13 +61,14 @@ conversations supprimées sur le site, mais affiche les archivées avec les autr
 
 ## Refonte Événements : parcours de création (site, 10/12/2026)
 
-PR 1 (#141, modèle et base) puis PR 2 (parcours du site). L'app garde aujourd'hui son formulaire en 3 étapes
+PR 1 (#141, modèle et base), PR 2 (#142, parcours du site) puis PR 3 (page « Mon événement » du site). L'app garde aujourd'hui son formulaire en 3 étapes
 (`validateEventStep`, fourchette de budget) et n'envoie ni montant ni prestations : le serveur s'en accommode
 (`resolveEventBudget`, question n° 82).
 
-| #    | Report                                                                                                                                                                                 | Déjà prêt dans `@afro/common`                                                                                                                                                                              | Statut |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| M-11 | Parcours « Créer un événement » en 5 étapes (Type, Date et lieu, Invités, Budget exact, Prestations) + récapitulatif + « Ton événement est prêt » ; même parcours pour la modification | `validateEventFlowStep`, `EVENT_FLOW_STEP_FIELDS`, `emptyEventFlowDraft`, `flowDraftFromEvent`, `draftBudgetAmount`, `SUGGESTED_EVENT_NAMES`, `suggestedGroups`, `categoryGroups`, `budgetRangeFromAmount` | ☐      |
+| #    | Report                                                                                                                                                                                                                                                | Déjà prêt dans `@afro/common`                                                                                                                                                                              | Statut |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| M-11 | Parcours « Créer un événement » en 5 étapes (Type, Date et lieu, Invités, Budget exact, Prestations) + récapitulatif + « Ton événement est prêt » ; même parcours pour la modification                                                                | `validateEventFlowStep`, `EVENT_FLOW_STEP_FIELDS`, `emptyEventFlowDraft`, `flowDraftFromEvent`, `draftBudgetAmount`, `SUGGESTED_EVENT_NAMES`, `suggestedGroups`, `categoryGroups`, `budgetRangeFromAmount` | ☐      |
+| M-12 | Page « Mon événement » : bandeau, onglets Vue d'ensemble / Budget / Prestataires, jauge du budget (`react-native-svg`, déjà installé), « Devis reçus », « Ajouter un budget », détail par prestataire, « À trouver » ; suppression dans le menu « ⋮ » | `computeEventBudget` (avec `pending`), `eventBudgetLineState`, `groupsToFind`, `ringGeometry`                                                                                                              | ☐      |
 
 ## Plus tard
 
