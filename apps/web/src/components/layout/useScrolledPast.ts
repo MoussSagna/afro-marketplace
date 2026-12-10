@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Vrai dès que la page a défilé de plus de `threshold` pixels (fond de l'en-tête de la fiche sur téléphone).
+ * Vrai dès que la page a défilé de plus de `threshold` pixels (fond de `MobilePageHeader` sur téléphone).
  * Un seul changement d'état à chaque passage du seuil : React ignore les valeurs identiques.
  */
 export function useScrolledPast(threshold: number) {

@@ -1,13 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
 import { FileText, Images, Layers, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { MOBILE_PAGE_HEADER_HEIGHT } from '@/components/layout/MobilePageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { PROFILE_TABS, type ProfileTab } from '../lib/profileTabs';
 import { useStuck } from '../lib/useStuck';
-
-/** La hauteur de l'en-tête fixe de la fiche sur téléphone (`ProviderMobileHeader`) : la barre se colle dessous. */
-const MOBILE_HEADER_HEIGHT = 64;
 
 const TAB_LABELS: Record<ProfileTab, { label: string; icon: LucideIcon }> = {
   presentation: { label: 'Présentation', icon: FileText },
@@ -41,7 +39,7 @@ interface ProfileTabsProps {
  * rien d'animé avec « réduire les animations ». Ordinateur et tablette : inchangés.
  */
 export function ProfileTabs({ value, onValueChange, panels, aside }: ProfileTabsProps) {
-  const [stuckRef, stuck] = useStuck(MOBILE_HEADER_HEIGHT);
+  const [stuckRef, stuck] = useStuck(MOBILE_PAGE_HEADER_HEIGHT);
 
   return (
     <Tabs value={value} onValueChange={(tab) => onValueChange(tab as ProfileTab)} className="gap-0">

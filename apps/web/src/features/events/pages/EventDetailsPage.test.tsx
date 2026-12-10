@@ -64,10 +64,12 @@ describe('Mon événement : bandeau et onglets', () => {
       'aria-selected',
       'true',
     );
-    expect(screen.getByRole('link', { name: 'Retour à mes événements' })).toHaveAttribute(
+    // Ordinateur : la navbar reste, et le lien « Mes événements » au-dessus du bandeau (pas d'en-tête de page).
+    expect(screen.getByRole('link', { name: 'Mes événements' })).toHaveAttribute(
       'href',
       '/evenements',
     );
+    expect(screen.queryByTestId('mobile-page-header')).toBeNull();
   });
 
   it('?onglet=budget ouvre directement l’onglet Budget ; une valeur inconnue revient à l’aperçu', async () => {

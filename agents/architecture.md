@@ -228,6 +228,10 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   seulement) ; ailleurs collée en haut. `spaceLabel` (badge d'espace) et `children` (bascule client ↔ prestataire) dans les
   espaces. `appShell` (back-office) : l'ancienne barre brune, sans hamburger ni animation au défilement, avec `leading`
   (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` (espace pro) retire la barre d'onglets du bas.
+- `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
+  (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
+  au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).
+  Hauteur : `MOBILE_PAGE_HEADER_HEIGHT`. Voir `conventions.md`.
 - `src/components/layout/HamburgerMenu.tsx` : le menu Hamburger de la navbar. Visiteur : menu déroulant (Langue,
   Devenir prestataire, Se connecter ou s'inscrire) ; connecté : le menu latéral `SignedInMenu` (08/12/2026) :
   Recherche, Favoris, Événements, Profil | Notifications (`/espace/compte?rubrique=notifications`), Langue |
