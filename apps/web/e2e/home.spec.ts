@@ -183,6 +183,12 @@ test.describe('accueil : feed de découverte', () => {
     const header = page.getByRole('banner');
     const compact = header.getByRole('group', { name: 'Recherche rapide' });
     await expect(compact).toBeVisible();
+    // La navbar redescend en glissant : on attend qu'elle soit entièrement à l'écran. Cliquer pendant qu'elle
+    // dépasse encore en haut, c'est laisser Playwright faire défiler la page pour l'atteindre (CI lente : -400 à
+    // -800 px), et c'est ce défilement-là qu'on mesurait, pas celui de la recherche.
+    await expect
+      .poll(() => header.evaluate((element) => element.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(0);
     const before = await page.evaluate(() => window.scrollY);
 
     await compact.getByRole('button', { name: /^Quoi/ }).click();
