@@ -8,7 +8,7 @@ interface IconInputProps extends React.ComponentProps<'input'> {
   icon: LucideIcon;
 }
 
-/** Un champ de « Mon compte » : 44 px de haut, arrondi, avec une icône à gauche (maquette). */
+/** Un champ de « Mon compte » : 44 px de haut (48 px sur téléphone), arrondi, avec une icône à gauche (maquette). */
 export function IconInput({ icon: Icon, className, ...props }: IconInputProps) {
   return (
     <div className="relative">
@@ -19,7 +19,7 @@ export function IconInput({ icon: Icon, className, ...props }: IconInputProps) {
       />
       <Input
         className={cn(
-          'h-11 rounded-[10px] border-border bg-card pl-12 text-base md:text-base read-only:bg-muted/40',
+          'h-11 rounded-[10px] max-md:h-12 max-md:rounded-xl border-border bg-card pl-12 text-base md:text-base read-only:bg-muted/40',
           className,
         )}
         {...props}

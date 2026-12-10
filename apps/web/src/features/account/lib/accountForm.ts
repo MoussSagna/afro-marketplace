@@ -65,6 +65,16 @@ export const NOTIFICATION_CHANNELS: readonly { key: NotificationChannel; label: 
   { key: 'sms', label: 'SMS' },
 ];
 
+/**
+ * Les canaux AFFICHÉS. Sur téléphone, le site montre seulement E-mail et SMS : « Application » (push) concerne
+ * l'app mobile, pas le site. On ne fait que cacher la colonne : la valeur enregistrée reste dans les
+ * préférences et repart telle quelle à l'enregistrement (`PATCH /me` envoie toutes les préférences).
+ * À partir de 768 px, les 3 colonnes restent pour l'instant (voir agents/questions-ouvertes.md).
+ */
+export function visibleNotificationChannels(isPhone: boolean) {
+  return isPhone ? NOTIFICATION_CHANNELS.filter((c) => c.key !== 'push') : NOTIFICATION_CHANNELS;
+}
+
 /** Vrai si les deux jeux de préférences sont identiques (formulaire « modifié » ou non). */
 export function samePrefs(a: NotificationPrefs, b: NotificationPrefs): boolean {
   return (Object.keys(a) as NotificationTopic[]).every((topic) =>

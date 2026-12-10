@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -22,6 +23,11 @@ interface ConfirmDialogProps {
   onConfirm(): void;
   pending?: boolean;
   error?: string | null;
+  /**
+   * Sur téléphone (moins de 768 px), un panneau qui monte du bas de l'écran, comme dans l'app, au lieu de la
+   * fenêtre au centre. Inchangé à partir de 768 px.
+   */
+  sheetOnPhone?: boolean;
 }
 
 /**
@@ -39,11 +45,17 @@ export function ConfirmDialog({
   onConfirm,
   pending,
   error,
+  sheetOnPhone = false,
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-md gap-5 rounded-2xl p-7 text-center sm:max-w-md"
+        data-sheet-on-phone={sheetOnPhone || undefined}
+        className={cn(
+          'max-w-md gap-5 rounded-2xl p-7 text-center sm:max-w-md',
+          sheetOnPhone &&
+            'max-md:top-auto max-md:bottom-0 max-md:max-w-none! max-md:translate-y-0 max-md:rounded-b-none max-md:rounded-t-3xl max-md:pb-[max(1.75rem,env(safe-area-inset-bottom))] max-md:data-[state=open]:slide-in-from-bottom-8',
+        )}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           (event.currentTarget as HTMLElement)

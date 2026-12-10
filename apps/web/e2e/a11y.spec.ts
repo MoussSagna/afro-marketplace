@@ -56,11 +56,20 @@ for (const [path, heading] of PUBLIC_PAGES) {
   });
 }
 
-test('accessibilité : espace client (Mon compte, réservations)', async ({ page }) => {
+test('accessibilité : espace client (Mon compte, réservations)', async ({ page, isMobile }) => {
   await page.goto('/connexion?retour=%2Fespace%2Fcompte');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-  await expect(page.getByRole('heading', { name: 'Mon compte', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeAttached();
   await expectNoSeriousViolations(page);
+
+  if (isMobile) {
+    // Téléphone : chaque rubrique s'ouvre en plein écran, sous « ← titre ».
+    for (const rubrique of ['informations', 'notifications', 'securite', 'preferences']) {
+      await page.goto(`/espace/compte?rubrique=${rubrique}`);
+      await expect(page.getByRole('link', { name: 'Retour à Mon compte' })).toBeVisible();
+      await expectNoSeriousViolations(page);
+    }
+  }
 
   await page.goto('/espace/reservations');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

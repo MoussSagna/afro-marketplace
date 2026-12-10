@@ -8,7 +8,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useUnreadCount } from '@afro/common';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { Navbar } from '@/components/layout/Navbar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SpaceNav, type SpaceNavItem } from '@/components/layout/SpaceNav';
@@ -31,6 +31,8 @@ const baseItems: SpaceNavItem[] = [
 export function ProLayout() {
   // Pastille « non lus » sur « Messages », rafraîchie avec la messagerie.
   const unread = useUnreadCount('provider');
+  // Téléphone, « Mon compte » : écran façon app, sans la rangée de liens du haut (tout est dans le menu ☰).
+  const onAccount = useLocation().pathname.startsWith('/pro/compte');
   const items = baseItems.map((item) =>
     item.to.endsWith('/messages') ? { ...item, badge: unread } : item,
   );
@@ -46,12 +48,14 @@ export function ProLayout() {
           tone="dark"
           className="hidden w-56 shrink-0 md:block"
         />
-        <SpaceNav
-          items={items}
-          label="Espace prestataire (mobile)"
-          variant="top"
-          className="border-b md:hidden"
-        />
+        {!onAccount && (
+          <SpaceNav
+            items={items}
+            label="Espace prestataire (mobile)"
+            variant="top"
+            className="border-b md:hidden"
+          />
+        )}
         <main className="min-w-0 flex-1">
           <Outlet />
         </main>
