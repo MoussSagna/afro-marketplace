@@ -97,6 +97,7 @@ export function eventsContract(h: ContractHarness) {
           providerIds: [],
           status: 'preparation',
           counts: { providers: 0, requested: 0, received: 0, retained: 0 },
+          budget: { total: null, committed: 0 },
         },
       ]);
       expect((await client.getEvent(event.id)).providers).toEqual([]);
@@ -211,6 +212,8 @@ export function eventsContract(h: ContractHarness) {
         budgetAmount: 1_234_500,
         desiredGroups: [food, media],
       });
+      // Le résumé de la liste porte le budget exact (vue du client seulement).
+      expect((await client.listEvents())[0]!.budget).toEqual({ total: 1_234_500, committed: 0 });
 
       // « Je ne sais pas encore » : plus de montant, fourchette « undecided ».
       const unknown = await client.updateEvent(
@@ -354,6 +357,8 @@ export function eventsContract(h: ContractHarness) {
         totalAmount: 250_000,
         status: 'sent',
       });
+      // Un devis seulement reçu n'est pas engagé, ni dans le détail ni dans la liste.
+      expect((await client.listEvents())[0]!.budget).toEqual({ total: null, committed: 0 });
       await client.acceptQuote(quote.id, { eventAddress: '5 rue Oberkampf, Paris' });
       const bookedDetails = await client.getEvent(event.id);
       expect(bookedDetails.providers[0]!.status).toBe('booked');
@@ -363,6 +368,10 @@ export function eventsContract(h: ContractHarness) {
       });
       expect(bookedDetails.providers[1]!.latestQuote).toBeUndefined();
       expect(computeEventBudget(bookedDetails).committed).toBe(250_000);
+      // La liste (« Mes événements ») porte aussi le budget : le devis accepté est dans l'engagé.
+      const listed = (await client.listEvents()).find((e) => e.event.id === event.id)!;
+      expect(listed.budget).toEqual({ total: null, committed: 250_000 });
+      expect(bookedDetails.budget).toEqual(listed.budget);
       const booked = await errorOf(client.setEventProviderRetained(event.id, dakarId(), true));
       expect(booked).toMatchObject({ status: 422, code: 'already_booked' });
       const missing = await errorOf(client.setEventProviderRetained(event.id, sankofaId(), true));

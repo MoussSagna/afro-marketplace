@@ -1,6 +1,8 @@
 import { useEvents } from '@afro/common';
 import { CalendarCheck, Plus, Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
+import { MOBILE_HEADER_BUTTON_CLASS } from '@/components/layout/MobilePageHeader';
+import { useTabRootHeader } from '@/components/layout/useTabRootHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -15,19 +17,39 @@ const NEW_EVENT_URL = '/evenements/nouveau';
 export function EventsPage() {
   const events = useEvents();
   usePageMeta('Mes événements');
+  const hasEvents = events.isSuccess && events.data.length > 0;
+  // Téléphone : la barre « Mes événements » apparaît quand le grand titre sort de l'écran, avec « + » (le
+  // bouton « Créer » de la page) s'il est là. Un lien, au style des boutons ronds de l'en-tête.
+  const { header, titleRef } = useTabRootHeader({
+    title: 'Mes événements',
+    actions: hasEvents && (
+      <Link
+        to={NEW_EVENT_URL}
+        aria-label="Créer un événement"
+        className={MOBILE_HEADER_BUTTON_CLASS}
+      >
+        <Plus className="size-5" strokeWidth={2.2} aria-hidden />
+      </Link>
+    ),
+  });
 
   return (
     <section aria-labelledby="events-title" className="flex flex-col gap-5 sm:gap-6">
+      {header}
       <header className="flex items-center justify-between gap-4 sm:items-end">
         <div className="min-w-0">
-          <h1 id="events-title" className="text-[26px] leading-tight font-bold sm:text-4xl">
+          <h1
+            ref={titleRef}
+            id="events-title"
+            className="text-[26px] leading-tight font-bold sm:text-4xl"
+          >
             Mes événements
           </h1>
           <p className="mt-1 text-sm text-muted-foreground sm:mt-1.5 sm:text-base">
             Planifiez vos événements et gérez vos prestataires.
           </p>
         </div>
-        {events.isSuccess && events.data.length > 0 && (
+        {hasEvents && (
           <Button
             asChild
             variant="cta"

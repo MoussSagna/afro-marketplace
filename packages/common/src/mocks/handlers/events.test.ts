@@ -44,6 +44,8 @@ describe('Événements : lecture', () => {
     expect(events[0]).toMatchObject({
       status: 'preparation',
       counts: { providers: 4, requested: 2, received: 1, retained: 0 },
+      // 15 000 € exacts ; le devis de Compagnie Akwaba est seulement reçu : rien d'engagé.
+      budget: { total: 1_500_000, committed: 0 },
     });
     expect(events[1]).toMatchObject({
       status: 'preparation',

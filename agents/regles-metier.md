@@ -150,6 +150,15 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
 - `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
   `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
 
+## Période d'un événement et budget du résumé (« Mes événements », 11/12/2026)
+
+- `eventPeriod(date, today)` : `ongoing` (« En cours ») le jour même, `past` (« Passé ») avant aujourd'hui,
+  `upcoming` (« À venir ») après ; jours ISO en UTC, `today` passé en paramètre. Libellés : `EVENT_PERIOD_LABELS`.
+  Ne remplace pas `computeEventStatus` : un événement du jour est « En cours » mais reste « En préparation ».
+- `EventSummary.budget = { total, committed }` (centimes) : `summarizeEventBudget`, c'est-à-dire `total` et
+  `committed` de `computeEventBudget` (seuls les devis **acceptés** sont engagés). Budget exact privé : seulement
+  dans les vues du client.
+
 ## Parcours « Créer un événement » en 5 étapes (site, refonte PR 2, 10/12/2026)
 
 `utils/eventForm.ts` (partagé) : `validateEventFlowStep` valide une étape (1 Type ; 2 nom, date, ville, code postal ;

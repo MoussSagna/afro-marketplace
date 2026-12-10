@@ -8,6 +8,7 @@ import {
   computeEventBudget,
   eventBudgetLineState,
   resolveEventBudget,
+  summarizeEventBudget,
 } from './event';
 
 describe('budgetRangeFromAmount : la fourchette vue par les prestataires', () => {
@@ -129,6 +130,29 @@ describe('computeEventBudget', () => {
     expect(computeEventBudget(details(0, [quote(1, 'accepted')]))).toMatchObject({
       percent: 100,
       overBudget: true,
+    });
+  });
+});
+
+describe('summarizeEventBudget : le budget du résumé (« Mes événements »)', () => {
+  it('reprend total et engagé de computeEventBudget (un devis seulement reçu ne compte pas)', () => {
+    const input = {
+      event: { budgetAmount: 1_500_000 },
+      providers: [
+        { latestQuote: { totalAmount: 540_000, status: 'accepted' as const } },
+        { latestQuote: { totalAmount: 300_000, status: 'sent' as const } },
+        {},
+      ],
+    };
+    expect(summarizeEventBudget(input)).toEqual({ total: 1_500_000, committed: 540_000 });
+    const { total, committed } = computeEventBudget(input);
+    expect(summarizeEventBudget(input)).toEqual({ total, committed });
+  });
+
+  it('sans budget exact : total null ; sans prestataire : rien d’engagé', () => {
+    expect(summarizeEventBudget({ event: { budgetAmount: null }, providers: [] })).toEqual({
+      total: null,
+      committed: 0,
     });
   });
 });

@@ -81,11 +81,20 @@ Le site n'a plus de page « Ajouter un prestataire » : il ouvre sa recherche av
 | ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
 | M-13 | (À décider) Recherche « pour un événement » : `evenement` dans les paramètres de la Recherche, bandeau, « Ajouter » par carte | `paramsFromFilters`, `useEvent`, `useAddEventProvider` (logique du site : `features/events/lib/eventSearch.ts`) | Note seulement |
 
+## Barre des pages racines d'onglet, révélée au défilement (site, 11/12/2026)
+
+Sur le site (téléphone), Favoris, Mes événements, Messages et Profil montrent une barre fine avec le titre quand le grand titre
+sort de l'écran (`useTabRootHeader`). Dans l'app, ces écrans d'onglet n'ont pas cette barre : son `DynamicHeader`
+ne sert qu'à la fiche prestataire et au détail d'un événement.
+
+| #    | Report                                                                                                                                                              | Déjà prêt dans `@afro/common` / l'app                                          | Statut |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
+| M-14 | Écrans d'onglet Favoris, Événements, Messages, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ☐      |
 ## Autocomplétion des villes (site, 10/12/2026)
 
 | #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ |
-| M-14 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ☐      |
+| M-15 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ☐      |
 
 ## Plus tard
 

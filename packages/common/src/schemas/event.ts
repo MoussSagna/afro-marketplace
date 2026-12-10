@@ -131,6 +131,12 @@ export const eventProviderStatusSchema = z.enum([
 export const eventStatusSchema = z.enum(['preparation', 'quotes', 'past']);
 
 /**
+ * La période d'un événement par rapport à aujourd'hui (`eventPeriod`) : à venir, en cours (le jour même),
+ * passé. Indépendante du statut (préparation, devis), qui reste celui de l'app.
+ */
+export const eventPeriodSchema = z.enum(['upcoming', 'ongoing', 'past']);
+
+/**
  * Formulaire de création et de modification.
  * - `budgetAmount` : absent = le client ne l'envoie pas (l'app mobile d'avant ce champ, qui envoie la
  *   fourchette `budget`) ; `null` = « Je ne sais pas encore ». Quand il est donné, le serveur en déduit
