@@ -45,7 +45,11 @@ inchangés ; `apps/mobile` ne bouge pas (son écran d'événement a déjà son e
   (Modifier, Supprimer) dans un `MobileHeaderButton` ; pas de Partager (V2). Le bandeau touche le haut de l'écran
   et passe sous l'en-tête ; les onglets se collent sous l'en-tête (fond flouté). L'ancienne barre (retour, « Mon
   événement », « ⋮ ») n'existe plus sur téléphone ; ordinateur et tablette gardent « Mes événements » et « ⋮ »
-  au-dessus du bandeau. Les boutons du bas restent collés en bas (pas de barre d'onglets sur cette page).
+  au-dessus du bandeau. Les boutons du bas (Ajouter un prestataire, Demander les devis) sont **fixés** en bas de
+  l'écran (`fixed`, posés dans `body` par un portail ; ils étaient en `sticky` et se décollaient à la fin de leur
+  bloc, et le fondu d'arrivée d'`EventsLayout`, un `transform` sur `main`, déplaçait une barre `fixed` avec la
+  page) ; leur hauteur est réservée en bas de la page (`body:has([data-phone-action-bar])`, `index.css`). Pas de
+  barre d'onglets sur cette page.
 - **Tests** : `MobilePageHeader.test.tsx` (Retour, actions, `data-solid` au seuil, titre, navbar masquée
   seulement pendant l'affichage) ; `EventDetailsPhone.test.tsx` (en-tête, pas de doublon, menu « ⋮ », titre au
   centre, Retour direct et par l'historique, onglets collants, chargement et 404 gardent la navbar) ; tests de la

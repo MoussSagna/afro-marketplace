@@ -35,6 +35,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -520,21 +521,31 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         </TabsContent>
       </Tabs>
 
-      {/* Téléphone : les deux actions restent sous le pouce. */}
-      <div className="sticky bottom-0 z-20 -mx-4 flex gap-2.5 border-t bg-card px-4 py-3 sm:hidden">
-        <Button
-          asChild
-          variant="outline"
-          size="lg"
-          className="h-12 rounded-full has-[>svg]:px-3.5"
-          aria-label="Ajouter un prestataire"
+      {/* Téléphone : les deux actions restent sous le pouce, fixées en bas de l'écran (une barre `sticky` se
+          décollait à la fin de son bloc). Posées dans <body> par un portail : le fondu d'arrivée de la page
+          (`EventsLayout`, un `transform` sur <main>) déplacerait sinon une barre `fixed` avec la page. Leur place
+          est réservée en bas de la page (`data-phone-action-bar`, `index.css`) : le dernier prestataire et le pied
+          de page ne passent pas dessous. */}
+      {createPortal(
+        <div
+          data-phone-action-bar
+          className="fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden"
         >
-          <Link to={addUrl}>
-            <Plus aria-hidden />
-          </Link>
-        </Button>
-        {requestButton('flex-1')}
-      </div>
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="h-12 rounded-full has-[>svg]:px-3.5"
+            aria-label="Ajouter un prestataire"
+          >
+            <Link to={addUrl}>
+              <Plus aria-hidden />
+            </Link>
+          </Button>
+          {requestButton('flex-1')}
+        </div>,
+        document.body,
+      )}
 
       <ConfirmDialog
         open={!!removing}
