@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../../mocks/seed/buildSeed';
 import { MASKED_CONTACT_PLACEHOLDER } from '../../rules/contactMasking';
 import { DEMO_PASSWORD } from '../../schemas';
-import type { CreateQuoteRequestInput } from '../../types';
+import type { ConversationAction, CreateQuoteRequestInput } from '../../types';
 import { addDays } from '../../utils/dates';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { freshEmail, type ContractHarness } from './harness';
@@ -237,6 +237,107 @@ export function requestsContract(h: ContractHarness) {
       expect(write).toMatchObject({ status: 404, code: 'conversation_not_found' });
       const empty = await errorOf(client.sendMessage(conversationId, { body: '' }));
       expect(empty).toMatchObject({ status: 400, code: 'invalid_input' });
+    });
+  });
+
+  describe('mode sélection : actions sur plusieurs conversations (seulement pour moi)', () => {
+    const summaryOf = async (api: ApiClient, side: 'client' | 'provider', id: string) =>
+      (await api.listConversations(side)).find((c) => c.conversation.id === id);
+
+    it('marquer non lu puis lu ; l’autre personne ne voit aucun changement', async () => {
+      const { client, conversationId, provider } = await newRequest();
+      const before = await summaryOf(provider, 'provider', conversationId);
+
+      await client.updateConversations([conversationId], 'unread');
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({ unreadCount: 1 });
+      expect(await summaryOf(provider, 'provider', conversationId)).toMatchObject({
+        unreadCount: before!.unreadCount,
+        archived: false,
+      });
+
+      // Ouvrir la conversation retire « non lue »…
+      await client.markConversationRead(conversationId);
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({ unreadCount: 0 });
+      // … comme l'action « lu ».
+      await client.updateConversations([conversationId], 'unread');
+      await client.updateConversations([conversationId], 'read');
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({ unreadCount: 0 });
+    });
+
+    it('archiver, désarchiver ; elle revient seule quand l’autre personne écrit', async () => {
+      const { client, conversationId, provider } = await newRequest();
+
+      await client.updateConversations([conversationId], 'archive');
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({ archived: true });
+      expect(await summaryOf(provider, 'provider', conversationId)).toMatchObject({
+        archived: false,
+      });
+
+      await client.updateConversations([conversationId], 'unarchive');
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({ archived: false });
+
+      await client.updateConversations([conversationId], 'archive');
+      // Mon propre message ne la sort pas des archives…
+      await client.sendMessage(conversationId, { body: 'Une précision sur le menu.' });
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({ archived: true });
+      // … celui de l'autre personne, si.
+      await provider.sendMessage(conversationId, { body: 'Bien reçu !' });
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({
+        archived: false,
+        unreadCount: 1,
+      });
+    });
+
+    it('supprimer : disparaît pour moi, l’autre la garde ; revient avec la suite seulement', async () => {
+      const { client, request, conversationId, provider } = await newRequest();
+      await provider.sendMessage(conversationId, { body: 'Avec plaisir !' });
+
+      await client.updateConversations([conversationId], 'delete');
+      expect(await summaryOf(client, 'client', conversationId)).toBeUndefined();
+      expect(await client.listMessages(conversationId)).toEqual([]);
+      // Rien ne change pour le prestataire, ni pour la demande.
+      expect(await summaryOf(provider, 'provider', conversationId)).toBeDefined();
+      expect((await provider.listMessages(conversationId)).map((m) => m.body)).toEqual([
+        request.message,
+        'Avec plaisir !',
+      ]);
+      expect((await client.getQuoteRequest(request.id)).request.status).toBe('pending');
+
+      await provider.sendMessage(conversationId, { body: 'Toujours partante ?' });
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({
+        unreadCount: 1,
+        archived: false,
+        lastMessage: { body: 'Toujours partante ?' },
+      });
+      expect((await client.listMessages(conversationId)).map((m) => m.body)).toEqual([
+        'Toujours partante ?',
+      ]);
+    });
+
+    it('tout ou rien : refuse une conversation qui n’est pas à moi', async () => {
+      const { client, conversationId } = await newRequest();
+      const other = await newRequest();
+
+      const refused = await errorOf(
+        client.updateConversations([conversationId, other.conversationId], 'archive'),
+      );
+      expect(refused).toMatchObject({ status: 404, code: 'conversation_not_found' });
+      expect(await summaryOf(client, 'client', conversationId)).toMatchObject({ archived: false });
+      expect(await summaryOf(other.client, 'client', other.conversationId)).toMatchObject({
+        archived: false,
+      });
+    });
+
+    it('refuse sans session, sans conversation ou avec une action inconnue', async () => {
+      const { client, conversationId } = await newRequest();
+      const anonymous = await errorOf(h.newClient().updateConversations([conversationId], 'read'));
+      expect(anonymous).toMatchObject({ status: 401 });
+      const empty = await errorOf(client.updateConversations([], 'read'));
+      expect(empty).toMatchObject({ status: 400, code: 'invalid_input' });
+      const unknown = await errorOf(
+        client.updateConversations([conversationId], 'erase' as ConversationAction),
+      );
+      expect(unknown).toMatchObject({ status: 400, code: 'invalid_input' });
     });
   });
 }

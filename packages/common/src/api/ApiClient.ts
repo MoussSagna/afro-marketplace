@@ -15,6 +15,7 @@ import type {
   BookingSummary,
   CancelBookingInput,
   Category,
+  ConversationAction,
   ConversationSummary,
   CreateQuoteInput,
   CreateQuoteRequestInput,
@@ -147,6 +148,11 @@ export interface ApiClient {
   listMessages(conversationId: string): Promise<Message[]>;
   sendMessage(conversationId: string, input: SendMessageInput): Promise<Message>;
   markConversationRead(conversationId: string): Promise<void>;
+  /**
+   * Mode sélection : marquer lues / non lues, archiver / désarchiver, supprimer plusieurs
+   * conversations d'un coup. Seulement pour moi ; tout ou rien (404 si l'une n'est pas à moi).
+   */
+  updateConversations(ids: string[], action: ConversationAction): Promise<void>;
   /**
    * Prévient (onChange) dès qu'un message arrive ou est lu dans mes conversations.
    * Renvoie la fonction pour se désabonner, ou null si le serveur ne sait pas faire
