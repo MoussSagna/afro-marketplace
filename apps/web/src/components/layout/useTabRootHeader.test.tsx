@@ -1,5 +1,6 @@
 import { mockDb } from '@afro/common/mocks';
 import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useFavoritesStore } from '@/stores/favorites';
 import { usePhoneNavbarStore } from '@/stores/phoneNavbar';
@@ -8,7 +9,7 @@ import { simulatePhoneViewport } from '@/test/phoneViewport';
 import { renderRoute } from '@/test/renderRoute';
 
 /**
- * L'en-tête des pages racines d'onglet sur téléphone (`useTabRootHeader`) : invisible en haut, il apparaît avec
+ * L'en-tête des pages racines d'onglet sur téléphone (`useTabRootHeader` : Favoris, Mes événements, Messages, Profil) : invisible en haut, il apparaît avec
  * le titre quand le grand titre de la page sort de l'écran, et disparaît quand il revient.
  */
 simulatePhoneViewport();
@@ -109,6 +110,30 @@ describe('useTabRootHeader (pages racines des onglets, téléphone)', () => {
   it('Profil, sous-rubrique (?rubrique=) : son propre en-tête, pas de barre de page racine', async () => {
     renderRoute('/espace/compte?rubrique=securite', { as: 'user-aissatou' });
     await screen.findByTestId('account-section-screen');
+    expect(screen.queryByTestId('tab-root-header')).toBeNull();
+  });
+
+  it('Messages : titre « Messages », la loupe et « ⋮ » restent dans la page', async () => {
+    renderRoute('/espace/messages', { as: 'user-aissatou' });
+    const title = await screen.findByRole('heading', { level: 1, name: 'Messages' });
+    expectRevealCycle(title, 'Messages');
+    expect(within(tabRootHeader()).queryByRole('button')).toBeNull();
+    expectTabBarOnly();
+  });
+
+  it('Messages en mode sélection : pas de barre (le mode a son propre en-tête)', async () => {
+    renderRoute('/espace/messages', { as: 'user-aissatou' });
+    await screen.findByRole('heading', { level: 1, name: 'Messages' });
+    expect(tabRootHeader()).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Options' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Choisir des discussions' }));
+    await screen.findByRole('heading', { level: 1, name: 'Choisir des discussions' });
+    expect(screen.queryByTestId('tab-root-header')).toBeNull();
+  });
+
+  it('Messages d’un prestataire (/pro/messages) : pas de barre (il garde sa navbar)', async () => {
+    renderRoute('/pro/messages', { as: 'user-saveurs-de-dakar' });
+    await screen.findByTestId('phone-messages');
     expect(screen.queryByTestId('tab-root-header')).toBeNull();
   });
 

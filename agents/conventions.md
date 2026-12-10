@@ -103,7 +103,7 @@
   secours `PhoneFallbackHeader` (« Retour » seul : chargement, erreur, « introuvable »). L'espace pro et l'admin
   gardent leur navbar (leur seul menu).
 - **Page racine d'un onglet = `useTabRootHeader`** (`components/layout/useTabRootHeader.tsx`, 11/12/2026 : Favoris,
-  Mes événements, Profil) ; **page de détail = `usePhonePageHeader` ou `MobilePageHeader`**. `useTabRootHeader({ title,
+  Mes événements, Messages, Profil) ; **page de détail = `usePhonePageHeader` ou `MobilePageHeader`**. `useTabRootHeader({ title,
 actions? })` renvoie `{ header, titleRef }` : `titleRef` sur le grand titre, rien de réservé en haut. La barre
   (`MobilePageHeader` sans `onBack`, `revealOnScroll`) est invisible, `aria-hidden`, `inert` et sans clic en haut de
   la page ; elle apparaît en fondu, fond plein, quand le titre passe sous elle **et** que la page a défilé, sans

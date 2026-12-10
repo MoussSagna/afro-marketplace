@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Téléphone : sur les pages racines des onglets (Favoris, Mes événements, Profil), une barre fine apparaît en
+ * Téléphone : sur les pages racines des onglets (Favoris, Mes événements, Messages, Profil), une barre fine apparaît en
  * fondu quand le grand titre sort de l'écran, comme les grands titres des apps iOS (`useTabRootHeader`), et
  * disparaît quand il revient. Ordinateur : aucune barre, navbar inchangée.
  */
@@ -71,6 +71,13 @@ test.describe('téléphone (390 × 844)', () => {
     await expect(page).toHaveURL('/evenements/nouveau');
   });
 
+  test('Messages (Aïssatou)', async ({ page }) => {
+    await signIn(page, '/espace/messages');
+    await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
+    await expect(page.getByTestId('phone-messages').getByRole('link').first()).toBeVisible();
+    await expectRevealOnScroll(page, 'Messages');
+  });
+
   test('Profil', async ({ page }) => {
     await signIn(page, '/espace/compte');
     await expect(page.getByTestId('account-home')).toBeVisible();
@@ -82,7 +89,7 @@ test('ordinateur (1280 × 800) : aucune barre, navbar inchangée', async ({ page
   test.skip(isMobile, 'ordinateur seulement');
   await page.setViewportSize({ width: 1280, height: 800 });
   await signIn(page, '/evenements');
-  for (const url of ['/evenements', '/favoris', '/espace/compte']) {
+  for (const url of ['/evenements', '/favoris', '/espace/messages', '/espace/compte']) {
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 400));

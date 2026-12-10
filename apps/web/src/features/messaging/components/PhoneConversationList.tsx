@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { useTabRootHeader } from '@/components/layout/useTabRootHeader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -70,6 +71,13 @@ export function PhoneConversationList({ side }: { side: Side }) {
   const archivedView = filter === 'archivees';
   const selection = useSelectionMode(shown.map((row) => row.summary.conversation.id));
   useHideMobileTabBar(selection.active);
+  // Page racine de l'onglet Messages : la barre « Messages » apparaît quand le grand titre sort de l'écran.
+  // Pas en mode sélection (son propre en-tête « Annuler / N sélectionnées / Toutes »), ni pour un prestataire
+  // (/pro/messages), qui garde sa navbar.
+  const { header, titleRef } = useTabRootHeader({
+    title: 'Messages',
+    enabled: side === 'client' && !selection.active,
+  });
 
   function startSelection() {
     setQuery('');
@@ -90,6 +98,7 @@ export function PhoneConversationList({ side }: { side: Side }) {
 
   return (
     <div data-testid="phone-messages" className="-mx-4 flex flex-col pb-28">
+      {header}
       {selection.active ? (
         <SelectionHeader
           count={selection.selected.length}
@@ -101,7 +110,9 @@ export function PhoneConversationList({ side }: { side: Side }) {
         />
       ) : (
         <div className="flex items-center gap-2 px-4 pt-1 pb-2.5">
-          <h1 className="flex-1 font-sans text-[26px] font-extrabold">Messages</h1>
+          <h1 ref={titleRef} className="flex-1 font-sans text-[26px] font-extrabold">
+            Messages
+          </h1>
           <button
             type="button"
             onClick={toggleSearch}

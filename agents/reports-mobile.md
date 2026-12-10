@@ -83,13 +83,13 @@ Le site n'a plus de page « Ajouter un prestataire » : il ouvre sa recherche av
 
 ## Barre des pages racines d'onglet, révélée au défilement (site, 11/12/2026)
 
-Sur le site (téléphone), Favoris, Mes événements et Profil montrent une barre fine avec le titre quand le grand titre
+Sur le site (téléphone), Favoris, Mes événements, Messages et Profil montrent une barre fine avec le titre quand le grand titre
 sort de l'écran (`useTabRootHeader`). Dans l'app, ces écrans d'onglet n'ont pas cette barre : son `DynamicHeader`
 ne sert qu'à la fiche prestataire et au détail d'un événement.
 
-| #    | Report                                                                                                                                                    | Déjà prêt dans `@afro/common` / l'app                                          | Statut |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
-| M-14 | Écrans d'onglet Favoris, Événements, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ☐      |
+| #    | Report                                                                                                                                                              | Déjà prêt dans `@afro/common` / l'app                                          | Statut |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
+| M-14 | Écrans d'onglet Favoris, Événements, Messages, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ☐      |
 
 ## Plus tard
 
