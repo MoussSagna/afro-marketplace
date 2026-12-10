@@ -41,6 +41,8 @@ interface MobilePageHeaderProps {
   /** Pour les tests (la fiche prestataire garde ses identifiants). */
   testId?: string;
   titleTestId?: string;
+  /** Faux pour l'en-tête de secours de la navbar : il ne se déclare pas comme en-tête de page. */
+  registers?: boolean;
 }
 
 /**
@@ -64,8 +66,9 @@ export function MobilePageHeader({
   solidAfter = 40,
   testId = 'mobile-page-header',
   titleTestId,
+  registers = true,
 }: MobilePageHeaderProps) {
-  useHidePhoneNavbar();
+  useHidePhoneNavbar(registers);
   const solid = useScrolledPast(solidAfter);
 
   return (
@@ -93,4 +96,12 @@ export function MobilePageHeader({
       </div>
     </div>
   );
+}
+
+/**
+ * La place de l'en-tête fixe, dans le flux de la page (64 px + zone de sécurité) : pour une page dont le contenu
+ * commence en haut, sans visuel qui passe dessous. Téléphone seulement.
+ */
+export function MobilePageHeaderSpacer() {
+  return <div aria-hidden className="h-[calc(64px+env(safe-area-inset-top))] shrink-0 md:hidden" />;
 }

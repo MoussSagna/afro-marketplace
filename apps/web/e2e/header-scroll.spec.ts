@@ -76,10 +76,9 @@ test('téléphone : pas de barre en haut, les onglets du bas à la place (comme 
   await expect(page.getByRole('banner')).toBeHidden();
   await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeVisible();
 
-  // Une page sans onglets (fiche prestataire) garde la barre du haut.
+  // Une page sans onglets (fiche prestataire) n'a pas non plus la barre du haut : son propre en-tête.
   await page.goto('/prestataires/saveurs-de-dakar');
   await expect(page.getByRole('navigation', { name: 'Onglets' })).toHaveCount(0);
-  await expect(
-    page.getByRole('banner').getByRole('link', { name: 'Wenzee, accueil' }),
-  ).toBeVisible();
+  await expect(page.getByTestId('navbar-bar')).toBeHidden();
+  await expect(page.getByTestId('provider-mobile-header')).toBeVisible();
 });

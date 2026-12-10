@@ -96,6 +96,12 @@
 - Logo : toujours le composant `Logo` (`components/Logo.tsx`), jamais un nom écrit à la main ; sur photo ou fond sombre, `variant="light"`.
 - En-tête et pied de page : une seule navbar (`components/layout/Navbar.tsx`) et un seul pied de page
   (`components/layout/SiteFooter.tsx`) pour tout le site ; ne pas en recréer pour une page.
+- **Téléphone, côté client et visiteur : pas de navbar, nulle part** (demande de Mouss, 10/12/2026), comme l'app :
+  la barre d'onglets du bas, ou l'en-tête de la page. Une page sans onglets doit avoir son en-tête :
+  `MobilePageHeader` (visuel sous l'en-tête) ou `usePhonePageHeader` (page simple : en-tête + place réservée +
+  titre au centre ; retirer alors le lien « Retour » de la page sur téléphone). Sinon, `Navbar` pose l'en-tête de
+  secours `PhoneFallbackHeader` (« Retour » seul : chargement, erreur, « introuvable »). L'espace pro et l'admin
+  gardent leur navbar (leur seul menu).
 - **Page plein écran sur téléphone = `MobilePageHeader`** (`components/layout/MobilePageHeader.tsx`, 10/12/2026) :
   Retour à gauche, titre au centre quand le h1 sort de l'écran (`useInView` du h1 avec
   `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`), actions à droite en `MobileHeaderButton`. Il masque la navbar

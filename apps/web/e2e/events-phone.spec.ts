@@ -74,15 +74,19 @@ test.describe('téléphone (390 × 844)', () => {
   }) => {
     await signIn(page, WEDDING);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // La page est prête (le budget et les prestataires sont affichés) avant de mesurer.
+    await expect(page.getByRole('heading', { name: 'À trouver' })).toBeVisible();
     await expect(page.locator('[data-mobile-tab-bar]')).toHaveCount(0);
     const add = page.getByRole('link', { name: 'Ajouter un prestataire' }).last();
     await expect(add).toBeVisible();
-    const box = (await add.boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(844);
-    // Collé en bas de l'écran pendant le défilement.
+    // La barre d'actions touche le bas de l'écran, avant et pendant le défilement.
+    const barBottom = async () => {
+      const box = (await add.locator('xpath=..').boundingBox())!;
+      return Math.round(box.y + box.height);
+    };
+    await expect.poll(barBottom).toBe(844);
     await page.evaluate(() => window.scrollTo(0, 500));
-    const after = (await add.boundingBox())!;
-    expect(Math.round(after.y)).toBe(Math.round(box.y));
+    await expect.poll(barBottom).toBe(844);
   });
 
   test('Retour ramène à « Mes événements » ; le menu « ⋮ » de l’en-tête fonctionne', async ({

@@ -102,7 +102,11 @@ test('créer un événement, ajouter un prestataire, lui demander un devis', asy
   await expectNoHorizontalOverflow(page);
 
   // Demander le devis : une vraie demande, visible dans « Mes demandes ».
-  await page.getByRole('link', { name: 'Retour à l’événement' }).click();
+  // Ordinateur : un lien au-dessus du titre ; téléphone : le bouton Retour de l'en-tête de page.
+  await page
+    .getByRole('link', { name: 'Retour à l’événement' })
+    .or(page.getByRole('button', { name: 'Retour à l’événement' }))
+    .click();
   await page.getByRole('link', { name: 'Demander les devis' }).first().click();
   await expect(page.getByText('1 prestataire sélectionné')).toBeVisible();
   await expectNoHorizontalOverflow(page);

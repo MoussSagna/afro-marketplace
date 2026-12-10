@@ -228,6 +228,9 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   seulement) ; ailleurs collée en haut. `spaceLabel` (badge d'espace) et `children` (bascule client ↔ prestataire) dans les
   espaces. `appShell` (back-office) : l'ancienne barre brune, sans hamburger ni animation au défilement, avec `leading`
   (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` (espace pro) retire la barre d'onglets du bas.
+- Téléphone, côté client et visiteur (10/12/2026) : `Navbar` est toujours masquée sous 768 px ; sans onglets ni
+  en-tête de page, elle pose `PhoneFallbackHeader` (« Retour »). `usePhonePageHeader` : l'en-tête d'une page
+  simple (Ajouter un prestataire, Demander les devis, Demander un devis). Espace pro et admin : navbar inchangée.
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).

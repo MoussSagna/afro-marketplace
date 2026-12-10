@@ -22,11 +22,15 @@ export const usePhoneNavbarStore = create<PhoneNavbarState>()((set) => ({
   release: () => set(({ requests }) => ({ requests: Math.max(0, requests - 1) })),
 }));
 
-/** À appeler dans l'en-tête qui remplace la navbar : elle est masquée sur téléphone tant qu'il est affiché. */
-export function useHidePhoneNavbar() {
+/**
+ * À appeler dans l'en-tête qui remplace la navbar : elle est masquée sur téléphone tant qu'il est affiché.
+ * `enabled = false` : l'en-tête de secours de la navbar elle-même (`PhoneFallbackHeader`), qui ne compte pas.
+ */
+export function useHidePhoneNavbar(enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const { request, release } = usePhoneNavbarStore.getState();
     request();
     return release;
-  }, []);
+  }, [enabled]);
 }

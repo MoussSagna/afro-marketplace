@@ -20,6 +20,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { toast } from '@/stores/toasts';
 import { VerifiedIcon } from '../components/VerifiedIcon';
 import { plural } from '../lib/eventDisplay';
+import { usePhonePageHeader } from '@/components/layout/usePhonePageHeader';
 
 const PAGE_SIZE = 24;
 
@@ -30,6 +31,15 @@ const PAGE_SIZE = 24;
 export function AddEventProviderPage() {
   const { eventId = '' } = useParams();
   const details = useEvent(eventId);
+  const {
+    isPhone,
+    header: phoneHeader,
+    titleRef,
+  } = usePhonePageHeader({
+    title: 'Ajouter un prestataire',
+    backTo: `/evenements/${eventId}`,
+    backLabel: 'Retour à l’événement',
+  });
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const category = params.get('categorie') ?? '';
@@ -102,15 +112,22 @@ export function AddEventProviderPage() {
 
   return (
     <section aria-labelledby="add-title" className="flex flex-col gap-5">
-      <Link
-        to={`/evenements/${eventId}`}
-        className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Retour à l’événement
-      </Link>
+      {phoneHeader}
+      {!isPhone && (
+        <Link
+          to={`/evenements/${eventId}`}
+          className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          Retour à l’événement
+        </Link>
+      )}
       <header>
-        <h1 id="add-title" className="text-[26px] leading-tight font-bold sm:text-4xl">
+        <h1
+          ref={titleRef}
+          id="add-title"
+          className="text-[26px] leading-tight font-bold sm:text-4xl"
+        >
           Ajouter un prestataire
         </h1>
         <p className="mt-1 text-sm text-muted-foreground sm:text-base">
