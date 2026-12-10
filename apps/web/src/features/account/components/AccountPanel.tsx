@@ -16,7 +16,7 @@ export function AccountCard({
     <section
       aria-labelledby={labelledBy}
       className={cn(
-        'rounded-2xl border bg-card p-5 shadow-card sm:p-7 lg:rounded-[20px] lg:px-7 lg:py-6',
+        'rounded-[18px] border bg-card p-4 shadow-card sm:p-7 md:rounded-2xl lg:rounded-[20px] lg:px-7 lg:py-6',
         className,
       )}
     >
@@ -60,10 +60,10 @@ export function AccountCardTitle({
 /** Les boutons « Annuler » / « Enregistrer » en bas d'un formulaire, et le message qui les précède. */
 export function AccountActions({ children, status }: { children: ReactNode; status?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+    <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-end">
       {status}
-      {/* Téléphone : l'un sous l'autre, pleine largeur, l'action principale en premier. */}
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:gap-4">{children}</div>
+      {/* Téléphone (moins de 768 px) : l'un sous l'autre, pleine largeur, l'action principale en premier. */}
+      <div className="flex flex-col-reverse gap-3 md:flex-row md:gap-4">{children}</div>
     </div>
   );
 }

@@ -59,10 +59,16 @@ test.describe('connexion de démo', () => {
     await expect(page).toHaveURL('/espace/demandes');
 
     if (isMobile) {
-      // Téléphone : pas de menu du compte en haut ; « Déconnexion » est dans « Mon compte ».
+      // Téléphone : pas de menu du compte en haut ; « Se déconnecter » est sur l'accueil de « Mon compte ».
       await page.goto('/espace/compte');
-      await page.getByRole('button', { name: 'Déconnexion' }).click();
-      await page.getByRole('button', { name: 'Se déconnecter' }).click();
+      await page
+        .getByTestId('account-home')
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Se déconnecter ?' })
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
     } else {
       // Ordinateur : le menu Hamburger, avec sa confirmation.
       await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();

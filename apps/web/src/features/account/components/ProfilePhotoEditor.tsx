@@ -1,4 +1,4 @@
-import { Camera, Loader2, Trash2 } from 'lucide-react';
+import { Camera, Loader2, Pencil, Trash2 } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { AVATAR_MAX_SIZE, imageFileToDataUrl } from '@/features/provider-onboarding/lib/imageFile';
@@ -15,6 +15,13 @@ interface ProfilePhotoEditorProps {
   initials: string;
   fullName: string;
   memberSince: string;
+  /**
+   * « compact » : la photo ronde seule, avec un petit bouton crayon (accueil du compte sur téléphone). Le nom,
+   * la date et les boutons « Changer » / « Retirer » sont alors affichés par la page, pas ici.
+   */
+  variant?: 'full' | 'compact';
+  /** Une image est en cours de lecture ou d'envoi (désactive le crayon). */
+  busy?: boolean;
 }
 
 /**
@@ -30,6 +37,8 @@ export function ProfilePhotoEditor({
   initials,
   fullName,
   memberSince,
+  variant = 'full',
+  busy = false,
 }: ProfilePhotoEditorProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
@@ -59,6 +68,57 @@ export function ProfilePhotoEditor({
   }
 
   const openPicker = () => inputRef.current?.click();
+
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept="image/*"
+      className="sr-only"
+      tabIndex={-1}
+      aria-label="Fichier de la photo de profil"
+      onChange={(event) => {
+        void onFile(event.target.files?.[0]);
+        event.target.value = '';
+      }}
+    />
+  );
+
+  if (variant === 'compact') {
+    return (
+      <div className="flex shrink-0 flex-col items-center gap-2">
+        <div className="relative">
+          <div className="flex size-23 items-center justify-center overflow-hidden rounded-full bg-primary text-[32px] font-bold text-primary-foreground shadow-[0_0_0_4px_var(--color-card)]">
+            {value ? (
+              <img src={value} alt="Votre photo de profil" className="size-full object-cover" />
+            ) : (
+              <span aria-hidden>{initials}</span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={openPicker}
+            disabled={reading || busy}
+            aria-label="Changer la photo de profil"
+            aria-describedby={error ? errorId : undefined}
+            className="absolute -right-1.5 -bottom-1.5 flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[0_2px_8px_rgba(43,26,18,0.2)] transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-70"
+          >
+            {reading || busy ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Pencil className="size-4" strokeWidth={2.2} aria-hidden />
+            )}
+          </button>
+        </div>
+        {fileInput}
+        {error && (
+          <p id={errorId} role="alert" className="max-w-40 text-center text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
@@ -120,18 +180,7 @@ export function ProfilePhotoEditor({
         )}
       </div>
 
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        tabIndex={-1}
-        aria-label="Fichier de la photo de profil"
-        onChange={(event) => {
-          void onFile(event.target.files?.[0]);
-          event.target.value = '';
-        }}
-      />
+      {fileInput}
       {error && (
         <p id={errorId} role="alert" className="text-sm text-destructive sm:basis-full">
           {error}

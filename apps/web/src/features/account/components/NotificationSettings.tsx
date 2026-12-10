@@ -3,11 +3,12 @@ import { CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { cn } from '@/lib/utils';
 import {
-  NOTIFICATION_CHANNELS,
   NOTIFICATION_GROUPS,
   samePrefs,
+  visibleNotificationChannels,
   type NotificationChannel,
   type NotificationTopic,
 } from '../lib/accountForm';
@@ -26,10 +27,12 @@ const ROW_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_repeat(3,96px)] md:items-c
 
 /**
  * « Notifications » : pour chaque sujet enregistré dans `notificationPrefs`, un interrupteur
- * par canal (e-mail, application, SMS). Enregistré avec le reste du compte (`PATCH /me`).
+ * par canal (e-mail, application, SMS ; sur téléphone, e-mail et SMS seulement). Enregistré avec le reste du compte (`PATCH /me`).
  */
 export function NotificationSettings({ user }: { user: User }) {
   const { save, isPending } = useSaveAccount();
+  // Téléphone : E-mail et SMS seulement (« Application » reste enregistrée, juste cachée).
+  const channels = visibleNotificationChannels(useIsPhone());
   const [prefs, setPrefs] = useState<NotificationPrefs>(user.notificationPrefs);
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +84,7 @@ export function NotificationSettings({ user }: { user: User }) {
           )}
         >
           <span />
-          {NOTIFICATION_CHANNELS.map((channel) => (
+          {channels.map((channel) => (
             <span key={channel.key}>{channel.label}</span>
           ))}
         </div>
@@ -106,9 +109,9 @@ export function NotificationSettings({ user }: { user: User }) {
                     <p className="font-medium">{topic.label}</p>
                     <p className="text-sm text-muted-foreground">{topic.description}</p>
                   </div>
-                  {/* Téléphone : 3 colonnes égales, interrupteur au-dessus de son canal. */}
-                  <div className="grid grid-cols-3 gap-2 md:contents">
-                    {NOTIFICATION_CHANNELS.map((channel) => {
+                  {/* Téléphone : une colonne par canal affiché, interrupteur au-dessus de son canal. */}
+                  <div className="grid grid-cols-2 gap-2 md:contents">
+                    {channels.map((channel) => {
                       const id = `notif-${topic.key}-${channel.key}`;
                       return (
                         <div

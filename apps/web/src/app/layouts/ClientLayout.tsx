@@ -4,6 +4,7 @@ import { Outlet, useLocation } from 'react-router';
 import { Navbar } from '@/components/layout/Navbar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SpaceNav, type SpaceNavItem } from '@/components/layout/SpaceNav';
+import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
 
 const baseItems: SpaceNavItem[] = [
@@ -30,7 +31,8 @@ export function ClientLayout() {
     <div className="flex min-h-dvh flex-col">
       <Navbar spaceLabel={signedIn ? 'Espace client' : undefined} />
       <div className="mx-auto w-full max-w-[1458px] flex-1 px-4 pt-5 pb-16 sm:pt-6 lg:pb-24">
-        {signedIn && <ClientSpaceNav />}
+        {/* Téléphone, « Mon compte » : écran façon app, sans les grands onglets (la barre du bas suffit). */}
+        {signedIn && <ClientSpaceNav hideOnPhone={section === 'compte'} />}
         {/* Fondu CSS (tw-animate-css), sans déplacement : rien ne bouge sous le doigt ; coupé par « réduire les animations ». */}
         <main key={section} className="animate-in duration-300 fade-in motion-reduce:animate-none">
           <Outlet />
@@ -42,7 +44,7 @@ export function ClientLayout() {
 }
 
 /** Les grands onglets de l'espace client, avec la pastille « non lus » sur « Messages » (connecté seulement). */
-function ClientSpaceNav() {
+function ClientSpaceNav({ hideOnPhone }: { hideOnPhone: boolean }) {
   const unread = useUnreadCount('client');
   const items = baseItems.map((item) =>
     item.to.endsWith('/messages') ? { ...item, badge: unread } : item,
@@ -52,7 +54,7 @@ function ClientSpaceNav() {
       items={items}
       label="Espace client"
       variant="tabs"
-      className="mb-6 border-b sm:px-6 lg:mb-7 lg:px-10"
+      className={cn('mb-6 border-b sm:px-6 lg:mb-7 lg:px-10', hideOnPhone && 'max-md:hidden')}
     />
   );
 }

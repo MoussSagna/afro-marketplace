@@ -43,7 +43,8 @@ import {
 import { RequiredMark } from './IconInput';
 
 const LABEL = 'gap-1 text-[15px] font-semibold';
-const FIELD = 'h-11 rounded-[10px]';
+/** Téléphone : champs de 48 px, comme la maquette ; inchangés à partir de 768 px. */
+const FIELD = 'h-11 rounded-[10px] max-md:h-12 max-md:rounded-xl';
 const EMPTY: ChangePasswordFormValues = {
   currentPassword: '',
   newPassword: '',
@@ -251,7 +252,10 @@ function DeleteAccountSection() {
   }
 
   return (
-    <AccountCard labelledBy="account-delete" className="border-destructive/30">
+    <AccountCard
+      labelledBy="account-delete"
+      className="border-destructive/30 max-md:border-destructive/50"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
         <div className="flex items-start gap-3">
           <span
@@ -284,7 +288,7 @@ function DeleteAccountSection() {
           <DialogTrigger asChild>
             <Button
               variant="destructive"
-              className="h-11 shrink-0 rounded-full px-5 has-[>svg]:px-5"
+              className="h-11 shrink-0 rounded-full px-5 has-[>svg]:px-5 max-md:h-12 max-md:w-full"
             >
               <Trash2 aria-hidden />
               Supprimer mon compte

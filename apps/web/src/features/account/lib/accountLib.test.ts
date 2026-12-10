@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { samePrefs } from './accountForm';
+import { NOTIFICATION_CHANNELS, samePrefs, visibleNotificationChannels } from './accountForm';
+import { accountHomeGroups, accountTypeLabel, cityAndMemberSince } from './accountHome';
 import {
   accountSectionFrom,
   accountSectionHref,
@@ -52,5 +53,56 @@ describe('samePrefs', () => {
     expect(samePrefs(prefs, { ...prefs, marketing: { ...prefs.marketing, sms: true } })).toBe(
       false,
     );
+  });
+});
+
+describe('accueil de « Mon compte » (téléphone)', () => {
+  const rows = (type: 'client' | 'provider', base: string) =>
+    accountHomeGroups(type, base).map((group) => [group.title, group.rows.map((r) => r.label)]);
+
+  it('client : Mon compte (4 rubriques), Mon activité, Aide', () => {
+    expect(rows('client', '/espace/compte')).toEqual([
+      ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité', 'Préférences']],
+      ['Mon activité', ['Mes réservations', 'Mes avis']],
+      ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
+    ]);
+  });
+
+  it('prestataire : sans « Préférences » ni « Mon activité »', () => {
+    expect(rows('provider', '/pro/compte')).toEqual([
+      ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité']],
+      ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
+    ]);
+  });
+
+  it('les rubriques ont toujours `?rubrique=`, même « Informations personnelles »', () => {
+    const [account] = accountHomeGroups('provider', '/pro/compte');
+    expect(account!.rows.map((r) => r.href)).toEqual([
+      '/pro/compte?rubrique=informations',
+      '/pro/compte?rubrique=notifications',
+      '/pro/compte?rubrique=securite',
+    ]);
+  });
+
+  it('badge et ligne « ville · membre depuis »', () => {
+    expect(accountTypeLabel('client')).toBe('Particulier');
+    expect(accountTypeLabel('provider')).toBe('Prestataire');
+    expect(cityAndMemberSince('Paris', 'Membre depuis mars 2025')).toBe(
+      'Paris · membre depuis mars 2025',
+    );
+    expect(cityAndMemberSince(null, 'Membre depuis mars 2025')).toBe('Membre depuis mars 2025');
+    expect(cityAndMemberSince('  ', 'Membre depuis mars 2025')).toBe('Membre depuis mars 2025');
+  });
+});
+
+describe('canaux de notification affichés', () => {
+  it('téléphone : E-mail et SMS, sans « Application » ; ordinateur : les trois', () => {
+    expect(visibleNotificationChannels(true).map((c) => c.key)).toEqual(['email', 'sms']);
+    expect(visibleNotificationChannels(false)).toBe(NOTIFICATION_CHANNELS);
+  });
+
+  it('« Application » compte toujours pour savoir si le formulaire est modifié', () => {
+    const changed = { ...prefs, messages: { ...prefs.messages, push: true } };
+    expect(samePrefs(prefs, changed)).toBe(false);
   });
 });
