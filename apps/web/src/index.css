@@ -33,6 +33,22 @@
 }
 
 /*
+ * Le verre de la barre d'onglets (MobileTabBar) : flou + voile, valeurs de `TAB_BAR_GLASS` / `TAB_BAR_BLUR_PX`
+ * (@afro/common) posées par la barre en variables. Un navigateur sans `backdrop-filter` n'a pas de flou : on y
+ * met le voile presque opaque (`solidVeil`), sinon les onglets se confondraient avec la page derrière.
+ */
+[data-tab-bar-glass] {
+  background-color: var(--tab-veil);
+  -webkit-backdrop-filter: blur(var(--tab-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--tab-blur)) saturate(1.5);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-tab-bar-glass] {
+    background-color: var(--tab-veil-solid);
+  }
+}
+
+/*
  * Téléphone : le pied fixe de la fiche prestataire (« À partir de… », « Demander un devis », 80 px) :
  * même principe, sa place est réservée sous la page.
  */

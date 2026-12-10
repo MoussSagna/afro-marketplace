@@ -59,8 +59,13 @@ describe('Libellés et icônes de la barre d’onglets', () => {
       backgroundColor: expect.anything(),
     });
     expect(label('index')).toHaveStyle({ fontFamily: 'Nunito_700Bold', color: '#7A1F0E' });
+    // Le halo du verre clair autour des noms (lisibles au-dessus d'une photo ou d'un texte sombre).
+    expect(label('index')).toHaveStyle({
+      textShadowColor: 'rgba(255, 255, 255, 0.9)',
+      textShadowRadius: 2,
+    });
     for (const route of ['favoris', 'evenements', 'messages', 'compte']) {
-      expect(label(route)).toHaveStyle({ fontFamily: 'Nunito_500Medium', color: '#7D6A5E' });
+      expect(label(route)).toHaveStyle({ fontFamily: 'Nunito_500Medium', color: '#615249' });
     }
   });
 

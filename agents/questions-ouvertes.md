@@ -99,6 +99,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Onglet « Connexion »** (10/12/2026) : déconnecté, le dernier onglet s'appelle « Connexion » (« Log in » en
       anglais) ; le toucher ouvre l'écran Bienvenue. Se connecter : on revient sur l'onglet, qui s'appelle de nouveau
       « Profil ». Se déconnecter depuis Profil : l'onglet redevient « Connexion ».
+- [ ] **Barre d'onglets plus lisible** (10/12/2026) : faire défiler l'accueil pour que la barre passe au-dessus des
+      photos, en clair puis en thème sombre. Les noms et icônes doivent rester nets ; le verre est un peu plus opaque
+      qu'avant (on voit moins la page derrière). Dis-moi si ça te paraît trop « plein ».
 
 ## Ouvertes
 

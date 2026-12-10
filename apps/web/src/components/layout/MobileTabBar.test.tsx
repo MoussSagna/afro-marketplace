@@ -1,4 +1,4 @@
-import { CLIENT_TABS } from '@afro/common';
+import { CLIENT_TABS, TAB_BAR_BLUR_PX, TAB_BAR_GLASS } from '@afro/common';
 import { fr } from '@afro/common/i18n';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -127,5 +127,19 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
     expect(
       screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header'),
     ).not.toHaveClass('max-md:hidden');
+  });
+
+  it('verre lisible : voile, voile de repli et flou partagés, halo autour des icônes et des noms', async () => {
+    renderRoute('/');
+    const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
+    const glass = within(tabs).getByTestId('tab-bar-glass');
+    expect(glass).toHaveAttribute('data-tab-bar-glass');
+    expect(glass.style.getPropertyValue('--tab-veil')).toBe(TAB_BAR_GLASS.light.veil);
+    expect(glass.style.getPropertyValue('--tab-veil-solid')).toBe(TAB_BAR_GLASS.light.solidVeil);
+    expect(glass.style.getPropertyValue('--tab-blur')).toBe(`${TAB_BAR_BLUR_PX}px`);
+    const link = within(tabs).getByRole('link', { name: 'Favoris' });
+    const halo = `drop-shadow(0 0 2px ${TAB_BAR_GLASS.light.halo})`;
+    expect(link.querySelector('svg')).toHaveStyle({ filter: halo });
+    expect(within(link).getByText('Favoris')).toHaveStyle({ filter: halo });
   });
 });

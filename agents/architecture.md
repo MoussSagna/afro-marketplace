@@ -222,7 +222,8 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   `DropdownMenuSeparator` (`SEPARATOR`, pas de composant Separator de shadcn dans le projet).
 - `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`, `hasTabBar`, `useTabBarCollapse`) : copie exacte de
   la `GlassTabBar` de l'app (rétraction en rond comprise) ; toutes ses valeurs viennent de
-  `packages/common/src/utils/tabBar.ts`, lues aussi par l'app. Sur téléphone (moins de 768 px), la
+  `packages/common/src/utils/tabBar.ts`, lues aussi par l'app (verres : contraste ≥ 4,5:1 vérifié dans le pire cas,
+  halo autour des icônes et des noms, voile presque opaque sans `backdrop-filter`, voir `index.css`). Sur téléphone (moins de 768 px), la
   navbar du haut disparaît là où s'affiche la barre d'onglets en
   verre de l'app mobile (Recherche, Favoris, Événements, Messages, Profil, mêmes mots que `tabs.*` de `@afro/common/i18n` ;
   déconnecté, « Profil » devient « Connexion », choix fait par `tabLabelKey` de `@afro/common`, comme dans l'app),
