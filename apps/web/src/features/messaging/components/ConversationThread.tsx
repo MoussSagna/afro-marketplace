@@ -211,8 +211,22 @@ export function ConversationThread({
           className="m-3 flex items-center gap-2 rounded-lg bg-success-muted p-3 text-sm text-success"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-          Ta demande est envoyée ! Le prestataire te répondra ici. Tu retrouveras aussi cette
-          demande dans « Mes demandes ».
+          <span>
+            Ta demande est envoyée ! Le prestataire te répondra ici. Tu retrouveras aussi cette
+            demande dans{' '}
+            {isPhone ? (
+              // Téléphone : pas de rangée d'onglets en haut, donc un vrai lien vers « Mes demandes ».
+              <Link
+                to={paths.requests}
+                className="rounded-sm font-bold underline underline-offset-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              >
+                « Mes demandes »
+              </Link>
+            ) : (
+              '« Mes demandes »'
+            )}
+            .
+          </span>
         </p>
       )}
 
