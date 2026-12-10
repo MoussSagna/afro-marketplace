@@ -3,12 +3,13 @@ import {
   useCategories,
   useCulturalOrigins,
   useProviderSearch,
+  type ProviderCard as ProviderCardData,
   type ProviderSearchFilters,
   type ProviderSort,
 } from '@afro/common';
 import { ChevronDown, RotateCcw, SearchX, SlidersHorizontal } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +41,12 @@ interface SearchResultsProps {
   onSearch?: (changes: Partial<ProviderSearchFilters>) => void;
   /** Page catégorie : la catégorie est imposée (pas de puce pour la retirer). */
   lockedCategory?: boolean;
+  /** Un bandeau sous la barre de recherche (recherche « pour un événement » : « Pour : … »). */
+  banner?: ReactNode;
+  /** Un bouton en bas de chaque carte (recherche « pour un événement » : « Ajouter »). */
+  cardAction?: (provider: ProviderCardData) => ReactNode;
+  /** L'adresse de la fiche de chaque carte (par défaut `/prestataires/<slug>`). */
+  profileHref?: (provider: ProviderCardData) => string;
 }
 
 /** Les colonnes de la grille : 1 sur téléphone, 2 sur tablette, 3 sur grand écran. */
@@ -60,6 +67,9 @@ export function SearchResults({
   onReset,
   onSearch,
   lockedCategory,
+  banner,
+  cardAction,
+  profileHref,
 }: SearchResultsProps) {
   const id = useId();
   const search = useProviderSearch(filters);
@@ -88,16 +98,18 @@ export function SearchResults({
 
   return (
     <div className="flex flex-col gap-6 lg:gap-[3.25rem]">
-      <ResultsSearchBar
-        filters={filters}
-        onSearch={onSearch ?? onChange}
-        activeFilters={activeFilters}
-        onOpenFilters={() => {
-          filtersOpener.current = document.activeElement as HTMLElement | null;
-          setSheetOpen(true);
-        }}
-        className="lg:mx-auto lg:w-full lg:max-w-[84rem]"
-      />
+      <div className="flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-[84rem] lg:gap-5">
+        <ResultsSearchBar
+          filters={filters}
+          onSearch={onSearch ?? onChange}
+          activeFilters={activeFilters}
+          onOpenFilters={() => {
+            filtersOpener.current = document.activeElement as HTMLElement | null;
+            setSheetOpen(true);
+          }}
+        />
+        {banner}
+      </div>
 
       {/* Le bouton Filtres de la barre compacte n'existe que sur téléphone (moins de 768 px). */}
       <FiltersSheet
@@ -294,6 +306,8 @@ export function SearchResults({
                       layout={view}
                       categoryName={categoryName(provider.categoryIds[0])}
                       tags={originNames(provider.culturalOriginIds)}
+                      profileHref={profileHref?.(provider)}
+                      action={cardAction?.(provider)}
                     />
                   </motion.li>
                 ))}

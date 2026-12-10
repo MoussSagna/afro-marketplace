@@ -258,10 +258,11 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                // Ancienne page « Ajouter un prestataire » : redirige vers la recherche « pour cet événement ».
                 path: ':eventId/ajouter',
                 lazy: async () => ({
-                  Component: (await import('@/features/events/pages/AddEventProviderPage'))
-                    .AddEventProviderPage,
+                  Component: (await import('@/features/events/pages/AddProviderRedirect'))
+                    .AddProviderRedirect,
                 }),
               },
               {

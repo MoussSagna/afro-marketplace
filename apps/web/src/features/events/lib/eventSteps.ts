@@ -27,10 +27,6 @@ export const RECAP_STEP = STEP_COUNT + 1;
 export const stepText = (step: number) =>
   step >= RECAP_STEP ? 'Récapitulatif' : `Étape ${step} sur ${STEP_COUNT}`;
 
-/** La recherche filtrée sur une famille et la ville de l'événement. */
-export const groupSearchHref = (group: Pick<Category, 'slug'>, city: string) =>
-  `/recherche?${new URLSearchParams({ categorie: group.slug, ville: city })}`;
-
 /** Le nom de chaque étape (colonne de gauche sur ordinateur, récapitulatif). */
 export const EVENT_STEP_LABELS = ['Type', 'Date et lieu', 'Invités', 'Budget', 'Prestations'];
 
