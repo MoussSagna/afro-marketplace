@@ -3,13 +3,13 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * « Se connecter » depuis l'accueil : sur ordinateur, l'icône Profil de la navbar ouvre la modal de connexion,
  * dont le lien « comptes de test » mène à la page de connexion ; sur téléphone (pas de barre en haut, comme
- * l'app), l'onglet Profil du bas, qui demande la connexion puis ouvre « Mon compte ».
+ * l'app), l'onglet du bas « Connexion » (« Profil » une fois connecté), qui ouvre la connexion puis « Mon compte ».
  */
 async function openLoginFromHome(page: Page, isMobile: boolean) {
   if (isMobile) {
     await page
       .getByRole('navigation', { name: 'Onglets' })
-      .getByRole('link', { name: 'Profil' })
+      .getByRole('link', { name: 'Connexion' })
       .click();
     await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fcompte');
   } else {
@@ -42,15 +42,15 @@ test.describe('connexion de démo', () => {
   }
 
   test('une page protégée renvoie vers la connexion puis revient', async ({ page }) => {
-    await page.goto('/espace/messages');
-    await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fmessages');
+    await page.goto('/espace/reservations');
+    await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Freservations');
 
     await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-    await expect(page).toHaveURL('/espace/messages');
+    await expect(page).toHaveURL('/espace/reservations');
 
     // La session survit au rechargement de la page.
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Mes réservations' })).toBeVisible();
   });
 
   test('se déconnecter ramène à l’accueil', async ({ page, isMobile }) => {

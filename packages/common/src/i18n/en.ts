@@ -42,6 +42,8 @@ export const en: Translations = {
     dashboard: 'Dashboard',
     agenda: 'Calendar',
     profile: 'Profile',
+    /** Le dernier onglet quand personne n'est connecté (voir `tabLabelKey`). */
+    signIn: 'Log in',
   },
   pro: {
     signIn: 'Sign in with your provider account.',

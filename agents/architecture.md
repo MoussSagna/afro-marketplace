@@ -135,7 +135,8 @@ Dans les tests web, `apps/web/src/test/setup.ts` appelle `mockDb.reset()` après
 Comptes séparés (V2-1a) : les gardes et les menus s'appuient sur les fonctions pures de
 `src/features/auth/lib/areaAccess.ts` (`areaRedirect`, `clientSideRedirect`, `visitorOnlyRedirect`, `homeFor`,
 `accountUrlFor`), elles-mêmes bâties sur les règles partagées `canAccessClientArea` / `canAccessProArea` de
-`@afro/common`. Non connecté sur une page protégée : `/connexion?retour=…`. Plus de bascule « mode client / mode pro ».
+`@afro/common`. Non connecté sur une page protégée : `/connexion?retour=…`, sauf `/evenements` et `/espace/messages` (et ses
+conversations), qui montrent sur place un bloc « Connecte-toi » (`SignInRequired`, comme l'app) puis la page une fois connecté. Plus de bascule « mode client / mode pro ».
 
 Toutes les adresses sont dans `src/app/routes.tsx`. Chaque page est une route `lazy` vers `src/features/<fonctionnalité>/pages/…`
 (le helper `soon()` des pages « Bientôt disponible » a été retiré au lot 9 : toutes les pages du MVP existent).
@@ -223,7 +224,8 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   la `GlassTabBar` de l'app (rétraction en rond comprise) ; toutes ses valeurs viennent de
   `packages/common/src/utils/tabBar.ts`, lues aussi par l'app. Sur téléphone (moins de 768 px), la
   navbar du haut disparaît là où s'affiche la barre d'onglets en
-  verre de l'app mobile (Recherche, Favoris, Événements, Messages, Profil, mêmes mots que `tabs.*` de `@afro/common/i18n`),
+  verre de l'app mobile (Recherche, Favoris, Événements, Messages, Profil, mêmes mots que `tabs.*` de `@afro/common/i18n` ;
+  déconnecté, « Profil » devient « Connexion », choix fait par `tabLabelKey` de `@afro/common`, comme dans l'app),
   vers des pages existantes. Absente sur les pages que l'app ouvre par-dessus les onglets (fiche prestataire, conversation,
   pages d'un événement). Sa place en bas de page est réservée dans `index.css` (`body:has([data-mobile-tab-bar])`).
 - `src/components/layout/SiteFooter.tsx` : **le pied de page de toutes les pages** (4 gabarits). Contenu dans

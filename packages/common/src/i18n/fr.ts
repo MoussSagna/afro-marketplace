@@ -55,6 +55,8 @@ export const fr = {
     dashboard: 'Tableau',
     agenda: 'Agenda',
     profile: 'Profil',
+    /** Le dernier onglet quand personne n'est connecté (voir `tabLabelKey`). */
+    signIn: 'Connexion',
   },
   /** Le mode prestataire (lots M13 à M15). */
   pro: {

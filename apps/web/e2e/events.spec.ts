@@ -22,6 +22,8 @@ const inThreeMonths = () => new Date(Date.now() + 90 * 86_400_000).toISOString()
 
 test('« Événements » ouvre « Mes événements » (connexion demandée)', async ({ page, isMobile }) => {
   await page.goto('/evenements');
+  // Déconnecté : « Connecte-toi » sur place (SignInRequired), puis la connexion.
+  await page.getByTestId('sign-in-required').getByRole('link', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL('/connexion?retour=%2Fevenements');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/evenements');
