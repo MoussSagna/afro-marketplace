@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../../mocks/seed/buildSeed';
+import { computeEventBudget } from '../../rules';
 import { DEMO_PASSWORD } from '../../schemas';
 import type { EventInput } from '../../types';
 import { addDays } from '../../utils/dates';
+import { suggestedGroups } from '../../utils/eventPlanning';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { freshEmail, type ContractHarness } from './harness';
 
@@ -181,6 +183,98 @@ export function eventsContract(h: ContractHarness) {
     });
   });
 
+  describe('budget exact (privé) et prestations souhaitées', () => {
+    /** L'identifiant d'un groupe du catalogue, par slug (« cat-food » ou un UUID selon le serveur). */
+    async function groupIds() {
+      const categories = await h.newClient().listCategories();
+      const bySlug = (slug: string) => categories.find((c) => c.slug === slug)!;
+      return { categories, food: bySlug('traiteur-boissons').id, media: bySlug('photo-video').id };
+    }
+
+    it('le montant donne la fourchette ; les prestations sont enregistrées', async () => {
+      const client = await signedUpClient();
+      const { food, media } = await groupIds();
+      const event = await client.createEvent(
+        await eventInput({
+          budget: undefined,
+          budgetAmount: 1_234_500,
+          desiredGroups: [food, media],
+        }),
+      );
+      expect(event).toMatchObject({
+        budget: '10000_20000',
+        budgetAmount: 1_234_500,
+        desiredGroups: [food, media],
+      });
+      expect((await client.getEvent(event.id)).event).toMatchObject({
+        budget: '10000_20000',
+        budgetAmount: 1_234_500,
+        desiredGroups: [food, media],
+      });
+
+      // « Je ne sais pas encore » : plus de montant, fourchette « undecided ».
+      const unknown = await client.updateEvent(
+        event.id,
+        await eventInput({ date: event.date, budgetAmount: null, desiredGroups: [media] }),
+      );
+      expect(unknown).toMatchObject({
+        budget: 'undecided',
+        budgetAmount: null,
+        desiredGroups: [media],
+      });
+    });
+
+    it('sans montant ni prestations (app mobile d’avant) : groupes suggérés, montant gardé ou effacé', async () => {
+      const client = await signedUpClient();
+      const { categories, food } = await groupIds();
+      const event = await client.createEvent(await eventInput({ budget: '5000_10000' }));
+      expect(event).toMatchObject({ budget: '5000_10000', budgetAmount: null });
+      expect([...event.desiredGroups].sort()).toEqual(
+        [...suggestedGroups('conference', categories)].sort(),
+      );
+
+      const withAmount = await client.updateEvent(
+        event.id,
+        await eventInput({ date: event.date, budgetAmount: 800_000, desiredGroups: [food] }),
+      );
+      expect(withAmount).toMatchObject({ budget: '5000_10000', budgetAmount: 800_000 });
+      // Même fourchette renvoyée par l'ancienne app : le montant et les groupes restent.
+      const same = await client.updateEvent(
+        event.id,
+        await eventInput({ date: event.date, budget: '5000_10000' }),
+      );
+      expect(same).toMatchObject({ budgetAmount: 800_000, desiredGroups: [food] });
+      // Autre fourchette : l'ancien montant n'est plus vrai, il est effacé.
+      const other = await client.updateEvent(
+        event.id,
+        await eventInput({ date: event.date, budget: 'over_20000' }),
+      );
+      expect(other).toMatchObject({ budget: 'over_20000', budgetAmount: null });
+    });
+
+    it('refuse une sous-catégorie ou une famille inconnue', async () => {
+      const client = await signedUpClient();
+      const { categories } = await groupIds();
+      const subCategory = categories.find((c) => c.parentId)!.id;
+      for (const desiredGroups of [[subCategory], [h.id('cat-inconnue')]]) {
+        const error = await errorOf(client.createEvent(await eventInput({ desiredGroups })));
+        expect(error).toMatchObject({ status: 400, code: 'invalid_input' });
+      }
+    });
+
+    it('le prestataire ne voit que la fourchette, jamais le montant exact', async () => {
+      const client = await signedUpClient();
+      const event = await client.createEvent(
+        await eventInput({ budget: undefined, budgetAmount: 1_234_500 }),
+      );
+      await client.addEventProvider(event.id, dakarId());
+      const { sent } = await client.requestEventQuotes(event.id, { providerIds: [dakarId()] });
+      const seen = await (await demoProvider()).getQuoteRequest(sent[0]!.quoteRequestId);
+      expect(seen.request).toMatchObject({ budgetMin: 1_000_000, budgetMax: 2_000_000 });
+      expect(JSON.stringify(seen)).not.toContain('1234500');
+    });
+  });
+
   describe('demander les devis et retenir', () => {
     it('une vraie demande par prestataire, avec les infos de l’événement', async () => {
       const { client, event } = await eventWithProviders();
@@ -255,8 +349,20 @@ export function eventsContract(h: ContractHarness) {
         retained: false,
       });
 
+      // Le dernier devis est dans le détail : il compte dans l'« engagé » une fois accepté.
+      expect((await client.getEvent(event.id)).providers[0]!.latestQuote).toEqual({
+        totalAmount: 250_000,
+        status: 'sent',
+      });
       await client.acceptQuote(quote.id, { eventAddress: '5 rue Oberkampf, Paris' });
-      expect((await client.getEvent(event.id)).providers[0]!.status).toBe('booked');
+      const bookedDetails = await client.getEvent(event.id);
+      expect(bookedDetails.providers[0]!.status).toBe('booked');
+      expect(bookedDetails.providers[0]!.latestQuote).toEqual({
+        totalAmount: 250_000,
+        status: 'accepted',
+      });
+      expect(bookedDetails.providers[1]!.latestQuote).toBeUndefined();
+      expect(computeEventBudget(bookedDetails).committed).toBe(250_000);
       const booked = await errorOf(client.setEventProviderRetained(event.id, dakarId(), true));
       expect(booked).toMatchObject({ status: 422, code: 'already_booked' });
       const missing = await errorOf(client.setEventProviderRetained(event.id, sankofaId(), true));

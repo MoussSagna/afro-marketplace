@@ -576,6 +576,8 @@ export interface EventRow {
   postal_code: string;
   guest_count: number;
   budget: string | null;
+  budget_amount: number | null;
+  desired_groups: string[] | null;
   description: string;
   deleted_at: string | null;
   created_at: string;
@@ -593,6 +595,8 @@ export function toEvent(row: EventRow) {
     postalCode: row.postal_code,
     guestCount: row.guest_count,
     budget: optional(row.budget),
+    budgetAmount: row.budget_amount ?? null,
+    desiredGroups: row.desired_groups ?? [],
     description: row.description,
     deletedAt: row.deleted_at ? toIso(row.deleted_at) : undefined,
     createdAt: toIso(row.created_at),

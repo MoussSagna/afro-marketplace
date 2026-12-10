@@ -50,6 +50,8 @@ describe('formulaire du planificateur (partagé site + app)', () => {
       clientId: 'user-1',
       ...input,
       type: 'wedding' as const,
+      budgetAmount: null,
+      desiredGroups: [],
       description: '',
       createdAt: '2026-11-01T00:00:00.000Z',
       updatedAt: '2026-11-01T00:00:00.000Z',

@@ -156,9 +156,12 @@ describe('Événements : prestataires', () => {
       eventCity: 'Paris',
       eventPostalCode: '75011',
       guestCount: 150,
-      budgetMin: 2_000_000,
+      // La fourchette du budget (15 000 € → 10 000 – 20 000 €), jamais le montant exact.
+      budgetMin: 1_000_000,
+      budgetMax: 2_000_000,
       status: 'pending',
     });
+    expect(JSON.stringify(created)).not.toContain('1500000');
     expect(created.message).toContain('« Mariage de Aïssatou »');
     // Une conversation est ouverte, comme pour une demande classique.
     expect(mockDb.data.conversations.some((c) => c.quoteRequestId === created.id)).toBe(true);

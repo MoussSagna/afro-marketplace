@@ -362,6 +362,9 @@ function eventRow(e: PlannedEvent) {
     postal_code: sqlText(e.postalCode),
     guest_count: String(e.guestCount),
     budget: sqlNullableText(e.budget),
+    budget_amount: e.budgetAmount === null ? 'null' : String(e.budgetAmount),
+    // Des catégories : leurs identifiants dans la base (UUID), en texte.
+    desired_groups: sqlTextArray(e.desiredGroups.map(seedUuid)),
     description: sqlText(e.description),
     deleted_at: e.deletedAt ? sqlTimestamp(e.deletedAt) : 'null',
     created_at: sqlTimestamp(e.createdAt),

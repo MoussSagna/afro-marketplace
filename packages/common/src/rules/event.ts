@@ -1,6 +1,7 @@
 import type {
   EventBudget,
   EventCounts,
+  EventDetails,
   EventProviderStatus,
   EventStatus,
   EventType,
@@ -123,6 +124,75 @@ export function budgetRangeOf(budget?: EventBudget): { budgetMin?: number; budge
     default:
       return {};
   }
+}
+
+/**
+ * La fourchette déduite du budget exact (en centimes), celle que voient les prestataires. Mêmes bornes
+ * que `budgetRangeOf` : la borne basse est comprise (3 000 € → « 3 000 – 5 000 € »).
+ * Pas de montant (`null` ou absent) : « undecided ».
+ */
+export function budgetRangeFromAmount(amount: number | null | undefined): EventBudget {
+  if (amount === null || amount === undefined) return 'undecided';
+  if (amount < 100_000) return 'under_1000';
+  if (amount < 300_000) return '1000_3000';
+  if (amount < 500_000) return '3000_5000';
+  if (amount < 1_000_000) return '5000_10000';
+  if (amount < 2_000_000) return '10000_20000';
+  return 'over_20000';
+}
+
+/**
+ * Le budget à enregistrer (fourchette + montant exact) à partir du formulaire :
+ * - le montant est envoyé (site, nouveau parcours) : la fourchette en est déduite ;
+ * - il ne l'est pas (app mobile d'avant ce champ, qui envoie seulement la fourchette) : on garde le
+ *   montant existant s'il donne toujours la fourchette envoyée, sinon on l'efface (la personne a
+ *   changé de fourchette : l'ancien montant n'est plus vrai).
+ */
+export function resolveEventBudget(
+  input: { budget?: EventBudget; budgetAmount?: number | null },
+  existing?: { budgetAmount: number | null },
+): { budget?: EventBudget; budgetAmount: number | null } {
+  if (input.budgetAmount !== undefined) {
+    return { budget: budgetRangeFromAmount(input.budgetAmount), budgetAmount: input.budgetAmount };
+  }
+  const kept = existing?.budgetAmount ?? null;
+  if (kept !== null && budgetRangeFromAmount(kept) === input.budget) {
+    return { budget: input.budget, budgetAmount: kept };
+  }
+  return { budget: input.budget, budgetAmount: null };
+}
+
+/** Le budget d'un événement, en centimes (carte « Budget » de « Mon événement »). */
+export interface EventBudgetSummary {
+  /** Le budget exact du client ; `null` s'il n'en a pas donné. */
+  total: number | null;
+  /** Engagé : la somme des devis acceptés (réservations) des prestataires de l'événement. */
+  committed: number;
+  /** Ce qui reste : `total - committed`, négatif en cas de dépassement ; `null` sans total. */
+  remaining: number | null;
+  overBudget: boolean;
+  /** La part engagée, en pourcentage arrondi (peut dépasser 100) ; `null` sans total. */
+  percent: number | null;
+}
+
+export function computeEventBudget(
+  details: Pick<EventDetails, 'event' | 'providers'>,
+): EventBudgetSummary {
+  const committed = details.providers.reduce(
+    (sum, p) => sum + (p.latestQuote?.status === 'accepted' ? p.latestQuote.totalAmount : 0),
+    0,
+  );
+  const total = details.event.budgetAmount;
+  if (total === null) {
+    return { total: null, committed, remaining: null, overBudget: false, percent: null };
+  }
+  return {
+    total,
+    committed,
+    remaining: total - committed,
+    overBudget: committed > total,
+    percent: total === 0 ? (committed > 0 ? 100 : 0) : Math.round((committed * 100) / total),
+  };
 }
 
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
