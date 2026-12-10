@@ -118,7 +118,8 @@ test('créer un événement, ajouter un prestataire, lui demander un devis', asy
 
 test('supprimer un événement, puis « Annuler »', async ({ page }) => {
   await signInAsClient(page, '/evenements/evt-anniversaire-30-ans');
-  await page.getByRole('button', { name: 'Supprimer' }).click();
+  await page.getByRole('button', { name: 'Options' }).click();
+  await page.getByRole('menuitem', { name: 'Supprimer l’événement' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
   await expect(page).toHaveURL('/evenements');
   await expect(page.getByRole('list', { name: 'Mes événements' }).getByRole('link')).toHaveCount(1);
@@ -136,7 +137,8 @@ test('depuis une fiche prestataire : « Ajouter à un événement »', async ({ 
     .click();
   await expect(page.getByText('Prestataire ajouté')).toBeVisible();
 
-  await page.goto('/evenements/evt-mariage-aissatou');
+  // 5 prestataires : l'aperçu n'en montre que 3, l'onglet Prestataires les montre tous.
+  await page.goto('/evenements/evt-mariage-aissatou?onglet=prestataires');
   await expect(page.getByRole('link', { name: 'Glow by Aminata' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
@@ -195,4 +197,51 @@ test.describe('parcours « Créer un événement » (refonte, 5 étapes)', () =>
     await expect(page).toHaveURL('/evenements/evt-mariage-aissatou');
     await expect(page.getByText('Modifications enregistrées')).toBeVisible();
   });
+});
+
+test.describe('« Mon événement » : jauge du budget (refonte, PR 3)', () => {
+  const WEDDING = '/evenements/evt-mariage-aissatou';
+  const ring = (page: Page) => page.getByRole('img', { name: /^Budget engagé/ });
+
+  for (const [label, size] of [
+    ['téléphone (390 × 844)', { width: 390, height: 844 }],
+    ['ordinateur (1280 × 800)', { width: 1280, height: 800 }],
+  ] as const) {
+    test(`sur ${label} : 0 %, puis 4 % une fois le devis de 550 € accepté`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await signInAsClient(page, WEDDING);
+      // Aucun devis accepté : rien d'engagé ; le devis reçu de Compagnie Akwaba est à part.
+      await expect(ring(page)).toHaveAccessibleName(/^Budget engagé : 0\s%, 0\s€ sur 15\s000\s€$/);
+      await expect(ring(page)).toBeVisible();
+      await expect(page.getByText(/Devis reçus : 550\s€/)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'À trouver' })).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+
+      // La cliente accepte le devis de Compagnie Akwaba (550 €).
+      await page.goto('/espace/demandes');
+      await page.getByRole('link', { name: 'Compagnie Akwaba' }).first().click();
+      await page
+        .getByRole('article', { name: 'Devis n° 2' })
+        .getByRole('button', { name: 'Accepter le devis' })
+        .click();
+      await page.getByLabel('Adresse de l’événement').fill('12 rue Oberkampf, 75011 Paris');
+      await page.getByRole('button', { name: 'Confirmer la réservation' }).click();
+      await expect(page.getByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
+
+      // 550 € sur 15 000 € : 3,67 %, arrondi à 4 %.
+      await page.goto(WEDDING);
+      await expect(ring(page)).toHaveAccessibleName(
+        /^Budget engagé : 4\s%, 550\s€ sur 15\s000\s€$/,
+      );
+      await expect(page.getByText(/Devis reçus/)).toBeHidden();
+      await page.getByRole('button', { name: /Voir le détail du budget/ }).click();
+      await expect(page).toHaveURL(`${WEDDING}?onglet=budget`);
+      await expect(
+        page.getByRole('list', { name: 'Détail par prestataire' }).getByRole('listitem').filter({
+          hasText: 'Compagnie Akwaba',
+        }),
+      ).toContainText('Engagé');
+      await expectNoHorizontalOverflow(page);
+    });
+  }
 });

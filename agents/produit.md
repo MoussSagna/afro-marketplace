@@ -28,6 +28,9 @@ Concurrence : aucune marketplace multi-catégories de prestataires afro active e
 ## Stack choisie
 
 - **Web** : React 19, TypeScript, Vite, Tailwind v4, **shadcn/ui**, Motion (ex-Framer Motion), React Router, TanStack Query, Zustand, React Hook Form + Zod
+- **Graphiques** (décision de Mouss, 10/12/2026) : **jauge du budget en SVG maison, pas de librairie de graphiques**
+  (`BudgetRing` du site ; le dessin vient de `ringGeometry` dans `@afro/common`, pour le refaire avec
+  `react-native-svg` dans l'app). Recharts seulement le jour où on aura de vrais graphiques (courbes, barres).
 - **Tests** : Vitest (unitaires + fonctionnels avec Testing Library et MSW), Playwright (bout en bout)
 - **Mobile (après le MVP)** : Expo + NativeWind + Moti, en réutilisant `packages/common`
 - **Back-end** : données mockées avec MSW pendant tout le MVP ; **Supabase** ensuite : stratégie validée le 02/12/2026, PR S0 → S12 ([`conception/5-back-end-supabase.md`](conception/5-back-end-supabase.md))

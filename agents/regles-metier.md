@@ -140,7 +140,15 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   services, photo ; autre = lieux, traiteur.
 - `computeEventBudget` : `committed` = somme des derniers devis **acceptés** des prestataires de l'événement ;
   `remaining = total − committed` (négatif si dépassement, `overBudget`) ; `percent` arrondi. Sans total : seulement
-  l'engagé. Total à 0 € : 0 %, ou 100 % (dépassé) dès qu'un devis est accepté.
+  l'engagé. Total à 0 € : 0 %, ou 100 % (dépassé) dès qu'un devis est accepté. `pending` (PR 3) = somme des
+  derniers devis **envoyés** pas encore acceptés (« Devis reçus ») : affichée à part, **jamais** comptée dans l'engagé.
+- `eventBudgetLineState` (onglet Budget) : devis accepté → `committed` (« Engagé ») ; devis envoyé → `quoted`
+  (« Devis reçu ») ; demande sans devis → `waiting` (« En attente ») ; sinon pas de ligne (pas contacté, devis
+  refusé ou expiré).
+- `groupsToFind` (« À trouver ») : les `desiredGroups` sans aucun prestataire de cette famille dans l'événement, dans
+  l'ordre du catalogue. Remplace `missingGroups` sur le site.
+- `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
+  `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
 
 ## Parcours « Créer un événement » en 5 étapes (site, refonte PR 2, 10/12/2026)
 

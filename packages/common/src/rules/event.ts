@@ -168,6 +168,11 @@ export interface EventBudgetSummary {
   total: number | null;
   /** Engagé : la somme des devis acceptés (réservations) des prestataires de l'événement. */
   committed: number;
+  /**
+   * Devis reçus : la somme des derniers devis envoyés mais pas encore acceptés. Ne compte PAS dans
+   * l'engagé (question n° 82 : seul un devis accepté est engagé) ; affiché à part, à titre indicatif.
+   */
+  pending: number;
   /** Ce qui reste : `total - committed`, négatif en cas de dépassement ; `null` sans total. */
   remaining: number | null;
   overBudget: boolean;
@@ -178,21 +183,44 @@ export interface EventBudgetSummary {
 export function computeEventBudget(
   details: Pick<EventDetails, 'event' | 'providers'>,
 ): EventBudgetSummary {
-  const committed = details.providers.reduce(
-    (sum, p) => sum + (p.latestQuote?.status === 'accepted' ? p.latestQuote.totalAmount : 0),
-    0,
-  );
+  const sumOf = (status: 'accepted' | 'sent') =>
+    details.providers.reduce(
+      (sum, p) => sum + (p.latestQuote?.status === status ? p.latestQuote.totalAmount : 0),
+      0,
+    );
+  const committed = sumOf('accepted');
+  const pending = sumOf('sent');
   const total = details.event.budgetAmount;
   if (total === null) {
-    return { total: null, committed, remaining: null, overBudget: false, percent: null };
+    return { total: null, committed, pending, remaining: null, overBudget: false, percent: null };
   }
   return {
     total,
     committed,
+    pending,
     remaining: total - committed,
     overBudget: committed > total,
     percent: total === 0 ? (committed > 0 ? 100 : 0) : Math.round((committed * 100) / total),
   };
+}
+
+/**
+ * Où en est un prestataire dans le budget (onglet Budget de « Mon événement ») :
+ * - `committed` : son dernier devis est accepté (compté dans « Engagé ») ;
+ * - `quoted` : son dernier devis est envoyé, pas encore accepté (« Devis reçu », pas engagé) ;
+ * - `waiting` : demande envoyée, pas encore de devis ;
+ * - `null` : rien à afficher (pas encore contacté, ou devis refusé, expiré, demande close).
+ */
+export type EventBudgetLineState = 'committed' | 'quoted' | 'waiting';
+
+export function eventBudgetLineState(
+  entry: Pick<EventDetails['providers'][number], 'status' | 'latestQuote'>,
+): EventBudgetLineState | null {
+  const quote = entry.latestQuote?.status;
+  if (quote === 'accepted') return 'committed';
+  if (quote === 'sent') return 'quoted';
+  if (!quote && entry.status === 'requested') return 'waiting';
+  return null;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
