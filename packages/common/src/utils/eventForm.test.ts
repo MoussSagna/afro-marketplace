@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { draftFromEvent, emptyEventDraft, toEventInput, validateEventStep } from './eventForm';
+import {
+  draftBudgetAmount,
+  draftFromEvent,
+  emptyEventDraft,
+  emptyEventFlowDraft,
+  flowDraftFromEvent,
+  toEventInput,
+  validateEventFlowStep,
+  validateEventStep,
+} from './eventForm';
 import { missingGroups, providerGroupId } from './eventPlanning';
 
 const today = '2026-11-27';
@@ -74,5 +83,84 @@ describe('familles conseillées (« Complète ton événement »)', () => {
   it('propose au plus 3 familles absentes, dans l’ordre d’importance', () => {
     expect(missingGroups('wedding', [])).toEqual(['cat-food', 'cat-show', 'cat-deco']);
     expect(missingGroups('wedding', ['cat-food'])).toEqual(['cat-show', 'cat-deco', 'cat-media']);
+  });
+});
+
+describe('parcours de création en 5 étapes (site)', () => {
+  const flow = { ...emptyEventFlowDraft(), ...filled, desiredGroups: ['cat-food'] };
+  const event = {
+    id: 'evt-1',
+    clientId: 'user-1',
+    type: 'wedding' as const,
+    name: 'Mariage',
+    date: '2027-02-10',
+    city: 'Paris',
+    postalCode: '75011',
+    guestCount: 150,
+    budget: '5000_10000' as const,
+    budgetAmount: null,
+    desiredGroups: ['cat-food', 'cat-show'],
+    description: 'Ambiance chic',
+    createdAt: '2026-11-01T00:00:00.000Z',
+    updatedAt: '2026-11-01T00:00:00.000Z',
+  };
+
+  it('une étape par question : type, date et lieu, invités, budget, prestations', () => {
+    expect(validateEventFlowStep(1, emptyEventFlowDraft(), today)).toEqual({
+      type: 'Choisis un type d’événement',
+    });
+    expect(validateEventFlowStep(2, { ...flow, city: '', guestCount: '' }, today)).toEqual({
+      city: 'Indique la ville de l’événement',
+    });
+    expect(validateEventFlowStep(2, { ...flow, date: '2026-01-01' }, today).date).toBe(
+      'Choisis une date à venir',
+    );
+    expect(validateEventFlowStep(3, { ...flow, guestCount: '0' }, today)).toEqual({
+      guestCount: 'Entre 1 et 5 000 invités',
+    });
+    expect(validateEventFlowStep(3, flow, today)).toEqual({});
+  });
+
+  it('budget : facultatif, de 0 à 100 000 €, en euros (centimes possibles)', () => {
+    expect(validateEventFlowStep(4, { ...flow, budgetAmount: '' }, today)).toEqual({});
+    expect(validateEventFlowStep(4, { ...flow, budgetAmount: '15 000' }, today)).toEqual({});
+    const error = { budgetAmount: 'Indique un budget entre 0 et 100 000 €' };
+    expect(validateEventFlowStep(4, { ...flow, budgetAmount: '100001' }, today)).toEqual(error);
+    expect(validateEventFlowStep(4, { ...flow, budgetAmount: 'beaucoup' }, today)).toEqual(error);
+    expect(draftBudgetAmount('1 500,50 €')).toBe(150_050);
+    expect(draftBudgetAmount(' ')).toBeNull();
+  });
+
+  it('prestations : au moins une', () => {
+    expect(validateEventFlowStep(5, { ...flow, desiredGroups: [] }, today)).toEqual({
+      desiredGroups: 'Choisis au moins une prestation',
+    });
+    expect(validateEventFlowStep(5, flow, today)).toEqual({});
+  });
+
+  it('envoie le montant en centimes (null = « Je ne sais pas encore ») et les prestations', () => {
+    expect(toEventInput({ ...flow, budgetAmount: '15000' })).toMatchObject({
+      budgetAmount: 1_500_000,
+      desiredGroups: ['cat-food'],
+    });
+    expect(toEventInput({ ...flow, budgetAmount: '' }).budgetAmount).toBeNull();
+    // L'app (brouillon sans ces champs) n'envoie ni montant ni prestations.
+    expect(toEventInput(filled)).not.toHaveProperty('budgetAmount');
+    expect(toEventInput(filled)).not.toHaveProperty('desiredGroups');
+  });
+
+  it('modifier un ancien événement sans montant garde sa fourchette tant qu’on n’y touche pas', () => {
+    const draft = flowDraftFromEvent(event);
+    expect(draft).toMatchObject({ budget: '5000_10000', budgetAmount: '', guestCount: '150' });
+    expect(toEventInput(draft)).toMatchObject({ budget: '5000_10000' });
+    expect(toEventInput(draft)).not.toHaveProperty('budgetAmount');
+    // L'étape Budget touchée : le site vide la fourchette, « Je ne sais pas » efface vraiment.
+    expect(toEventInput({ ...draft, budget: '' }).budgetAmount).toBeNull();
+  });
+
+  it('un événement avec un montant : repris en euros, la fourchette suit le montant', () => {
+    const draft = flowDraftFromEvent({ ...event, budgetAmount: 1_234_550 });
+    expect(draft).toMatchObject({ budget: '', budgetAmount: '12345,50' });
+    expect(toEventInput(draft).budgetAmount).toBe(1_234_550);
   });
 });

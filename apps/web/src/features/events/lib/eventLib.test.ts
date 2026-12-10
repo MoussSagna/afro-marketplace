@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { emptyDraft, toEventInput } from './eventDraft';
 import { formatEventDay, missingGroups, plural, providerGroupId } from './eventDisplay';
-import { validateStep } from './eventSteps';
+import {
+  budgetSummary,
+  firstIncompleteStep,
+  groupSearchHref,
+  stepText,
+  validateStep,
+  visibleRangeLabel,
+} from './eventSteps';
 
 const today = '2026-11-27';
 const filled = {
@@ -20,21 +27,25 @@ describe('validateStep', () => {
     expect(validateStep(1, filled, today)).toEqual({});
   });
 
-  it('étape 2 : un message par champ, avec les messages du schéma partagé', () => {
-    expect(
-      validateStep(2, { ...filled, name: 'A', guestCount: '', postalCode: '750' }, today),
-    ).toEqual({
+  it('étape 2 (date et lieu) : un message par champ, avec les messages du schéma partagé', () => {
+    expect(validateStep(2, { ...filled, name: 'A', postalCode: '750' }, today)).toEqual({
       name: 'Donne un nom à ton événement (3 caractères minimum)',
-      guestCount: 'Entre 1 et 5 000 invités',
       postalCode: 'Code postal à 5 chiffres',
     });
-    expect(validateStep(2, { ...filled, guestCount: '6000' }, today).guestCount).toBe(
-      'Entre 1 et 5 000 invités',
-    );
     expect(validateStep(2, { ...filled, date: '' }, today).date).toBe(
       'Choisis la date de l’événement',
     );
     expect(validateStep(2, filled, today)).toEqual({});
+  });
+
+  it('étape 3 (invités) : de 1 à 5 000', () => {
+    expect(validateStep(3, { ...filled, guestCount: '' }, today).guestCount).toBe(
+      'Entre 1 et 5 000 invités',
+    );
+    expect(validateStep(3, { ...filled, guestCount: '6000' }, today).guestCount).toBe(
+      'Entre 1 et 5 000 invités',
+    );
+    expect(validateStep(3, filled, today)).toEqual({});
   });
 
   it('date passée refusée, sauf la date d’origine d’un événement modifié', () => {
@@ -44,8 +55,39 @@ describe('validateStep', () => {
     expect(validateStep(2, { ...filled, date: today }, today)).toEqual({});
   });
 
-  it('étape 3 : tout est facultatif', () => {
-    expect(validateStep(3, filled, today)).toEqual({});
+  it('étape 4 (budget) facultative ; étape 5 : au moins une prestation', () => {
+    expect(validateStep(4, { ...filled, budgetAmount: '' }, today)).toEqual({});
+    expect(validateStep(5, { ...filled, desiredGroups: [] }, today)).toEqual({
+      desiredGroups: 'Choisis au moins une prestation',
+    });
+  });
+});
+
+describe('parcours : réponses et étapes atteignables', () => {
+  const flow = { ...filled, budgetAmount: '4500', desiredGroups: ['cat-food'] };
+
+  it('la première étape incomplète arrête le saut', () => {
+    expect(firstIncompleteStep(6, flow, today)).toBe(6);
+    expect(firstIncompleteStep(6, { ...flow, city: '' }, today)).toBe(2);
+    expect(firstIncompleteStep(6, { ...flow, desiredGroups: [] }, today)).toBe(5);
+  });
+
+  it('résumés : budget, fourchette, ancienne fourchette, « Pas encore défini »', () => {
+    expect(budgetSummary(flow).replace(/\s/g, ' ')).toBe('4 500 €');
+    expect(visibleRangeLabel(flow)).toBe('3 000 – 5 000 €');
+    expect(budgetSummary({ ...flow, budgetAmount: '', budget: '5000_10000' })).toBe(
+      'Fourchette 5 000 – 10 000 €',
+    );
+    expect(budgetSummary({ ...flow, budgetAmount: '' })).toBe('Pas encore défini');
+    expect(visibleRangeLabel({ ...flow, budgetAmount: '' })).toBe('À définir');
+    expect(stepText(3)).toBe('Étape 3 sur 5');
+    expect(stepText(6)).toBe('Récapitulatif');
+  });
+
+  it('lien vers la recherche filtrée (famille + ville)', () => {
+    expect(groupSearchHref({ slug: 'photo-video' }, 'Saint-Denis')).toBe(
+      '/recherche?categorie=photo-video&ville=Saint-Denis',
+    );
   });
 });
 

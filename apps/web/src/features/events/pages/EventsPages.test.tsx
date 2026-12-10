@@ -1,4 +1,3 @@
-import { addDays } from '@afro/common';
 import { mockDb } from '@afro/common/mocks';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,7 +10,6 @@ const WEDDING = '/evenements/evt-mariage-aissatou';
 const providerId = (slug: string) => mockDb.data.providers.find((p) => p.slug === slug)!.id;
 const linksOf = (eventId: string) =>
   mockDb.data.eventProviders.filter((l) => l.eventId === eventId);
-const today = () => mockDb.now().toISOString().slice(0, 10);
 
 describe('Mes événements', () => {
   it('liste les événements du client, avec statut et compteurs calculés', async () => {
@@ -84,94 +82,7 @@ describe('Mes événements', () => {
   });
 });
 
-describe('Créer un événement', () => {
-  it('3 étapes, valeurs gardées en revenant en arrière, puis détail + toast', async () => {
-    const { router } = renderRoute('/evenements/nouveau', { as: 'user-aissatou' });
-    const next = () => userEvent.click(screen.getByRole('button', { name: /Suivant/ }));
-
-    // Étape 1 : un type est obligatoire.
-    await next();
-    expect(await screen.findByText('Choisis un type d’événement')).toBeVisible();
-    await userEvent.click(screen.getByRole('radio', { name: 'Anniversaire' }));
-    await next();
-
-    // Étape 2 : erreurs sous les champs, puis saisie.
-    await screen.findByRole('heading', { name: 'Les informations de l’événement' });
-    await next();
-    expect(screen.getByText('Donne un nom à ton événement (3 caractères minimum)')).toBeVisible();
-    expect(screen.getByText('Choisis la date de l’événement')).toBeVisible();
-    expect(screen.getByLabelText(/Nom de l’événement/)).toHaveAttribute('aria-invalid', 'true');
-    await userEvent.type(screen.getByLabelText(/Nom de l’événement/), 'Anniversaire de Moussa');
-    await userEvent.type(screen.getByLabelText(/^Date/), addDays(today(), 60));
-    await userEvent.type(screen.getByLabelText(/^Ville/), 'Montreuil');
-    await userEvent.type(screen.getByLabelText(/Code postal/), '93100');
-    await userEvent.type(screen.getByLabelText(/Nombre d’invités/), '60');
-    await next();
-
-    // Retour en arrière : rien n'est perdu.
-    await userEvent.click(await screen.findByRole('button', { name: /Précédent/ }));
-    expect(await screen.findByLabelText(/Nom de l’événement/)).toHaveValue(
-      'Anniversaire de Moussa',
-    );
-    await next();
-
-    // Étape 3 : budget et description facultatifs.
-    await userEvent.selectOptions(await screen.findByLabelText(/Budget indicatif/), '3000_5000');
-    await userEvent.click(screen.getByRole('button', { name: /Créer l’événement/ }));
-
-    const created = await waitFor(() => {
-      const event = mockDb.data.events.find((e) => e.name === 'Anniversaire de Moussa');
-      expect(event).toBeDefined();
-      return event!;
-    });
-    expect(created).toMatchObject({
-      type: 'birthday',
-      city: 'Montreuil',
-      postalCode: '93100',
-      guestCount: 60,
-      budget: '3000_5000',
-    });
-    await waitFor(() => expect(router.state.location.pathname).toBe(`/evenements/${created.id}`));
-    expect(await screen.findByText('Événement créé')).toBeVisible();
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Anniversaire de Moussa' }),
-    ).toBeVisible();
-  });
-
-  it('refuse une date passée', async () => {
-    renderRoute('/evenements/nouveau?etape=1', { as: 'user-aissatou' });
-    await userEvent.click(await screen.findByRole('radio', { name: 'Mariage' }));
-    await userEvent.click(screen.getByRole('button', { name: /Suivant/ }));
-    await userEvent.type(await screen.findByLabelText(/^Date/), addDays(today(), -3));
-    await userEvent.click(screen.getByRole('button', { name: /Suivant/ }));
-    expect(await screen.findByText('Choisis une date à venir')).toBeVisible();
-  });
-});
-
-describe('Modifier un événement', () => {
-  it('même formulaire, pré-rempli, puis retour au détail', async () => {
-    const { router } = renderRoute(`${WEDDING}/modifier`, { as: 'user-aissatou' });
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Modifier mon événement' }),
-    ).toBeVisible();
-    expect(screen.getByRole('radio', { name: 'Mariage' })).toBeChecked();
-    await userEvent.click(screen.getByRole('button', { name: /Suivant/ }));
-    const name = await screen.findByLabelText(/Nom de l’événement/);
-    expect(name).toHaveValue('Mariage de Aïssatou');
-    await userEvent.clear(name);
-    await userEvent.type(name, 'Mariage de Aïssatou et Moussa');
-    await userEvent.click(screen.getByRole('button', { name: /Suivant/ }));
-    await userEvent.click(
-      await screen.findByRole('button', { name: /Enregistrer les modifications/ }),
-    );
-
-    await waitFor(() => expect(router.state.location.pathname).toBe(WEDDING));
-    expect(mockDb.data.events.find((e) => e.id === 'evt-mariage-aissatou')!.name).toBe(
-      'Mariage de Aïssatou et Moussa',
-    );
-    expect(await screen.findByText('Modifications enregistrées')).toBeVisible();
-  });
-});
+// Créer / modifier un événement (parcours en 5 étapes) : EventFormPage.test.tsx.
 
 /**
  * Ouvre le mariage d'Aïssatou et attend les familles de prestataires (catégories chargées) : la liste ne se
