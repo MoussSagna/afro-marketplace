@@ -142,6 +142,18 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   `remaining = total − committed` (négatif si dépassement, `overBudget`) ; `percent` arrondi. Sans total : seulement
   l'engagé. Total à 0 € : 0 %, ou 100 % (dépassé) dès qu'un devis est accepté.
 
+## Parcours « Créer un événement » en 5 étapes (site, refonte PR 2, 10/12/2026)
+
+`utils/eventForm.ts` (partagé) : `validateEventFlowStep` valide une étape (1 Type ; 2 nom, date, ville, code postal ;
+3 invités, 1 à 5 000 ; 4 budget exact facultatif, 0 à 100 000 € ; 5 au moins une prestation), avec les messages du
+schéma et la même règle de date que `validateEventStep` (l'app garde ce dernier, en 3 étapes).
+
+- On ne saute pas une étape incomplète (`?etape=` dans l'adresse) ; le récapitulatif est l'étape 6.
+- Le montant est saisi en euros (`draftBudgetAmount` → centimes) ; vide = « Je ne sais pas encore » = `null`.
+- Un ancien événement sans montant mais avec une fourchette la garde tant que l'étape Budget n'est pas touchée.
+- Prestations pré-cochées avec `suggestedGroups(type)` ; changer de type les remplace seulement si elles n'ont pas été
+  choisies à la main. Le nom proposé (`SUGGESTED_EVENT_NAMES`) suit la même règle.
+
 ## Comptes séparés client / prestataire (V2-1a, 09/12/2026)
 
 Un compte est **client OU prestataire**, jamais les deux (`rules/accountType.ts` : `canAccessClientArea`,

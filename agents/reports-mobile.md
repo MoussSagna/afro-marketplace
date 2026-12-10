@@ -59,6 +59,16 @@ conversations supprimées sur le site, mais affiche les archivées avec les autr
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | M-10 | Mode sélection dans la liste des Messages : cocher des conversations, puis Lu / Non lu / Archiver (Désarchiver) / Supprimer ; filtre « Archivées » | `useUpdateConversations`, `updateConversations(ids, action)`, `conversationActionSchema`, `archived` dans le résumé, `selectionActions`, `toggleAllVisible`, `keepVisibleSelection`, `isInArchiveView`, textes `messages.selection` | ✅ PR 3 (10/12/2026) |
 
+## Refonte Événements : parcours de création (site, 10/12/2026)
+
+PR 1 (#141, modèle et base) puis PR 2 (parcours du site). L'app garde aujourd'hui son formulaire en 3 étapes
+(`validateEventStep`, fourchette de budget) et n'envoie ni montant ni prestations : le serveur s'en accommode
+(`resolveEventBudget`, question n° 82).
+
+| #    | Report                                                                                                                                                                                 | Déjà prêt dans `@afro/common`                                                                                                                                                                              | Statut |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| M-11 | Parcours « Créer un événement » en 5 étapes (Type, Date et lieu, Invités, Budget exact, Prestations) + récapitulatif + « Ton événement est prêt » ; même parcours pour la modification | `validateEventFlowStep`, `EVENT_FLOW_STEP_FIELDS`, `emptyEventFlowDraft`, `flowDraftFromEvent`, `draftBudgetAmount`, `SUGGESTED_EVENT_NAMES`, `suggestedGroups`, `categoryGroups`, `budgetRangeFromAmount` | ☐      |
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans

@@ -20,6 +20,40 @@ async function expectNoHorizontalOverflow(page: Page) {
 /** Une date à 3 mois, au format des champs date (AAAA-MM-JJ). */
 const inThreeMonths = () => new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
 
+const continueButton = (page: Page) => page.getByRole('button', { name: /^Continuer/ });
+
+/**
+ * Le parcours « Créer un événement » (5 étapes + récapitulatif), depuis /evenements/nouveau, jusqu'à
+ * l'écran « Ton événement est prêt ! ». Budget 4 500 €, prestations suggérées pour le type.
+ */
+async function createThroughFlow(page: Page, { name, type }: { name: string; type: RegExp }) {
+  await page.getByRole('radio', { name: type }).check();
+  await continueButton(page).click();
+  await page.getByLabel('Nom de l’événement').fill(name);
+  await page.getByLabel('Date', { exact: true }).fill(inThreeMonths());
+  await page.getByLabel('Ville', { exact: true }).fill('Montreuil');
+  await page.getByLabel('Code postal').fill('93100');
+  await continueButton(page).click();
+  await page.getByRole('button', { name: '50', exact: true }).click();
+  await page.getByRole('button', { name: 'Plus 10 invités' }).click();
+  await expect(page.getByLabel('Nombre d’invités')).toHaveValue('60');
+  await continueButton(page).click();
+  await page.getByLabel(/Montant précis/).fill('4500');
+  await expect(page.getByText(/Fourchette vue par les prestataires/)).toContainText(
+    '3 000 – 5 000 €',
+  );
+  await continueButton(page).click();
+  await expect(page.getByRole('checkbox', { name: /Traiteur & boissons/ })).toBeChecked();
+  await continueButton(page).click();
+  await expect(page.getByRole('heading', { name: 'Tout est bon ?' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole('button', { name: 'Créer mon événement' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Ton événement est prêt !' }),
+  ).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+}
+
 test('« Événements » ouvre « Mes événements » (connexion demandée)', async ({ page, isMobile }) => {
   await page.goto('/evenements');
   // Déconnecté : « Connecte-toi » sur place (SignInRequired), puis la connexion.
@@ -43,21 +77,12 @@ test('créer un événement, ajouter un prestataire, lui demander un devis', asy
   await page.getByRole('link', { name: /Créer/ }).first().click();
   await expect(page).toHaveURL('/evenements/nouveau');
 
-  await page.getByRole('radio', { name: 'Anniversaire' }).check();
-  await page.getByRole('button', { name: /Suivant/ }).click();
-  await page.getByLabel(/Nom de l’événement/).fill('Anniversaire de Moussa');
-  await page.getByLabel(/^Date/).fill(inThreeMonths());
-  await page.getByLabel(/Nombre d’invités/).fill('60');
-  await page.getByLabel(/^Ville/).fill('Montreuil');
-  await page.getByLabel(/Code postal/).fill('93100');
-  await page.getByRole('button', { name: /Suivant/ }).click();
-  await page.getByLabel(/Budget indicatif/).selectOption('3000_5000');
-  await page.getByRole('button', { name: /Créer l’événement/ }).click();
+  await createThroughFlow(page, { name: 'Anniversaire de Moussa', type: /Anniversaire/ });
+  await page.getByRole('link', { name: 'Voir mon événement' }).click();
 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Anniversaire de Moussa' }),
   ).toBeVisible();
-  await expect(page.getByText('Événement créé')).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Aucun prestataire pour l’instant' }),
   ).toBeVisible();
@@ -114,4 +139,60 @@ test('depuis une fiche prestataire : « Ajouter à un événement »', async ({ 
   await page.goto('/evenements/evt-mariage-aissatou');
   await expect(page.getByRole('link', { name: 'Glow by Aminata' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
+});
+
+test.describe('parcours « Créer un événement » (refonte, 5 étapes)', () => {
+  test('sur téléphone (390 × 844) : plein écran, « Étape x sur 5 », « Continuer » en bas', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'parcours téléphone');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signInAsClient(page, '/evenements/nouveau');
+    await expect(page.getByText('Étape 1 sur 5')).toBeVisible();
+    // La barre d'onglets du site est remplacée par le bouton « Continuer ».
+    await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeHidden();
+    const cta = continueButton(page);
+    const box = await cta.boundingBox();
+    expect(box!.y + box!.height).toBeGreaterThan(844 - 120);
+    await createThroughFlow(page, { name: 'Baptême de Kofi', type: /Baptême/ });
+    // « Prestataires à trouver » : la recherche filtrée sur la famille et la ville.
+    await page.getByRole('link', { name: /Photo & vidéo/ }).click();
+    await expect(page).toHaveURL(/\/recherche\?categorie=photo-video&ville=Montreuil/);
+  });
+
+  test('sur ordinateur (1280 × 800) : colonne des étapes, retour à une étape faite', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'parcours ordinateur');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await signInAsClient(page, '/evenements/nouveau');
+    const steps = page.getByRole('navigation', { name: 'Étapes' });
+    await expect(steps).toBeVisible();
+    await page.getByRole('radio', { name: /Conférence/ }).check();
+    await continueButton(page).click();
+    await expect(steps.getByRole('button', { name: /Type/ })).toContainText('Conférence');
+    await steps.getByRole('button', { name: /Type/ }).click();
+    await expect(page.getByRole('radio', { name: /Conférence/ })).toBeChecked();
+    await page.getByRole('radio', { name: /Soirée/ }).check();
+    await createThroughFlow(page, { name: 'Soirée des 10 ans', type: /Soirée/ });
+    await page.getByRole('link', { name: 'Voir mon événement' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Soirée des 10 ans' })).toBeVisible();
+  });
+
+  test('modifier un événement existant : même parcours, récapitulatif, enregistrement', async ({
+    page,
+  }) => {
+    await signInAsClient(page, '/evenements/evt-mariage-aissatou/modifier?etape=6');
+    await expect(page.getByRole('heading', { name: 'Tout est bon ?' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Récapitulatif' })).toContainText('15 000 €');
+    await page.getByRole('button', { name: 'Modifier : Invités' }).click();
+    await page.getByRole('button', { name: 'Plus 10 invités' }).click();
+    await continueButton(page).click();
+    await expect(page.getByRole('list', { name: 'Récapitulatif' })).toContainText('160 invités');
+    await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+    await expect(page).toHaveURL('/evenements/evt-mariage-aissatou');
+    await expect(page.getByText('Modifications enregistrées')).toBeVisible();
+  });
 });

@@ -1,139 +1,292 @@
 import {
   ApiError,
-  EVENT_BUDGET_LABELS,
-  PLANNED_EVENT_TYPE_LABELS,
-  eventBudgetSchema,
-  plannedEventTypeSchema,
+  SUGGESTED_EVENT_NAMES,
+  categoryGroups,
+  emptyEventFlowDraft,
+  flowDraftFromEvent,
+  suggestedGroups,
+  toEventInput,
   useAddEventProvider,
+  useCategories,
   useCreateEvent,
   useEvent,
   useUpdateEvent,
-  type PlannedEvent,
-} from '@afro/common';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Check,
-  CircleAlert,
-  MapPin,
-  Users,
-  Wallet,
-} from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { NotFoundPage } from '@/app/NotFoundPage';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
-import { usePageMeta } from '@/hooks/usePageMeta';
-import { cn } from '@/lib/utils';
-import { toast } from '@/stores/toasts';
-import { EventStepper } from '../components/EventStepper';
-import {
-  clearDraft,
-  draftFromEvent,
-  emptyDraft,
-  loadDraft,
-  saveDraft,
-  toEventInput,
   type EventDraft,
-} from '../lib/eventDraft';
-import { EVENT_TYPE_ICONS } from '../lib/eventDisplay';
-import { validateStep, type EventErrors, type EventField } from '../lib/eventSteps';
+  type PlannedEvent,
+  type PlannedEventType,
+} from '@afro/common';
+import { ArrowRight, CircleAlert, LogOut } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
+import { NotFoundPage } from '@/app/NotFoundPage';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { useIsPhone } from '@/hooks/useIsPhone';
+import { cn } from '@/lib/utils';
+import { useHideMobileTabBar } from '@/stores/mobileTabBar';
+import { useHidePhoneNavbar } from '@/stores/phoneNavbar';
+import { toast } from '@/stores/toasts';
+import { EventCreatedScreen } from '../components/flow/EventCreatedScreen';
+import { PhoneFlowHeader, ProgressBar, StepsSidebar } from '../components/flow/EventFlowChrome';
+import {
+  BudgetStep,
+  GroupsStep,
+  GuestsStep,
+  PlaceStep,
+  RecapStep,
+  TypeStep,
+} from '../components/flow/EventFlowSteps';
+import { clearDraft, loadDraft, saveDraft } from '../lib/eventDraft';
+import {
+  RECAP_STEP,
+  STEP_COUNT,
+  firstIncompleteStep,
+  stepSummary,
+  validateStep,
+  type EventFlowErrors,
+  type EventFlowField,
+} from '../lib/eventSteps';
 
 /** Le jour, à Paris comme l'affichage (l'écran peut lire l'horloge, pas les règles). */
 const todayIso = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
+/** « un mariage », « une soirée »… pour la phrase des prestations suggérées. */
+const TYPE_WITH_ARTICLE: Record<PlannedEventType, string> = {
+  wedding: 'un mariage',
+  party: 'une soirée',
+  baptism: 'un baptême',
+  birthday: 'un anniversaire',
+  conference: 'une conférence',
+  other: 'ce type d’événement',
+};
+
+const sameSet = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
+
 /**
- * Créer un événement (/evenements/nouveau) ou le modifier (/evenements/:id/modifier) :
- * le MÊME formulaire en 3 étapes (Type, Informations, Détails).
+ * Créer un événement (/evenements/nouveau) ou le modifier (/evenements/:id/modifier) : le MÊME parcours
+ * en 5 étapes (Type, Date et lieu, Invités, Budget, Prestations) + récapitulatif ; après une création,
+ * l'écran « Ton événement est prêt » (`?cree=<id>`, qui survit à un rechargement).
  */
 export function EventFormPage() {
   const { eventId = '' } = useParams();
-  const event = useEvent(eventId);
+  const [params] = useSearchParams();
+  const createdId = eventId ? '' : (params.get('cree') ?? '');
   usePageMeta(eventId ? 'Modifier mon événement' : 'Créer un événement');
 
+  if (createdId) return <CreatedPage eventId={createdId} />;
   if (!eventId) return <EventForm />;
-  if (event.isPending)
-    return <Skeleton className="h-96 rounded-2xl" role="status" aria-label="Chargement" />;
-  if (event.isError) {
-    if (event.error instanceof ApiError && event.error.status === 404) return <NotFoundPage />;
+  return <EditPage eventId={eventId} />;
+}
+
+function LoadState({ query }: { query: ReturnType<typeof useEvent> }) {
+  if (query.isError) {
+    if (query.error instanceof ApiError && query.error.status === 404) return <NotFoundPage />;
     return (
       <p role="alert" className="rounded-xl bg-red-50 p-4 text-destructive">
         Impossible de charger cet événement.
       </p>
     );
   }
+  return <Skeleton className="h-96 rounded-2xl" role="status" aria-label="Chargement" />;
+}
+
+function EditPage({ eventId }: { eventId: string }) {
+  const event = useEvent(eventId);
+  if (!event.data) return <LoadState query={event} />;
   return <EventForm existing={event.data.event} />;
+}
+
+function CreatedPage({ eventId }: { eventId: string }) {
+  const event = useEvent(eventId);
+  const categories = useCategories();
+  const isPhone = useIsPhone();
+  if (!event.data) return <LoadState query={event} />;
+  return (
+    <>
+      {isPhone && <PhoneChromeHider />}
+      <OnPhoneAboveAll isPhone={isPhone}>
+        <EventCreatedScreen
+          event={event.data.event}
+          categories={categories.data}
+          isPhone={isPhone}
+        />
+      </OnPhoneAboveAll>
+    </>
+  );
+}
+
+/**
+ * Sur téléphone, le parcours (fixé sur tout l'écran) est posé directement dans `body` : le fondu
+ * d'entrée de la page (`animate-in` du gabarit) le décalerait sinon et laisserait voir le pied de page.
+ */
+function OnPhoneAboveAll({ isPhone, children }: { isPhone: boolean; children: ReactNode }) {
+  return isPhone ? createPortal(children, document.body) : children;
+}
+
+/** Sur téléphone, le parcours prend tout l'écran : ni navbar en haut, ni barre d'onglets en bas. */
+function PhoneChromeHider() {
+  useHidePhoneNavbar();
+  useHideMobileTabBar(true);
+  return null;
 }
 
 function EventForm({ existing }: { existing?: PlannedEvent }) {
   const editing = !!existing;
   const scope = existing ? `edit:${existing.id}` : 'new';
   const [params, setParams] = useSearchParams();
-  const step = Math.min(3, Math.max(1, Number(params.get('etape')) || 1));
+  const askedStep = Math.min(RECAP_STEP, Math.max(1, Number(params.get('etape')) || 1));
+  // « Modifier » depuis le récapitulatif : « Continuer » y ramène directement.
+  const fromRecap = params.get('depuis') === 'recap';
   // Création depuis une fiche prestataire : on l'ajoute à l'événement, puis on revient à la fiche.
   const fromProviderId = params.get('prestataire') ?? '';
   const retour = params.get('retour') ?? '';
   const backTo = retour.startsWith('/prestataires/') ? retour : '';
 
-  const [draft, setDraft] = useState<EventDraft>(
-    () => loadDraft(scope) ?? (existing ? draftFromEvent(existing) : emptyDraft()),
+  const initial = useMemo(
+    () => (existing ? flowDraftFromEvent(existing) : emptyEventFlowDraft()),
+    [existing],
   );
-  const [errors, setErrors] = useState<EventErrors>({});
+  const [draft, setDraft] = useState<EventDraft>(() => ({
+    ...initial,
+    ...loadDraft(scope),
+  }));
+  const [errors, setErrors] = useState<EventFlowErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  // Les prestations décochées / cochées à la main : on ne les remplace plus par la suggestion.
+  const draftTouchedGroups = useRef(false);
   const navigate = useNavigate();
+  const isPhone = useIsPhone();
+  const categories = useCategories();
+  const groups = useMemo(
+    () => (categories.data ? categoryGroups(categories.data) : undefined),
+    [categories.data],
+  );
   const create = useCreateEvent();
   const update = useUpdateEvent(existing?.id ?? '');
   const addProvider = useAddEventProvider();
   const pending = create.isPending || update.isPending || addProvider.isPending;
   const today = todayIso();
+  const keepDate = existing?.date;
+
+  // On ne saute pas une étape incomplète (adresse tapée à la main, rechargement…).
+  const step = firstIncompleteStep(askedStep, draft, today, keepDate);
+  const type = draft.type as PlannedEventType | '';
+  const suggested = useMemo(
+    () => (type && categories.data ? suggestedGroups(type, categories.data) : []),
+    [type, categories.data],
+  );
 
   useEffect(() => saveDraft(scope, draft), [scope, draft]);
 
-  // On ne saute pas une étape incomplète (adresse tapée à la main, rechargement…).
   useEffect(() => {
-    for (let s = 1; s < step; s++) {
-      if (Object.keys(validateStep(s, draft, today, existing?.date)).length) {
-        setParams((p) => (p.set('etape', String(s)), p), { replace: true });
-        return;
-      }
-    }
-    // Seulement quand l'étape change : la saisie elle-même ne doit pas renvoyer en arrière.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
+    if (step !== askedStep) setParams((p) => (p.set('etape', String(step)), p), { replace: true });
+  }, [step, askedStep, setParams]);
 
-  const set = (field: keyof EventDraft) => (value: string) => {
-    setDraft((d) => ({ ...d, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: undefined }));
-  };
-  const goTo = (n: number) => {
-    setErrors({});
-    setParams((p) => (p.set('etape', String(n)), p));
-  };
+  // Création : les prestations pré-cochées selon le type, dès que le catalogue est là.
+  useEffect(() => {
+    if (!editing && suggested.length && !draft.desiredGroups?.length && !draftTouchedGroups.current)
+      setDraft((d) => ({ ...d, desiredGroups: suggested }));
+  }, [editing, suggested, draft.desiredGroups]);
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setServerError(null);
-    const found = validateStep(step, draft, today, existing?.date);
-    if (Object.keys(found).length) {
-      setErrors(found);
-      const first = Object.keys(found)[0] as EventField;
-      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+  // Le titre de l'étape reçoit le focus quand on change d'étape (lecteurs d'écran, clavier).
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
       return;
     }
-    if (step < 3) return goTo(step + 1);
+    contentRef.current?.querySelector<HTMLElement>('[data-step-title]')?.focus();
+    contentRef.current?.scrollTo?.({ top: 0 });
+  }, [step]);
 
+  const patch = (changes: Partial<EventDraft>) => {
+    setDraft((d) => ({ ...d, ...changes }));
+    setErrors((e) => {
+      const next = { ...e };
+      for (const key of Object.keys(changes)) delete next[key as EventFlowField];
+      return next;
+    });
+  };
+
+  const pickType = (next: PlannedEventType) => {
+    const previous = draft.type as PlannedEventType | '';
+    const previousSuggestion =
+      previous && categories.data ? suggestedGroups(previous, categories.data) : [];
+    const changes: Partial<EventDraft> = { type: next };
+    // Nom proposé (« Mon mariage »), sauf s'il a été écrit à la main.
+    if (!draft.name.trim() || (previous && draft.name === SUGGESTED_EVENT_NAMES[previous]))
+      changes.name = SUGGESTED_EVENT_NAMES[next];
+    // Prestations : la suggestion du nouveau type, sauf si on les a déjà choisies à la main.
+    const current = draft.desiredGroups ?? [];
+    if (!current.length || sameSet(current, previousSuggestion)) {
+      changes.desiredGroups = categories.data ? suggestedGroups(next, categories.data) : [];
+      draftTouchedGroups.current = false;
+    }
+    patch(changes);
+  };
+
+  const toggleGroup = (id: string) => {
+    draftTouchedGroups.current = true;
+    const current = draft.desiredGroups ?? [];
+    patch({
+      desiredGroups: current.includes(id) ? current.filter((g) => g !== id) : [...current, id],
+    });
+  };
+
+  const goTo = (n: number, options: { fromRecap?: boolean } = {}) => {
+    setErrors({});
+    setServerError(null);
+    setParams((p) => {
+      p.set('etape', String(n));
+      if (options.fromRecap) p.set('depuis', 'recap');
+      else p.delete('depuis');
+      return p;
+    });
+  };
+
+  const back = editing ? `/evenements/${existing.id}` : backTo || '/evenements';
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
+  // Une fois l'événement enregistré, on part sans rien demander.
+  const saved = useRef(false);
+  /*
+   * Quitter le parcours alors qu'il n'est pas terminé (croix, « Annuler la création », un lien de la navbar ou
+   * des onglets, le bouton « retour » du navigateur) : confirmation si une réponse a été donnée. Changer
+   * d'étape (`?etape=`) reste sur la même page : rien n'est demandé.
+   */
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty && !saved.current && currentLocation.pathname !== nextLocation.pathname,
+  );
+  // Fermer l'onglet ou recharger : l'avertissement du navigateur (son texte ne se personnalise pas).
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  const askQuit = () => navigate(back);
+  const leave = () => {
+    clearDraft();
+    blocker.proceed?.();
+  };
+
+  const stepErrors = step < RECAP_STEP ? validateStep(step, draft, today, keepDate) : {};
+  const stepValid = Object.keys(stepErrors).length === 0;
+  const reachable = (n: number) => firstIncompleteStep(n, draft, today, keepDate) === n;
+
+  async function submit() {
+    setServerError(null);
     const input = toEventInput(draft);
     try {
       if (existing) {
         await update.mutateAsync(input);
+        saved.current = true;
         clearDraft();
         toast({
           title: 'Modifications enregistrées',
@@ -143,366 +296,204 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
         return;
       }
       const created = await create.mutateAsync(input);
+      saved.current = true;
       clearDraft();
       if (fromProviderId) {
         await addProvider
           .mutateAsync({ eventId: created.id, providerId: fromProviderId })
           .catch(() => undefined);
+        toast({
+          title: 'Événement créé',
+          description: `Le prestataire a été ajouté à « ${created.name} ».`,
+        });
+        navigate(backTo || `/evenements/${created.id}`);
+        return;
       }
-      toast({
-        title: 'Événement créé',
-        description: fromProviderId
-          ? `Le prestataire a été ajouté à « ${created.name} ».`
-          : 'Ajoutez maintenant vos prestataires.',
-      });
-      navigate(backTo || `/evenements/${created.id}`);
+      navigate(`/evenements/nouveau?cree=${encodeURIComponent(created.id)}`, { replace: true });
     } catch (error) {
       setServerError(
-        error instanceof ApiError ? error.message : 'L’enregistrement a échoué. Réessayez.',
+        error instanceof ApiError ? error.message : 'L’enregistrement a échoué. Réessaie.',
       );
     }
   }
 
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (step >= RECAP_STEP) return void submit();
+    if (!stepValid) {
+      setErrors(stepErrors);
+      const first = Object.keys(stepErrors)[0];
+      contentRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
+    goTo(fromRecap || step === STEP_COUNT ? RECAP_STEP : step + 1);
+  }
+
+  const groupList = groups ?? [];
+  const summaries = Array.from({ length: RECAP_STEP }, (_, i) =>
+    stepSummary(i + 1, draft, groupList),
+  );
+  const typeLabel = type ? TYPE_WITH_ARTICLE[type] : 'ton événement';
+  const ctaLabel =
+    step < RECAP_STEP
+      ? 'Continuer'
+      : editing
+        ? 'Enregistrer les modifications'
+        : 'Créer mon événement';
+
+  const content = (
+    <>
+      {step === 1 && <TypeStep value={draft.type} onPick={pickType} error={errors.type} />}
+      {step === 2 && <PlaceStep draft={draft} patch={patch} errors={errors} today={today} />}
+      {step === 3 && (
+        <GuestsStep
+          value={draft.guestCount}
+          onChange={(guestCount) => patch({ guestCount })}
+          error={errors.guestCount}
+        />
+      )}
+      {step === 4 && <BudgetStep draft={draft} patch={patch} error={errors.budgetAmount} />}
+      {step === 5 && (
+        <GroupsStep
+          groups={groups}
+          selected={draft.desiredGroups ?? []}
+          suggested={suggested}
+          typeLabel={typeLabel}
+          onToggle={toggleGroup}
+          error={errors.desiredGroups}
+        />
+      )}
+      {step === RECAP_STEP && (
+        <RecapStep
+          draft={draft}
+          groups={groupList}
+          editing={editing}
+          onEdit={(n) => goTo(n, { fromRecap: true })}
+          onDescription={(description) => patch({ description })}
+        />
+      )}
+      {serverError && (
+        <p role="alert" className="mt-5 flex items-center gap-2 text-sm text-destructive">
+          <CircleAlert className="size-4" aria-hidden />
+          {serverError}
+        </p>
+      )}
+    </>
+  );
+
+  const skip = step === 4 && (
+    <Button
+      type="button"
+      variant="ghost"
+      size="lg"
+      className="h-[54px] px-[18px] text-base font-extrabold text-muted-foreground"
+      onClick={() => {
+        patch({ budgetAmount: '' });
+        goTo(fromRecap ? RECAP_STEP : 5);
+      }}
+    >
+      Passer
+    </Button>
+  );
+  const next = (
+    <Button
+      type="submit"
+      variant="default"
+      size="lg"
+      aria-disabled={!stepValid || pending || undefined}
+      disabled={pending}
+      className={cn(
+        'h-[54px] rounded-2xl text-[17px] font-extrabold md:h-[52px] md:rounded-[14px] md:px-8 md:text-base',
+        !stepValid && 'bg-border text-muted-foreground hover:bg-border',
+      )}
+    >
+      {ctaLabel}
+      {step < RECAP_STEP && <ArrowRight aria-hidden className="md:hidden" />}
+    </Button>
+  );
   const title = editing ? 'Modifier mon événement' : 'Créer un événement';
-  const back = editing
-    ? { to: `/evenements/${existing.id}`, label: existing.name }
-    : backTo
-      ? { to: backTo, label: 'Retour à la fiche' }
-      : { to: '/evenements', label: 'Mes événements' };
 
   return (
-    <section aria-labelledby="form-title" className="flex flex-col gap-5">
-      <Link
-        to={back.to}
-        className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        {back.label}
-      </Link>
-      <header>
-        <h1 id="form-title" className="text-[26px] leading-tight font-bold sm:text-4xl">
-          {title}
-        </h1>
-        {!editing && (
-          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
-            Trois étapes, moins d’une minute.
-          </p>
-        )}
-      </header>
-
-      <form
-        ref={formRef}
-        noValidate
-        onSubmit={onSubmit}
-        className="relative rounded-2xl border bg-card p-4 pb-0 shadow-card sm:p-8 sm:pb-8"
-      >
-        <EventStepper step={step} />
-
-        {step === 1 && <TypeStep value={draft.type} onChange={set('type')} error={errors.type} />}
-        {step === 2 && <InfoStep draft={draft} set={set} errors={errors} today={today} />}
-        {step === 3 && <DetailsStep draft={draft} set={set} />}
-
-        {serverError && (
-          <p role="alert" className="mt-5 flex items-center gap-2 text-sm text-destructive">
-            <CircleAlert className="size-4" aria-hidden />
-            {serverError}
-          </p>
-        )}
-
-        {/* Téléphone : actions collées en bas de l'écran ; ordinateur : sous le formulaire. */}
-        <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex gap-3 border-t bg-card p-4 sm:static sm:mx-0 sm:mt-8 sm:justify-between sm:border-0 sm:p-0">
-          {step > 1 ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="h-11 flex-1 sm:flex-none has-[>svg]:px-5"
-              onClick={() => goTo(step - 1)}
-            >
-              <ArrowLeft aria-hidden />
-              Précédent
-            </Button>
+    <>
+      <OnPhoneAboveAll isPhone={isPhone}>
+        <form
+          noValidate
+          onSubmit={onSubmit}
+          aria-labelledby="flow-title"
+          className={cn(
+            isPhone
+              ? 'fixed inset-0 z-40 flex flex-col bg-background'
+              : 'flex min-h-[calc(100dvh-10rem)] rounded-[20px] bg-background',
+          )}
+        >
+          <h1 id="flow-title" className="sr-only">
+            {title}
+          </h1>
+          {isPhone ? (
+            <>
+              <PhoneChromeHider />
+              <PhoneFlowHeader step={step} onBack={() => goTo(step - 1)} onQuit={askQuit} />
+              <div ref={contentRef} className="flex-1 overflow-y-auto px-5 py-6">
+                {content}
+              </div>
+              <div className="flex shrink-0 gap-2.5 border-t bg-background px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] [&>button:last-child]:flex-1">
+                {skip}
+                {next}
+              </div>
+            </>
           ) : (
-            <span className="hidden sm:block" />
-          )}
-          <Button
-            type="submit"
-            variant="cta"
-            size="lg"
-            className="h-11 flex-1 sm:flex-none has-[>svg]:px-5"
-            disabled={pending}
-          >
-            {step < 3 ? (
-              <>
-                Suivant
-                <ArrowRight aria-hidden />
-              </>
-            ) : (
-              <>
-                {editing ? 'Enregistrer les modifications' : 'Créer l’événement'}
-                <Check aria-hidden />
-              </>
-            )}
-          </Button>
-        </div>
-      </form>
-    </section>
-  );
-}
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="flex items-center gap-1.5 text-sm text-destructive">
-      <CircleAlert className="size-4 shrink-0" aria-hidden />
-      {message}
-    </p>
-  );
-}
-
-function TypeStep({
-  value,
-  onChange,
-  error,
-}: {
-  value: string;
-  onChange(v: string): void;
-  error?: string;
-}) {
-  const errorId = useId();
-  return (
-    <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-4">
-      <legend className="mb-4 text-lg font-semibold sm:text-xl">
-        Quel type d’événement organisez-vous ?
-      </legend>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
-        {plannedEventTypeSchema.options.map((type) => {
-          const Icon = EVENT_TYPE_ICONS[type];
-          const checked = value === type;
-          return (
-            <label
-              key={type}
-              className={cn(
-                'relative flex h-24 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-[1.5px] bg-card font-semibold transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring sm:h-28',
-                checked ? 'border-2 border-cta bg-cta/10' : 'hover:border-cta/60',
-              )}
-            >
-              <input
-                type="radio"
-                name="type"
-                value={type}
-                checked={checked}
-                onChange={() => onChange(type)}
-                className="absolute inset-0 cursor-pointer opacity-0"
+            <>
+              <StepsSidebar
+                step={step}
+                title={editing ? 'Modifier l’événement' : 'Nouvel événement'}
+                summaries={summaries}
+                reachable={reachable}
+                onGo={(n) => goTo(n)}
+                onQuit={askQuit}
+                quitLabel={editing ? 'Annuler les modifications' : 'Annuler la création'}
               />
-              <Icon className="size-7 text-primary sm:size-8" strokeWidth={1.6} aria-hidden />
-              {PLANNED_EVENT_TYPE_LABELS[type]}
-            </label>
-          );
-        })}
-      </div>
-      <FieldError id={errorId} message={error} />
-    </fieldset>
-  );
-}
-
-/** Un champ : libellé, contrôle (avec icône), message d'erreur relié par aria-describedby. */
-function Field({
-  label,
-  required,
-  optional,
-  error,
-  className,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  optional?: string;
-  error?: string;
-  className?: string;
-  children: (props: {
-    id: string;
-    'aria-invalid'?: true;
-    'aria-describedby'?: string;
-  }) => ReactNode;
-}) {
-  const id = useId();
-  const errorId = `${id}-error`;
-  return (
-    <div className={cn('flex flex-col gap-2', className)}>
-      <Label htmlFor={id} className="text-sm font-semibold">
-        {label}
-        {required && <span className="text-destructive"> *</span>}
-        {optional && <span className="font-normal text-muted-foreground"> ({optional})</span>}
-      </Label>
-      {children({ id, ...(error && { 'aria-invalid': true, 'aria-describedby': errorId }) })}
-      <FieldError id={errorId} message={error} />
-    </div>
-  );
-}
-
-const inputClass = 'h-12 rounded-md bg-card pl-10 text-[15px]';
-const iconClass =
-  'pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground';
-
-function InfoStep({
-  draft,
-  set,
-  errors,
-  today,
-}: {
-  draft: EventDraft;
-  set: (field: keyof EventDraft) => (value: string) => void;
-  errors: EventErrors;
-  today: string;
-}) {
-  return (
-    <div className="flex flex-col gap-5">
-      <h2 className="font-sans text-lg font-semibold sm:text-xl">
-        Les informations de l’événement
-      </h2>
-      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-        <Field label="Nom de l’événement" required error={errors.name} className="sm:col-span-2">
-          {(props) => (
-            <Input
-              {...props}
-              name="name"
-              maxLength={80}
-              autoComplete="off"
-              placeholder="Mariage de Aïssatou"
-              value={draft.name}
-              onChange={(e) => set('name')(e.target.value)}
-              className="h-12 text-[15px]"
-            />
+              <div ref={contentRef} className="flex flex-1 justify-center px-8">
+                <div className="w-full max-w-[680px] pt-10 pb-8">
+                  <ProgressBar step={step} className="mb-7" />
+                  {content}
+                  <div className="mt-8 flex items-center gap-3">
+                    {step > 1 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        className="h-[52px] rounded-[14px] px-[22px] text-base font-extrabold"
+                        onClick={() => goTo(step - 1)}
+                      >
+                        Retour
+                      </Button>
+                    )}
+                    <span className="flex-1" />
+                    {skip}
+                    {next}
+                  </div>
+                </div>
+              </div>
+            </>
           )}
-        </Field>
-        <Field label="Date" required error={errors.date}>
-          {(props) => (
-            <div className="relative">
-              <CalendarDays className={iconClass} aria-hidden />
-              <Input
-                {...props}
-                type="date"
-                name="date"
-                min={today}
-                value={draft.date}
-                onChange={(e) => set('date')(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          )}
-        </Field>
-        <Field label="Nombre d’invités" required error={errors.guestCount}>
-          {(props) => (
-            <div className="relative">
-              <Users className={iconClass} aria-hidden />
-              <Input
-                {...props}
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={5000}
-                name="guestCount"
-                placeholder="150"
-                value={draft.guestCount}
-                onChange={(e) => set('guestCount')(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          )}
-        </Field>
-        <Field label="Ville" required error={errors.city}>
-          {(props) => (
-            <div className="relative">
-              <MapPin className={iconClass} aria-hidden />
-              <Input
-                {...props}
-                name="city"
-                maxLength={80}
-                autoComplete="address-level2"
-                placeholder="Paris"
-                value={draft.city}
-                onChange={(e) => set('city')(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          )}
-        </Field>
-        <Field label="Code postal" required error={errors.postalCode}>
-          {(props) => (
-            <Input
-              {...props}
-              name="postalCode"
-              inputMode="numeric"
-              maxLength={5}
-              autoComplete="postal-code"
-              placeholder="75011"
-              value={draft.postalCode}
-              onChange={(e) => set('postalCode')(e.target.value)}
-              className="h-12 text-[15px]"
-            />
-          )}
-        </Field>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        La ville et le code postal servent aux demandes de devis ; l’adresse exacte n’est donnée
-        qu’après réservation.
-      </p>
-    </div>
-  );
-}
-
-function DetailsStep({
-  draft,
-  set,
-}: {
-  draft: EventDraft;
-  set: (field: keyof EventDraft) => (value: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-5">
-      <h2 className="font-sans text-lg font-semibold sm:text-xl">
-        Quelques détails pour les prestataires
-      </h2>
-      <Field label="Budget indicatif" optional="facultatif">
-        {(props) => (
-          <div className="relative">
-            <Wallet className={cn(iconClass, 'z-10')} aria-hidden />
-            <NativeSelect
-              {...props}
-              name="budget"
-              value={draft.budget}
-              onChange={(e) => set('budget')(e.target.value)}
-              className="h-12 pl-10 text-[15px]"
-            >
-              <option value="">Choisir une fourchette</option>
-              {eventBudgetSchema.options.map((budget) => (
-                <option key={budget} value={budget}>
-                  {EVENT_BUDGET_LABELS[budget]}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-        )}
-      </Field>
-      <Field label="Description" optional="facultative">
-        {(props) => (
-          <Textarea
-            {...props}
-            name="description"
-            rows={5}
-            maxLength={600}
-            placeholder="Ambiance souhaitée, déroulé, contraintes…"
-            value={draft.description}
-            onChange={(e) => set('description')(e.target.value)}
-            className="text-[15px]"
-          />
-        )}
-      </Field>
-      <p className="text-sm text-muted-foreground">
-        Le budget et la description sont joints à vos demandes de devis : ils aident les
-        prestataires à vous répondre.
-      </p>
-    </div>
+        </form>
+      </OnPhoneAboveAll>
+      <ConfirmDialog
+        open={blocker.state === 'blocked'}
+        onOpenChange={(open) => {
+          if (!open && blocker.state === 'blocked') blocker.reset();
+        }}
+        icon={LogOut}
+        title={editing ? 'Abandonner les modifications ?' : 'Quitter la création ?'}
+        description={
+          editing
+            ? 'Tes changements ne seront pas enregistrés.'
+            : 'Ton événement n’est pas encore créé : tes réponses seront perdues.'
+        }
+        confirmLabel="Quitter"
+        onConfirm={leave}
+        sheetOnPhone
+      />
+    </>
   );
 }
