@@ -37,7 +37,14 @@ export function myAccountContract(h: ContractHarness) {
   async function signedUp(firstName = 'Awa', accountType: AccountType = 'client') {
     const api = h.newClient();
     const email = freshEmail('compte');
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true, accountType });
+    await api.signUp({
+      firstName,
+      lastName: 'Test',
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+      accountType,
+    });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return { api, email, me: await api.getMe() };
   }

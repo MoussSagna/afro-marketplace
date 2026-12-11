@@ -21,7 +21,13 @@ export function accountsContract(h: ContractHarness) {
   async function signUpNewUser(firstName = 'Fatou'): Promise<{ api: ApiClient; email: string }> {
     const api = h.newClient();
     const email = freshEmail();
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({
+      firstName,
+      lastName: 'Test',
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+    });
     const session = await api.verifyOtp({
       email,
       code: await h.lastCode(email),
@@ -81,7 +87,7 @@ export function accountsContract(h: ContractHarness) {
       await expect(api.getMe()).resolves.toMatchObject({
         email,
         firstName: 'Fatou',
-        lastName: '-',
+        lastName: 'Test',
         accountType: 'client',
         isAdmin: false,
         authProvider: 'email',
@@ -94,6 +100,7 @@ export function accountsContract(h: ContractHarness) {
       const email = freshEmail();
       await api.signUp({
         firstName: 'Khadija',
+        lastName: 'Diop',
         email,
         password: DEMO_PASSWORD,
         acceptTerms: true,
@@ -110,7 +117,13 @@ export function accountsContract(h: ContractHarness) {
     it('refuse un code faux', async () => {
       const api = h.newClient();
       const email = freshEmail();
-      await api.signUp({ firstName: 'Fatou', email, password: DEMO_PASSWORD, acceptTerms: true });
+      await api.signUp({
+        firstName: 'Fatou',
+        lastName: 'Test',
+        email,
+        password: DEMO_PASSWORD,
+        acceptTerms: true,
+      });
       const code = await h.lastCode(email);
       const wrong = code === '000000' ? '111111' : '000000';
       const error = await errorOf(api.verifyOtp({ email, code: wrong, purpose: 'sign-up' }));
@@ -121,6 +134,7 @@ export function accountsContract(h: ContractHarness) {
       const error = await errorOf(
         h.newClient().signUp({
           firstName: 'Aïssatou',
+          lastName: 'Diop',
           email: AISSATOU_EMAIL,
           password: DEMO_PASSWORD,
           acceptTerms: true,
@@ -133,6 +147,7 @@ export function accountsContract(h: ContractHarness) {
       const error = await errorOf(
         h.newClient().signUp({
           firstName: 'Fatou',
+          lastName: 'Diop',
           email: freshEmail(),
           password: 'faible',
           acceptTerms: true,
@@ -144,7 +159,13 @@ export function accountsContract(h: ContractHarness) {
     it('renvoie le code sans erreur', async () => {
       const api = h.newClient();
       const email = freshEmail();
-      await api.signUp({ firstName: 'Fatou', email, password: DEMO_PASSWORD, acceptTerms: true });
+      await api.signUp({
+        firstName: 'Fatou',
+        lastName: 'Test',
+        email,
+        password: DEMO_PASSWORD,
+        acceptTerms: true,
+      });
       await h.beforeResend();
       await expect(api.resendOtp({ email, purpose: 'sign-up' })).resolves.toBeUndefined();
     });

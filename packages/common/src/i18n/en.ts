@@ -724,6 +724,7 @@ export const en: Translations = {
     comingSoonProvider:
       'Coming soon: signing in with {{provider}} arrives with the real version. Use your email in the meantime.',
     firstName: 'First name',
+    lastName: 'Last name',
     email: 'Email',
     password: 'Password',
     showPassword: 'Show password',

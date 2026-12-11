@@ -36,7 +36,7 @@ export function SignUpScreen() {
     z.output<typeof formSchema>
   >({
     resolver: zodResolver(formSchema),
-    defaultValues: { firstName: '', email: '', password: '', acceptTerms: false },
+    defaultValues: { firstName: '', lastName: '', email: '', password: '', acceptTerms: false },
   });
   const password = useWatch({ control, name: 'password' });
 
@@ -77,6 +77,14 @@ export function SignUpScreen() {
           placeholder="Aïssatou"
           autoComplete="given-name"
           textContentType="givenName"
+        />
+        <FormInput
+          control={control}
+          name="lastName"
+          label={t('auth.lastName')}
+          placeholder="Diallo"
+          autoComplete="family-name"
+          textContentType="familyName"
         />
         <FormInput
           control={control}

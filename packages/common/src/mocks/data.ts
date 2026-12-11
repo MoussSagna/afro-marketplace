@@ -68,6 +68,8 @@ export const mockDataSchema = z.object({
       z.object({
         email: z.string(),
         firstName: z.string(),
+        /** Absent dans une sauvegarde d'avant le champ « Nom » (11/12/2026). */
+        lastName: z.string().optional(),
         password: z.string(),
         accountType: accountTypeSchema.optional(),
         createdAt: z.string(),

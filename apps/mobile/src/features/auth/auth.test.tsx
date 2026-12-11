@@ -102,6 +102,7 @@ describe('Inscription par email', () => {
     expect(screen).toHavePathname('/inscription');
 
     await type('Prénom', 'Aminata');
+    await type('Nom', 'Ba');
     await type('Email', '  Aminata.Ba@Email.fr ');
     await type('Mot de passe', 'Bissap2026');
     expect(screen.getByLabelText('Au moins 8 caractères : oui')).toBeOnTheScreen();
@@ -126,6 +127,7 @@ describe('Inscription par email', () => {
     expect(await screen.findByText(/Bienvenue chez Wenzee, Aminata/)).toBeOnTheScreen();
     expect(screen).toHavePathname('/compte-verifie');
     expect(useSessionStore.getState().user?.email).toBe('aminata.ba@email.fr');
+    expect(useSessionStore.getState().user?.lastName).toBe('Ba');
     expect(db.data.users.some((u) => u.email === 'aminata.ba@email.fr')).toBe(true);
 
     await press('Continuer');
@@ -150,6 +152,7 @@ describe('Inscription par email', () => {
     });
 
     await type('Prénom', 'Aminata');
+    await type('Nom', 'Ba');
     await type('Email', 'aminata.ba@email.fr');
     await type('Mot de passe', 'Bissap2026');
     await fireEvent.press(screen.getByRole('checkbox'));
@@ -169,6 +172,7 @@ describe('Inscription par email', () => {
     await press('Créer mon compte');
 
     expect(await screen.findByText('Indique ton prénom')).toBeOnTheScreen();
+    expect(screen.getByText('Indique ton nom')).toBeOnTheScreen();
     expect(screen.getByText('Adresse email invalide')).toBeOnTheScreen();
     expect(screen.getByText('Accepte les conditions pour continuer')).toBeOnTheScreen();
     expect(screen).toHavePathname('/inscription');
@@ -178,6 +182,7 @@ describe('Inscription par email', () => {
     const db = await open('/inscription');
     const existing = db.data.users.find((u) => u.id === client.userId)!;
     await type('Prénom', 'Aïssatou');
+    await type('Nom', 'Ba');
     await type('Email', existing.email);
     await type('Mot de passe', 'Bissap2026');
     await fireEvent.press(screen.getByRole('checkbox'));

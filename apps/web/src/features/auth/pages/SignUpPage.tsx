@@ -62,6 +62,7 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
     defaultValues: {
       accountType: accountTypeFromParam(searchParams.get('type')),
       firstName: '',
+      lastName: '',
       email: '',
       password: '',
       acceptTerms: false,
@@ -118,24 +119,44 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
               <AccountTypeChoice value={field.value ?? 'client'} onChange={field.onChange} />
             )}
           />
-          <FormField
-            control={form.control}
-            name="firstName"
-            render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className={LABEL}>Prénom</FormLabel>
-                <FormControl>
-                  <AuthInput
-                    icon={UserRound}
-                    autoComplete="given-name"
-                    placeholder="Votre prénom"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem className="gap-2.5">
+                  <FormLabel className={LABEL}>Prénom</FormLabel>
+                  <FormControl>
+                    <AuthInput
+                      icon={UserRound}
+                      autoComplete="given-name"
+                      placeholder="Votre prénom"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem className="gap-2.5">
+                  <FormLabel className={LABEL}>Nom</FormLabel>
+                  <FormControl>
+                    <AuthInput
+                      icon={UserRound}
+                      autoComplete="family-name"
+                      placeholder="Votre nom"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           <FormField
             control={form.control}
             name="email"

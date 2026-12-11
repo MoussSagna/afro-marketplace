@@ -172,6 +172,7 @@ test('inscription : le choix « Je suis prestataire » mène à la création du 
   await expect(page.getByRole('radio', { name: /Je suis prestataire/ })).toBeChecked();
 
   await page.getByLabel('Prénom').fill('Moussa');
+  await page.getByLabel('Nom', { exact: true }).fill('Diallo');
   // Une adresse différente par projet (ordinateur / téléphone) : un e-mail = un compte.
   await page.getByLabel('Adresse e-mail').fill(`moussa.${test.info().project.name}@example.com`);
   await page.getByRole('textbox', { name: 'Mot de passe' }).fill('Bonjour2026');
