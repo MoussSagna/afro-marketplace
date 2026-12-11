@@ -93,5 +93,14 @@ export const todayInParis = () =>
 /** « 75 % » : espace insécable avant le signe, comme le veut le français. */
 export const formatPercent = (percent: number) => `${percent}\u00a0%`;
 
+/**
+ * Le `state` des liens qui ouvrent le parcours depuis la page où l'on reviendra (« Mon événement », la fiche
+ * prestataire) : une fois enregistré, le parcours revient d'un pas dans l'historique au lieu d'y ajouter cette
+ * page une seconde fois (sinon, le retour la rouvrirait).
+ */
+export const OPENED_FROM_PAGE = { ouvertDepuis: 'page' } as const;
+export const openedFromPage = (state: unknown) =>
+  (state as { ouvertDepuis?: unknown } | null)?.ouvertDepuis === OPENED_FROM_PAGE.ouvertDepuis;
+
 /** L'étape « Budget » du parcours de modification (« Ajouter un budget »). */
 export const budgetStepHref = (eventId: string) => `/evenements/${eventId}/modifier?etape=4`;
