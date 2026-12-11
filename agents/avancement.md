@@ -1,11 +1,31 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Ménage du code mort du site, PR 1 : retraits sans risque (11/12/2026)
+
+Demande de Mouss : repérer ce qui peut être retiré du site sans bug ni régression. Inventaire fait avec
+[knip](https://knip.dev) (lancé à la main, pas ajouté au dépôt) puis vérifié à la main (recherche du nom partout, y
+compris `apps/mobile`, `vite.config.ts`, `index.html`, e2e). Cette PR ne retire que ce qui n'est **jamais** utilisé :
+
+- Composants shadcn jamais importés : `components/ui/badge.tsx`, `card.tsx`, `select.tsx`, et la dépendance
+  `@radix-ui/react-select` (utilisée seulement par `select.tsx`). Pour un menu déroulant, `CityCombobox` (Command +
+  Popover) sert de modèle ; `pnpm dlx shadcn add select` remet le composant si besoin.
+- `EventStatusBadge` du site (jamais affiché, le site montre le statut autrement) et `EVENT_STATUS_TONES`, qui ne
+  servait qu'à lui. L'app mobile a son propre `EventStatusBadge`, intact.
+- Ré-export inutilisé de `draftFromEvent` dans `features/events/lib/eventDraft.ts`.
+- 3 images de `public/images` référencées nulle part : `hero/mariage.webp` (on utilise `mariage-900.webp`),
+  `categories/traiteur.webp`, `categories/beaute.webp` (≈ 300 Ko).
+
+À ne pas toucher (signalé « inutilisé » par knip mais nécessaire) : les mocks MSW et le seed, les harnais de tests de
+contrat (`api/contract/`), `seedSql.ts` (script `db:seed-sql`), `test/renderRoute.tsx`, et les fonctions exportées
+seulement pour être testées. Les PR suivantes (retraits à faible risque, `export` superflus, knip en CI) attendent
+le choix de Mouss.
 
 ## Textes mutualisés site + app, étape 1 : les noms des valeurs codées (11/12/2026)
 
