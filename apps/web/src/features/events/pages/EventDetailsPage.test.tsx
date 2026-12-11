@@ -188,6 +188,22 @@ describe('Mon événement : prestataires et « À trouver »', () => {
     expect(within(all).queryByRole('button', { name: 'Tout voir' })).toBeNull();
   });
 
+  it('carte prestataire : pas de badge « Ajouté » ; le nom mène à la fiche ; la croix est hors du lien', async () => {
+    await showWedding();
+    const section = screen.getByRole('region', { name: /Mes prestataires/ });
+    const wax = within(section).getByRole('link', { name: 'Wax & Wedding Déco' });
+    expect(wax).toHaveAttribute('href', '/prestataires/wax-and-wedding-deco');
+    const card = wax.closest('li')!;
+    // « Ajouté » ressemblait à un bouton « + Ajouter » : plus de badge pour ce statut.
+    expect(card).not.toHaveTextContent('Ajouté');
+    // Les autres statuts restent affichés.
+    const saveurs = within(section).getByRole('link', { name: 'Saveurs de Dakar' }).closest('li')!;
+    expect(saveurs).toHaveTextContent('Devis demandé');
+    // Retirer ne passe pas par le lien de la carte (pas de navigation au clic sur la croix).
+    const remove = within(card).getByRole('button', { name: 'Retirer Wax & Wedding Déco' });
+    expect(wax.contains(remove)).toBe(false);
+  });
+
   it('« À trouver » : les prestations souhaitées sans prestataire, vers la recherche pour l’événement', async () => {
     await showWedding();
     const section = screen.getByRole('region', { name: 'À trouver' });
