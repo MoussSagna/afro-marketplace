@@ -8,17 +8,25 @@ import { expect, test, type Page } from '@playwright/test';
 
 const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Onglets' });
 
+/** La modal « Se connecter ou s'inscrire », onglet « Se connecter », avec le compte de démo d'Aïssatou. */
+async function signInInModal(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+  await dialog.getByLabel('Adresse e-mail').fill('aissatou.ndiaye@example.com');
+  await dialog.getByLabel('Mot de passe', { exact: true }).fill('Wenzee2026');
+  await dialog.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+}
+
 test('téléphone : déconnecté « Connexion », connecté « Profil »', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'La barre d’onglets n’existe que sur téléphone');
   await page.goto('/');
   await expect(tabBar(page).getByRole('link', { name: 'Connexion' })).toBeVisible();
   await expect(tabBar(page).getByRole('link', { name: 'Profil' })).toHaveCount(0);
 
+  // La même modal que sur ordinateur (11/12/2026) : on reste sur la page.
   await tabBar(page).getByRole('link', { name: 'Connexion' }).click();
-  await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fcompte');
-  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-  await expect(page).toHaveURL('/espace/compte');
-  await page.goto('/');
+  await signInInModal(page);
+  await expect(page).toHaveURL('/');
   await expect(tabBar(page).getByRole('link', { name: 'Profil' })).toBeVisible();
   await expect(tabBar(page).getByRole('link', { name: 'Connexion' })).toHaveCount(0);
 });
@@ -55,8 +63,7 @@ for (const { url, title, reason, tab } of [
     }
 
     await block.getByRole('link', { name: 'Se connecter' }).click();
-    await expect(page).toHaveURL(`/connexion?retour=${encodeURIComponent(url)}`);
-    await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+    await signInInModal(page);
 
     await expect(page).toHaveURL(url);
     await expect(block).toHaveCount(0);

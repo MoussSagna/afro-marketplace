@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { clearDraft } from '../lib/eventDraft';
@@ -38,6 +39,7 @@ export function AddToEventButton({
   providerName: string;
 }) {
   const user = useSessionStore((state) => state.user);
+  const openAuthModal = useAuthModalStore((state) => state.openAuthModal);
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const events = useEvents({ enabled: open && !!user });
@@ -47,7 +49,14 @@ export function AddToEventButton({
   if (!user) {
     return (
       <Button asChild variant="outline" size="lg" className={buttonClass}>
-        <Link to={`/connexion?retour=${encodeURIComponent(pathname)}`}>
+        <Link
+          to={`/connexion?retour=${encodeURIComponent(pathname)}`}
+          onClick={(event) => {
+            // La même modal de connexion que partout ailleurs : on reste sur la fiche.
+            event.preventDefault();
+            openAuthModal({ returnFocusTo: event.currentTarget });
+          }}
+        >
           <CalendarPlus aria-hidden />
           Ajouter à un événement
         </Link>
