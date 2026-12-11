@@ -154,6 +154,9 @@ describe('Créer un événement : le parcours', () => {
     await next();
     await userEvent.click(await screen.findByRole('button', { name: '30' }));
     await next();
+    // « À définir » au départ : le bloc garde sa couleur normale (grisé, il semblait désactivé).
+    const [amount] = await screen.findAllByText('À définir');
+    expect(amount!.parentElement!.className).not.toMatch(/opacity/);
     await userEvent.type(await screen.findByLabelText(/Montant précis/), '2000');
     await userEvent.click(screen.getByRole('button', { name: 'Passer' }));
     await heading('De quelles prestations as-tu besoin ?');
