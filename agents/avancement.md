@@ -1,11 +1,26 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Inscription directe, sans code, pendant la phase de dev (11/12/2026)
+
+Décision de Mouss : en dev, on oublie la confirmation de l'email. Il a décoché « Confirm email » dans Supabase
+(`wenzee-staging`). Supabase ouvre alors la session dès l'inscription et n'envoie aucun email : le site et l'app ne
+doivent plus attendre un code.
+
+- `signUpResultSchema` : `session` facultative en plus de `email`. Supabase (`accounts.ts`) la renvoie quand
+  `auth.signUp` ouvre déjà la session ; les mocks ne la renvoient jamais (la démo garde le code `123456`).
+- Site : la page `/inscription` et la modal « Se connecter ou s'inscrire » sautent l'étape du code et connectent
+  tout de suite. App : l'écran d'inscription va droit à « Compte vérifié ».
+- Pour remettre la confirmation (avant la bêta, avec Brevo, question n° 43) : recocher « Confirm email », aucun code
+  à changer.
+- **Tests** : `AuthPages.test.tsx`, `AuthModal.test.tsx` (site) et `auth.test.tsx` (app), avec une inscription qui
+  renvoie la session.
 
 ## Emails Supabase aux couleurs de Wenzee (11/12/2026)
 

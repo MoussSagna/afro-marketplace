@@ -1,10 +1,12 @@
 import { authFormMessages, authMessages } from '@afro/common';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toasts';
 import { renderRoute } from '@/test/renderRoute';
+import { server } from '@/test/server';
 
 const DEMO_PASSWORD = 'Wenzee2026';
 const TITLE = 'Se connecter ou s’inscrire';
@@ -182,6 +184,36 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(router.state.location.pathname).toBe('/faq');
     expect(useSessionStore.getState().user?.firstName).toBe('Awa');
+  });
+
+  it('inscription sans confirmation de l’e-mail (Supabase en dev) : connecté sans étape du code', async () => {
+    // Le back-end renvoie la session dès l'inscription (« Confirm email » coupé dans Supabase).
+    server.use(
+      http.post('*/api/auth/sign-up', async ({ request }) => {
+        const signIn = await fetch(new URL('/api/auth/sign-in', request.url), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'aissatou.ndiaye@example.com', password: DEMO_PASSWORD }),
+        });
+        return HttpResponse.json(
+          { email: 'awa.directe@example.com', session: await signIn.json() },
+          { status: 201 },
+        );
+      }),
+    );
+    const { user, dialog, router } = await openFromProfile();
+    await user.click(within(dialog).getByRole('tab', { name: 'S’inscrire' }));
+
+    await user.type(within(dialog).getByLabelText('Prénom'), 'Awa');
+    await user.type(within(dialog).getByLabelText('Adresse e-mail'), 'awa.directe@example.com');
+    await user.type(within(dialog).getByLabelText('Mot de passe'), 'Bonjour2026');
+    await user.type(within(dialog).getByLabelText('Confirmation du mot de passe'), 'Bonjour2026');
+    await user.click(within(dialog).getByRole('checkbox'));
+    await user.click(within(dialog).getByRole('button', { name: 'Créer mon compte' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(router.state.location.pathname).toBe('/faq');
+    expect(useSessionStore.getState().token).toBe('demo:user-aissatou');
   });
 
   it('inscription : un e-mail déjà inscrit est signalé sous le champ', async () => {

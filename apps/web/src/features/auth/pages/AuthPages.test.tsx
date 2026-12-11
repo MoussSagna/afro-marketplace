@@ -234,6 +234,36 @@ describe('Création de compte (simulée)', () => {
     expect(useSessionStore.getState().user?.firstName).toBe('Awa');
   });
 
+  it('sans confirmation de l’e-mail (Supabase en dev), ouvre la session sans passer par le code', async () => {
+    // Le back-end renvoie la session dès l'inscription (« Confirm email » coupé dans Supabase).
+    server.use(
+      http.post('*/api/auth/sign-up', async ({ request }) => {
+        const signIn = await fetch(new URL('/api/auth/sign-in', request.url), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'aissatou.ndiaye@example.com', password: DEMO_PASSWORD }),
+        });
+        return HttpResponse.json(
+          { email: 'awa.directe@example.com', session: await signIn.json() },
+          { status: 201 },
+        );
+      }),
+    );
+    const { router } = renderRoute('/inscription');
+
+    await userEvent.type(await screen.findByLabelText('Prénom'), 'Awa');
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'awa.directe@example.com');
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
+    expect(
+      screen.queryByRole('heading', { name: 'Vérifiez votre e-mail' }),
+    ).not.toBeInTheDocument();
+    expect(useSessionStore.getState().token).toBe('demo:user-aissatou');
+  });
+
   it('V2-1a : client par défaut, « Je suis prestataire » crée un compte prestataire', async () => {
     const { router } = renderRoute('/inscription');
 

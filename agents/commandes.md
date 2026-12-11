@@ -74,7 +74,9 @@ une migration, et la base a été remplie le 03/12). Restent les étapes 3 et 4,
 2. **Remplir la base** : GitHub → Actions → « Base staging » → _Run workflow_, case « données de démo » cochée,
    **une seule fois** (base vide). Ensuite, chaque fusion dans `dev` qui ajoute une migration l'applique toute seule.
 3. **Supabase** (projet wenzee-staging) :
-   - Authentication → Sign In / Providers → Email : « Confirm email » activé, longueur du code (OTP) = **6** ;
+   - Authentication → Sign In / Providers → Email : longueur du code (OTP) = **6**. « Confirm email » est
+     **décoché** pendant la phase de dev (choix de Mouss, 11/12/2026) : l'inscription ouvre la session tout de suite,
+     sans email. À recocher avant la bêta, une fois Brevo branché ;
    - Authentication → Emails → Templates : recopier le sujet et le contenu de `supabase/templates/confirmation.html`
      (« Confirm sign up », sujet « Ton code Wenzee ») et `recovery.html` (« Reset password », sujet « Réinitialise
      ton mot de passe Wenzee »). Ces modèles sont aux couleurs de Wenzee (tableaux et styles en ligne, lus par tous les

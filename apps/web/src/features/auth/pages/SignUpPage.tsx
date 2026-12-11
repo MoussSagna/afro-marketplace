@@ -54,6 +54,7 @@ export function SignUpPage() {
 
 function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
   const signUp = useSignUp();
+  const completeSignIn = useCompleteSignIn();
   const authLink = useAuthLink();
   const [searchParams] = useSearchParams();
   const form = useForm<SignUpFormValues>({
@@ -73,7 +74,8 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
     signUp.mutate(
       { ...values, acceptTerms: true },
       {
-        onSuccess: ({ email }) => onCodeSent(email),
+        // Sans confirmation de l'email (session déjà ouverte), on saute l'écran du code.
+        onSuccess: ({ email, session }) => (session ? completeSignIn(session) : onCodeSent(email)),
         onError: (error) => {
           // Email déjà pris : le message va sous le champ concerné.
           if (error instanceof ApiError && error.code === 'email_taken') {

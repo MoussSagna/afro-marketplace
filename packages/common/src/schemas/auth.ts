@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { text } from './common';
-import { accountTypeSchema } from './user';
+import { accountTypeSchema, sessionSchema } from './user';
 
 /*
  * Connexion et inscription par email (lot M5 de l'app mobile).
@@ -123,5 +123,10 @@ export const resetPasswordInputSchema = z.object({
   password: passwordSchema,
 });
 
-/** Réponse à l'inscription : le code a été « envoyé » à cette adresse. */
-export const signUpResultSchema = z.object({ email: z.email() });
+/**
+ * Réponse à l'inscription : le code a été « envoyé » à cette adresse.
+ * `session` est présente quand le back-end n'exige pas de confirmer l'email (Supabase avec
+ * « Confirm email » coupé, choix de Mouss pour la phase de dev) : le compte est ouvert tout de
+ * suite et les apps sautent l'écran du code.
+ */
+export const signUpResultSchema = z.object({ email: z.email(), session: sessionSchema.optional() });
