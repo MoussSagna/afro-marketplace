@@ -25,7 +25,7 @@ import { create } from 'zustand';
 
 /** Les trois étapes de la recherche, dans l'ordre. */
 export type SearchStep = 'what' | 'where' | 'when';
-export const SEARCH_STEPS: SearchStep[] = ['what', 'where', 'when'];
+const SEARCH_STEPS: SearchStep[] = ['what', 'where', 'when'];
 
 /** L'étape qui suit (pour avancer tout seul après un choix), ou `null` à la fin. */
 export function nextStep(step: SearchStep): SearchStep | null {
@@ -101,7 +101,7 @@ export function normalize(text: string) {
 }
 
 /** Une icône par grande catégorie (slugs du catalogue de démo). */
-export const GROUP_ICONS: Record<string, LucideIcon> = {
+const GROUP_ICONS: Record<string, LucideIcon> = {
   'organisation-lieux': ClipboardList,
   'traiteur-boissons': ConciergeBell,
   'mode-tenues': Shirt,
@@ -117,7 +117,7 @@ export function groupIcon(slug: string): LucideIcon {
 }
 
 /** Une proposition dans la liste « Quoi ? ». */
-export interface CategorySuggestion {
+interface CategorySuggestion {
   slug: string;
   name: string;
   /** Le nom de la grande catégorie (vide pour une grande catégorie elle-même). */
@@ -168,7 +168,7 @@ export function suggestCategories(
  * Les villes proposées dans « Où ? » (données de démo : là où sont les prestataires).
  * Avec le back-end, elles viendront d'une vraie liste de communes.
  */
-export const POPULAR_CITIES = [
+const POPULAR_CITIES = [
   { name: 'Paris', hint: 'Île-de-France' },
   { name: 'Saint-Denis', hint: 'Seine-Saint-Denis' },
   { name: 'Montreuil', hint: 'Seine-Saint-Denis' },

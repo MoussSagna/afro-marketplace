@@ -24,7 +24,7 @@ import {
  * « Autres prestations » n'a pas d'équivalent côté serveur (la recherche ne prend qu'une catégorie) :
  * on charge tout, puis on garde les prestataires d'une famille qu'aucune pilule ne couvre (voir `matchesFeedFilter`).
  */
-export interface FeedFilter {
+interface FeedFilter {
   id: string;
   label: string;
   icon: LucideIcon;

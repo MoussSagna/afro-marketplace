@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { fromDbError, unauthenticated } from './errors';
 
-export type FavoritesApi = Pick<ApiClient, 'listFavorites' | 'addFavorite' | 'removeFavorite'>;
+type FavoritesApi = Pick<ApiClient, 'listFavorites' | 'addFavorite' | 'removeFavorite'>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

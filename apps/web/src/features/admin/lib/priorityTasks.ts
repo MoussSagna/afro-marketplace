@@ -1,7 +1,7 @@
 import { REPORT_REASON_LABELS, type AdminReport, type ProviderProfile } from '@afro/common';
 
 /** Une tâche qui attend l'admin : un profil à valider ou un signalement ouvert. */
-export interface PriorityTask {
+interface PriorityTask {
   id: string;
   kind: 'provider' | 'report';
   title: string;

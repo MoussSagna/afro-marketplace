@@ -30,7 +30,7 @@ export function opensKeyboard(element: Element | null): boolean {
 }
 
 /** Écart de hauteur (px) au-delà duquel on considère que le clavier occupe l'écran. */
-export const KEYBOARD_MIN_HEIGHT = 120;
+const KEYBOARD_MIN_HEIGHT = 120;
 
 /**
  * Vrai quand le clavier virtuel du téléphone est ouvert sur un champ texte.

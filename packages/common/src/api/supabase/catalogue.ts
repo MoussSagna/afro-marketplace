@@ -23,7 +23,7 @@ import {
   type PublicReviewRow,
 } from './mappers';
 
-export type CatalogueApi = Pick<
+type CatalogueApi = Pick<
   ApiClient,
   | 'listCategories'
   | 'listCulturalOrigins'

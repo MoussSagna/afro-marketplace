@@ -21,7 +21,7 @@ import {
 } from './mappers';
 import { requestsApi } from './requests';
 
-export type BookingsApi = Pick<
+type BookingsApi = Pick<
   ApiClient,
   | 'createQuote'
   | 'acceptQuote'

@@ -8,7 +8,7 @@ import { priceHistogram, searchProviders } from '../search';
 import { apiError } from './http';
 
 /** Lit les filtres de recherche depuis l'adresse (« ?category=traiteurs&origins=senegal,mali »). */
-export function filtersFromSearchParams(params: URLSearchParams) {
+function filtersFromSearchParams(params: URLSearchParams) {
   const text = (key: string) => params.get(key) || undefined;
   const number = (key: string) => {
     const value = params.get(key);

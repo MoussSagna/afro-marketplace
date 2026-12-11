@@ -1,6 +1,6 @@
 import { MessageSquareText, PartyPopper, Search, type LucideIcon } from 'lucide-react';
 
-export interface HowItWorksStep {
+interface HowItWorksStep {
   icon: LucideIcon;
   title: string;
   text: string;

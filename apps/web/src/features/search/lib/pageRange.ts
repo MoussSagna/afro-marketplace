@@ -1,5 +1,5 @@
 /** Un trou dans la suite des numéros de page (affiché « … »). */
-export type PageGap = 'gap';
+type PageGap = 'gap';
 
 /**
  * Les numéros de page à afficher dans la pagination :

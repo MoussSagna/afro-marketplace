@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 /** Les trois « espaces » de l'application, chacun avec son gabarit. */
-export type Space = 'client' | 'provider' | 'admin';
+type Space = 'client' | 'provider' | 'admin';
 
 interface SessionState {
   user: User | null;

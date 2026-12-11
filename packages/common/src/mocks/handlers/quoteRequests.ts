@@ -31,7 +31,7 @@ const DENIAL_STATUS = {
 } as const;
 
 /** Ce que renvoie `sendQuoteRequest` : la demande créée, ou le refus (code HTTP, code, message). */
-export type SendQuoteRequestResult =
+type SendQuoteRequestResult =
   | { ok: true; request: QuoteRequest }
   | { ok: false; status: number; code: string; message: string };
 

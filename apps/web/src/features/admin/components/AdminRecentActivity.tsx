@@ -6,7 +6,7 @@ import { describeActivity } from '../lib/activityDisplay';
 import { AdminPanel } from './AdminPanel';
 
 /** Combien d'événements la vue d'ensemble affiche. */
-export const RECENT_ACTIVITY_LIMIT = 3;
+const RECENT_ACTIVITY_LIMIT = 3;
 
 /**
  * « Activité récente » : les derniers événements réels de la plateforme (inscriptions,
