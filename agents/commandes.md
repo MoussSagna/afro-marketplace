@@ -10,6 +10,7 @@
 | `pnpm turbo run lint typecheck test build` | Ce que lance la CI (avec `pnpm format:check`)                |
 | `pnpm test:e2e`                            | Playwright (build + Chromium), projets `desktop` et `mobile` |
 | `pnpm format` / `pnpm format:check`        | Prettier                                                     |
+| `pnpm knip`                                | Code mort : fichiers, exports, dépendances inutilisés (CI)   |
 | `pnpm --filter @afro/common test`          | Tests d'un seul paquet                                       |
 | `pnpm --filter @afro/web test:watch`       | Tests en continu                                             |
 | `pnpm --filter @afro/mobile start`         | App mobile : affiche un QR code à scanner avec Expo Go       |
@@ -24,7 +25,7 @@
 | `pnpm db:test` | Tests SQL (pgTAP) de `supabase/tests/` |
 | `pnpm test:supabase` | Tests du client Supabase (`*.supabase.test.ts`) contre la base locale |
 
-Avant de pousser : `pnpm format && pnpm turbo run lint typecheck test build`, puis `pnpm test:e2e` si un écran a changé.
+Avant de pousser : `pnpm format && pnpm knip && pnpm turbo run lint typecheck test build`, puis `pnpm test:e2e` si un écran a changé.
 
 ## Back-end Supabase en local (depuis S1, 02/12/2026)
 

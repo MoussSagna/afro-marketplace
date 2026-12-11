@@ -56,7 +56,7 @@ export function getExpoVersion(appJsonText) {
 }
 
 /** Les types de changement de Changesets, dans l'ordre des notes, avec leur titre en français. */
-export const CHANGE_TYPES = [
+const CHANGE_TYPES = [
   { type: 'major', heading: 'Changements majeurs', changelog: 'Major Changes' },
   { type: 'minor', heading: 'Nouveautés', changelog: 'Minor Changes' },
   { type: 'patch', heading: 'Corrections et améliorations', changelog: 'Patch Changes' },

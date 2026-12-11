@@ -453,7 +453,7 @@ export const toMessage = (row: MessageRow) =>
 
 // ------------------------------------------------------------ Devis et réservations (S6)
 
-export interface QuoteLineRow {
+interface QuoteLineRow {
   id: string;
   quote_id: string;
   position: number;

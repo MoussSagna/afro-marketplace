@@ -20,7 +20,7 @@ import { formatDayMonth } from './compactSummary';
  * pas : sans cette section, on ne pourrait plus les régler sur téléphone.
  */
 export const SHEET_DRAFT_KEYS = [...PANEL_DRAFT_KEYS, 'guests'] as const;
-export type SheetDraftKey = (typeof SHEET_DRAFT_KEYS)[number];
+type SheetDraftKey = (typeof SHEET_DRAFT_KEYS)[number];
 export type SheetDraft = Pick<ProviderSearchFilters, SheetDraftKey>;
 
 /** Mêmes mots que l'app (`fr.search.sort`), écrits une seule fois dans `@afro/common`. */
