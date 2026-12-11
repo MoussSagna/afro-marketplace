@@ -1,11 +1,30 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Site prêt pour les vraies données (Supabase) (11/12/2026)
+
+Demande de Mouss : « branche les vraies données ». Le code de la bascule existe depuis S11a (#107) : le site lit
+Supabase dès que `VITE_USE_MOCKS=false` et que `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` sont posées. Côté
+GitHub, c'est déjà fait (variables, secrets, base `wenzee-staging` remplie le 03/12, migrations appliquées à chaque
+fusion). Il restait des textes de démo qui mentaient en mode Supabase :
+
+- `usesMocks()` (`lib/resetDemoData.ts`, remplace la constante `USES_MOCKS`) : lu à chaque appel, pour que les tests
+  changent de mode avec `vi.stubEnv`.
+- `DemoCodeHint` (`features/auth/components/`) : le rappel « aucun e-mail n'est envoyé, le code est 123456 » n'apparaît
+  qu'avec les mocks (inscription, mot de passe oublié, modale de connexion). Sur Supabase, le vrai code arrive par email.
+- Pied de page : « Version de démonstration : données fictives » seulement avec les mocks.
+- `DemoAccounts` : la section se cache si la base n'a aucun compte de démo (future production, table `demo_accounts`
+  vide). Sur staging, les comptes de démo restent.
+- `main` (production) reste sur les mocks : `.env.production` inchangé. Question n° 90 pour la suite.
+- Reste à faire par Mouss : étapes 3 et 4 du guide « Mettre `dev` sur Supabase staging » (`commandes.md`).
+- **Tests** : `DemoCodeHint.test.tsx` (deux modes), `SiteFooter.test.tsx` (mention selon le mode),
+  `AuthPages.test.tsx` (section cachée si la liste est vide).
 
 ## Ménage du code mort du site, PR 3 : knip dans la CI (11/12/2026)
 

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
 
 describe('Pied de page', () => {
@@ -103,5 +103,23 @@ describe('Pied de page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Contactez-nous' }),
     ).toBeInTheDocument();
+  });
+
+  describe('mention « données fictives »', () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('apparaît avec les mocks', async () => {
+      vi.stubEnv('VITE_USE_MOCKS', 'true');
+      renderRoute('/faq');
+      const footer = await screen.findByRole('contentinfo');
+      expect(footer).toHaveTextContent('Version de démonstration : données fictives.');
+    });
+
+    it('disparaît sur les vraies données (Supabase)', async () => {
+      vi.stubEnv('VITE_USE_MOCKS', 'false');
+      renderRoute('/faq');
+      const footer = await screen.findByRole('contentinfo');
+      expect(footer).not.toHaveTextContent('données fictives');
+    });
   });
 });

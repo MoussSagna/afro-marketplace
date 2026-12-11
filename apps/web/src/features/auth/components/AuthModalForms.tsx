@@ -1,6 +1,5 @@
 import {
   ApiError,
-  DEMO_OTP_CODE,
   otpFormSchema,
   useResendOtp,
   useSignIn,
@@ -29,6 +28,7 @@ import { FormAlert, OrDivider } from './AuthHeading';
 import { AuthInput, PasswordInput } from './AuthInput';
 import { PasswordRules } from './PasswordRules';
 import { SocialButtons } from './SocialButtons';
+import { DemoCodeHint } from './DemoCodeHint';
 
 /** Les champs de la modal : en pilule, comme la maquette (les champs des pages restent arrondis à 16 px). */
 const FIELD = 'h-[54px] rounded-full';
@@ -396,10 +396,7 @@ function VerifyCodeStep({
           <span className="font-semibold text-foreground">{email}</span>.
         </p>
       </div>
-      <p className="rounded-xl bg-secondary/60 p-3 text-center text-[15px]">
-        Version de démonstration : aucun e-mail n’est envoyé, le code est{' '}
-        <span className="font-semibold">{DEMO_OTP_CODE}</span>.
-      </p>
+      <DemoCodeHint className="p-3" />
       {verify.isError && (
         <FormAlert>
           {verify.error instanceof ApiError

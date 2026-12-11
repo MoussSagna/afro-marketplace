@@ -60,6 +60,9 @@ Le site `dev` (Vercel) lit la base **wenzee-staging** ; `main` (production) rest
 font une seule fois, par Mouss, dans les interfaces de GitHub, Supabase et Vercel. **Jamais** le mot de passe de la
 base ni la clé secrète dans le dépôt ou dans un message.
 
+**État au 11/12/2026** : les étapes 1 et 2 sont faites (le workflow « Base staging » tourne à chaque fusion qui ajoute
+une migration, et la base a été remplie le 03/12). Restent les étapes 3 et 4, puis l'essai décrit plus bas.
+
 1. **GitHub** (dépôt → Settings → Secrets and variables → Actions) :
    - onglet _Variables_ : `SUPABASE_STAGING_REF` = l'identifiant du projet (dans son adresse `https://<ref>.supabase.co`) ;
      `SUPABASE_STAGING_POOLER_HOST` = l'hôte du _Session pooler_ (Supabase → bouton **Connect** → _Session pooler_, par
@@ -79,6 +82,10 @@ base ni la clé secrète dans le dépôt ou dans un message.
    `VITE_USE_MOCKS` = `false`, `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`,
    `VITE_SUPABASE_PUBLISHABLE_KEY` = la clé **publique** (Project Settings → API Keys → _Publishable key_).
    Puis redéployer `dev` (Deployments → … → Redeploy).
+5. **Essai** sur le site `dev` : le pied de page ne dit plus « données fictives » ; se connecter avec un compte de
+   démo (mot de passe `Wenzee2026`) ; créer un compte avec une vraie adresse email : le code à 6 chiffres arrive par
+   email (plus de rappel « 123456 »). Ce qu'on crée est visible depuis un autre navigateur ou l'app (même base).
+   Le détail des essais : [`tests-manuels-back-end.md`](tests-manuels-back-end.md).
 
 Les **tâches de nuit** (`pg_cron`, migration `taches_planifiees`) tournent dans la base : réservations passées
 terminées, demandes sans réponse expirées, événements supprimés depuis 30 jours effacés. Limite du plan gratuit :

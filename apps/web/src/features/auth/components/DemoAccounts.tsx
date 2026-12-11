@@ -15,6 +15,9 @@ export function DemoAccounts() {
   const signInMutation = useSignInAsDemo();
   const completeSignIn = useCompleteSignIn();
 
+  // Sur une base sans comptes de démo (la future production), la section disparaît.
+  if (accounts.isSuccess && accounts.data.length === 0) return null;
+
   return (
     <section
       aria-labelledby="demo-title"

@@ -168,6 +168,18 @@ describe('Connexion par email (simulée)', () => {
       4,
     );
   });
+
+  it('cache la section quand la base n’a aucun compte de démo (production)', async () => {
+    server.use(http.get('*/api/auth/demo-accounts', () => HttpResponse.json([])));
+    renderRoute('/connexion');
+
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', { name: 'Version de démonstration' }),
+      ).not.toBeInTheDocument(),
+    );
+  });
 });
 
 describe('Création de compte (simulée)', () => {
