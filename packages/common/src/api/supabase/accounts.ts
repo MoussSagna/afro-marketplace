@@ -144,13 +144,20 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
 
     // ------------------------------------------------------------ Inscription
     async signUp(input) {
-      const { email, firstName, password, accountType } = parseInput(signUpInputSchema, input);
+      const { email, firstName, lastName, password, accountType } = parseInput(
+        signUpInputSchema,
+        input,
+      );
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        // Le trigger handle_new_user lit le prénom et le type de compte (V2-1a) dans ces métadonnées.
+        // Le trigger handle_new_user lit le prénom, le nom et le type de compte (V2-1a) dans ces métadonnées.
         options: {
-          data: { first_name: firstName, account_type: accountType ?? DEFAULT_ACCOUNT_TYPE },
+          data: {
+            first_name: firstName,
+            last_name: lastName,
+            account_type: accountType ?? DEFAULT_ACCOUNT_TYPE,
+          },
         },
       });
       if (error) throw fromAuthError(error);

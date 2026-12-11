@@ -22,7 +22,14 @@ export function adminContract(h: ContractHarness) {
   async function signedUp(firstName = 'Awa', accountType: AccountType = 'client') {
     const api = h.newClient();
     const email = freshEmail('admin');
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true, accountType });
+    await api.signUp({
+      firstName,
+      lastName: 'Test',
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+      accountType,
+    });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return { api, email, me: await api.getMe() };
   }
@@ -95,7 +102,7 @@ export function adminContract(h: ContractHarness) {
       const api = await admin();
       const latest = await api.getAdminActivity();
       expect(latest).toHaveLength(10);
-      expect(latest[0]).toMatchObject({ type: 'account_created', subject: 'Zéphyrine' });
+      expect(latest[0]).toMatchObject({ type: 'account_created', subject: 'Zéphyrine T.' });
       const dates = latest.map((item) => item.at);
       expect([...dates].sort().reverse()).toEqual(dates);
       expect(await api.getAdminActivity({ limit: 3 })).toHaveLength(3);
@@ -167,7 +174,7 @@ export function adminContract(h: ContractHarness) {
       const listed = (await api.listReports('open')).find((r) => r.id === first.id);
       expect(listed).toMatchObject({
         reporter: { id: reporter.me.id, firstName: 'Grace' },
-        target: { label: 'Compte de Moussa', ownerId: target.me.id, hidden: false },
+        target: { label: 'Compte de Moussa T.', ownerId: target.me.id, hidden: false },
       });
 
       const dismissed = await api.resolveReport(first.id, { outcome: 'dismiss', note: 'RAS' });
@@ -253,8 +260,8 @@ export function adminContract(h: ContractHarness) {
 
       const activity = await api.getAdminActivity({ limit: 5 });
       expect(activity.slice(0, 2)).toMatchObject([
-        { type: 'moderation', action: 'reactivate_user', subject: 'Éloïse' },
-        { type: 'moderation', action: 'ban_user', subject: 'Éloïse' },
+        { type: 'moderation', action: 'reactivate_user', subject: 'Éloïse T.' },
+        { type: 'moderation', action: 'ban_user', subject: 'Éloïse T.' },
       ]);
 
       const adminMe = await api.getMe();

@@ -16,7 +16,13 @@ describe('fichiers et connexion (Supabase seulement)', () => {
       createSupabase(supabaseTestEnv(), { persistSession: false }),
     );
     const email = freshEmail('fichiers');
-    await api.signUp({ firstName: 'Awa', email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({
+      firstName: 'Awa',
+      lastName: 'Test',
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+    });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return { api, me: await api.getMe() };
   }

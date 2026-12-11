@@ -202,6 +202,7 @@ describe('A1 : activité récente', () => {
 
     await visitor.signUp({
       firstName: 'Léa',
+      lastName: 'Diop',
       email: 'lea@example.com',
       password: 'Wenzee2026',
       acceptTerms: true,
@@ -210,7 +211,7 @@ describe('A1 : activité récente', () => {
     const [signUp] = await admin.getAdminActivity({ limit: 1 });
     expect(signUp).toMatchObject({
       type: 'account_created',
-      subject: 'Léa',
+      subject: 'Léa D.',
       href: '/admin/utilisateurs',
     });
   });

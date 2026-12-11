@@ -37,7 +37,7 @@ export function authHandlers(db: MockDb) {
       await delay();
       const parsed = signUpInputSchema.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return invalidInput(parsed.error);
-      const { email, firstName, password, accountType } = parsed.data;
+      const { email, firstName, lastName, password, accountType } = parsed.data;
       if (findUserByEmail(email)) {
         return apiError(409, 'email_taken', 'Un compte existe déjà avec cet email. Connecte-toi.');
       }
@@ -46,6 +46,7 @@ export function authHandlers(db: MockDb) {
         data.pendingSignUps.push({
           email,
           firstName,
+          lastName,
           password,
           accountType,
           createdAt: db.now().toISOString(),
@@ -77,7 +78,7 @@ export function authHandlers(db: MockDb) {
           id: db.newId('user'),
           email,
           firstName: pending.firstName,
-          lastName: '-',
+          lastName: pending.lastName ?? '-',
           accountType: pending.accountType ?? DEFAULT_ACCOUNT_TYPE,
           isAdmin: false,
           authProvider: 'email',

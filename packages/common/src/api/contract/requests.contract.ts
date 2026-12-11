@@ -27,7 +27,13 @@ export function requestsContract(h: ContractHarness) {
   async function newClient(): Promise<ApiClient> {
     const api = h.newClient();
     const email = freshEmail('client');
-    await api.signUp({ firstName: 'Binta', email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({
+      firstName: 'Binta',
+      lastName: 'Test',
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+    });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return api;
   }

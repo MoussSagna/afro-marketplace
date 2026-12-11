@@ -134,6 +134,7 @@ test('onglets : passer à l’inscription garde l’e-mail tapé, validation des
   await expect(dialog.getByLabel('Adresse e-mail')).toHaveValue('awa@example.com');
 
   await dialog.getByLabel('Prénom').fill('Awa');
+  await dialog.getByLabel('Nom', { exact: true }).fill('Diallo');
   await dialog.getByLabel('Mot de passe', { exact: true }).fill('Bonjour2026');
   await dialog.getByLabel('Confirmation du mot de passe').fill('Bonjour2027');
   await dialog.getByRole('button', { name: 'Créer mon compte' }).click();

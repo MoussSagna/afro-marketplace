@@ -160,7 +160,7 @@ interface SignUpPanelProps {
  * 1. type de compte (V2-1a), prénom, e-mail, mot de passe (et sa confirmation), conditions → `useSignUp`
  *    « envoie » un code ;
  * 2. le code à 6 chiffres → `useVerifyOtp` crée le compte et ouvre la session.
- * Pas de champ « Nom » : l'API d'inscription ne le prend pas (question ouverte).
+ * Prénom ET nom (question n° 68, 11/12/2026).
  */
 export function SignUpPanel({ form, pendingEmail, onCodeSent, onSignedIn }: SignUpPanelProps) {
   return pendingEmail ? (
@@ -243,6 +243,25 @@ function SignUpStep({
                     icon={UserRound}
                     autoComplete="given-name"
                     placeholder="Prénom"
+                    className={FIELD}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage className="px-4" />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="lastName"
+            render={({ field }) => (
+              <FormItem className="gap-1.5">
+                <FormLabel className={LABEL}>Nom</FormLabel>
+                <FormControl>
+                  <AuthInput
+                    icon={UserRound}
+                    autoComplete="family-name"
+                    placeholder="Nom"
                     className={FIELD}
                     {...field}
                   />

@@ -20,6 +20,7 @@ export const authMessages = {
   passwordUpperDigit: 'Une majuscule et un chiffre',
   otpFormat: 'Le code contient 6 chiffres',
   firstNameRequired: 'Indique ton prénom',
+  lastNameRequired: 'Indique ton nom',
   acceptTerms: 'Accepte les conditions pour continuer',
   passwordRequired: 'Indique ton mot de passe',
 } as const;
@@ -72,6 +73,8 @@ export const otpPurposeSchema = z.enum(['sign-up', 'reset-password']);
 
 export const signUpInputSchema = z.object({
   firstName: text(1, 50, authMessages.firstNameRequired),
+  /** Le nom de famille (11/12/2026, question n° 68) : affiché en initiale sur les avis. */
+  lastName: text(1, 50, authMessages.lastNameRequired),
   email: emailSchema,
   password: passwordSchema,
   acceptTerms: z.literal(true, authMessages.acceptTerms),

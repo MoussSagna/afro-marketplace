@@ -110,6 +110,7 @@ describe('L’app en anglais (lot M6b)', () => {
     const client = seedDemoAccounts.find((a) => a.accountType === 'client' && !a.isAdmin)!;
     const existing = db.data.users.find((u) => u.id === client.userId)!;
     await type('First name', 'Awa');
+    await type('Last name', 'Ndiaye');
     await type('Email', existing.email);
     await type('Password', 'Bissap2026');
     await fireEvent.press(screen.getByRole('checkbox'));

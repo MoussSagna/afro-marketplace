@@ -70,6 +70,7 @@ test('inscription avec le code reçu, demande de devis, devis puis réservation'
   // Inscription : le code à 6 chiffres arrive par email.
   await page.goto('/inscription');
   await page.getByLabel('Prénom').fill('Mariama');
+  await page.getByLabel('Nom', { exact: true }).fill('Diallo');
   await page.getByLabel('Adresse e-mail').fill(email);
   await page.getByLabel('Mot de passe', { exact: true }).fill(password);
   await page.getByRole('checkbox').check();

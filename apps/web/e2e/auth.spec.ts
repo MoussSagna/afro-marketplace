@@ -160,6 +160,7 @@ test.describe('page de connexion (refonte du 27/11/2026)', () => {
     await expect(page).toHaveURL('/inscription');
 
     await page.getByLabel('Prénom').fill('Fatou');
+    await page.getByLabel('Nom', { exact: true }).fill('Diallo');
     await page.getByLabel('Adresse e-mail').fill('fatou.e2e@example.com');
     await page.getByLabel('Mot de passe', { exact: true }).fill('Bonjour2026');
     await page.getByRole('checkbox').check();

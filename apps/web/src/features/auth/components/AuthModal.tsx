@@ -123,6 +123,7 @@ function AuthModalBody({ onDone }: { onDone(): void }) {
     defaultValues: {
       accountType: 'client',
       firstName: '',
+      lastName: '',
       email: '',
       password: '',
       confirmPassword: '',
