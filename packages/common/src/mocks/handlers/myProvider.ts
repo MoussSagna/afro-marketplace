@@ -16,7 +16,7 @@ import type { MockDb } from '../db';
 import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 
 /** L'étape où commence l'onboarding (S1). 0 = pas commencé. */
-export const FIRST_ONBOARDING_STEP = 1;
+const FIRST_ONBOARDING_STEP = 1;
 
 /**
  * Le profil du prestataire connecté : onboarding (S1), « Modifier mon profil » (S7),

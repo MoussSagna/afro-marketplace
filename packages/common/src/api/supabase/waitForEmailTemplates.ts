@@ -16,7 +16,7 @@ import { createClient } from '@supabase/supabase-js';
 const PROBE_PASSWORD = 'Sonde2026!';
 const TIMEOUT_MS = 60_000;
 
-export interface ProbeEnv {
+interface ProbeEnv {
   url: string;
   publishableKey: string;
   secretKey: string;

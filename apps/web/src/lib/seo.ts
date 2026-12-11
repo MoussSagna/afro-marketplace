@@ -5,7 +5,7 @@
  */
 
 /** Les pages publiques fixes, toujours dans le plan du site. */
-export const STATIC_PATHS = [
+const STATIC_PATHS = [
   '/',
   '/recherche',
   '/comment-ca-marche',
@@ -17,15 +17,9 @@ export const STATIC_PATHS = [
 ] as const;
 
 /** Les espaces privés : jamais indexés. */
-export const PRIVATE_PATHS = [
-  '/espace/',
-  '/pro/',
-  '/admin/',
-  '/connexion',
-  '/deconnexion',
-] as const;
+const PRIVATE_PATHS = ['/espace/', '/pro/', '/admin/', '/connexion', '/deconnexion'] as const;
 
-export interface SitemapInput {
+interface SitemapInput {
   categories: { slug: string }[];
   /** Seuls les profils publiés sont dans le plan du site. */
   providers: { slug: string; status: string; updatedAt: string }[];
@@ -75,7 +69,7 @@ export function buildRobotsTxt(siteUrl: string, { allowIndexing }: { allowIndexi
   ].join('\n');
 }
 
-export interface ProviderJsonLdInput {
+interface ProviderJsonLdInput {
   displayName: string;
   slug: string;
   bio: string;

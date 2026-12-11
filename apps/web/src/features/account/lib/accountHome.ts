@@ -3,7 +3,7 @@ import { CircleHelp, FileText, MessageSquareText, type LucideIcon } from 'lucide
 import { accountSectionsFor, type AccountSectionId } from './accountSections';
 
 /** Une ligne de l'accueil du compte (téléphone) : icône, titre, phrase, et la page qu'elle ouvre. */
-export interface AccountHomeRow {
+interface AccountHomeRow {
   id: string;
   label: string;
   description: string;
@@ -11,7 +11,7 @@ export interface AccountHomeRow {
   icon: LucideIcon;
 }
 
-export interface AccountHomeGroup {
+interface AccountHomeGroup {
   id: 'compte' | 'activite' | 'aide';
   title: string;
   rows: readonly AccountHomeRow[];

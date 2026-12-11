@@ -1,4 +1,4 @@
-import type { EventProviderStatus, EventStatus, PlannedEventType } from '@afro/common';
+import type { EventProviderStatus, PlannedEventType } from '@afro/common';
 import {
   Briefcase,
   Cake,
@@ -35,12 +35,6 @@ export const EVENT_TYPE_PHOTOS: Record<PlannedEventType, string> = {
 };
 
 export type StatusTone = 'warning' | 'brand' | 'neutral' | 'success' | 'closed';
-
-export const EVENT_STATUS_TONES: Record<EventStatus, StatusTone> = {
-  preparation: 'warning',
-  quotes: 'brand',
-  past: 'closed',
-};
 
 /** Statut d'un prestataire : couleur + icône + texte (jamais la couleur seule). */
 export const EVENT_PROVIDER_STATUS_DISPLAY: Record<

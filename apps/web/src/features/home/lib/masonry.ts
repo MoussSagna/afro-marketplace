@@ -9,7 +9,7 @@ export const FEED_ASPECTS = {
   landscape: { css: '4 / 3', ratio: 4 / 3 },
 } as const;
 
-export type FeedAspect = keyof typeof FEED_ASPECTS;
+type FeedAspect = keyof typeof FEED_ASPECTS;
 
 /** Le tirage des formats : 3 portraits, 2 portraits allongés, 2 carrés, 2 paysages sur 9. */
 const ASPECT_CYCLE: FeedAspect[] = [

@@ -24,7 +24,7 @@ const VISIBLE_ORIGINS = 6;
  * qui pivote quand la section est ouverte (`aria-expanded` pour les lecteurs d'écran).
  * `active` : la section contient un filtre en cours, elle s'ouvre d'office (on ne cache pas un filtre actif).
  */
-export function FilterSection({
+function FilterSection({
   title,
   active = false,
   children,

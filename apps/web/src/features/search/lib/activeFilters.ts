@@ -8,7 +8,7 @@ import {
 } from '@afro/common';
 
 /** Une puce « filtre actif » au-dessus des résultats : son texte, et ce que fait sa ✕. */
-export interface ActiveFilter {
+interface ActiveFilter {
   key: string;
   label: string;
   remove: Partial<ProviderSearchFilters>;

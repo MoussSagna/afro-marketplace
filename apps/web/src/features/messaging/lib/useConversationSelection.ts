@@ -19,7 +19,7 @@ import { useToastStore } from '@/stores/toasts';
  * l'écran est décochée : la sélection ne porte que sur ce qu'on voit.
  * `escapeEnabled` : Échap quitte le mode sélection, sauf pendant une confirmation (Échap la ferme, elle).
  */
-export function useConversationSelection(visibleIds: readonly string[], escapeEnabled = true) {
+function useConversationSelection(visibleIds: readonly string[], escapeEnabled = true) {
   const [active, setActive] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
 
@@ -65,7 +65,7 @@ export function useConversationSelection(visibleIds: readonly string[], escapeEn
  * appel au serveur, puis un toast court (« 2 discussions archivées »). La liste se recharge toute seule
  * (le hook invalide le cache de React Query). En cas d'erreur : un toast, et la sélection reste.
  */
-export function useConversationActions(
+function useConversationActions(
   onDone: (action: ConversationAction, ids: readonly string[]) => void,
 ) {
   const mutation = useUpdateConversations();

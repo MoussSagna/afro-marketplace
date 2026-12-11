@@ -13,7 +13,7 @@ export type Area = 'client' | 'provider' | 'admin';
 type Account = Pick<User, 'accountType' | 'isAdmin'>;
 
 /** L'accueil de l'espace client (un client renvoyé depuis /pro ou « Devenir prestataire » arrive ici). */
-export const CLIENT_HOME = '/espace/demandes';
+const CLIENT_HOME = '/espace/demandes';
 /** L'accueil d'un prestataire : son tableau de bord. */
 export const PRO_HOME = '/pro';
 

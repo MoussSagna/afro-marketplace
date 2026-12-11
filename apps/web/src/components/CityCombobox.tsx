@@ -12,7 +12,7 @@ import {
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
-export interface CityComboboxProps {
+interface CityComboboxProps {
   /** Le texte du champ (ce que la personne a tapé, ou la ville choisie). */
   value: string;
   onValueChange(value: string): void;

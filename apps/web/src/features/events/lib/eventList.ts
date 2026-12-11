@@ -70,7 +70,7 @@ export function sortEvents(events: readonly EventSummary[], today: string): Even
   });
 }
 
-export interface EventListView {
+interface EventListView {
   /** Les événements du filtre choisi, triés. */
   events: EventSummary[];
   /** Le nombre d'événements de chaque filtre, recherche comprise. */

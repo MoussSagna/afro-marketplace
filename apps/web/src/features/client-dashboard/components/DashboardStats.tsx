@@ -2,7 +2,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export interface DashboardStat {
+interface DashboardStat {
   icon: LucideIcon;
   /** `undefined` pendant le chargement (squelette à la place du chiffre). */
   value: number | undefined;

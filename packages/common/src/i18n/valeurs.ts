@@ -51,7 +51,7 @@ type RequestStatusText =
   | 'expired'
   | 'cancelled';
 
-export interface Valeurs {
+interface Valeurs {
   /** Les onglets du bas côté client (site sur téléphone et app). */
   clientTabs: Record<ClientTabLabelKey, string>;
   /** L'ordre des résultats de recherche. */

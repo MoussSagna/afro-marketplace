@@ -8,7 +8,7 @@ import {
 /** Les couleurs des pastilles de statut (tokens de la maquette). */
 export type StatusTone = 'warning' | 'neutral' | 'brand' | 'success' | 'closed';
 
-export interface StatusDisplay {
+interface StatusDisplay {
   label: string;
   tone: StatusTone;
 }

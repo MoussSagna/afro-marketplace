@@ -1,7 +1,7 @@
 import { emptyEventDraft, type EventDraft } from '@afro/common';
 
 // Le brouillon, sa conversion et sa validation sont partagés avec l'app mobile (@afro/common).
-export { draftFromEvent, toEventInput, type EventDraft } from '@afro/common';
+export { toEventInput } from '@afro/common';
 export const emptyDraft = emptyEventDraft;
 
 const KEY = 'wenzee:event-draft';
