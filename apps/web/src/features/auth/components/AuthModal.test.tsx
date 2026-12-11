@@ -135,6 +135,7 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     // L'e-mail tapé à la connexion est repris à l'inscription.
     expect(within(dialog).getByLabelText('Adresse e-mail')).toHaveValue('awa@example.com');
     await user.type(within(dialog).getByLabelText('Prénom'), 'Awa');
+    await user.type(within(dialog).getByLabelText('Nom'), 'Diallo');
 
     await user.click(within(dialog).getByRole('tab', { name: 'Se connecter' }));
     expect(within(dialog).getByLabelText('Adresse e-mail')).toHaveValue('awa@example.com');
@@ -146,13 +147,13 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     const { user, dialog } = await openFromProfile();
     await user.click(within(dialog).getByRole('tab', { name: 'S’inscrire' }));
 
-    // Pas de champ « Nom » : l'API d'inscription ne le prend pas.
-    expect(within(dialog).queryByLabelText('Nom')).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Créer mon compte' }));
     expect(await within(dialog).findByText(authMessages.firstNameRequired)).toBeInTheDocument();
+    expect(within(dialog).getByText(authMessages.lastNameRequired)).toBeInTheDocument();
     expect(within(dialog).getByText(authMessages.acceptTerms)).toBeInTheDocument();
 
     await user.type(within(dialog).getByLabelText('Prénom'), 'Awa');
+    await user.type(within(dialog).getByLabelText('Nom'), 'Diallo');
     await user.type(within(dialog).getByLabelText('Adresse e-mail'), 'awa@example.com');
     await user.type(within(dialog).getByLabelText('Mot de passe'), 'Bonjour2026');
     await user.type(within(dialog).getByLabelText('Confirmation du mot de passe'), 'Bonjour2027');
@@ -169,6 +170,7 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     await user.click(within(dialog).getByRole('tab', { name: 'S’inscrire' }));
 
     await user.type(within(dialog).getByLabelText('Prénom'), 'Awa');
+    await user.type(within(dialog).getByLabelText('Nom'), 'Diallo');
     await user.type(within(dialog).getByLabelText('Adresse e-mail'), 'awa.modal@example.com');
     await user.type(within(dialog).getByLabelText('Mot de passe'), 'Bonjour2026');
     await user.type(within(dialog).getByLabelText('Confirmation du mot de passe'), 'Bonjour2026');
@@ -184,6 +186,7 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(router.state.location.pathname).toBe('/faq');
     expect(useSessionStore.getState().user?.firstName).toBe('Awa');
+    expect(useSessionStore.getState().user?.lastName).toBe('Diallo');
   });
 
   it('inscription sans confirmation de l’e-mail (Supabase en dev) : connecté sans étape du code', async () => {
@@ -205,6 +208,7 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     await user.click(within(dialog).getByRole('tab', { name: 'S’inscrire' }));
 
     await user.type(within(dialog).getByLabelText('Prénom'), 'Awa');
+    await user.type(within(dialog).getByLabelText('Nom'), 'Diallo');
     await user.type(within(dialog).getByLabelText('Adresse e-mail'), 'awa.directe@example.com');
     await user.type(within(dialog).getByLabelText('Mot de passe'), 'Bonjour2026');
     await user.type(within(dialog).getByLabelText('Confirmation du mot de passe'), 'Bonjour2026');
@@ -221,6 +225,7 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     await user.click(within(dialog).getByRole('tab', { name: 'S’inscrire' }));
 
     await user.type(within(dialog).getByLabelText('Prénom'), 'Aïssatou');
+    await user.type(within(dialog).getByLabelText('Nom'), 'Diallo');
     await user.type(within(dialog).getByLabelText('Adresse e-mail'), 'aissatou.ndiaye@example.com');
     await user.type(within(dialog).getByLabelText('Mot de passe'), 'Bonjour2026');
     await user.type(within(dialog).getByLabelText('Confirmation du mot de passe'), 'Bonjour2026');

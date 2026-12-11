@@ -764,6 +764,7 @@ export const fr = {
     comingSoonProvider:
       'Bientôt disponible : la connexion avec {{provider}} arrive avec la vraie version. En attendant, utilise ton email.',
     firstName: 'Prénom',
+    lastName: 'Nom',
     email: 'Email',
     password: 'Mot de passe',
     showPassword: 'Afficher le mot de passe',

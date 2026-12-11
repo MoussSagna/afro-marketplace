@@ -13,6 +13,7 @@ import {
 
 const valid = {
   firstName: 'Awa',
+  lastName: 'Diallo',
   email: ' Awa@Example.com ',
   password: 'Bonjour2026',
   acceptTerms: true,

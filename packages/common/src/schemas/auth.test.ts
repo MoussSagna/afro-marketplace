@@ -57,6 +57,7 @@ describe('otpCodeSchema', () => {
 describe('signUpInputSchema', () => {
   const valid = {
     firstName: 'Aïssatou',
+    lastName: 'Diallo',
     email: 'aissatou@email.fr',
     password: 'Wenzee26',
     acceptTerms: true,
@@ -66,9 +67,12 @@ describe('signUpInputSchema', () => {
     expect(signUpInputSchema.safeParse(valid).success).toBe(true);
   });
 
-  it('exige le prénom et l’acceptation des conditions', () => {
+  it('exige le prénom, le nom et l’acceptation des conditions', () => {
     expect(firstError(signUpInputSchema.safeParse({ ...valid, firstName: ' ' }))).toBe(
       'Indique ton prénom',
+    );
+    expect(firstError(signUpInputSchema.safeParse({ ...valid, lastName: ' ' }))).toBe(
+      'Indique ton nom',
     );
     expect(firstError(signUpInputSchema.safeParse({ ...valid, acceptTerms: false }))).toBe(
       'Accepte les conditions pour continuer',

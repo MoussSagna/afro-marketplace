@@ -199,6 +199,7 @@ describe('Création de compte (simulée)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Créer mon compte' }));
     expect(await screen.findByText(authMessages.firstNameRequired)).toBeInTheDocument();
+    expect(screen.getByText(authMessages.lastNameRequired)).toBeInTheDocument();
     expect(screen.getByText(authMessages.acceptTerms)).toBeInTheDocument();
 
     const rules = screen.getByRole('list', { name: 'Règles du mot de passe' });
@@ -212,6 +213,7 @@ describe('Création de compte (simulée)', () => {
     const { router } = renderRoute('/inscription');
 
     await userEvent.type(await screen.findByLabelText('Prénom'), 'Awa');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'awa.nouvelle@example.com');
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
     await userEvent.click(screen.getByRole('checkbox'));
@@ -232,6 +234,7 @@ describe('Création de compte (simulée)', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
     expect(useSessionStore.getState().user?.firstName).toBe('Awa');
+    expect(useSessionStore.getState().user?.lastName).toBe('Diallo');
   });
 
   it('sans confirmation de l’e-mail (Supabase en dev), ouvre la session sans passer par le code', async () => {
@@ -252,6 +255,7 @@ describe('Création de compte (simulée)', () => {
     const { router } = renderRoute('/inscription');
 
     await userEvent.type(await screen.findByLabelText('Prénom'), 'Awa');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'awa.directe@example.com');
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
     await userEvent.click(screen.getByRole('checkbox'));
@@ -274,6 +278,7 @@ describe('Création de compte (simulée)', () => {
     expect(provider).toBeChecked();
 
     await userEvent.type(screen.getByLabelText('Prénom'), 'Moussa');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'moussa.dj@example.com');
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
     await userEvent.click(screen.getByRole('checkbox'));
@@ -301,6 +306,7 @@ describe('Création de compte (simulée)', () => {
     renderRoute('/inscription');
 
     await userEvent.type(await screen.findByLabelText('Prénom'), 'Aïssatou');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'aissatou.ndiaye@example.com');
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
     await userEvent.click(screen.getByRole('checkbox'));

@@ -30,6 +30,7 @@ export function myProviderContract(h: ContractHarness) {
     const email = freshEmail('pro');
     await api.signUp({
       firstName,
+      lastName: 'Diop',
       email,
       password: DEMO_PASSWORD,
       acceptTerms: true,
@@ -77,7 +78,7 @@ export function myProviderContract(h: ContractHarness) {
 
       const profile = await api.startProviderOnboarding();
       expect(profile).toMatchObject({ status: 'draft', onboardingStep: 1, isProVerified: false });
-      expect(profile.slug).toMatch(/^fatou(-\d+)?$/);
+      expect(profile.slug).toMatch(/^fatou-diop(-\d+)?$/);
       expect(await api.getMe()).toMatchObject({ accountType: 'provider' });
       // Deuxième appel : le même profil.
       expect((await api.startProviderOnboarding()).id).toBe(profile.id);

@@ -53,6 +53,7 @@ describe('connexion et inscription par email (lot M5, simulées)', () => {
   const api = createHttpApiClient();
   const newcomer = {
     firstName: 'Fatou',
+    lastName: 'Diop',
     email: 'Fatou.Diop@Email.fr',
     password: 'Wenzee26',
     acceptTerms: true as const,
@@ -68,6 +69,7 @@ describe('connexion et inscription par email (lot M5, simulées)', () => {
     expect(session?.user).toMatchObject({
       email: 'fatou.diop@email.fr',
       firstName: 'Fatou',
+      lastName: 'Diop',
       accountType: 'client',
       isAdmin: false,
       status: 'active',
