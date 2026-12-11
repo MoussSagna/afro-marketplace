@@ -16,6 +16,7 @@ import { reviewHandlers } from './reviews';
 export * from './http';
 export { FEATURED_PROVIDERS_COUNT } from './catalogue';
 export { DEMO_GOOGLE_CODE, DEMO_GOOGLE_EMAIL } from './google';
+export { DEMO_COMMUNES, filterDemoCommunes, geoHandlers } from './geo';
 
 /**
  * Tous les « faux serveurs » MSW, branchés sur une base mockée.

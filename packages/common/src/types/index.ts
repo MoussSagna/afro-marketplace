@@ -133,3 +133,6 @@ export type EventCounts = z.infer<typeof s.eventCountsSchema>;
 export type EventInput = z.input<typeof s.eventInputSchema>;
 export type RequestEventQuotesInput = z.input<typeof s.requestEventQuotesInputSchema>;
 export type RequestEventQuotesResult = z.infer<typeof s.requestEventQuotesResultSchema>;
+
+// Communes (autocomplétion des villes, API Géo)
+export type Commune = z.infer<typeof s.communeSchema>;

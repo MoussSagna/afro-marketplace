@@ -91,6 +91,12 @@ ne sert qu'à la fiche prestataire et au détail d'un événement.
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
 | M-14 | Écrans d'onglet Favoris, Événements, Messages, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ☐      |
 
+## Autocomplétion des villes (site, 10/12/2026)
+
+| #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ |
+| M-15 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ☐      |
+
 ## Refonte de « Mes événements » (site, 11/12/2026)
 
 Sur le site, la liste a des puces Tous / À venir / En cours / Passés (filtre dans l'adresse), une recherche (nom et
@@ -99,7 +105,7 @@ ville, sans accents), un tri par période, une carte avec pastille de période, 
 
 | #    | Report                                                                                                                                                         | Déjà prêt dans `@afro/common` / le site                                                                                                                                           | Statut |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| M-15 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ☐      |
+| M-16 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ☐      |
 
 ## Plus tard
 

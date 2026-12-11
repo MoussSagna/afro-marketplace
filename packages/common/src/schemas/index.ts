@@ -14,3 +14,4 @@ export * from './moderation';
 export * from './event';
 export * from './views';
 export * from './auth';
+export * from './geo';

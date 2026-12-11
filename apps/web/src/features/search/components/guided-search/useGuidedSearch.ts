@@ -1,4 +1,4 @@
-import { useCategories } from '@afro/common';
+import { useCategories, useCommuneSearch } from '@afro/common';
 import { createContext, useContext, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 import {
@@ -66,9 +66,18 @@ export function useGuidedSearch({ onSubmit }: { onSubmit?: () => void } = {}) {
   }));
 
   const typedCity = draft.city.trim();
-  const cities = suggestCities(draft.city);
+  // Les communes de France (API Géo, 300 ms après la frappe). En attendant la réponse, ou si l'API
+  // ne répond pas, on garde la petite liste locale : la liste ne clignote jamais à vide.
+  const { communes } = useCommuneSearch(draft.city, { limit: 6 });
+  const cities = communes.length
+    ? communes.map((commune) => ({
+        key: commune.code,
+        name: commune.nom,
+        hint: commune.departement?.nom ?? commune.codeDepartement ?? '',
+      }))
+    : suggestCities(draft.city).map((city) => ({ key: city.name, ...city }));
   const cityOptions: GuidedOption[] = cities.map((city) => ({
-    key: city.name,
+    key: city.key,
     label: city.name,
     hint: city.hint,
     pick: () => {
