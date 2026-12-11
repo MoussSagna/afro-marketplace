@@ -35,7 +35,7 @@ import {
   type ReviewRow,
 } from './mappers';
 
-export type AdminApi = Pick<
+type AdminApi = Pick<
   ApiClient,
   | 'getAdminOverview'
   | 'getAdminActivity'

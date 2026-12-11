@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export interface AdminStat {
+interface AdminStat {
   icon: LucideIcon;
   /** `undefined` pendant le chargement (squelette à la place du chiffre). */
   value: number | undefined;
@@ -11,7 +11,7 @@ export interface AdminStat {
 }
 
 /** Une carte chiffrée de la vue d'ensemble ; toute la carte est un lien vers l'écran concerné. */
-export function AdminStatCard({ icon: Icon, value, label, to }: AdminStat) {
+function AdminStatCard({ icon: Icon, value, label, to }: AdminStat) {
   return (
     <Link
       to={to}

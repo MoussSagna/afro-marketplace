@@ -8,7 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export interface MobileTab {
+interface MobileTab {
   route: ClientTab['route'];
   to: string;
   /** La clé du libellé (`tabs.*`) ; le libellé affiché vient de `mobileTabLabel` (il dépend de la connexion). */

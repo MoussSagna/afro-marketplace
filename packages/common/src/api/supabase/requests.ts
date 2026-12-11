@@ -25,7 +25,7 @@ import {
   type QuoteRow,
 } from './mappers';
 
-export type RequestsApi = Pick<
+type RequestsApi = Pick<
   ApiClient,
   | 'createQuoteRequest'
   | 'listQuoteRequests'

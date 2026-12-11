@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { feedFilterFromParam, matchesFeedFilter, type FeedFilterId } from './feedFilters';
 
 /** Prestataires chargés à chaque page du feed (le défilement infini demande la suite). */
-export const FEED_PAGE_SIZE = 24;
+const FEED_PAGE_SIZE = 24;
 
 /**
  * Les contenus du feed pour le filtre choisi, avec **la recherche existante** (`useInfiniteProviderSearch`) :

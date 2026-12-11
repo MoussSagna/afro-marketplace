@@ -30,11 +30,11 @@ import { PROVIDER_MEDIA_BUCKET } from './myProvider';
 import { emptyFolder, storagePath, storePhoto } from './storage';
 
 /** Les photos de profil : un dossier par compte dans ce dossier public de Storage. */
-export const AVATARS_BUCKET = 'avatars';
+const AVATARS_BUCKET = 'avatars';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type AccountsApi = Pick<
+type AccountsApi = Pick<
   ApiClient,
   | 'listDemoAccounts'
   | 'signInAsDemo'

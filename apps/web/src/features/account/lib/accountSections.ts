@@ -48,7 +48,7 @@ export const ACCOUNT_SECTIONS: readonly AccountSection[] = [
   },
 ];
 
-export const DEFAULT_ACCOUNT_SECTION: AccountSection = ACCOUNT_SECTIONS[0]!;
+const DEFAULT_ACCOUNT_SECTION: AccountSection = ACCOUNT_SECTIONS[0]!;
 
 /**
  * Les rubriques d'un compte (V2-1a) : un prestataire n'a pas « Préférences » (ses favoris et ses

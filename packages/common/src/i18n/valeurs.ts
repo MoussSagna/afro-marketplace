@@ -37,7 +37,7 @@ type SpokenLanguage =
   | 'créole'
   | 'shikomori';
 
-export interface Valeurs {
+interface Valeurs {
   /** Le type d'événement d'une demande de devis. */
   eventTypes: Record<EventType, string>;
   /** Qui organise l'événement (demande de devis). */

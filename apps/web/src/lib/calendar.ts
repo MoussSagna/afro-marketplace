@@ -8,13 +8,13 @@ import { toIsoDate } from '@afro/common';
 
 export const WEEK_DAYS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
 
-export const monthFormatter = new Intl.DateTimeFormat('fr-FR', {
+const monthFormatter = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
   year: 'numeric',
   timeZone: 'UTC',
 });
 
-export const dayFormatter = new Intl.DateTimeFormat('fr-FR', {
+const dayFormatter = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',

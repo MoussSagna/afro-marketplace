@@ -37,7 +37,7 @@ import {
   type EventRow,
 } from './mappers';
 
-export type EventsApi = Pick<
+type EventsApi = Pick<
   ApiClient,
   | 'listEvents'
   | 'getEvent'

@@ -2,7 +2,7 @@ import { createHttpApiClient, resolveApiMode, type ApiClient } from '@afro/commo
 import { useSessionStore } from '@/stores/session';
 
 /** Les variables d'environnement du site qui choisissent la source des données. */
-export interface WebApiEnv {
+interface WebApiEnv {
   VITE_USE_MOCKS?: string;
   VITE_SUPABASE_URL?: string;
   VITE_SUPABASE_PUBLISHABLE_KEY?: string;

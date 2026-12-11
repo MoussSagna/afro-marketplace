@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export interface ActivityDisplay {
+interface ActivityDisplay {
   icon: LucideIcon;
   title: string;
   description: string;

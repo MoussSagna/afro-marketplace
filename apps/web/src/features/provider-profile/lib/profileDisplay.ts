@@ -5,7 +5,7 @@ import type { Offering } from '@afro/common';
  * Pures (l'heure courante est un paramètre) : testées dans `profileDisplay.test.ts`.
  */
 
-export interface RatingBucket {
+interface RatingBucket {
   stars: 1 | 2 | 3 | 4 | 5;
   count: number;
   /** Part des avis, arrondie à l'entier (0 à 100). */

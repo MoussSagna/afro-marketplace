@@ -47,7 +47,7 @@ import {
 type Patch = (patch: Partial<EventDraft>) => void;
 
 /** Le titre et la phrase d'introduction d'une étape (le titre reçoit le focus à chaque étape). */
-export function StepTitle({ title, intro }: { title: string; intro?: ReactNode }) {
+function StepTitle({ title, intro }: { title: string; intro?: ReactNode }) {
   return (
     <header className="mb-6">
       <h2
@@ -62,7 +62,7 @@ export function StepTitle({ title, intro }: { title: string; intro?: ReactNode }
   );
 }
 
-export function FieldError({ id, message }: { id?: string; message?: string }) {
+function FieldError({ id, message }: { id?: string; message?: string }) {
   if (!message) return null;
   return (
     <p id={id} className="mt-3 flex items-center gap-1.5 text-sm text-destructive">

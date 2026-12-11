@@ -80,7 +80,7 @@ export function sqlTimestamp(iso: string): string {
 }
 
 /** Un jour « AAAA-MM-JJ » du seed → `current_date + N` (relatif, comme les dates-heures). */
-export function sqlDate(isoDay: string): string {
+function sqlDate(isoDay: string): string {
   const reference = Date.parse(`${SEED_SQL_REFERENCE_DATE.toISOString().slice(0, 10)}T00:00:00Z`);
   const days = Math.round((Date.parse(`${isoDay}T00:00:00Z`) - reference) / 86_400_000);
   if (days === 0) return 'current_date';

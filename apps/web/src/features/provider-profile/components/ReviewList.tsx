@@ -14,7 +14,7 @@ const averageFormatter = new Intl.NumberFormat('fr-FR', {
 });
 
 /** Le nombre d'avis montrés avant « Voir tous les avis ». */
-export const REVIEWS_PREVIEW_COUNT = 2;
+const REVIEWS_PREVIEW_COUNT = 2;
 
 interface ReviewListProps {
   providerId: string;

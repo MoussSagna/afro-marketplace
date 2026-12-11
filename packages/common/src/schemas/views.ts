@@ -1,13 +1,7 @@
 import { z } from 'zod';
 import { bookingSchema } from './booking';
 import { mediaSchema, offeringSchema } from './catalogue';
-import {
-  amountInCentsSchema,
-  idSchema,
-  isoDateSchema,
-  isoDateTimeSchema,
-  paginated,
-} from './common';
+import { amountInCentsSchema, idSchema, isoDateTimeSchema, paginated } from './common';
 import { conversationSchema, messageSchema } from './messaging';
 import { providerCardSchema, providerProfileSchema, publicProviderProfileSchema } from './provider';
 import { quoteSchema, quoteStatusSchema } from './quote';
@@ -47,9 +41,6 @@ export const providerDetailsSchema = z.object({
 export const myProviderDetailsSchema = providerDetailsSchema.extend({
   profile: providerProfileSchema,
 });
-
-/** Les jours où le prestataire est indisponible, sans dire pourquoi (vie privée). */
-export const unavailableDatesSchema = z.array(isoDateSchema);
 
 /** Un avis accompagné de son auteur (prénom + initiale). */
 export const reviewWithAuthorSchema = reviewSchema.extend({ author: publicUserSchema });

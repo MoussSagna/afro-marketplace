@@ -52,7 +52,7 @@ export interface ProfileRow {
 }
 
 /** Postgres renvoie « 2026-12-01 12:00:00+00 » : on repasse au format ISO de nos schémas. */
-export const toIso = (timestamp: string) => new Date(timestamp).toISOString();
+const toIso = (timestamp: string) => new Date(timestamp).toISOString();
 
 /** null (base) → absent (nos types). */
 const optional = <T>(value: T | null) => value ?? undefined;

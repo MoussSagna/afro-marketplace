@@ -10,7 +10,7 @@ import {
   type SectionProps,
 } from '../components/ProfileSections';
 
-export interface ProfileStep {
+interface ProfileStep {
   key: string;
   title: string;
   description: string;
