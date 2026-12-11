@@ -166,8 +166,8 @@ qu'affichent les stores). Le **numéro de build** (`buildNumber` iOS, `versionCo
 **release GitHub** « Wenzee vX.Y.Z » (onglet _Releases_ du dépôt). Les notes sont tirées des `CHANGELOG.md` par
 `scripts/release-notes.mjs` : regroupées en « Changements majeurs », « Nouveautés », « Corrections et
 améliorations », sans doublon. Une mise en production sans nouvelle version (étape 2 sautée) ne crée rien. Rien
-n'est publié sur npm : les paquets sont privés. Le premier passage, à la prochaine mise en production, crée
-`v0.1.0` (sans notes) : c'est la version actuellement en ligne.
+n'est publié sur npm : les paquets sont privés. Première release : `v0.2.0` (mise en production du 11/12/2026,
+PR « version » faite avant ; `v0.1.0` n'a jamais été taguée).
 
 Garde-fous : la CI lance `pnpm versions:check` (tous les paquets et `app.json` à la même version) et
 `pnpm test:scripts` (tests de `scripts/lib/versions.mjs` et des deux scripts, avec le lanceur de tests de Node).
