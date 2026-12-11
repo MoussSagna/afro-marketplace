@@ -3619,11 +3619,15 @@ insert into public.moderation_actions (id, admin_id, action, target_type, target
 
 -- ------------------------------------------------------------ Événements (S8)
 
+alter table public.events disable trigger events_check_date;
+
 insert into public.events (id, client_id, type, name, date, city, postal_code, guest_count, budget, budget_amount, desired_groups, description, deleted_at, created_at, updated_at) values
   ('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'wedding', 'Mariage de Aïssatou', current_date + 75, 'Paris', '75011', 150, '10000_20000', 1500000, array['0fcfb260-24ee-4d88-9635-31dd5ce05262', 'd8fe14ef-b220-409f-abea-bc22ede1c949', 'ec1ebef7-e418-4307-97a5-b44a00f3b851', 'd548d3f4-722f-4cec-b7a5-6339ecdd5336', '822b0b4c-37c1-4de0-8617-563909b8bc6e', 'f6218f53-fe49-4e2b-950d-22b6b068da2d', '2f3148ff-ddf1-42bf-83a7-627205ebc2f9'], 'Mariage traditionnel et moderne. Nous souhaitons une ambiance afro-chic avec des prestataires expérimentés.', null, now() - interval '874800 seconds', now() - interval '874800 seconds'),
   ('72047550-16c2-4838-b52c-761d505e2e52', 'ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'birthday', 'Anniversaire 30 ans', current_date + 178, 'Saint-Denis', '93200', 80, '3000_5000', null, array['822b0b4c-37c1-4de0-8617-563909b8bc6e', 'd8fe14ef-b220-409f-abea-bc22ede1c949', '2f3148ff-ddf1-42bf-83a7-627205ebc2f9'], '', null, now() - interval '237600 seconds', now() - interval '237600 seconds'),
   ('ec06fe5b-2a99-44ff-ab67-e696048407b5', 'ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'party', 'Soirée entre amies', current_date, 'Paris', '75018', 25, 'under_1000', 80000, array['0fcfb260-24ee-4d88-9635-31dd5ce05262', 'd8fe14ef-b220-409f-abea-bc22ede1c949', 'd548d3f4-722f-4cec-b7a5-6339ecdd5336', '822b0b4c-37c1-4de0-8617-563909b8bc6e'], '', null, now() - interval '1008000 seconds', now() - interval '1008000 seconds'),
   ('91727546-5680-4e5a-992e-00cbc7bf0584', 'ae57538d-15ec-4915-ae3e-dc28f5f33d53', 'birthday', 'Les 60 ans de maman', current_date - 10, 'Paris', '75018', 40, '1000_3000', 200000, array['d8fe14ef-b220-409f-abea-bc22ede1c949'], '', null, now() - interval '5158800 seconds', now() - interval '5158800 seconds');
+
+alter table public.events enable trigger events_check_date;
 
 alter table public.event_providers disable trigger event_providers_check;
 
