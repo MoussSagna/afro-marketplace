@@ -73,6 +73,39 @@ test.describe('téléphone (390 × 844)', () => {
     await expect(sticky).toHaveCSS('opacity', '0');
   });
 
+  test('carte prestataire : croix en haut à droite, pas de « Ajouté », toute la carte ouvre la fiche', async ({
+    page,
+  }) => {
+    await signIn(page, WEDDING);
+    await page
+      .getByRole('tablist', { name: 'Sections de l’événement' })
+      .getByRole('tab', { name: 'Prestataires' })
+      .click();
+    const name = page.getByRole('link', { name: 'Wax & Wedding Déco' });
+    const card = page.getByRole('listitem').filter({ has: name });
+    await expect(card).toBeVisible();
+    await expect(card).not.toContainText('Ajouté');
+
+    // La croix est dans le coin haut droit de la carte, au-dessus du nom (pas en bas).
+    const remove = card.getByRole('button', { name: 'Retirer Wax & Wedding Déco' });
+    const cardBox = (await card.boundingBox())!;
+    const removeBox = (await remove.boundingBox())!;
+    expect(removeBox.y - cardBox.y).toBeLessThan(12);
+    expect(cardBox.x + cardBox.width - (removeBox.x + removeBox.width)).toBeLessThan(12);
+
+    // La croix ouvre la confirmation sans quitter la page.
+    await remove.click();
+    const dialog = page.getByRole('dialog', { name: 'Retirer le prestataire ?' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(WEDDING));
+
+    // Un clic n'importe où sur la carte (ici en bas à gauche, sur la photo) ouvre la fiche.
+    await card.click({ position: { x: 20, y: cardBox.height - 12 } });
+    await expect(page).toHaveURL(/\/prestataires\/wax-and-wedding-deco/);
+  });
+
   test('les actions du bas ne chevauchent rien ; pas de barre d’onglets du bas', async ({
     page,
   }) => {
