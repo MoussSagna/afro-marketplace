@@ -7,8 +7,10 @@ import type {
   LegalType,
   PlannedEventType,
   PricingType,
+  ProviderSort,
   ReportReason,
 } from '../types';
+import type { ClientTabLabelKey } from '../utils/tabBar';
 
 /*
  * Les noms affichés des valeurs codées en anglais (« wedding » → « Mariage »), écrits une seule fois
@@ -37,7 +39,25 @@ type SpokenLanguage =
   | 'créole'
   | 'shikomori';
 
+/** Les badges d'une demande de devis (voir `requestStatusDisplay` du site). */
+type RequestStatusText =
+  | 'expiringSoon'
+  | 'waiting'
+  | 'toHandle'
+  | 'quoteReceived'
+  | 'quoteSent'
+  | 'accepted'
+  | 'declined'
+  | 'expired'
+  | 'cancelled';
+
 interface Valeurs {
+  /** Les onglets du bas côté client (site sur téléphone et app). */
+  clientTabs: Record<ClientTabLabelKey, string>;
+  /** L'ordre des résultats de recherche. */
+  providerSorts: Record<ProviderSort, string>;
+  /** Où en est une demande de devis, vue par le client ou le prestataire. */
+  requestStatuses: Record<RequestStatusText, string>;
   /** Le type d'événement d'une demande de devis. */
   eventTypes: Record<EventType, string>;
   /** Qui organise l'événement (demande de devis). */
@@ -59,6 +79,31 @@ interface Valeurs {
 }
 
 export const valeursFr = {
+  clientTabs: {
+    search: 'Recherche',
+    favorites: 'Favoris',
+    events: 'Événements',
+    messages: 'Messages',
+    profile: 'Profil',
+    signIn: 'Connexion',
+  },
+  providerSorts: {
+    relevance: 'Pertinence',
+    rating: 'Mieux notés',
+    price_asc: 'Prix croissant',
+    price_desc: 'Prix décroissant',
+  },
+  requestStatuses: {
+    expiringSoon: 'Expire bientôt',
+    waiting: 'En attente de réponse',
+    toHandle: 'À traiter',
+    quoteReceived: 'Devis reçu',
+    quoteSent: 'Devis envoyé',
+    accepted: 'Réservée',
+    declined: 'Déclinée',
+    expired: 'Expirée',
+    cancelled: 'Annulée',
+  },
   eventTypes: {
     wedding: 'Mariage',
     birthday: 'Anniversaire',
@@ -136,6 +181,31 @@ export const valeursFr = {
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
+  clientTabs: {
+    search: 'Search',
+    favorites: 'Favourites',
+    events: 'Events',
+    messages: 'Messages',
+    profile: 'Profile',
+    signIn: 'Log in',
+  },
+  providerSorts: {
+    relevance: 'Relevance',
+    rating: 'Top rated',
+    price_asc: 'Lowest price',
+    price_desc: 'Highest price',
+  },
+  requestStatuses: {
+    expiringSoon: 'Expires soon',
+    waiting: 'Awaiting reply',
+    toHandle: 'To handle',
+    quoteReceived: 'Quote received',
+    quoteSent: 'Quote sent',
+    accepted: 'Booked',
+    declined: 'Declined',
+    expired: 'Expired',
+    cancelled: 'Cancelled',
+  },
   eventTypes: {
     wedding: 'Wedding',
     birthday: 'Birthday',

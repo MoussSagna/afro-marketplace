@@ -1,5 +1,6 @@
 import {
   PANEL_DRAFT_KEYS,
+  PROVIDER_SORT_LABELS,
   type Category,
   type CulturalOrigin,
   type ProviderSearchFilters,
@@ -22,12 +23,8 @@ export const SHEET_DRAFT_KEYS = [...PANEL_DRAFT_KEYS, 'guests'] as const;
 export type SheetDraftKey = (typeof SHEET_DRAFT_KEYS)[number];
 export type SheetDraft = Pick<ProviderSearchFilters, SheetDraftKey>;
 
-export const SORT_LABELS: Record<ProviderSort, string> = {
-  relevance: 'Pertinence',
-  rating: 'Meilleures notes',
-  price_asc: 'Prix croissant',
-  price_desc: 'Prix décroissant',
-};
+/** Mêmes mots que l'app (`fr.search.sort`), écrits une seule fois dans `@afro/common`. */
+export const SORT_LABELS: Record<ProviderSort, string> = PROVIDER_SORT_LABELS;
 
 export type SheetSectionKey =
   'category' | 'where' | 'date' | 'budget' | 'guests' | 'rating' | 'sort' | 'origins';

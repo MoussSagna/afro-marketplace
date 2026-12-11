@@ -45,20 +45,14 @@ export const fr = {
     tagline: 'Les talents qui font vivre nos cultures',
   },
   tabs: {
-    search: 'Recherche',
-    favorites: 'Favoris',
-    events: 'Événements',
+    ...valeursFr.clientTabs,
     requests: 'Demandes',
-    messages: 'Messages',
     account: 'Compte',
     unread_one: 'Messages, {{count}} non lu',
     unread_other: 'Messages, {{count}} non lus',
     showTabs: 'Afficher les onglets, {{tab}} actif',
     dashboard: 'Tableau',
     agenda: 'Agenda',
-    profile: 'Profil',
-    /** Le dernier onglet quand personne n'est connecté (voir `tabLabelKey`). */
-    signIn: 'Connexion',
   },
   /** Le mode prestataire (lots M13 à M15). */
   pro: {
@@ -180,12 +174,7 @@ export const fr = {
     emptyTitle: 'Aucun prestataire pour l’instant',
     emptyHint: 'Essaie une autre date, élargis la zone ou retire un filtre.',
     clearFilters: 'Retirer les filtres',
-    sort: {
-      relevance: 'Pertinence',
-      rating: 'Mieux notés',
-      price_asc: 'Prix croissant',
-      price_desc: 'Prix décroissant',
-    },
+    sort: valeursFr.providerSorts,
     /** La recherche ouverte en plein écran, étape par étape. */
     wizardTitle: 'Ta recherche',
     close: 'Fermer',
@@ -636,17 +625,7 @@ export const fr = {
     },
   },
   /** Où en est une demande de devis (badge), vue par le client ou le prestataire. */
-  requestStatus: {
-    expiringSoon: 'Expire bientôt',
-    waiting: 'En attente de réponse',
-    toHandle: 'À traiter',
-    quoteReceived: 'Devis reçu',
-    quoteSent: 'Devis envoyé',
-    accepted: 'Réservée',
-    declined: 'Déclinée',
-    expired: 'Expirée',
-    cancelled: 'Annulée',
-  },
+  requestStatus: valeursFr.requestStatuses,
   account: {
     screenTitle: 'Mon compte',
     myRequests: 'Mes demandes',
