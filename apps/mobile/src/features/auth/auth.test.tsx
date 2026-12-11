@@ -133,6 +133,33 @@ describe('Inscription par email', () => {
     expect(await screen.findByText('Lot M10')).toBeOnTheScreen();
   });
 
+  it('sans confirmation de l’email (Supabase en dev), ouvre la session sans passer par le code', async () => {
+    const { db, api } = demoApi();
+    const existing = db.data.users.find((u) => u.id === client.userId)!;
+    // Le back-end renvoie la session dès l'inscription (« Confirm email » coupé dans Supabase).
+    const noConfirmApi = {
+      ...api,
+      signUp: async ({ email }: { email: string }) => ({
+        email,
+        session: await api.signIn({ email: existing.email, password: DEMO_PASSWORD }),
+      }),
+    };
+    await renderRouter(routes, {
+      initialUrl: '/inscription',
+      wrapper: testProviders(noConfirmApi),
+    });
+
+    await type('Prénom', 'Aminata');
+    await type('Email', 'aminata.ba@email.fr');
+    await type('Mot de passe', 'Bissap2026');
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await press('Créer mon compte');
+
+    expect(await screen.findByText(/Bienvenue chez Wenzee/)).toBeOnTheScreen();
+    expect(screen).toHavePathname('/compte-verifie');
+    expect(useSessionStore.getState().token).not.toBeNull();
+  });
+
   it('affiche les erreurs du schéma sous chaque champ', async () => {
     await open('/inscription');
     await type('Mot de passe', 'court');

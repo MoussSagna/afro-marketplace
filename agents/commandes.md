@@ -74,10 +74,22 @@ une migration, et la base a été remplie le 03/12). Restent les étapes 3 et 4,
 2. **Remplir la base** : GitHub → Actions → « Base staging » → _Run workflow_, case « données de démo » cochée,
    **une seule fois** (base vide). Ensuite, chaque fusion dans `dev` qui ajoute une migration l'applique toute seule.
 3. **Supabase** (projet wenzee-staging) :
-   - Authentication → Sign In / Providers → Email : « Confirm email » activé, longueur du code (OTP) = **6** ;
+   - Authentication → Sign In / Providers → Email : longueur du code (OTP) = **6**. « Confirm email » est
+     **décoché** pendant la phase de dev (choix de Mouss, 11/12/2026) : l'inscription ouvre la session tout de suite,
+     sans email. À recocher avant la bêta, une fois Brevo branché ;
    - Authentication → Emails → Templates : recopier le sujet et le contenu de `supabase/templates/confirmation.html`
-     (« Confirm sign up ») et `recovery.html` (« Reset password ») ;
-   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel.
+     (« Confirm sign up », sujet « Ton code Wenzee ») et `recovery.html` (« Reset password », sujet « Réinitialise
+     ton mot de passe Wenzee »). Ces modèles sont aux couleurs de Wenzee (tableaux et styles en ligne, lus par tous les
+     clients mail) ; le logo est une image PNG (`supabase/templates/images/wenzee-logo.png`) lue sur GitHub via
+     `raw.githubusercontent.com` (branche `dev`, dépôt public). **Prérequis** : depuis le 03/06/2026, un projet
+     Supabase gratuit créé après cette date ne peut plus modifier ses modèles avec l'envoi par défaut (constaté par
+     Mouss le 11/12/2026 sur `wenzee-staging`). Il faut d'abord brancher **Brevo** (choix de Mouss, 11/12/2026) :
+     compte Brevo, expéditeur vérifié (Senders), clé **SMTP** (Settings → SMTP & API, pas la clé API), puis
+     Authentication → Emails → SMTP Settings → « Enable custom SMTP » : hôte `smtp-relay.brevo.com`, port `587`,
+     identifiant = l'email du compte Brevo, mot de passe = la clé SMTP, nom d'expéditeur `Wenzee`. Sans cela, le modèle par défaut envoie un **lien** et pas le code à
+     6 chiffres que le site attend : l'inscription ne peut pas aller au bout ;
+   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel
+     (`https://afromarket-git-dev-fatou3.vercel.app`) et, dans _Redirect URLs_, la même adresse suivie de `/**`.
 4. **Vercel** (projet → Settings → Environment Variables), environnement _Preview_, branche **`dev`** seulement :
    `VITE_USE_MOCKS` = `false`, `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`,
    `VITE_SUPABASE_PUBLISHABLE_KEY` = la clé **publique** (Project Settings → API Keys → _Publishable key_).

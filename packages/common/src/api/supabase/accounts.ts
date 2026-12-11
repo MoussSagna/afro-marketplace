@@ -163,6 +163,8 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
           'email_taken',
         );
       }
+      // « Confirm email » coupé dans Supabase : pas de code, la session est déjà ouverte.
+      if (data.session) return { email, session: await toSession(data.session) };
       return { email };
     },
 

@@ -1,11 +1,45 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Inscription directe, sans code, pendant la phase de dev (11/12/2026)
+
+Décision de Mouss : en dev, on oublie la confirmation de l'email. Il a décoché « Confirm email » dans Supabase
+(`wenzee-staging`). Supabase ouvre alors la session dès l'inscription et n'envoie aucun email : le site et l'app ne
+doivent plus attendre un code.
+
+- `signUpResultSchema` : `session` facultative en plus de `email`. Supabase (`accounts.ts`) la renvoie quand
+  `auth.signUp` ouvre déjà la session ; les mocks ne la renvoient jamais (la démo garde le code `123456`).
+- Site : la page `/inscription` et la modal « Se connecter ou s'inscrire » sautent l'étape du code et connectent
+  tout de suite. App : l'écran d'inscription va droit à « Compte vérifié ».
+- Pour remettre la confirmation (avant la bêta, avec Brevo, question n° 43) : recocher « Confirm email », aucun code
+  à changer.
+- **Tests** : `AuthPages.test.tsx`, `AuthModal.test.tsx` (site) et `auth.test.tsx` (app), avec une inscription qui
+  renvoie la session.
+
+## Emails Supabase aux couleurs de Wenzee (11/12/2026)
+
+Demande de Mouss : un email « Confirm sign up » personnalisé. Les deux modèles de `supabase/templates/`
+(`confirmation.html`, `recovery.html`) passent d'un texte brut à un vrai email Wenzee : logo, fond ivoire, carte
+blanche, titre terre intense, code à 6 chiffres en grand sur fond sable avec un filet ocre, typo Nunito (repli
+Segoe UI / Arial là où les polices web sont bloquées, comme Gmail).
+
+- HTML « email » : tableaux et styles en ligne, pas de SVG (Gmail et Outlook ne l'affichent pas). Le logo est un PNG
+  (`supabase/templates/images/wenzee-logo.png`, 600 × 161, rendu depuis `apps/web/public/wenzee-logo.svg`) appelé par
+  son adresse `raw.githubusercontent.com` sur `dev` (le dépôt est public). Si l'image est bloquée, le texte
+  « Wenzee » s'affiche à sa place.
+- Le code reste `{{ .Token }}` (le site et l'app attendent un code, pas un lien). Aucun autre nombre à 6 chiffres dans
+  le texte : les tests (Mailpit) prennent le premier trouvé.
+- Supabase local lit ces fichiers (`config.jsonc`, sujets inchangés). Pour staging, Mouss les recopie dans le
+  dashboard (guide `commandes.md`, étape 3).
+- Limite constatée par Mouss le 11/12/2026 : un projet Supabase gratuit créé après le 03/06/2026 ne peut plus
+  modifier ses modèles sans SMTP personnalisé. Le modèle par défaut envoie un lien, pas le code : brancher Brevo ou
+  Resend devient nécessaire pour tester l'inscription sur staging (question n° 43, passée en « à faire »).
 
 ## Site prêt pour les vraies données (Supabase) (11/12/2026)
 

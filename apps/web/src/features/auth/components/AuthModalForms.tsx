@@ -170,16 +170,18 @@ export function SignUpPanel({ form, pendingEmail, onCodeSent, onSignedIn }: Sign
       onSignedIn={onSignedIn}
     />
   ) : (
-    <SignUpStep form={form} onCodeSent={onCodeSent} />
+    <SignUpStep form={form} onCodeSent={onCodeSent} onSignedIn={onSignedIn} />
   );
 }
 
 function SignUpStep({
   form,
   onCodeSent,
+  onSignedIn,
 }: {
   form: UseFormReturn<SignUpWithConfirmFormValues>;
   onCodeSent(email: string): void;
+  onSignedIn(session: Session): void;
 }) {
   const signUp = useSignUp();
   const password = useWatch({ control: form.control, name: 'password' });
@@ -189,7 +191,8 @@ function SignUpStep({
     signUp.mutate(
       { ...values, acceptTerms: true },
       {
-        onSuccess: ({ email }) => onCodeSent(email),
+        // Sans confirmation de l'e-mail (session déjà ouverte), on saute l'étape du code.
+        onSuccess: ({ email, session }) => (session ? onSignedIn(session) : onCodeSent(email)),
         onError: (error) => {
           // E-mail déjà pris : le message va sous le champ concerné.
           if (error instanceof ApiError && error.code === 'email_taken') {
