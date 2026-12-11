@@ -418,12 +418,9 @@ export function BudgetStep({
         title="Quel budget prévois-tu ?"
         intro="Le montant exact reste privé. Les prestataires ne voient qu’une fourchette."
       />
-      <div
-        className={cn(
-          'rounded-[20px] bg-card px-[18px] py-[22px] shadow-card transition-opacity',
-          unknown && 'opacity-55',
-        )}
-      >
+      {/* Toujours en couleur normale, même « À définir » : le bloc reste utilisable (curseur, montant), le griser
+          faisait croire qu'il était désactivé. */}
+      <div className="rounded-[20px] bg-card px-[18px] py-[22px] shadow-card">
         <p
           aria-live="polite"
           className="text-center text-[42px] leading-none font-extrabold text-primary"

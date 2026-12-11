@@ -60,10 +60,9 @@ describe('accueil de « Mon compte » (téléphone)', () => {
   const rows = (type: 'client' | 'provider', base: string) =>
     accountHomeGroups(type, base).map((group) => [group.title, group.rows.map((r) => r.label)]);
 
-  it('client : Mon compte (4 rubriques), Mon activité, Aide', () => {
+  it('client : Mon compte (4 rubriques), Aide ; plus de « Mon activité »', () => {
     expect(rows('client', '/espace/compte')).toEqual([
       ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité', 'Préférences']],
-      ['Mon activité', ['Mes réservations', 'Mes avis']],
       ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
     ]);
   });
