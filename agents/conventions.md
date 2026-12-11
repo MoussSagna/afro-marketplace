@@ -87,7 +87,9 @@
   de `origin/dev` à jour, même si elle réutilise le même nom de branche.
 
 - **Une PR par lot** (ou par sujet si le lot est gros), commits en français, au format `feat(common): …`, `fix(web): …`, `docs(agents): …`.
-- La CI doit être verte : format, lint, types, tests, build, Playwright.
+- La CI doit être verte : format, code mort (`pnpm knip`), lint, types, tests, build, Playwright.
+  Knip signale un fichier, un `export` ou une dépendance que rien n'utilise : on le retire (ou on retire le mot
+  `export` s'il ne sert que dans son fichier). Config : `knip.json` ; `components/ui/` (shadcn) et `apps/mobile` sont ignorés.
 - Chaque PR met à jour `agents/avancement.md` (et les autres fiches si besoin).
 - Une PR qui change quelque chose de visible (site ou app) ajoute un changeset : `pnpm changeset` (voir
   `commandes.md`, « Versions et releases »). Avant chaque mise en production, une PR « version » lance

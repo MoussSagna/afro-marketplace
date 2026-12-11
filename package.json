@@ -15,6 +15,7 @@
     "check": "turbo run lint typecheck test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "knip": "knip",
     "db:start": "supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
+    "knip": "^6.55.0",
     "prettier": "^3.10.1",
     "supabase": "^3.5.0",
     "tsx": "^4.23.15",

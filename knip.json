@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.{mjs,ts}"]
+    },
+    "apps/web": {
+      "entry": ["e2e-supabase/**/*.ts", "playwright.supabase.config.ts"],
+      "ignore": ["src/components/ui/**"]
+    },
+    "packages/common": {
+      "entry": ["vitest.*.ts"]
+    }
+  },
+  "ignoreWorkspaces": ["apps/mobile", "packages/config"],
+  "include": ["files", "exports", "types", "dependencies", "unlisted", "unresolved"]
+}
