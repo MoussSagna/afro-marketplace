@@ -76,8 +76,13 @@ une migration, et la base a été remplie le 03/12). Restent les étapes 3 et 4,
 3. **Supabase** (projet wenzee-staging) :
    - Authentication → Sign In / Providers → Email : « Confirm email » activé, longueur du code (OTP) = **6** ;
    - Authentication → Emails → Templates : recopier le sujet et le contenu de `supabase/templates/confirmation.html`
-     (« Confirm sign up ») et `recovery.html` (« Reset password ») ;
-   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel.
+     (« Confirm sign up », sujet « Ton code Wenzee ») et `recovery.html` (« Reset password », sujet « Réinitialise
+     ton mot de passe Wenzee »). Ces modèles sont aux couleurs de Wenzee (tableaux et styles en ligne, lus par tous les
+     clients mail) ; le logo est une image PNG (`supabase/templates/images/wenzee-logo.png`) lue sur GitHub via
+     `raw.githubusercontent.com` (branche `dev`, dépôt public). L'expéditeur reste « Supabase Auth » tant qu'aucun
+     SMTP personnalisé (Brevo, Resend…) n'est branché (Authentication → Emails → SMTP Settings) ;
+   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel
+     (`https://afromarket-git-dev-fatou3.vercel.app`) et, dans _Redirect URLs_, la même adresse suivie de `/**`.
 4. **Vercel** (projet → Settings → Environment Variables), environnement _Preview_, branche **`dev`** seulement :
    `VITE_USE_MOCKS` = `false`, `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`,
    `VITE_SUPABASE_PUBLISHABLE_KEY` = la clé **publique** (Project Settings → API Keys → _Publishable key_).
