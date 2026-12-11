@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { resetDemoData, USES_MOCKS } from '@/lib/resetDemoData';
+import { resetDemoData, usesMocks } from '@/lib/resetDemoData';
 import { accountUrlFor } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
 import { useBelowHeaderOffset } from './useBelowHeaderOffset';
@@ -100,7 +100,7 @@ export function UserMenu({ label }: UserMenuProps = {}) {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {USES_MOCKS && (
+        {usesMocks() && (
           <DropdownMenuItem onSelect={() => void resetDemoData(queryClient)}>
             <RotateCcw /> Réinitialiser les données de démo
           </DropdownMenuItem>

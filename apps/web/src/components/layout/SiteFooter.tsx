@@ -14,6 +14,7 @@ import {
 } from './footerContent';
 import { NewsletterForm } from './NewsletterForm';
 import { SocialIcon } from './SocialIcon';
+import { usesMocks } from '@/lib/resetDemoData';
 
 /*
  * Tailles qui suivent la largeur de l'écran à partir de 1280 px, pour retrouver la maquette (2167 px) :
@@ -181,9 +182,11 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-col gap-4 border-t border-white/15 pt-6 text-sm md:flex-row md:items-center md:justify-between xl:mt-[clamp(3rem,4.3vw,5.8rem)] xl:pt-[clamp(1.5rem,2.2vw,3rem)] xl:text-[clamp(0.9rem,0.97vw,1.32rem)]">
           <p>
             © {new Date().getFullYear()} Wenzee. Tous droits réservés.
-            <span className="mt-1 block text-xs text-white/70 md:mt-0 md:ml-2 md:inline">
-              Version de démonstration : données fictives.
-            </span>
+            {usesMocks() && (
+              <span className="mt-1 block text-xs text-white/70 md:mt-0 md:ml-2 md:inline">
+                Version de démonstration : données fictives.
+              </span>
+            )}
           </p>
           <nav aria-label="Informations légales">
             <ul className="flex flex-wrap gap-x-4 gap-y-2 md:gap-x-0">

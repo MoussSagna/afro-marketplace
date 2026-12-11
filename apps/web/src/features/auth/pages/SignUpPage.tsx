@@ -1,6 +1,5 @@
 import {
   ApiError,
-  DEMO_OTP_CODE,
   otpFormSchema,
   signUpFormSchema,
   useResendOtp,
@@ -30,6 +29,7 @@ import { AuthInput, PasswordInput } from '../components/AuthInput';
 import { PasswordRules } from '../components/PasswordRules';
 import { SocialButtons } from '../components/SocialButtons';
 import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
+import { DemoCodeHint } from '../components/DemoCodeHint';
 
 const LABEL = 'text-base font-semibold';
 const SUBMIT = 'mt-2 h-14 w-full rounded-full text-lg font-semibold';
@@ -262,10 +262,7 @@ function VerifyCodeStep({ email, onChangeEmail }: { email: string; onChangeEmail
         Nous avons envoyé un code à 6 chiffres à{' '}
         <span className="font-semibold text-foreground">{email}</span>.
       </AuthHeading>
-      <p className="w-full rounded-xl bg-secondary/60 p-4 text-center text-[15px]">
-        Version de démonstration : aucun e-mail n’est envoyé, le code est{' '}
-        <span className="font-semibold">{DEMO_OTP_CODE}</span>.
-      </p>
+      <DemoCodeHint className="p-4" />
 
       {verify.isError && (
         <FormAlert>
