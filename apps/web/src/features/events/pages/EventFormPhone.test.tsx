@@ -63,3 +63,34 @@ describe('Créer un événement sur téléphone', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
   });
 });
+
+describe('Le retour après l’enregistrement, sur téléphone', () => {
+  const WEDDING = '/evenements/evt-mariage-aissatou';
+
+  it('« Voir mon événement », puis la flèche retour : « Mes événements », pas la création', async () => {
+    const { router } = renderRoute('/evenements', { as: 'user-aissatou' });
+    await screen.findByRole('heading', { level: 1, name: 'Mes événements' });
+    await router.navigate('/evenements/nouveau?cree=evt-mariage-aissatou');
+    await userEvent.click(await screen.findByRole('link', { name: 'Voir mon événement' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Retour à mes événements' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('« Modifier », Enregistrer, puis la flèche retour : « Mes événements », pas le formulaire', async () => {
+    const { router } = renderRoute('/evenements', { as: 'user-aissatou' });
+    await screen.findByRole('heading', { level: 1, name: 'Mes événements' });
+    await router.navigate(WEDDING);
+    await userEvent.click(await screen.findByRole('link', { name: 'Modifier' }));
+    for (let step = 1; step <= 5; step++) {
+      expect(await screen.findByText(`Étape ${step} sur 5`)).toBeVisible();
+      await next();
+    }
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Enregistrer les modifications' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe(WEDDING));
+    await userEvent.click(await screen.findByRole('button', { name: 'Retour à mes événements' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
+  });
+});

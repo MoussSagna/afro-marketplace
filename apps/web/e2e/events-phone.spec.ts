@@ -7,6 +7,10 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const WEDDING = '/evenements/evt-mariage-aissatou';
 
+/** Une date à 3 mois, au format des champs date (AAAA-MM-JJ). */
+const inThreeMonths = () => new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+const next = (page: Page) => page.getByRole('button', { name: /^Continuer/ }).click();
+
 async function signIn(page: Page, retour: string) {
   await page.goto(`/connexion?retour=${encodeURIComponent(retour)}`);
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
@@ -105,6 +109,67 @@ test.describe('téléphone (390 × 844)', () => {
     await header.getByRole('button', { name: 'Retour à mes événements' }).click();
     await expect(page).toHaveURL('/evenements');
     await expect(page.getByRole('heading', { level: 1, name: 'Mes événements' })).toBeVisible();
+  });
+
+  /*
+   * Le retour après l'enregistrement : le parcours (ses étapes, l'écran de succès) ne reste pas dans
+   * l'historique. Avant : « Voir mon événement » puis la flèche retour rouvraient la création.
+   */
+  test('créer, « Voir mon événement », retour : « Mes événements », pas la création', async ({
+    page,
+  }) => {
+    await signIn(page, '/evenements');
+    await page.getByRole('link', { name: 'Créer un événement' }).first().click();
+    await page.getByRole('radio', { name: /Anniversaire/ }).check();
+    await next(page);
+    await page.getByLabel('Nom de l’événement').fill('Retour après création');
+    await page.getByLabel('Date', { exact: true }).fill(inThreeMonths());
+    await page.getByLabel('Ville', { exact: true }).fill('Montreuil');
+    await page.getByLabel('Code postal').fill('93100');
+    await next(page);
+    await page.getByRole('button', { name: '50', exact: true }).click();
+    for (let i = 0; i < 3; i++) await next(page);
+    await page.getByRole('button', { name: 'Créer mon événement' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Ton événement est prêt !' }),
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Voir mon événement' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Retour après création' }),
+    ).toBeVisible();
+    await page
+      .getByTestId('mobile-page-header')
+      .getByRole('button', { name: 'Retour à mes événements' })
+      .click();
+    await expect(page).toHaveURL('/evenements');
+    await expect(page.getByRole('heading', { level: 1, name: 'Mes événements' })).toBeVisible();
+
+    // Le retour du navigateur ne rouvre pas le parcours.
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/evenements\/nouveau/);
+  });
+
+  test('« Modifier », Enregistrer, retour : « Mes événements », pas le formulaire', async ({
+    page,
+  }) => {
+    await signIn(page, '/evenements');
+    await page.getByRole('link', { name: 'Mariage de Aïssatou' }).click();
+    await expect(page).toHaveURL(WEDDING);
+    await page.getByRole('link', { name: 'Modifier', exact: true }).click();
+    for (let i = 0; i < 5; i++) await next(page);
+    await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+    await expect(page).toHaveURL(WEDDING);
+    await expect(page.getByText('Modifications enregistrées')).toBeVisible();
+
+    await page
+      .getByTestId('mobile-page-header')
+      .getByRole('button', { name: 'Retour à mes événements' })
+      .click();
+    await expect(page).toHaveURL('/evenements');
+
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/modifier/);
   });
 });
 

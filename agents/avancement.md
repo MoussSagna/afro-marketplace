@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
@@ -21,6 +21,30 @@ Dernière étape du ménage (PR 1 #155, PR 2 #158). Pour que le code mort ne rev
 - Trois derniers `export` superflus que la v6 a repérés : `SheetDraftKey` (`filterSheet.ts`), `QuoteLineRow`
   (`api/supabase/mappers.ts`), `CHANGE_TYPES` (`scripts/lib/versions.mjs`).
 - Règle notée dans `conventions.md` ; commande dans `commandes.md`.
+
+## Retour après la création ou la modification d'un événement (site, 11/12/2026)
+
+Bug signalé par Mouss (téléphone) : créer un événement, « Voir mon événement », puis la flèche retour de « Mon
+événement » rouvrait le parcours (`/evenements/nouveau?cree=…`) au lieu de « Mes événements ».
+
+- **Cause** : `EventDetailsPage` revient en arrière avec `navigate(-1)`. Or le parcours laissait plusieurs entrées dans
+  l'historique : chaque étape (`?etape=`, en push), l'écran de succès, puis « Mon événement » ajouté par-dessus.
+- **Changer d'étape remplace l'adresse** (`goTo`, `replace: true`) : le parcours n'occupe qu'une entrée, comme dans
+  l'app où les étapes ne sont pas des écrans. Revenir d'une étape : la flèche de l'en-tête (téléphone), « Retour » ou
+  la colonne des étapes (ordinateur). Le bouton « retour » du navigateur, lui, quitte le parcours (confirmation
+  « Quitter la création ? » s'il y a une saisie, inchangé).
+- « Voir mon événement » (`EventCreatedScreen`) **remplace** l'écran de succès. Les lignes « Prestataires à trouver »
+  restent en push : le retour depuis la recherche revient sur l'écran de succès, c'est voulu.
+- Enregistrer une modification, quitter le parcours, ou créer depuis une fiche prestataire : `exitFlow`. Si le
+  parcours a été ouvert depuis la page où l'on revient (`state={OPENED_FROM_PAGE}` sur « Modifier » de « Mon
+  événement », « Ajouter un budget » de l'onglet Budget et « Nouvel événement » de la fiche prestataire), un pas en
+  arrière ; sinon (menu ⋮ d'une carte, adresse tapée), la destination **remplace** le parcours. Jamais de page en
+  double dans l'historique. `useBlocker` ne s'ouvre pas (`saved.current` est vrai avant de partir).
+- Ordinateur : même comportement. App mobile : pas touchée, déjà correcte (voir `reports-mobile.md`).
+- Tests : `EventFormPage.test.tsx` (retour après « Voir mon événement », après « Modifier » depuis le détail et
+  depuis la liste), `EventFormPhone.test.tsx` (flèche retour), `e2e/events-phone.spec.ts` (390 × 844 : créer puis
+  « Voir mon événement » puis retour → `/evenements`, `goBack()` ne rouvre pas `/evenements/nouveau` ; même chose
+  pour Modifier puis Enregistrer). Les deux scénarios e2e échouent sans le correctif.
 
 ## Textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande (11/12/2026)
 

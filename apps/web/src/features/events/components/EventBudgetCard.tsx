@@ -11,7 +11,12 @@ import { ChevronRight, Lock, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { TONE_CLASSES, budgetStepHref, type StatusTone } from '../lib/eventDisplay';
+import {
+  OPENED_FROM_PAGE,
+  TONE_CLASSES,
+  budgetStepHref,
+  type StatusTone,
+} from '../lib/eventDisplay';
 import { BudgetRing } from './BudgetRing';
 
 const LINE_DISPLAY: Record<EventBudgetLineState, { label: string; tone: StatusTone }> = {
@@ -108,7 +113,7 @@ export function EventBudgetCard({
 
       {budget.total === null && (
         <Button asChild variant="outline" className="mt-4 h-11 w-full rounded-full">
-          <Link to={budgetStepHref(event.id)}>
+          <Link to={budgetStepHref(event.id)} state={OPENED_FROM_PAGE}>
             <Plus aria-hidden />
             Ajouter un budget
           </Link>

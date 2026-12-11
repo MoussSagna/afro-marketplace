@@ -172,6 +172,8 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
 schéma et la même règle de date que `validateEventStep` (l'app garde ce dernier, en 3 étapes).
 
 - On ne saute pas une étape incomplète (`?etape=` dans l'adresse) ; le récapitulatif est l'étape 6.
+- Changer d'étape remplace l'adresse (une seule entrée dans l'historique) ; une fois enregistré, le parcours est
+  remplacé par la page d'arrivée, ou on revient d'un pas s'il a été ouvert depuis elle (11/12/2026).
 - Le montant est saisi en euros (`draftBudgetAmount` → centimes) ; vide = « Je ne sais pas encore » = `null`.
 - Un ancien événement sans montant mais avec une fourchette la garde tant que l'étape Budget n'est pas touchée.
 - Prestations pré-cochées avec `suggestedGroups(type)` ; changer de type les remplace seulement si elles n'ont pas été
