@@ -22,7 +22,9 @@ Segoe UI / Arial là où les polices web sont bloquées, comme Gmail).
   le texte : les tests (Mailpit) prennent le premier trouvé.
 - Supabase local lit ces fichiers (`config.jsonc`, sujets inchangés). Pour staging, Mouss les recopie dans le
   dashboard (guide `commandes.md`, étape 3).
-- L'expéditeur reste « Supabase Auth » sans SMTP personnalisé (question n° 43 : Brevo ou Resend).
+- Limite constatée par Mouss le 11/12/2026 : un projet Supabase gratuit créé après le 03/06/2026 ne peut plus
+  modifier ses modèles sans SMTP personnalisé. Le modèle par défaut envoie un lien, pas le code : brancher Brevo ou
+  Resend devient nécessaire pour tester l'inscription sur staging (question n° 43, passée en « à faire »).
 
 ## Site prêt pour les vraies données (Supabase) (11/12/2026)
 

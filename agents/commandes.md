@@ -79,8 +79,11 @@ une migration, et la base a été remplie le 03/12). Restent les étapes 3 et 4,
      (« Confirm sign up », sujet « Ton code Wenzee ») et `recovery.html` (« Reset password », sujet « Réinitialise
      ton mot de passe Wenzee »). Ces modèles sont aux couleurs de Wenzee (tableaux et styles en ligne, lus par tous les
      clients mail) ; le logo est une image PNG (`supabase/templates/images/wenzee-logo.png`) lue sur GitHub via
-     `raw.githubusercontent.com` (branche `dev`, dépôt public). L'expéditeur reste « Supabase Auth » tant qu'aucun
-     SMTP personnalisé (Brevo, Resend…) n'est branché (Authentication → Emails → SMTP Settings) ;
+     `raw.githubusercontent.com` (branche `dev`, dépôt public). **Prérequis** : depuis le 03/06/2026, un projet
+     Supabase gratuit créé après cette date ne peut plus modifier ses modèles avec l'envoi par défaut (constaté par
+     Mouss le 11/12/2026 sur `wenzee-staging`). Il faut d'abord brancher un SMTP (Brevo ou Resend) dans
+     Authentication → Emails → SMTP Settings. Sans cela, le modèle par défaut envoie un **lien** et pas le code à
+     6 chiffres que le site attend : l'inscription ne peut pas aller au bout ;
    - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel
      (`https://afromarket-git-dev-fatou3.vercel.app`) et, dans _Redirect URLs_, la même adresse suivie de `/**`.
 4. **Vercel** (projet → Settings → Environment Variables), environnement _Preview_, branche **`dev`** seulement :
