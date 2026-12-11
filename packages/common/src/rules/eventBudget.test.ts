@@ -4,6 +4,7 @@ import { eventInputSchema } from '../schemas/event';
 import type { EventDetails } from '../types';
 import { suggestedGroups } from '../utils/eventPlanning';
 import {
+  budgetPercent,
   budgetRangeFromAmount,
   computeEventBudget,
   eventBudgetLineState,
@@ -131,6 +132,16 @@ describe('computeEventBudget', () => {
       percent: 100,
       overBudget: true,
     });
+  });
+});
+
+describe('budgetPercent : la part engagée', () => {
+  it('arrondie, peut dépasser 100 ; budget de 0 : 100 dès qu’un montant est engagé', () => {
+    expect(budgetPercent(1_500_000, 540_000)).toBe(36);
+    expect(budgetPercent(300_000, 299_000)).toBe(100);
+    expect(budgetPercent(100_000, 150_000)).toBe(150);
+    expect(budgetPercent(0, 0)).toBe(0);
+    expect(budgetPercent(0, 1)).toBe(100);
   });
 });
 

@@ -270,14 +270,15 @@ describe('Mon événement : menu « Options »', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
     expect(await screen.findByText('Événement supprimé')).toBeVisible();
     const list = await screen.findByRole('list', { name: 'Mes événements' });
-    await waitFor(() => expect(within(list).getAllByRole('link')).toHaveLength(1));
+    await waitFor(() => expect(within(list).getAllByTestId('event-card')).toHaveLength(3));
+    expect(list).not.toHaveTextContent('Mariage de Aïssatou');
 
     await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(await screen.findByText('Événement restauré')).toBeVisible();
     await waitFor(() =>
       expect(
-        within(screen.getByRole('list', { name: 'Mes événements' })).getAllByRole('link'),
-      ).toHaveLength(2),
+        within(screen.getByRole('list', { name: 'Mes événements' })).getAllByTestId('event-card'),
+      ).toHaveLength(4),
     );
     expect(linksOf('evt-mariage-aissatou')).toHaveLength(4);
   });

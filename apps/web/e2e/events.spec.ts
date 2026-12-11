@@ -62,7 +62,9 @@ test('« Événements » ouvre « Mes événements » (connexion demandée)', as
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/evenements');
   await expect(page.getByRole('heading', { level: 1, name: 'Mes événements' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Mes événements' }).getByRole('link')).toHaveCount(2);
+  await expect(
+    page.getByRole('list', { name: 'Mes événements' }).getByTestId('event-card'),
+  ).toHaveCount(4);
   // Sur téléphone, l'onglet « Événements » de la barre du bas est actif (navbar V2).
   if (isMobile) {
     await expect(
@@ -126,10 +128,14 @@ test('supprimer un événement, puis « Annuler »', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Supprimer l’événement' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
   await expect(page).toHaveURL('/evenements');
-  await expect(page.getByRole('list', { name: 'Mes événements' }).getByRole('link')).toHaveCount(1);
+  await expect(
+    page.getByRole('list', { name: 'Mes événements' }).getByTestId('event-card'),
+  ).toHaveCount(3);
   await page.getByRole('button', { name: 'Annuler' }).click();
   await expect(page.getByText('Événement restauré')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Mes événements' }).getByRole('link')).toHaveCount(2);
+  await expect(
+    page.getByRole('list', { name: 'Mes événements' }).getByTestId('event-card'),
+  ).toHaveCount(4);
 });
 
 test('depuis une fiche prestataire : « Ajouter à un événement »', async ({ page }) => {
