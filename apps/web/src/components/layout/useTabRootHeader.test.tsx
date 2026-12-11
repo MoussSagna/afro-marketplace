@@ -78,13 +78,15 @@ describe('useTabRootHeader (pages racines des onglets, téléphone)', () => {
     expectTabBarOnly();
   });
 
-  it('Mes événements sans événement : pas de « + » (la page n’a pas de bouton Créer en haut)', async () => {
+  it('Mes événements sans événement : le « + » aussi (l’en-tête de la page l’a toujours)', async () => {
     renderRoute('/evenements', { as: 'user-ibrahim' });
     const title = await screen.findByRole('heading', { level: 1, name: 'Mes événements' });
     await screen.findByRole('heading', { name: 'Aucun événement pour le moment' });
     scrollTo(300);
     setVisible(title, false);
-    expect(within(tabRootHeader()).queryByRole('link')).toBeNull();
+    expect(
+      within(tabRootHeader()).getByRole('link', { name: 'Créer un événement' }),
+    ).toHaveAttribute('href', '/evenements/nouveau');
   });
 
   it('en haut de la page, rien : même si le titre est déjà sous la place de la barre', async () => {

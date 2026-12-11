@@ -464,7 +464,10 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     '-- ------------------------------------------------------------ Journal de modération (S9)',
     insertRows('public.moderation_actions', data.moderationActions.map(moderationActionRow)),
     '-- ------------------------------------------------------------ Événements (S8)',
+    // Le trigger refuse une date passée (création par un client) ; la démo a des événements déjà passés.
+    'alter table public.events disable trigger events_check_date;',
     insertRows('public.events', data.events.map(eventRow)),
+    'alter table public.events enable trigger events_check_date;',
     // Le trigger vérifie que l'événement est celui du compte connecté : pas de compte pendant le seed.
     'alter table public.event_providers disable trigger event_providers_check;',
     insertRows('public.event_providers', data.eventProviders.map(eventProviderRow)),

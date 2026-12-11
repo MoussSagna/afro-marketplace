@@ -1,11 +1,45 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (ménage : historique d'avant le 06/12 archivé). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (refonte de « Mes événements », PR B : la page du site, filtres, recherche, nouvelle carte). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Refonte de « Mes événements », PR B : la page du site (11/12/2026)
+
+Branche `feat/web-mes-evenements`, après #149. Maquettes « 0. Mes événements » et « 5. Mes événements
+(ordinateur) ». L'app ne change pas (report M-16 dans `reports-mobile.md`).
+
+- **En-tête** : téléphone, le titre à gauche (sans Retour), une loupe et un « + » orange (`/evenements/nouveau`) à
+  droite. La loupe reprend l'animation de Messages : elle tourne en croix (« Fermer la recherche ») et le champ se
+  déplie sous le titre en glissant depuis elle ; la refermer efface la recherche. Ordinateur : recherche toujours
+  visible (320 px) et bouton « Créer un événement ». La barre révélée au défilement (`useTabRootHeader`) garde
+  le « + », maintenant toujours présent (même sans événement).
+- **Puces** Tous / À venir / En cours / Passés (`role="tablist"`, flèches du clavier), avec leur nombre, recherche
+  comprise ; filtre dans l'adresse (`?filtre=a-venir|en-cours|passes`, `replace`), gardé au retour du détail.
+  Recherche sur le nom et la ville, sans accents ni majuscules. Ordre : en cours, à venir (le plus proche
+  d'abord), passés (le plus récent d'abord). Logique pure dans `features/events/lib/eventList.ts`.
+- **Carte** (`EventCard` réécrite) : photo à gauche sur téléphone (atténuée si passé), en haut sur ordinateur
+  (grille 2 puis 3 colonnes) ; pastille de période (À venir orange, En cours vert, Passé gris) ; date + « dans N
+  jours » ; ville ; invités ; menu ⋮ (« Options de l'événement » : Modifier, Supprimer ; pas de Dupliquer, faute
+  d'API). Budget : barre `role="progressbar"` (« Budget : 5 400 € / 15 000 € », %), orange, verte à 100 %, rouge
+  « Dépassé » au-delà ; sans budget, « Ajouter un budget » (étape Budget) ; passé, « Budget final : X € » s'il y a
+  un engagement. Lien étiré sur le titre : toute la carte mène au détail, le ⋮ passe au-dessus.
+- **`budgetPercent(total, committed)`** (`@afro/common`, `rules/event.ts`) : le % de `computeEventBudget`, sorti
+  pour que la carte n'ait pas de deuxième formule.
+- **Suppression** : `DeleteEventDialog` partagé par le détail et la liste. `ConfirmDialog` (la convention du
+  site : focus sur « Annuler ») plutôt qu'un AlertDialog, absent des composants. Depuis la liste, on y reste.
+- **États** : chargement, erreur et vide inchangés (sans loupe ni puces quand il n'y a rien) ; nouveau « Aucun
+  événement trouvé » avec « Effacer la recherche » (recherche et filtre remis à zéro).
+- **Données de démo** : « Soirée entre amies » (aujourd'hui) et « Les 60 ans de maman » (il y a 10 jours, lié à
+  la réservation terminée de Douceurs Créoles : « Budget final : 150 € ») ; `supabase/seed.sql` régénéré.
+- **Tests** : `eventList.test.ts` (filtres, nombres, recherche, tri, budget), `EventCard.test.tsx` (barre orange /
+  verte / dépassée / absente, menu), `EventsPages.test.tsx` (liste, filtres dans l'adresse, recherche, vide,
+  suppression par ⋮), `EventsPagePhone.test.tsx` (loupe, « + »), `budgetPercent` ; Playwright
+  `events-list.spec.ts` (téléphone 390 et ordinateur : filtre, recherche, ouverture, suppression par ⋮, grille,
+  pas de débordement). `pinClockAtNoonUtc` (`src/test/noonClock.ts`) : voir `conventions.md`.
 
 ## Ménage des fichiers `agents/` (11/12/2026)
 

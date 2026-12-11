@@ -6,10 +6,8 @@ import {
   formatPrice,
   groupsToFind,
   useCategories,
-  useDeleteEvent,
   useEvent,
   useRemoveEventProvider,
-  useRestoreEvent,
   useSetEventProviderRetained,
   type Category,
   type EventDetails,
@@ -27,7 +25,6 @@ import {
   Plus,
   Send,
   Trash2,
-  TriangleAlert,
   Undo2,
   UserRound,
   Users,
@@ -61,6 +58,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
+import { DeleteEventDialog } from '../components/DeleteEventDialog';
 import { EventBudgetCard } from '../components/EventBudgetCard';
 import { VerifiedIcon } from '../components/VerifiedIcon';
 import {
@@ -125,8 +123,6 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const remove = useRemoveEventProvider(event.id);
-  const del = useDeleteEvent();
-  const restore = useRestoreEvent();
   const retain = useSetEventProviderRetained(event.id);
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
   const isPhone = useIsPhone();
@@ -170,40 +166,6 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         toast({
           title: 'Prestataire retiré',
           description: `« ${name} » a été retiré de l’événement.`,
-        });
-      },
-    });
-  }
-
-  function confirmDelete() {
-    del.mutate(event.id, {
-      onSuccess: () => {
-        setDeleting(false);
-        navigate('/evenements');
-        toast({
-          title: 'Événement supprimé',
-          description: 'L’événement a bien été supprimé.',
-          action: {
-            label: 'Annuler',
-            // La page du détail n'est plus affichée quand on clique : `mutateAsync` (et non un
-            // `onSuccess` de `mutate`, ignoré une fois le composant retiré).
-            onClick: () =>
-              void restore
-                .mutateAsync(event.id)
-                .then(() =>
-                  toast({
-                    title: 'Événement restauré',
-                    description: `« ${event.name} » et ses prestataires sont de retour.`,
-                  }),
-                )
-                .catch(() =>
-                  toast({
-                    tone: 'info',
-                    title: 'Restauration impossible',
-                    description: 'Réessaie dans un instant.',
-                  }),
-                ),
-          },
         });
       },
     });
@@ -577,22 +539,10 @@ function EventDetailsView({ details }: { details: EventDetails }) {
               : null
         }
       />
-      <ConfirmDialog
-        open={deleting}
+      <DeleteEventDialog
+        event={deleting ? event : null}
         onOpenChange={setDeleting}
-        icon={TriangleAlert}
-        title="Supprimer l’événement ?"
-        description={
-          <>
-            Cette action supprimera <strong className="text-foreground">« {event.name} »</strong> et
-            ses associations avec les prestataires. Les comptes des prestataires ne sont pas
-            supprimés.
-          </>
-        }
-        confirmLabel="Supprimer"
-        onConfirm={confirmDelete}
-        pending={del.isPending}
-        error={del.isError ? 'La suppression a échoué.' : null}
+        onDeleted={() => navigate('/evenements')}
       />
     </section>
   );

@@ -905,6 +905,49 @@ export function buildSeed(now: Date): MockData {
       at(-3, 18),
       [{ slug: 'dj-makossa-vibes' }, { slug: 'douceurs-creoles' }, { slug: 'selfie-box-ambiance' }],
     );
+    // « Mes événements » a trois filtres (À venir, En cours, Passés) : un événement aujourd'hui, et un
+    // événement passé, celui de la réservation terminée du scénario 4 (Douceurs Créoles, il y a 10 jours),
+    // dont le devis accepté donne le « Budget final ».
+    addEvent(
+      {
+        id: 'evt-soiree-amies',
+        type: 'party',
+        name: 'Soirée entre amies',
+        date: day(0),
+        city: 'Paris',
+        postalCode: '75018',
+        guestCount: 25,
+        budget: budgetRangeFromAmount(80_000),
+        budgetAmount: 80_000,
+        desiredGroups: suggestedGroups('party', data.categories),
+        description: '',
+      },
+      at(-12, 20),
+      [],
+    );
+    const pastRequestId = data.quoteRequests.find(
+      (r) =>
+        r.clientId === DEMO_CLIENT_ID &&
+        r.providerId === provider('douceurs-creoles').id &&
+        r.eventDate === day(-10),
+    )?.id;
+    addEvent(
+      {
+        id: 'evt-anniversaire-maman',
+        type: 'birthday',
+        name: 'Les 60 ans de maman',
+        date: day(-10),
+        city: 'Paris',
+        postalCode: '75018',
+        guestCount: 40,
+        budget: budgetRangeFromAmount(200_000),
+        budgetAmount: 200_000,
+        desiredGroups: groupsOf(['douceurs-creoles']),
+        description: '',
+      },
+      at(-60, 19),
+      [{ slug: 'douceurs-creoles', quoteRequestId: pastRequestId }],
+    );
   }
 
   // ------------------------------------------------ Champs dérivés

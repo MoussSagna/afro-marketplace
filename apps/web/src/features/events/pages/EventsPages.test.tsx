@@ -3,30 +3,189 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { pinClockAtNoonUtc } from '@/test/noonClock';
 import { renderRoute } from '@/test/renderRoute';
 import { server } from '@/test/server';
 
 const WEDDING = '/evenements/evt-mariage-aissatou';
 const providerId = (slug: string) => mockDb.data.providers.find((p) => p.slug === slug)!.id;
+/** Intl sépare les milliers et le « € » par des espaces insécables : on les remplace pour comparer. */
+const normalize = (text: string | null) => (text ?? '').replace(/[\u00a0\u202f]/g, ' ');
 const linksOf = (eventId: string) =>
   mockDb.data.eventProviders.filter((l) => l.eventId === eventId);
 
 describe('Mes événements', () => {
-  it('liste les événements du client, avec statut et compteurs calculés', async () => {
+  pinClockAtNoonUtc();
+  it('liste les événements : en cours, à venir, passés ; période, date, ville, invités, budget', async () => {
     renderRoute('/evenements', { as: 'user-aissatou' });
     const list = await screen.findByRole('list', { name: 'Mes événements' });
-    const cards = within(list).getAllByRole('link');
-    expect(cards).toHaveLength(2);
-    expect(cards[0]).toHaveTextContent('Mariage de Aïssatou');
-    expect(cards[0]).toHaveTextContent('En préparation');
-    expect(cards[0]).toHaveTextContent('150 invités');
-    expect(cards[0]).toHaveTextContent('4 prestataires');
-    expect(cards[0]).toHaveTextContent('1 devis reçu');
-    expect(cards[0]).toHaveAttribute('href', WEDDING);
-    expect(screen.getByRole('link', { name: /Créer mon événement/ })).toHaveAttribute(
+    const cards = within(list).getAllByTestId('event-card');
+    expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
+      'Soirée entre amies',
+      'Mariage de Aïssatou',
+      'Anniversaire 30 ans',
+      'Les 60 ans de maman',
+    ]);
+    const [today, wedding, birthday, past] = cards as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+
+    expect(today).toHaveTextContent('En cours');
+    expect(today).toHaveTextContent('aujourd’hui');
+
+    // Toute la carte mène au détail : le lien (étiré) est sur le titre.
+    expect(within(wedding).getByRole('link', { name: 'Mariage de Aïssatou' })).toHaveAttribute(
       'href',
-      '/evenements/nouveau',
+      WEDDING,
     );
+    expect(wedding).toHaveTextContent('À venir');
+    expect(wedding).toHaveTextContent('dans 75 jours');
+    expect(wedding).toHaveTextContent('Paris');
+    expect(wedding).toHaveTextContent('150 invités');
+    expect(normalize(wedding.textContent)).toContain('Budget : 0 € / 15 000 €');
+    expect(within(wedding).getByRole('progressbar', { name: 'Budget engagé' })).toHaveAttribute(
+      'aria-valuenow',
+      '0',
+    );
+
+    // Pas de budget exact : « Ajouter un budget » mène à l'étape Budget.
+    expect(within(birthday).queryByRole('progressbar')).toBeNull();
+    expect(within(birthday).getByRole('link', { name: 'Ajouter un budget' })).toHaveAttribute(
+      'href',
+      '/evenements/evt-anniversaire-30-ans/modifier?etape=4',
+    );
+
+    // Passé : pas de barre, le budget final (le devis accepté de Douceurs Créoles).
+    expect(past).toHaveTextContent('Passé');
+    expect(past).toHaveTextContent('il y a 10 jours');
+    expect(within(past).queryByRole('progressbar')).toBeNull();
+    expect(normalize(past.textContent)).toContain('Budget final : 150 €');
+
+    for (const link of screen.getAllByRole('link', { name: 'Créer un événement' }))
+      expect(link).toHaveAttribute('href', '/evenements/nouveau');
+  });
+
+  it('filtres : Tous, À venir, En cours, Passés, avec leur nombre ; le filtre est dans l’adresse', async () => {
+    const { router } = renderRoute('/evenements', { as: 'user-aissatou' });
+    const tabs = await screen.findByRole('tablist', { name: 'Filtrer par période' });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent),
+    ).toEqual(['Tous(4)', 'À venir(2)', 'En cours(1)', 'Passés(1)']);
+    expect(within(tabs).getByRole('tab', { name: /Tous/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    await userEvent.click(within(tabs).getByRole('tab', { name: /Passés/ }));
+    expect(router.state.location.search).toBe('?filtre=passes');
+    expect(within(tabs).getByRole('tab', { name: /Passés/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const cards = () =>
+      within(screen.getByRole('list', { name: 'Mes événements' })).getAllByTestId('event-card');
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0]).toHaveTextContent('Les 60 ans de maman');
+
+    // Flèches du clavier : la puce suivante (on boucle) ; « Tous » retire le paramètre.
+    await userEvent.keyboard('{ArrowRight}');
+    expect(within(tabs).getByRole('tab', { name: /Tous/ })).toHaveFocus();
+    expect(router.state.location.search).toBe('');
+    expect(cards()).toHaveLength(4);
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(router.state.location.search).toBe('?filtre=passes');
+  });
+
+  it('le filtre de l’adresse est repris (retour depuis le détail)', async () => {
+    renderRoute('/evenements?filtre=a-venir', { as: 'user-aissatou' });
+    const list = await screen.findByRole('list', { name: 'Mes événements' });
+    expect(
+      within(list)
+        .getAllByTestId('event-card')
+        .map((c) => within(c).getByRole('heading').textContent),
+    ).toEqual(['Mariage de Aïssatou', 'Anniversaire 30 ans']);
+    expect(screen.getByRole('tab', { name: /À venir/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('recherche sans accents ni majuscules, sur le nom et la ville ; les nombres suivent', async () => {
+    renderRoute('/evenements', { as: 'user-aissatou' });
+    await screen.findByRole('list', { name: 'Mes événements' });
+    const search = screen.getByRole('searchbox', { name: 'Rechercher un événement' });
+
+    await userEvent.type(search, 'SOIREE');
+    const list = screen.getByRole('list', { name: 'Mes événements' });
+    expect(within(list).getAllByTestId('event-card')).toHaveLength(1);
+    expect(screen.getByRole('tab', { name: /Tous/ })).toHaveTextContent('Tous(1)');
+    expect(screen.getByRole('tab', { name: /En cours/ })).toHaveTextContent('En cours(1)');
+    expect(screen.getByRole('tab', { name: /À venir/ })).toHaveTextContent('À venir(0)');
+
+    await userEvent.clear(search);
+    await userEvent.type(search, 'saint-denis');
+    expect(
+      within(screen.getByRole('list', { name: 'Mes événements' })).getByRole('heading'),
+    ).toHaveTextContent('Anniversaire 30 ans');
+  });
+
+  it('rien ne correspond : « Aucun événement trouvé », « Effacer la recherche » remet tout', async () => {
+    const { router } = renderRoute('/evenements?filtre=passes', { as: 'user-aissatou' });
+    await screen.findByRole('list', { name: 'Mes événements' });
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'Rechercher un événement' }),
+      'mariage',
+    );
+    expect(screen.getByRole('heading', { name: 'Aucun événement trouvé' })).toBeVisible();
+    expect(screen.getByText('Essayez un autre nom ou un autre filtre.')).toBeVisible();
+    expect(screen.queryByRole('list', { name: 'Mes événements' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
+    expect(screen.getByRole('searchbox', { name: 'Rechercher un événement' })).toHaveValue('');
+    expect(router.state.location.search).toBe('');
+    expect(
+      within(screen.getByRole('list', { name: 'Mes événements' })).getAllByTestId('event-card'),
+    ).toHaveLength(4);
+  });
+
+  it('menu ⋮ : « Modifier » mène au parcours, « Supprimer » demande confirmation puis supprime', async () => {
+    const { router } = renderRoute('/evenements', { as: 'user-aissatou' });
+    const list = await screen.findByRole('list', { name: 'Mes événements' });
+    const wedding = within(list)
+      .getAllByTestId('event-card')
+      .find((card) => card.textContent?.includes('Mariage de Aïssatou'))!;
+
+    await userEvent.click(within(wedding).getByRole('button', { name: "Options de l'événement" }));
+    expect(screen.getByRole('menuitem', { name: 'Modifier' })).toHaveAttribute(
+      'href',
+      `${WEDDING}/modifier`,
+    );
+    expect(screen.queryByRole('menuitem', { name: /Dupliquer/ })).toBeNull();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Supprimer l’événement ?' });
+    expect(dialog).toHaveTextContent('« Mariage de Aïssatou »');
+    // Annuler d'abord : rien n'est supprimé.
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(within(list).getAllByTestId('event-card')).toHaveLength(4);
+
+    await userEvent.click(within(wedding).getByRole('button', { name: "Options de l'événement" }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer' }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Supprimer' }),
+    );
+    expect(await screen.findByText('Événement supprimé')).toBeVisible();
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('list', { name: 'Mes événements' })).getAllByTestId('event-card'),
+      ).toHaveLength(3),
+    );
+    // On reste sur la liste.
+    expect(router.state.location.pathname).toBe('/evenements');
+    expect(mockDb.data.events.find((e) => e.id === 'evt-mariage-aissatou')?.deletedAt).toBeTruthy();
   });
 
   it('état vide', async () => {
@@ -35,6 +194,9 @@ describe('Mes événements', () => {
       await screen.findByRole('heading', { name: 'Aucun événement pour le moment' }),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Créer mon événement' })).toBeVisible();
+    // Rien à chercher ni à filtrer.
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
   it('erreur de chargement', async () => {

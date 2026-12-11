@@ -198,6 +198,15 @@ export interface EventBudgetInput {
   providers: readonly Pick<EventDetails['providers'][number], 'latestQuote'>[];
 }
 
+/**
+ * La part engagée d'un budget, en % arrondi (peut dépasser 100). Budget de 0 : 100 si quelque chose est
+ * engagé, sinon 0. Utilisé par `computeEventBudget` et par la carte de « Mes événements ».
+ */
+export function budgetPercent(total: number, committed: number): number {
+  if (total === 0) return committed > 0 ? 100 : 0;
+  return Math.round((committed * 100) / total);
+}
+
 export function computeEventBudget(details: EventBudgetInput): EventBudgetSummary {
   const sumOf = (status: 'accepted' | 'sent') =>
     details.providers.reduce(
@@ -216,7 +225,7 @@ export function computeEventBudget(details: EventBudgetInput): EventBudgetSummar
     pending,
     remaining: total - committed,
     overBudget: committed > total,
-    percent: total === 0 ? (committed > 0 ? 100 : 0) : Math.round((committed * 100) / total),
+    percent: budgetPercent(total, committed),
   };
 }
 
