@@ -23,7 +23,12 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'wenzee-versions-'));
   cpSync(join(repo, 'scripts'), join(dir, 'scripts'), { recursive: true });
   for (const { dir: pkgDir } of PACKAGES) writePackage(pkgDir, '0.2.0');
-  cpSync(join(repo, 'apps/mobile/app.json'), join(dir, 'apps/mobile/app.json'));
+  // Le vrai app.json, mais avec une version plus ancienne que celle des paquets (quelle que soit la version du dépôt).
+  const appJson = readFileSync(join(repo, 'apps/mobile/app.json'), 'utf8');
+  writeFileSync(
+    join(dir, 'apps/mobile/app.json'),
+    appJson.replace(/"version": "[^"]+"/, '"version": "0.1.0"'),
+  );
 });
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }));

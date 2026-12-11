@@ -1,11 +1,24 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Mise en production, version 0.2.0 (11/12/2026)
+
+Demande de Mouss : mettre en production après la PR #165. La prod (`main`) en était à la PR #112 (#113, 04/12).
+
+- PR « version » vers `dev` : `git merge -s ours origin/main` (rattache `main`, squashée à la dernière mise en prod,
+  sans rien changer au contenu de `dev`), puis `pnpm release:version` : 29 changesets consommés, **0.2.0** partout
+  (`package.json`, `apps/mobile/app.json`), premiers `CHANGELOG.md` de chaque paquet.
+- Puis PR `dev` → `main` (PR #116 à #165) : à fusionner en **« Create a merge commit »** (pas en squash, sinon
+  `main` et `dev` divergent encore). Le workflow « Release » crée alors le tag `v0.2.0` et sa release GitHub.
+- La prod reste en **mode démo** (MSW, `.env.production`) : seul `dev` est branché sur Supabase staging. Vraie base
+  en prod = créer un projet Supabase de prod et poser `VITE_USE_MOCKS=false`, `VITE_SUPABASE_URL`,
+  `VITE_SUPABASE_PUBLISHABLE_KEY` dans Vercel (Production) : décision de Mouss, non prise.
 
 ## Même formulaire de connexion / inscription sur téléphone que sur ordinateur (11/12/2026)
 
@@ -1129,7 +1142,7 @@ paquets `@afro/*`, alignée sur **0.1.0** (celle de `apps/mobile/app.json` ; les
   `scripts/lib/versions.mjs`. Numéros de build : toujours EAS.
 - Scripts : `pnpm changeset`, `pnpm release:version`, `pnpm versions:check`, `pnpm test:scripts`.
 - Workflow `.github/workflows/release.yml` : à chaque push sur `main`, tag `vX.Y.Z` + release GitHub si la version
-  est nouvelle. Il ne tourne qu'une fois arrivé sur `main` (prochaine mise en production → `v0.1.0`).
+  est nouvelle. Il ne tourne qu'une fois arrivé sur `main` (première release : `v0.2.0`, 11/12/2026).
 - CI : deux étapes en plus dans « Lint, types, tests, build » (versions alignées, tests des scripts).
 - Tests : 11 tests unitaires (`scripts/lib/versions.test.mjs`) et 5 fonctionnels qui lancent les vrais scripts sur
   une copie temporaire (`scripts/versions-cli.test.mjs`), avec `node --test`. Vérifié aussi à la main : deux

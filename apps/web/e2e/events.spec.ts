@@ -56,10 +56,13 @@ async function createThroughFlow(page: Page, { name, type }: { name: string; typ
 
 test('« Événements » ouvre « Mes événements » (connexion demandée)', async ({ page, isMobile }) => {
   await page.goto('/evenements');
-  // Déconnecté : « Connecte-toi » sur place (SignInRequired), puis la connexion.
+  // Déconnecté : « Connecte-toi » sur place (SignInRequired), qui ouvre la modal de connexion (11/12/2026).
   await page.getByTestId('sign-in-required').getByRole('link', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL('/connexion?retour=%2Fevenements');
-  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+  await dialog.getByLabel('Adresse e-mail').fill('aissatou.ndiaye@example.com');
+  await dialog.getByLabel('Mot de passe', { exact: true }).fill('Wenzee2026');
+  await dialog.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL('/evenements');
   await expect(page.getByRole('heading', { level: 1, name: 'Mes événements' })).toBeVisible();
   await expect(
