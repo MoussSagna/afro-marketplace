@@ -36,17 +36,33 @@ describe('SignInRequired (site), comme l’écran « Connecte-toi » de l’app'
     );
   });
 
-  it('« Se connecter » puis connexion : retour sur la page, avec son vrai contenu', async () => {
+  it('« Se connecter » ouvre la modal (comme sur ordinateur) ; connecté, on reste sur la page', async () => {
     const { router } = renderRoute('/espace/messages');
 
     await userEvent.click(await screen.findByRole('link', { name: 'Se connecter' }));
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Se connecter : Aïssatou, cliente' }),
+    const dialog = await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+    await userEvent.type(
+      within(dialog).getByLabelText('Adresse e-mail'),
+      'aissatou.ndiaye@example.com',
     );
+    await userEvent.type(within(dialog).getByLabelText('Mot de passe'), 'Wenzee2026');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Se connecter' }));
 
     expect(await screen.findByRole('list', { name: 'Conversations' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/espace/messages');
     expect(screen.queryByTestId('sign-in-required')).not.toBeInTheDocument();
+  });
+
+  it('« Créer un compte » ouvre la modal sur l’onglet « S’inscrire »', async () => {
+    renderRoute('/espace/messages');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Créer un compte' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+    expect(within(dialog).getByRole('tab', { name: 'S’inscrire' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(within(dialog).getByLabelText('Nom')).toBeInTheDocument();
   });
 
   it('connecté : la page, sans le bloc', async () => {

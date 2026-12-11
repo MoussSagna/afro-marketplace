@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * « Se connecter » depuis l'accueil : sur ordinateur, l'icône Profil de la navbar ouvre la modal de connexion,
- * dont le lien « comptes de test » mène à la page de connexion ; sur téléphone (pas de barre en haut, comme
- * l'app), l'onglet du bas « Connexion » (« Profil » une fois connecté), qui ouvre la connexion puis « Mon compte ».
+ * « Se connecter » depuis l'accueil : la même modal de connexion partout (11/12/2026), ouverte par l'icône
+ * Profil de la navbar sur ordinateur, par l'onglet du bas « Connexion » sur téléphone. Son lien
+ * « comptes de test » mène à la page de connexion.
  */
 async function openLoginFromHome(page: Page, isMobile: boolean) {
   if (isMobile) {
@@ -11,12 +11,11 @@ async function openLoginFromHome(page: Page, isMobile: boolean) {
       .getByRole('navigation', { name: 'Onglets' })
       .getByRole('link', { name: 'Connexion' })
       .click();
-    await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fcompte');
   } else {
     await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
-    await page.getByRole('dialog').getByRole('link', { name: 'comptes de test' }).click();
-    await expect(page).toHaveURL('/connexion');
   }
+  await page.getByRole('dialog').getByRole('link', { name: 'comptes de test' }).click();
+  await expect(page).toHaveURL('/connexion');
 }
 
 test.describe('connexion de démo', () => {
@@ -30,12 +29,6 @@ test.describe('connexion de démo', () => {
       await openLoginFromHome(page, isMobile);
       await page.getByRole('button', { name: `Se connecter : ${account}` }).click();
 
-      if (isMobile) {
-        // Venu de l'onglet Profil : retour sur « Mon compte » (côté client). Un prestataire n'entre pas
-        // dans l'espace client (V2-1a) : il arrive sur son tableau de bord.
-        await expect(page).toHaveURL(url === '/pro' ? '/pro' : '/espace/compte');
-        return;
-      }
       await expect(page).toHaveURL(url);
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     });

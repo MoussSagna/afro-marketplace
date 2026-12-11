@@ -1,6 +1,7 @@
 import { CLIENT_TABS, TAB_BAR_BLUR_PX, TAB_BAR_GLASS } from '@afro/common';
 import { fr } from '@afro/common/i18n';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
 import { MOBILE_TABS, mobileTabLabel, TAB_LABELS } from './mobileTabs';
@@ -43,6 +44,17 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
       '/connexion?retour=%2Fespace%2Fcompte',
     );
     expect(within(tabs).queryByRole('link', { name: 'Profil' })).not.toBeInTheDocument();
+  });
+
+  it('« Connexion » ouvre la même modal que sur ordinateur, sans quitter la page', async () => {
+    const { router } = renderRoute('/favoris');
+    const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
+    await userEvent.click(within(tabs).getByRole('link', { name: 'Connexion' }));
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/favoris');
   });
 
   it('connecté, le dernier onglet redevient « Profil » vers « Mon compte »', async () => {

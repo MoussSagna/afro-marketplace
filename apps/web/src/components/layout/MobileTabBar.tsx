@@ -20,6 +20,7 @@ import {
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePrefersDark } from '@/hooks/usePrefersDark';
+import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
 import { useMobileTabBarStore } from '@/stores/mobileTabBar';
 import { hasTabBar, MOBILE_TABS, mobileTabHref, mobileTabLabel } from './mobileTabs';
@@ -44,6 +45,7 @@ const A = TAB_BAR_ANIMATION;
 export function MobileTabBar() {
   const { pathname } = useLocation();
   const user = useSessionStore((state) => state.user);
+  const openAuthModal = useAuthModalStore((state) => state.openAuthModal);
   const glass = TAB_BAR_GLASS[usePrefersDark() ? 'dark' : 'light'];
   // Un léger halo de la couleur du verre autour des icônes et des noms : ils se détachent d'un fond chargé.
   const halo = `drop-shadow(0 0 2px ${glass.halo})`;
@@ -135,6 +137,13 @@ export function MobileTabBar() {
               <li key={tab.to}>
                 <Link
                   to={mobileTabHref(tab, !!user)}
+                  onClick={(event) => {
+                    // Déconnecté, « Connexion » ouvre la même modal que sur ordinateur (choix de Mouss,
+                    // 11/12/2026). Le lien vers la page reste pour un nouvel onglet.
+                    if (tab.route !== 'compte' || user) return;
+                    event.preventDefault();
+                    openAuthModal({ returnFocusTo: event.currentTarget });
+                  }}
                   aria-current={focused ? 'page' : undefined}
                   className="relative flex flex-col items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                   style={{ width: S.tabWidth, height: S.tabHeight, color }}

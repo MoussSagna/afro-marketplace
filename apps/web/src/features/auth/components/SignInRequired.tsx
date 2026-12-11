@@ -1,6 +1,7 @@
 import { LockKeyhole } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
+import { useAuthModalStore } from '@/stores/authModal';
 import { Button } from '@/components/ui/button';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useSessionStore } from '@/stores/session';
@@ -41,6 +42,7 @@ function SignInPrompt({ title, reason }: Pick<SignInRequiredProps, 'title' | 're
   const location = useLocation();
   usePageMeta(title);
   const retour = encodeURIComponent(location.pathname + location.search);
+  const openAuthModal = useAuthModalStore((state) => state.openAuthModal);
 
   return (
     <section aria-labelledby="sign-in-required-title" className="flex flex-col gap-6">
@@ -60,11 +62,28 @@ function SignInPrompt({ title, reason }: Pick<SignInRequiredProps, 'title' | 're
         <h2 className="font-display text-2xl font-semibold">Connecte-toi</h2>
         <p className="text-muted-foreground">{reason}</p>
         <div className="mt-3 flex w-full flex-col gap-3">
+          {/* La même modal que l'icône Profil (ordinateur) et l'onglet « Connexion » (téléphone). */}
           <Button asChild size="lg" className="h-12 rounded-full">
-            <Link to={`/connexion?retour=${retour}`}>Se connecter</Link>
+            <Link
+              to={`/connexion?retour=${retour}`}
+              onClick={(event) => {
+                event.preventDefault();
+                openAuthModal({ tab: 'sign-in', returnFocusTo: event.currentTarget });
+              }}
+            >
+              Se connecter
+            </Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="h-12 rounded-full">
-            <Link to={`/inscription?retour=${retour}`}>Créer un compte</Link>
+            <Link
+              to={`/inscription?retour=${retour}`}
+              onClick={(event) => {
+                event.preventDefault();
+                openAuthModal({ tab: 'sign-up', returnFocusTo: event.currentTarget });
+              }}
+            >
+              Créer un compte
+            </Link>
           </Button>
         </div>
       </div>
