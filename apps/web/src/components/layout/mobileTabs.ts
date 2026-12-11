@@ -1,4 +1,10 @@
-import { CLIENT_TABS, tabLabelKey, type ClientTab, type ClientTabLabelKey } from '@afro/common';
+import {
+  CLIENT_TAB_LABELS,
+  CLIENT_TABS,
+  tabLabelKey,
+  type ClientTab,
+  type ClientTabLabelKey,
+} from '@afro/common';
 import {
   CalendarDays,
   Heart,
@@ -27,18 +33,8 @@ const ICONS: Record<ClientTab['route'], LucideIcon> = {
   compte: UserRound,
 };
 
-/**
- * Les libellés français (`fr.tabs`). Écrits ici pour ne pas embarquer toutes les traductions de l'app
- * dans le site ; un test vérifie qu'ils sont identiques.
- */
-export const TAB_LABELS: Record<ClientTabLabelKey, string> = {
-  search: 'Recherche',
-  favorites: 'Favoris',
-  events: 'Événements',
-  messages: 'Messages',
-  profile: 'Profil',
-  signIn: 'Connexion',
-};
+/** Les libellés : les mêmes mots que l'app (`fr.tabs`), écrits une seule fois dans `@afro/common`. */
+export const TAB_LABELS: Record<ClientTabLabelKey, string> = CLIENT_TAB_LABELS;
 
 /** La connexion, puis retour sur « Mon compte » : où mène le dernier onglet quand personne n'est connecté. */
 const SIGN_IN_FROM_PROFILE = `/connexion?retour=${encodeURIComponent('/espace/compte')}`;

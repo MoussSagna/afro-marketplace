@@ -521,7 +521,7 @@ describe('Barre compacte du téléphone (façon Airbnb, comme l’app)', () => {
 
     // Tri, puis « Afficher N prestataires » applique le brouillon.
     await user.click(within(sheet).getByRole('button', { name: /^Trier par/ }));
-    await user.click(within(sheet).getByRole('radio', { name: 'Meilleures notes' }));
+    await user.click(within(sheet).getByRole('radio', { name: 'Mieux notés' }));
     await user.click(
       await within(sheet).findByRole('button', { name: 'Afficher 33 prestataires' }),
     );
