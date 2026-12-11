@@ -249,8 +249,9 @@ export function myProviderContract(h: ContractHarness) {
   describe('agenda', () => {
     it('bloquer puis débloquer une date', async () => {
       const api = await demoProvider();
-      // Loin dans le futur, pour ne pas croiser les dates du jeu de démo.
-      const date = addDays(today(), 300 + Math.floor(Math.random() * 60));
+      // Loin dans le futur, pour ne pas croiser les dates du jeu de démo NI celles des tests de réservation
+      // (`bookings.contract.ts` bloque des dates de 120 à 550 jours, au même prestataire, en parallèle).
+      const date = addDays(today(), 600 + Math.floor(Math.random() * 60));
       const blocked = await api.blockDate(date);
       try {
         expect(blocked).toMatchObject({ date, reason: 'manual' });
