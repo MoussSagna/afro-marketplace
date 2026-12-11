@@ -1,3 +1,4 @@
+import { valeursFr } from './valeurs';
 import { authMessages } from '../schemas/auth';
 import { cancelBookingMessages } from '../schemas/booking';
 import { acceptQuoteMessages } from '../schemas/quote';
@@ -405,12 +406,7 @@ export const fr = {
     offeringTitlePlaceholder: 'Ex. : Buffet mariage sénégalais',
     offeringDescription: 'Description (facultatif)',
     pricingType: 'Type de prix',
-    pricing: {
-      from: 'À partir de',
-      fixed: 'Prix fixe',
-      per_person: 'Par personne',
-      on_quote: 'Sur devis',
-    },
+    pricing: valeursFr.pricingTypes,
     price: 'Prix (€)',
     minGuests: 'Invités minimum',
     maxGuests: 'Invités maximum',
@@ -898,18 +894,8 @@ export const fr = {
     openConversation: 'Ouvrir la conversation',
     backToSearch: 'Retour à la recherche',
   },
-  eventTypes: {
-    wedding: 'Mariage',
-    birthday: 'Anniversaire',
-    baptism: 'Baptême',
-    corporate: 'Événement d’entreprise',
-    funeral: 'Funérailles',
-    other: 'Autre',
-  },
-  clientTypes: {
-    individual: 'À titre personnel',
-    business: 'Pour une entreprise ou une association',
-  },
+  eventTypes: valeursFr.eventTypes,
+  clientTypes: valeursFr.clientTypes,
   /** L'agenda du prestataire (S6, lot M15a). */
   agenda: {
     title: 'Agenda',
@@ -985,11 +971,7 @@ export const fr = {
     responseDays_one: 'environ {{count}} jour',
     responseDays_other: 'environ {{count}} jours',
     status: 'Statut',
-    legal: {
-      individual: 'Indépendant',
-      company: 'Entreprise',
-      association: 'Association',
-    },
+    legal: valeursFr.legalTypes,
     cancellationTitle: 'Annulation : {{policy}}',
     cancellation: {
       flexible: 'souple',
@@ -1005,32 +987,14 @@ export const fr = {
     reportTitle: 'Signaler ce profil',
     reportHint: 'Dis-nous ce qui ne va pas. L’équipe Wenzee regarde chaque signalement.',
     reportReason: 'Motif',
-    reportReasons: {
-      fraud: 'Arnaque ou tentative de fraude',
-      inappropriate: 'Contenu inapproprié ou insultant',
-      spam: 'Spam ou publicité',
-      other: 'Autre raison',
-    },
+    reportReasons: valeursFr.reportReasons,
     reportDetails: 'Détails (facultatif)',
     reportSend: 'Envoyer le signalement',
     reportSent: 'Merci, ton signalement a bien été envoyé.',
     reportSignIn: 'Connecte-toi pour signaler un profil.',
   },
   /** Les langues parlées, par leur code (les langues inconnues s'affichent telles quelles). */
-  languages: {
-    fr: 'Français',
-    en: 'Anglais',
-    wolof: 'Wolof',
-    bambara: 'Bambara',
-    lingala: 'Lingala',
-    peul: 'Peul',
-    soussou: 'Soussou',
-    yoruba: 'Yoruba',
-    fon: 'Fon',
-    ewe: 'Éwé',
-    créole: 'Créole',
-    shikomori: 'Shikomori',
-  },
+  languages: valeursFr.languages,
   events: {
     listTitle: 'Mes événements',
     listSubtitle: 'Planifie tes événements et gère tes prestataires.',
@@ -1045,36 +1009,10 @@ export const fr = {
     providers_other: '{{count}} prestataires',
     quotesReceived_one: '{{count}} devis reçu',
     quotesReceived_other: '{{count}} devis reçus',
-    types: {
-      wedding: 'Mariage',
-      party: 'Soirée',
-      baptism: 'Baptême',
-      birthday: 'Anniversaire',
-      conference: 'Conférence',
-      other: 'Autre',
-    },
-    budgets: {
-      under_1000: 'Moins de 1 000 €',
-      '1000_3000': '1 000 – 3 000 €',
-      '3000_5000': '3 000 – 5 000 €',
-      '5000_10000': '5 000 – 10 000 €',
-      '10000_20000': '10 000 – 20 000 €',
-      over_20000: 'Plus de 20 000 €',
-      undecided: 'À définir',
-    },
-    status: {
-      preparation: 'En préparation',
-      quotes: 'Devis en cours',
-      past: 'Passé',
-    },
-    providerStatus: {
-      added: 'Ajouté',
-      requested: 'Devis demandé',
-      received: 'Devis reçu',
-      retained: 'Retenu',
-      booked: 'Réservé',
-      closed: 'Sans suite',
-    },
+    types: valeursFr.plannedEventTypes,
+    budgets: valeursFr.eventBudgets,
+    status: valeursFr.eventStatuses,
+    providerStatus: valeursFr.eventProviderStatuses,
     form: {
       createTitle: 'Créer un événement',
       editTitle: 'Modifier l’événement',

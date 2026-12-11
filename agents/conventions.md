@@ -9,6 +9,11 @@
 - **App mobile, depuis M6b** : aucun texte affiché écrit en dur dans un écran. On ajoute la clé dans
   `packages/common/src/i18n/fr.ts` **et** `en.ts`, puis `t('section.cle')`. Un nouveau message d'erreur d'un schéma
   va aussi dans `fr.errors` (sinon il s'affiche en français). Le site n'est pas encore traduit.
+- **Un texte commun au site et à l'app s'écrit une seule fois**, dans `packages/common` (chantier « textes
+  mutualisés », depuis le 11/12/2026). Les noms des valeurs codées (types d'événement, budgets, statuts, langues,
+  motifs de signalement…) sont dans `packages/common/src/i18n/valeurs.ts` (`valeursFr`, `valeursEn`) : l'app les lit
+  via `t('eventTypes.wedding')` (fr.ts / en.ts y renvoient), le site via `EVENT_TYPE_LABELS` (`utils/labels.ts`).
+  Ne recopie jamais un de ces textes dans un écran : ajoute la valeur dans `valeurs.ts` (dans les deux langues).
 
 ## Données
 
