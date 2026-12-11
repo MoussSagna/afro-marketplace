@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
@@ -21,6 +21,18 @@ Dernière étape du ménage (PR 1 #155, PR 2 #158). Pour que le code mort ne rev
 - Trois derniers `export` superflus que la v6 a repérés : `SheetDraftKey` (`filterSheet.ts`), `QuoteLineRow`
   (`api/supabase/mappers.ts`), `CHANGE_TYPES` (`scripts/lib/versions.mjs`).
 - Règle notée dans `conventions.md` ; commande dans `commandes.md`.
+
+## Textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande (11/12/2026)
+
+Choix de Mouss (11/12) : **vocabulaire commun seulement**, le site reste en français (pas d'i18next sur le site).
+
+- `i18n/valeurs.ts` gagne `clientTabs`, `providerSorts`, `requestStatuses` (fr + en). `fr.tabs` / `en.tabs` les
+  reprennent (`...valeursFr.clientTabs`), `search.sort` et `requestStatus` y renvoient : clés de l'app inchangées.
+- `utils/labels.ts` : nouveaux `CLIENT_TAB_LABELS`, `PROVIDER_SORT_LABELS`, `REQUEST_STATUS_LABELS`.
+- Site : `mobileTabs.ts` (`TAB_LABELS`), `filterSheet.ts` (`SORT_LABELS`) et `requestStatus.ts` ne recopient plus
+  les mots de l'app. **Seul changement visible** : le tri « Meilleures notes » devient « Mieux notés » (mot de l'app).
+- Gardés à part (usages différents, question n° 89) : statut d'une réservation (phrases du site / badges de l'app)
+  et statut d'un profil prestataire.
 
 ## Ménage du code mort du site, PR 2 : `export` superflus (11/12/2026)
 

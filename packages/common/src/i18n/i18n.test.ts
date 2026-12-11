@@ -3,7 +3,10 @@ import { authMessages, passwordRules } from '../schemas/auth';
 import { formatPrice } from '../utils/formatPrice';
 import { en, errorKeyOf, fr, localeOf, pickLanguage } from './index';
 import {
+  CLIENT_TAB_LABELS,
   CLIENT_TYPE_LABELS,
+  PROVIDER_SORT_LABELS,
+  REQUEST_STATUS_LABELS,
   EVENT_BUDGET_LABELS,
   EVENT_PROVIDER_STATUS_LABELS,
   EVENT_STATUS_LABELS,
@@ -83,6 +86,9 @@ describe('Traductions (lot M6b)', () => {
 
 describe('Libellés partagés site + app', () => {
   it('le site (labels.ts) et l’app (fr.ts) lisent les mêmes textes', () => {
+    expect(fr.tabs).toMatchObject(CLIENT_TAB_LABELS);
+    expect(PROVIDER_SORT_LABELS).toBe(fr.search.sort);
+    expect(REQUEST_STATUS_LABELS).toBe(fr.requestStatus);
     expect(EVENT_TYPE_LABELS).toBe(fr.eventTypes);
     expect(CLIENT_TYPE_LABELS).toBe(fr.clientTypes);
     expect(LEGAL_TYPE_LABELS).toBe(fr.profile.legal);

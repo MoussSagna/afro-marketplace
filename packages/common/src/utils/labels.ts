@@ -9,6 +9,7 @@ import type {
   PlannedEventType,
   LegalType,
   PricingType,
+  ProviderSort,
   ProviderStatus,
   ModerationActionType,
   ReportReason,
@@ -16,6 +17,7 @@ import type {
   AccountType,
   UserStatus,
 } from '../types';
+import type { ClientTabLabelKey } from './tabBar';
 
 /*
  * Les libellés français des valeurs codées en anglais, pour le site.
@@ -23,6 +25,15 @@ import type {
  * (via i18next, en français ou en anglais) : site et app affichent exactement la même chose.
  * Les listes qui n'existent que sur le site (administration, période d'un événement…) restent ici.
  */
+
+/** Les onglets du bas côté client (site sur téléphone), mêmes mots que l'app (`fr.tabs`). */
+export const CLIENT_TAB_LABELS: Record<ClientTabLabelKey, string> = valeursFr.clientTabs;
+
+/** L'ordre des résultats de recherche. */
+export const PROVIDER_SORT_LABELS: Record<ProviderSort, string> = valeursFr.providerSorts;
+
+/** Les badges d'une demande de devis (voir `requestStatusDisplay` du site). */
+export const REQUEST_STATUS_LABELS = valeursFr.requestStatuses;
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = valeursFr.eventTypes;
 
