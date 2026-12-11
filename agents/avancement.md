@@ -1,11 +1,41 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Textes mutualisés site + app, étape 1 : les noms des valeurs codées (11/12/2026)
+
+Demande de Mouss : regrouper dans `packages/common` les textes communs à l'app et au site.
+
+**Inventaire (état au 11/12)**
+
+- L'app n'a aucun texte en dur : tout est dans `packages/common/src/i18n/fr.ts` et `en.ts` (i18next, ~1 300 lignes).
+- Le site n'utilise pas i18next : ses textes sont écrits en dur dans les composants (environ 600 dans 280 fichiers),
+  en français seulement. Il partage déjà avec l'app les messages d'erreur des schémas Zod et `utils/labels.ts`.
+- Doublons trouvés : `utils/labels.ts` (site) recopiait 10 listes de `fr.ts` (types d'événement, qui organise,
+  statut juridique, langues, motifs de signalement, types de prix, types / budgets / statuts d'événement, statuts
+  d'un prestataire dans un événement), avec déjà un écart (« Par une entreprise… » sur le site, « Pour une
+  entreprise… » dans l'app et sur la page de demande de devis). D'autres listes du site recopient l'app : onglets
+  (`mobileTabs.ts`), tri (`filterSheet.ts`, « Meilleures notes » / « Mieux notés »), statut d'une demande
+  (`requestStatus.ts`), statut d'une réservation (`BookingPanel.tsx`, phrases différentes) : étape 2.
+
+**Ce que fait cette étape** (code de `packages/common` seulement)
+
+- Nouveau `packages/common/src/i18n/valeurs.ts` : `valeursFr` et `valeursEn`, typés par les types des schémas
+  (`Record<EventType, string>`…) : TypeScript refuse une valeur oubliée dans une langue.
+- `fr.ts` / `en.ts` y renvoient sous leurs clés habituelles (`eventTypes`, `clientTypes`, `languages`,
+  `profile.legal`, `profile.reportReasons`, `proEdit.pricing`, `events.types|budgets|status|providerStatus`) : les
+  `t('…')` de l'app ne changent pas.
+- `utils/labels.ts` renvoie aux mêmes objets : le site et l'app affichent exactement les mêmes mots.
+- Texte harmonisé : « Pour une entreprise ou une association » partout. `profile.reportReasons` gagne `fake_review`
+  (« Faux avis », non proposé dans l'app, qui garde sa liste de 4 motifs).
+- Pas encore mutualisé : le statut d'un profil prestataire (site « En cours de validation / Corrections demandées /
+  Publié », app « En validation / À corriger / En ligne ») : question n° 89.
+- Tests : `i18n.test.ts` vérifie que `labels.ts` et `fr.ts` pointent vers les mêmes objets.
 
 ## Création d'événement sur téléphone : la barre du bas se cache quand le clavier est ouvert (11/12/2026)
 
