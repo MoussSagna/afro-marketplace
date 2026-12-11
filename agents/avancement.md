@@ -20,6 +20,7 @@ Retour de test de Mouss (capture) sur la liste « Mes prestataires » :
   Le badge « Ajouté » reste sur la page « Demander les devis » (cases à cocher), où il ne prête pas à confusion.
 - **Tests** : `EventDetailsPage.test.tsx` (pas de « Ajouté », croix hors du lien) et `events-phone.spec.ts`
   (croix dans le coin haut droit, croix → confirmation sans navigation, clic sur la carte → fiche).
+
 ## Champ « Nom » à l'inscription (11/12/2026)
 
 Demande de Mouss (question n° 68 tranchée) : le formulaire d'inscription demande aussi le nom.
