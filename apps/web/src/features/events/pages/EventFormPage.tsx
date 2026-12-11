@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useIsPhone } from '@/hooks/useIsPhone';
+import { usePhoneKeyboardOpen } from '@/hooks/usePhoneKeyboardOpen';
 import { cn } from '@/lib/utils';
 import { useHideMobileTabBar } from '@/stores/mobileTabBar';
 import { useHidePhoneNavbar } from '@/stores/phoneNavbar';
@@ -162,6 +163,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
   const draftTouchedGroups = useRef(false);
   const navigate = useNavigate();
   const isPhone = useIsPhone();
+  const keyboardOpen = usePhoneKeyboardOpen(isPhone);
   const categories = useCategories();
   const groups = useMemo(
     () => (categories.data ? categoryGroups(categories.data) : undefined),
@@ -436,7 +438,13 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
               <div ref={contentRef} className="flex-1 overflow-y-auto px-5 py-6">
                 {content}
               </div>
-              <div className="flex shrink-0 gap-2.5 border-t bg-background px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] [&>button:last-child]:flex-1">
+              {/* Clavier ouvert : la barre se cache pour laisser la place au champ (la touche « Suivant » du
+                  clavier valide l'étape : le bouton reste dans le formulaire, juste masqué). */}
+              <div
+                data-testid="phone-flow-actions"
+                hidden={keyboardOpen}
+                className="flex shrink-0 gap-2.5 border-t bg-background px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] [&>button:last-child]:flex-1"
+              >
                 {skip}
                 {next}
               </div>

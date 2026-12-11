@@ -1,11 +1,30 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (ménage : historique d'avant le 06/12 archivé). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Création d'événement sur téléphone : la barre du bas se cache quand le clavier est ouvert (11/12/2026)
+
+Retour de test de Mouss sur la preview `dev` : pendant la saisie, la barre « Passer / Continuer » du parcours
+(le pied du formulaire plein écran, pas la barre d'onglets, déjà cachée) remontait au-dessus du clavier et mangeait la
+place du champ.
+
+- **Hook `hooks/usePhoneKeyboardOpen.ts`** (réutilisable) : vrai quand un champ qui ouvre le clavier a le focus
+  (`opensKeyboard` : pas les cases, le curseur, les dates…) **et** que `window.visualViewport` a rétréci de plus de
+  120 px. Les deux signaux sont nécessaires : clavier physique = rien ne se cache ; Android « retour » (clavier fermé,
+  focus gardé) = la barre revient. Référence remise à zéro si l'écran tourne. Sans `visualViewport` : toujours faux.
+- **`EventFormPage`** : sur téléphone, le pied `data-testid="phone-flow-actions"` prend l'attribut `hidden` quand le
+  clavier est ouvert. Le bouton reste dans le formulaire : la touche « Suivant » du clavier (Entrée) valide l'étape.
+  `enterKeyHint="next"` sur le nom, le code postal, le nombre d'invités et le montant (pas la ville : Entrée y choisit
+  une commune).
+- **Tests** : `usePhoneKeyboardOpen.test.tsx`, `EventFormKeyboard.test.tsx` (aide `test/fakeVisualViewport.ts`,
+  jsdom n'a pas `visualViewport`), Playwright `events.spec.ts` (le navigateur de test n'a pas de clavier : on fait
+  rétrécir `visualViewport` à la main).
+- À reprendre ailleurs si besoin : la barre collante de la demande de devis (`RequestQuotesPage`) a un champ message.
 
 ## Ménage des fichiers `agents/` (11/12/2026)
 

@@ -223,6 +223,7 @@ export function PlaceStep({
             <Input
               {...props}
               name="name"
+              enterKeyHint="next"
               maxLength={80}
               autoComplete="off"
               placeholder="Ex. Mariage d’Aïssatou et Moussa"
@@ -272,6 +273,7 @@ export function PlaceStep({
             <Input
               {...props}
               name="postalCode"
+              enterKeyHint="next"
               inputMode="numeric"
               maxLength={5}
               autoComplete="postal-code"
@@ -330,6 +332,7 @@ export function GuestsStep({
           <input
             id={id}
             name="guestCount"
+            enterKeyHint="next"
             type="number"
             inputMode="numeric"
             min={1}
@@ -460,6 +463,7 @@ export function BudgetStep({
             <Input
               id={id}
               name="budgetAmount"
+              enterKeyHint="next"
               inputMode="decimal"
               autoComplete="off"
               placeholder="Ex. 15000"

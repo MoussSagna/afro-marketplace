@@ -168,6 +168,50 @@ test.describe('parcours « Créer un événement » (refonte, 5 étapes)', () =>
     await expect(page.getByTestId('event-search-banner')).toContainText('Baptême de Kofi');
   });
 
+  test('sur téléphone : clavier ouvert, la barre « Continuer » se cache (retour de test du 11/12)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'parcours téléphone');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signInAsClient(page, '/evenements/nouveau');
+    await page.getByRole('radio', { name: /Mariage/ }).check();
+    await continueButton(page).click();
+    const actions = page.getByTestId('phone-flow-actions');
+    await expect(actions).toBeVisible();
+
+    // Le navigateur de test n'a pas de clavier virtuel : on simule ce qu'il fait, la partie visible de la
+    // page (`visualViewport`) rétrécit de la hauteur du clavier.
+    const setVisibleHeight = (height: number) =>
+      page.evaluate((h) => {
+        Object.defineProperty(window.visualViewport, 'height', {
+          configurable: true,
+          get: () => h,
+        });
+        window.visualViewport!.dispatchEvent(new Event('resize'));
+      }, height);
+
+    await page.getByLabel('Nom de l’événement').focus();
+    await setVisibleHeight(480);
+    await expect(actions).toBeHidden();
+    // Clavier toujours ouvert sur le champ suivant : la barre reste cachée.
+    await page.getByLabel('Code postal').focus();
+    await expect(actions).toBeHidden();
+    await setVisibleHeight(844);
+    await expect(actions).toBeVisible();
+
+    // « Suivant » du clavier (Entrée) valide l'étape même barre cachée.
+    await page.getByLabel('Date', { exact: true }).fill(inThreeMonths());
+    await page.getByLabel('Ville', { exact: true }).fill('Montreuil');
+    await page.getByLabel('Code postal').fill('93100');
+    await setVisibleHeight(480);
+    await expect(actions).toBeHidden();
+    await page.getByLabel('Code postal').press('Enter');
+    await expect(page.getByText('Étape 3 sur 5')).toBeVisible();
+    await setVisibleHeight(844);
+    await expect(continueButton(page)).toBeVisible();
+  });
+
   test('sur ordinateur (1280 × 800) : colonne des étapes, retour à une étape faite', async ({
     page,
     isMobile,
