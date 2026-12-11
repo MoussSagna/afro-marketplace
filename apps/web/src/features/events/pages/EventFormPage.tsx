@@ -18,7 +18,7 @@ import {
 import { ArrowRight, CircleAlert, LogOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,7 @@ import {
   RecapStep,
   TypeStep,
 } from '../components/flow/EventFlowSteps';
+import { openedFromPage } from '../lib/eventDisplay';
 import { clearDraft, loadDraft, saveDraft } from '../lib/eventDraft';
 import {
   RECAP_STEP,
@@ -162,6 +163,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
   // Les prestations décochées / cochées à la main : on ne les remplace plus par la suggestion.
   const draftTouchedGroups = useRef(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const isPhone = useIsPhone();
   const keyboardOpen = usePhoneKeyboardOpen(isPhone);
   const categories = useCategories();
@@ -187,8 +189,12 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
   useEffect(() => saveDraft(scope, draft), [scope, draft]);
 
   useEffect(() => {
-    if (step !== askedStep) setParams((p) => (p.set('etape', String(step)), p), { replace: true });
-  }, [step, askedStep, setParams]);
+    if (step !== askedStep)
+      setParams((p) => (p.set('etape', String(step)), p), {
+        replace: true,
+        state: location.state,
+      });
+  }, [step, askedStep, setParams, location.state]);
 
   // Création : les prestations pré-cochées selon le type, dès que le catalogue est là.
   useEffect(() => {
@@ -241,15 +247,24 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
     });
   };
 
+  /*
+   * Changer d'étape REMPLACE l'adresse (comme l'app, où les étapes ne sont pas des écrans) : le parcours n'occupe
+   * qu'une entrée de l'historique, que l'enregistrement remplace à son tour (`exitFlow`). Sinon, le retour depuis
+   * « Mon événement » rouvrirait une étape du parcours. Revenir d'une étape : la flèche de l'en-tête (téléphone),
+   * « Retour » ou la colonne des étapes (ordinateur). `state` : on garde `OPENED_FROM_PAGE`.
+   */
   const goTo = (n: number, options: { fromRecap?: boolean } = {}) => {
     setErrors({});
     setServerError(null);
-    setParams((p) => {
-      p.set('etape', String(n));
-      if (options.fromRecap) p.set('depuis', 'recap');
-      else p.delete('depuis');
-      return p;
-    });
+    setParams(
+      (p) => {
+        p.set('etape', String(n));
+        if (options.fromRecap) p.set('depuis', 'recap');
+        else p.delete('depuis');
+        return p;
+      },
+      { replace: true, state: location.state },
+    );
   };
 
   const back = editing ? `/evenements/${existing.id}` : backTo || '/evenements';
@@ -272,7 +287,15 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
-  const askQuit = () => navigate(back);
+  /*
+   * Quitter le parcours (enregistré ou abandonné) sans qu'il reste dans l'historique : ouvert depuis la page où
+   * l'on revient (`OPENED_FROM_PAGE`), un pas en arrière ; sinon, la destination remplace le parcours.
+   */
+  const exitFlow = (to: string) =>
+    void (openedFromPage(location.state) && location.key !== 'default'
+      ? navigate(-1)
+      : navigate(to, { replace: true }));
+  const askQuit = () => exitFlow(back);
   const leave = () => {
     clearDraft();
     blocker.proceed?.();
@@ -294,7 +317,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
           title: 'Modifications enregistrées',
           description: `« ${input.name} » est à jour.`,
         });
-        navigate(`/evenements/${existing.id}`);
+        exitFlow(`/evenements/${existing.id}`);
         return;
       }
       const created = await create.mutateAsync(input);
@@ -308,7 +331,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
           title: 'Événement créé',
           description: `Le prestataire a été ajouté à « ${created.name} ».`,
         });
-        navigate(backTo || `/evenements/${created.id}`);
+        exitFlow(backTo || `/evenements/${created.id}`);
         return;
       }
       navigate(`/evenements/nouveau?cree=${encodeURIComponent(created.id)}`, { replace: true });

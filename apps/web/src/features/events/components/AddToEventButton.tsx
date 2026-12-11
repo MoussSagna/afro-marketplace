@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useSessionStore } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { clearDraft } from '../lib/eventDraft';
-import { EVENT_TYPE_PHOTOS, formatEventDay, plural } from '../lib/eventDisplay';
+import { EVENT_TYPE_PHOTOS, OPENED_FROM_PAGE, formatEventDay, plural } from '../lib/eventDisplay';
 import { useEventSearchContext } from '../lib/useEventSearchContext';
 import { AddToEventCardButton } from './AddToEventCardButton';
 
@@ -176,7 +176,7 @@ export function AddToEventButton({
           </ul>
         )}
         <Button asChild variant="outline" size="lg" className="h-11 w-full has-[>svg]:px-5">
-          <Link to={newEventUrl} onClick={() => clearDraft()}>
+          <Link to={newEventUrl} state={OPENED_FROM_PAGE} onClick={() => clearDraft()}>
             <Plus aria-hidden />
             Nouvel événement
           </Link>

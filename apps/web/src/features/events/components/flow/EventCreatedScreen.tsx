@@ -8,7 +8,8 @@ import { eventSearchUrl } from '../../lib/eventSearch';
 
 /**
  * « Ton événement est prêt ! » : les prestations choisies, chacune mène à la recherche « pour cet événement »
- * (`eventSearchUrl` : famille, ville, date, et un bouton « Ajouter » par carte) ; puis « Voir mon événement ».
+ * (`eventSearchUrl` : famille, ville, date, et un bouton « Ajouter » par carte, en push : le retour revient
+ * ici) ; puis « Voir mon événement », qui remplace cet écran dans l'historique.
  */
 export function EventCreatedScreen({
   event,
@@ -27,7 +28,11 @@ export function EventCreatedScreen({
       size="lg"
       className="h-[54px] rounded-2xl text-[17px] font-extrabold"
     >
-      <Link to={`/evenements/${event.id}`}>Voir mon événement</Link>
+      {/* `replace` : l'écran de succès sort de l'historique, le retour depuis « Mon événement » mène à la
+          liste (et non au parcours de création). */}
+      <Link to={`/evenements/${event.id}`} replace>
+        Voir mon événement
+      </Link>
     </Button>
   );
   return (

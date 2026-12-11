@@ -107,6 +107,16 @@ ville, sans accents), un tri par période, une carte avec pastille de période, 
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | M-16 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ☐      |
 
+## Retour après la création ou la modification d'un événement (site, 11/12/2026)
+
+Sur le site, le retour depuis « Mon événement » rouvrait le parcours de création ou de modification ; corrigé (le
+parcours ne reste plus dans l'historique). **L'app n'a pas ce défaut**, rien à reporter, constaté dans
+`apps/mobile/src/features/events/EventFormScreen.tsx` : les étapes sont un état local (pas des écrans) ; après une
+création, `router.replace` vers l'événement (pas d'écran de succès) ; après une modification, `router.back()` (ou
+`router.replace` sans historique). Seul point à vérifier sur un vrai téléphone : la création depuis une fiche
+prestataire fait `router.navigate(backTo + ?CREATED_EVENT_PARAM=…)`, qui devrait revenir à la fiche déjà ouverte plutôt que
+d'en empiler une seconde (comportement d'expo-router, non testé ici).
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans

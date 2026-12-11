@@ -63,6 +63,7 @@ import { EventBudgetCard } from '../components/EventBudgetCard';
 import { VerifiedIcon } from '../components/VerifiedIcon';
 import {
   EVENT_TYPE_ICONS,
+  OPENED_FROM_PAGE,
   daysUntilLabel,
   formatEventDay,
   plural,
@@ -335,7 +336,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52 rounded-xl p-1.5">
         <DropdownMenuItem asChild className="min-h-11 text-[15px]">
-          <Link to={editUrl}>
+          <Link to={editUrl} state={OPENED_FROM_PAGE}>
             <Pencil aria-hidden />
             Modifier l’événement
           </Link>
@@ -433,6 +434,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         </ul>
         <Link
           to={editUrl}
+          state={OPENED_FROM_PAGE}
           className="absolute right-3.5 bottom-3.5 flex h-10 items-center gap-1.5 rounded-full bg-primary-foreground px-3.5 text-sm font-extrabold text-foreground hover:bg-muted md:right-6 md:bottom-6"
         >
           <Pencil className="size-[15px]" aria-hidden />

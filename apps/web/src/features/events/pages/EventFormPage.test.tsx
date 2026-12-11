@@ -212,6 +212,54 @@ describe('Créer un événement : le parcours', () => {
   });
 });
 
+describe('Le retour après l’enregistrement ne rouvre pas le parcours', () => {
+  it('« Voir mon événement » remplace l’écran de succès : le retour mène à « Mes événements »', async () => {
+    const { router } = renderRoute('/evenements', { as: 'user-aissatou' });
+    await screen.findByRole('heading', { level: 1, name: 'Mes événements' });
+    await router.navigate('/evenements/nouveau?cree=evt-mariage-aissatou');
+    await userEvent.click(await screen.findByRole('link', { name: 'Voir mon événement' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(WEDDING));
+
+    await router.navigate(-1);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('« Modifier » depuis « Mon événement », Enregistrer : on y revient, le retour mène à la liste', async () => {
+    const { router } = renderRoute('/evenements', { as: 'user-aissatou' });
+    await screen.findByRole('heading', { level: 1, name: 'Mes événements' });
+    await router.navigate(WEDDING);
+    await userEvent.click(await screen.findByRole('link', { name: 'Modifier' }));
+    // Les étapes ne s'empilent pas dans l'historique.
+    await userEvent.click(
+      within(await screen.findByRole('navigation', { name: 'Étapes' })).getByRole('button', {
+        name: 'Récapitulatif',
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Enregistrer les modifications' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe(WEDDING));
+    // Pas de « Abandonner les modifications ? » : l'événement est enregistré.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await router.navigate(-1);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
+  });
+
+  it('« Modifier » depuis la liste (menu ⋮) : le détail remplace le formulaire', async () => {
+    const { router } = renderRoute('/evenements', { as: 'user-aissatou' });
+    await screen.findByRole('heading', { level: 1, name: 'Mes événements' });
+    await router.navigate(`${WEDDING}/modifier?etape=6`);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Enregistrer les modifications' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe(WEDDING));
+    await router.navigate(-1);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/evenements'));
+  });
+});
+
 describe('Quitter une création pas terminée', () => {
   it('un lien du site ou le bouton « retour » demande confirmation ; changer d’étape non', async () => {
     const { router } = renderRoute('/evenements/nouveau', { as: 'user-aissatou' });
