@@ -101,6 +101,10 @@ mobile ajoute sa ligne ici.
 - [ ] **Barre d'onglets plus lisible** (10/12/2026) : faire défiler l'accueil pour que la barre passe au-dessus des
       photos, en clair puis en thème sombre. Les noms et icônes doivent rester nets ; le verre est un peu plus opaque
       qu'avant (on voit moins la page derrière). Dis-moi si ça te paraît trop « plein ».
+- [ ] **Site, clavier pendant la création d'événement** (11/12/2026, ton retour de test) : sur le site au téléphone,
+      Événements → Créer. À l'étape « Quand et où ? », toucher un champ : la barre « Continuer » du bas disparaît tant
+      que le clavier est ouvert, et revient quand il se ferme. La touche « Suivant » du clavier passe à l'étape
+      suivante. Essayer sur iPhone (Safari) et, si possible, sur Android (fermer le clavier avec « retour »).
 
 ## Ouvertes
 
