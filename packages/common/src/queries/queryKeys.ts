@@ -12,6 +12,8 @@ export const queryKeys = {
     me: ['auth', 'me'] as const,
   },
   categories: ['categories'] as const,
+  /** Autocomplétion des villes (API Géo). */
+  communes: (text: string, limit: number) => ['communes', text.toLowerCase(), limit] as const,
   culturalOrigins: ['cultural-origins'] as const,
   providers: {
     all: ['providers'] as const,
@@ -21,6 +23,9 @@ export const queryKeys = {
     /** La même recherche, chargée page après page (liste qui défile, sur mobile). */
     searchPages: (filters: ProviderSearchFilters) =>
       [...queryKeys.providers.all, 'search-pages', filters] as const,
+    /** L'histogramme des prix (filtres SANS budget, page ni tri). */
+    priceHistogram: (filters: ProviderSearchFilters) =>
+      [...queryKeys.providers.all, 'price-histogram', filters] as const,
     detail: (slug: string) => [...queryKeys.providers.all, 'detail', slug] as const,
     reviews: (providerId: string) => [...queryKeys.providers.all, 'reviews', providerId] as const,
     unavailableDates: (providerId: string, range: { from: string; to: string }) =>

@@ -22,8 +22,8 @@ function userWithoutUpcomingBooking() {
   const today = mockDb.now().toISOString().slice(0, 10);
   return mockDb.data.users.find(
     (u) =>
-      !u.roles.includes('admin') &&
-      !u.roles.includes('provider') &&
+      !u.isAdmin &&
+      u.accountType === 'client' &&
       !mockDb.data.bookings.some(
         (b) => b.clientId === u.id && b.status === 'confirmed' && b.eventDate >= today,
       ),

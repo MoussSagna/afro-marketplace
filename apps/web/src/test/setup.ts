@@ -4,6 +4,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useResultsView } from '@/features/search/lib/resultsView';
 import { useSearchDraft } from '@/features/search/lib/searchDraft';
+import { useAuthModalStore } from '@/stores/authModal';
 import { useFavoritesStore } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
 import { routes } from '@/app/routes';
@@ -18,6 +19,12 @@ configure({ asyncUtilTimeout: 5000 });
 // jsdom n'a pas de défilement : `window.scrollTo` (appelé par `RootRoute` à chaque changement de page)
 // affiche « Not implemented ». Un faux silencieux suffit ; un test peut l'espionner avec `vi.spyOn`.
 window.scrollTo = (() => {}) as typeof window.scrollTo;
+
+// jsdom n'a pas la « capture du pointeur », utilisée par vaul (le Drawer, panneau du bas) quand on
+// touche le panneau. Des faux silencieux suffisent : les tests ne font pas glisser le panneau.
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;
 
 // jsdom n'a pas d'IntersectionObserver, utilisé par `whileInView` de Motion (apparitions au défilement).
 // Ce faux annonce tout de suite chaque élément comme visible : l'animation se joue et le contenu s'affiche.
@@ -41,6 +48,15 @@ class IntersectionObserverStub {
 globalThis.IntersectionObserver ??=
   IntersectionObserverStub as unknown as typeof IntersectionObserver;
 
+// jsdom n'a ni ResizeObserver ni scrollIntoView, utilisés par cmdk (la liste du CityCombobox mesure sa
+// hauteur et fait défiler l'option active). Des faux silencieux suffisent.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+Element.prototype.scrollIntoView ??= () => {};
+
 // MSW côté Node : mêmes handlers que dans le navigateur.
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 // Les pages chargées à la demande (lazy) sont chargées une fois ici, avant les tests du fichier :
@@ -54,6 +70,7 @@ afterEach(() => {
   localStorage.clear();
   useSearchDraft.getState().reset(); // la recherche guidée repart vide
   useFavoritesStore.getState().clear(); // aucun favori
+  useAuthModalStore.setState({ open: false, tab: 'sign-in', returnFocusTo: null }); // modal de connexion fermée
   useResultsView.getState().setView('grid'); // résultats en grille (vue par défaut)
 });
 afterAll(() => server.close());

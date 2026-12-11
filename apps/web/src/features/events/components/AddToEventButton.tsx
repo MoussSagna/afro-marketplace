@@ -12,10 +12,13 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { clearDraft } from '../lib/eventDraft';
-import { EVENT_TYPE_PHOTOS, formatEventDay, plural } from '../lib/eventDisplay';
+import { EVENT_TYPE_PHOTOS, OPENED_FROM_PAGE, formatEventDay, plural } from '../lib/eventDisplay';
+import { useEventSearchContext } from '../lib/useEventSearchContext';
+import { AddToEventCardButton } from './AddToEventCardButton';
 
 const buttonClass =
   'h-12 w-full border-primary/30 bg-card text-base font-semibold text-primary has-[>svg]:px-6';
@@ -24,6 +27,9 @@ const buttonClass =
  * « Ajouter à un événement » (fiche prestataire) : une fenêtre liste mes événements, avec
  * « Ajouter » ou « Ajouté », et « Nouvel événement » (formulaire, puis retour sur la fiche).
  * Visiteur non connecté : le bouton mène à la connexion, puis revient sur la fiche.
+ *
+ * Fiche ouverte depuis la recherche « pour un événement » (`?evenement=`) : « Ajouter à <événement> » en un
+ * clic, et un lien « Autre événement… » qui ouvre la fenêtre.
  */
 export function AddToEventButton({
   providerId,
@@ -33,15 +39,24 @@ export function AddToEventButton({
   providerName: string;
 }) {
   const user = useSessionStore((state) => state.user);
+  const openAuthModal = useAuthModalStore((state) => state.openAuthModal);
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const events = useEvents({ enabled: open && !!user });
   const add = useAddEventProvider();
+  const context = useEventSearchContext();
 
   if (!user) {
     return (
       <Button asChild variant="outline" size="lg" className={buttonClass}>
-        <Link to={`/connexion?retour=${encodeURIComponent(pathname)}`}>
+        <Link
+          to={`/connexion?retour=${encodeURIComponent(pathname)}`}
+          onClick={(event) => {
+            // La même modal de connexion que partout ailleurs : on reste sur la fiche.
+            event.preventDefault();
+            openAuthModal({ returnFocusTo: event.currentTarget });
+          }}
+        >
           <CalendarPlus aria-hidden />
           Ajouter à un événement
         </Link>
@@ -53,12 +68,32 @@ export function AddToEventButton({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="lg" className={buttonClass}>
-          <CalendarPlus aria-hidden />
-          Ajouter à un événement
-        </Button>
-      </DialogTrigger>
+      {context ? (
+        <div className="flex flex-col items-center gap-1">
+          <AddToEventCardButton
+            details={context}
+            provider={{ id: providerId, displayName: providerName }}
+            label={`Ajouter à ${context.event.name}`}
+            addedLabel={`Ajouté à ${context.event.name}`}
+            className="h-12 rounded-md text-base"
+          />
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              className="min-h-11 rounded-md px-2 text-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              Autre événement…
+            </button>
+          </DialogTrigger>
+        </div>
+      ) : (
+        <DialogTrigger asChild>
+          <Button variant="outline" size="lg" className={buttonClass}>
+            <CalendarPlus aria-hidden />
+            Ajouter à un événement
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-lg gap-5 rounded-2xl p-6 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-bold">
@@ -150,7 +185,7 @@ export function AddToEventButton({
           </ul>
         )}
         <Button asChild variant="outline" size="lg" className="h-11 w-full has-[>svg]:px-5">
-          <Link to={newEventUrl} onClick={() => clearDraft()}>
+          <Link to={newEventUrl} state={OPENED_FROM_PAGE} onClick={() => clearDraft()}>
             <Plus aria-hidden />
             Nouvel événement
           </Link>

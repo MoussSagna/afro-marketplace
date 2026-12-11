@@ -1,3 +1,4 @@
+import { valeursFr } from './valeurs';
 import { authMessages } from '../schemas/auth';
 import { cancelBookingMessages } from '../schemas/booking';
 import { acceptQuoteMessages } from '../schemas/quote';
@@ -5,6 +6,7 @@ import { reviewReplyMessages } from '../schemas/review';
 import { quoteRequestMessages } from '../schemas/quoteRequest';
 import { userMessages } from '../schemas/user';
 import { eventMessages } from '../schemas/event';
+import { conversationSelectionTexts } from '../utils/conversationSelection';
 import { profileFormMessages } from '../utils/profileForms';
 import { quoteFormMessages } from '../utils/quoteForm';
 import { reviewMessages } from '../utils/reviewForm';
@@ -43,18 +45,14 @@ export const fr = {
     tagline: 'Les talents qui font vivre nos cultures',
   },
   tabs: {
-    search: 'Recherche',
-    favorites: 'Favoris',
-    events: 'Événements',
+    ...valeursFr.clientTabs,
     requests: 'Demandes',
-    messages: 'Messages',
     account: 'Compte',
     unread_one: 'Messages, {{count}} non lu',
     unread_other: 'Messages, {{count}} non lus',
     showTabs: 'Afficher les onglets, {{tab}} actif',
     dashboard: 'Tableau',
     agenda: 'Agenda',
-    profile: 'Profil',
   },
   /** Le mode prestataire (lots M13 à M15). */
   pro: {
@@ -157,6 +155,10 @@ export const fr = {
     anywhere: 'Partout',
     openSearch: 'Modifier la recherche',
     clearSearch: 'Effacer la recherche',
+    /** La barre compacte pendant une recherche (état « résultats »). */
+    compactTitle: 'Rechercher',
+    compactTitleActive: 'Recherche en cours',
+    compactHintEmpty: 'Une inspiration, un prestataire…',
     filters: 'Filtres',
     filtersActive_one: 'Filtres, {{count}} actif',
     filtersActive_other: 'Filtres, {{count}} actifs',
@@ -172,12 +174,7 @@ export const fr = {
     emptyTitle: 'Aucun prestataire pour l’instant',
     emptyHint: 'Essaie une autre date, élargis la zone ou retire un filtre.',
     clearFilters: 'Retirer les filtres',
-    sort: {
-      relevance: 'Pertinence',
-      rating: 'Mieux notés',
-      price_asc: 'Prix croissant',
-      price_desc: 'Prix décroissant',
-    },
+    sort: valeursFr.providerSorts,
     /** La recherche ouverte en plein écran, étape par étape. */
     wizardTitle: 'Ta recherche',
     close: 'Fermer',
@@ -204,9 +201,12 @@ export const fr = {
     sortTitle: 'Trier par',
     budgetTitle: 'Budget',
     budgetHint: 'Prix « dès … », pour toute la prestation',
+    budgetMin: 'Budget minimum',
     budgetMax: 'Budget maximum',
+    minimum: 'Minimum',
     maximum: 'Maximum',
     noLimit: 'Sans limite',
+    budgetAndMore: '{{price}} et +',
     ratingTitle: 'Note minimale',
     ratingAll: 'Toutes',
     ratingAtLeast: '{{value}} et plus',
@@ -220,8 +220,6 @@ export const fr = {
       title: 'Filtres',
       reset: 'Réinitialiser',
       close: 'Fermer les filtres',
-      back: 'Retour aux filtres',
-      done: 'Valider',
       show_one: 'Afficher {{count}} prestataire',
       show_other: 'Afficher {{count}} prestataires',
       showResults: 'Afficher les résultats',
@@ -234,22 +232,23 @@ export const fr = {
       whereHint: 'Les villes où des prestataires Wenzee sont inscrits.',
       anywhere: 'Partout',
       date: 'Date',
-      dateTitle: 'Quand ?',
       dateAny: 'Ajouter une date',
       dateHint: 'On n’affiche que les prestataires libres ce jour-là.',
       thisWeekend: 'Ce week-end',
       nextWeekend: 'Week-end prochain',
       noDate: 'Sans date',
       budget: 'Budget',
-      budgetTitle: 'Budget indicatif',
-      budgetHint: 'Choisis ton budget maximum (prix « dès … » de la prestation).',
+      budgetHint:
+        'Prix « dès … » de la prestation. Les prestataires sur devis restent toujours affichés.',
       budgetAny: 'Toutes les tranches',
       budgetUpTo: 'Jusqu’à {{price}}',
-      suggestions: 'Suggestions',
+      budgetFrom: 'Dès {{price}}',
+      budgetRange: '{{min}} – {{max}}',
       rating: 'Note',
-      ratingTitle: 'Note des prestataires',
       ratingAny: 'Toutes les notes',
       ratingAtLeast: '{{value}} étoiles et plus',
+      ratingStars_one: '{{count}} étoile et plus',
+      ratingStars_other: '{{count}} étoiles et plus',
       ratingFive: '5 étoiles',
       sort: 'Trier par',
       origins: 'Origines',
@@ -396,12 +395,7 @@ export const fr = {
     offeringTitlePlaceholder: 'Ex. : Buffet mariage sénégalais',
     offeringDescription: 'Description (facultatif)',
     pricingType: 'Type de prix',
-    pricing: {
-      from: 'À partir de',
-      fixed: 'Prix fixe',
-      per_person: 'Par personne',
-      on_quote: 'Sur devis',
-    },
+    pricing: valeursFr.pricingTypes,
     price: 'Prix (€)',
     minGuests: 'Invités minimum',
     maxGuests: 'Invités maximum',
@@ -600,8 +594,13 @@ export const fr = {
     noQuotesTitle: 'Aucun devis pour l’instant',
     noQuotesHint: 'Les conversations avec un devis apparaîtront ici.',
     showAll: 'Voir toutes les conversations',
+    allArchivedTitle: 'Toutes tes discussions sont archivées',
+    allArchivedHint: 'Elles reviennent ici dès qu’on t’écrit.',
+    showArchived: 'Voir les archivées',
     loadErrorTitle: 'Impossible de charger tes messages',
     loadErrorHint: 'Vérifie ta connexion, puis réessaie.',
+    /** Le mode sélection (« ⋮ » → « Choisir des discussions ») : mêmes textes que le site. */
+    selection: conversationSelectionTexts.fr,
   },
   /** Un devis affiché dans le fil de la conversation (maquette C4). */
   quoteCard: {
@@ -626,17 +625,7 @@ export const fr = {
     },
   },
   /** Où en est une demande de devis (badge), vue par le client ou le prestataire. */
-  requestStatus: {
-    expiringSoon: 'Expire bientôt',
-    waiting: 'En attente de réponse',
-    toHandle: 'À traiter',
-    quoteReceived: 'Devis reçu',
-    quoteSent: 'Devis envoyé',
-    accepted: 'Réservée',
-    declined: 'Déclinée',
-    expired: 'Expirée',
-    cancelled: 'Annulée',
-  },
+  requestStatus: valeursFr.requestStatuses,
   account: {
     screenTitle: 'Mon compte',
     myRequests: 'Mes demandes',
@@ -775,6 +764,7 @@ export const fr = {
     comingSoonProvider:
       'Bientôt disponible : la connexion avec {{provider}} arrive avec la vraie version. En attendant, utilise ton email.',
     firstName: 'Prénom',
+    lastName: 'Nom',
     email: 'Email',
     password: 'Mot de passe',
     showPassword: 'Afficher le mot de passe',
@@ -884,18 +874,8 @@ export const fr = {
     openConversation: 'Ouvrir la conversation',
     backToSearch: 'Retour à la recherche',
   },
-  eventTypes: {
-    wedding: 'Mariage',
-    birthday: 'Anniversaire',
-    baptism: 'Baptême',
-    corporate: 'Événement d’entreprise',
-    funeral: 'Funérailles',
-    other: 'Autre',
-  },
-  clientTypes: {
-    individual: 'À titre personnel',
-    business: 'Pour une entreprise ou une association',
-  },
+  eventTypes: valeursFr.eventTypes,
+  clientTypes: valeursFr.clientTypes,
   /** L'agenda du prestataire (S6, lot M15a). */
   agenda: {
     title: 'Agenda',
@@ -971,11 +951,7 @@ export const fr = {
     responseDays_one: 'environ {{count}} jour',
     responseDays_other: 'environ {{count}} jours',
     status: 'Statut',
-    legal: {
-      individual: 'Indépendant',
-      company: 'Entreprise',
-      association: 'Association',
-    },
+    legal: valeursFr.legalTypes,
     cancellationTitle: 'Annulation : {{policy}}',
     cancellation: {
       flexible: 'souple',
@@ -991,32 +967,14 @@ export const fr = {
     reportTitle: 'Signaler ce profil',
     reportHint: 'Dis-nous ce qui ne va pas. L’équipe Wenzee regarde chaque signalement.',
     reportReason: 'Motif',
-    reportReasons: {
-      fraud: 'Arnaque ou tentative de fraude',
-      inappropriate: 'Contenu inapproprié ou insultant',
-      spam: 'Spam ou publicité',
-      other: 'Autre raison',
-    },
+    reportReasons: valeursFr.reportReasons,
     reportDetails: 'Détails (facultatif)',
     reportSend: 'Envoyer le signalement',
     reportSent: 'Merci, ton signalement a bien été envoyé.',
     reportSignIn: 'Connecte-toi pour signaler un profil.',
   },
   /** Les langues parlées, par leur code (les langues inconnues s'affichent telles quelles). */
-  languages: {
-    fr: 'Français',
-    en: 'Anglais',
-    wolof: 'Wolof',
-    bambara: 'Bambara',
-    lingala: 'Lingala',
-    peul: 'Peul',
-    soussou: 'Soussou',
-    yoruba: 'Yoruba',
-    fon: 'Fon',
-    ewe: 'Éwé',
-    créole: 'Créole',
-    shikomori: 'Shikomori',
-  },
+  languages: valeursFr.languages,
   events: {
     listTitle: 'Mes événements',
     listSubtitle: 'Planifie tes événements et gère tes prestataires.',
@@ -1031,36 +989,10 @@ export const fr = {
     providers_other: '{{count}} prestataires',
     quotesReceived_one: '{{count}} devis reçu',
     quotesReceived_other: '{{count}} devis reçus',
-    types: {
-      wedding: 'Mariage',
-      party: 'Soirée',
-      baptism: 'Baptême',
-      birthday: 'Anniversaire',
-      conference: 'Conférence',
-      other: 'Autre',
-    },
-    budgets: {
-      under_1000: 'Moins de 1 000 €',
-      '1000_3000': '1 000 – 3 000 €',
-      '3000_5000': '3 000 – 5 000 €',
-      '5000_10000': '5 000 – 10 000 €',
-      '10000_20000': '10 000 – 20 000 €',
-      over_20000: 'Plus de 20 000 €',
-      undecided: 'À définir',
-    },
-    status: {
-      preparation: 'En préparation',
-      quotes: 'Devis en cours',
-      past: 'Passé',
-    },
-    providerStatus: {
-      added: 'Ajouté',
-      requested: 'Devis demandé',
-      received: 'Devis reçu',
-      retained: 'Retenu',
-      booked: 'Réservé',
-      closed: 'Sans suite',
-    },
+    types: valeursFr.plannedEventTypes,
+    budgets: valeursFr.eventBudgets,
+    status: valeursFr.eventStatuses,
+    providerStatus: valeursFr.eventProviderStatuses,
     form: {
       createTitle: 'Créer un événement',
       editTitle: 'Modifier l’événement',
@@ -1217,6 +1149,9 @@ export const fr = {
     plannedDateInPast: eventMessages.dateInPast,
     plannedCityRequired: eventMessages.cityRequired,
     plannedGuestRange: eventMessages.guestRange,
+    plannedBudgetAmountRange: eventMessages.budgetAmountRange,
+    plannedGroupsRequired: eventMessages.groupsRequired,
+    plannedGroupsDuplicate: eventMessages.groupsDuplicate,
     ...authMessages,
     ...quoteRequestMessages,
     ...acceptQuoteMessages,

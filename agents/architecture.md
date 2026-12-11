@@ -21,15 +21,15 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 
 ## `packages/common/src`
 
-| Dossier    | Rôle                                                                                                                                  | À savoir                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `schemas/` | Schémas Zod : entités, formulaires (`…InputSchema`), vues renvoyées par l'API (`views.ts`)                                            | **Source de vérité.** Un fichier par bloc du modèle                                                             |
-| `types/`   | Types déduits des schémas (`z.infer`, `z.input` pour les formulaires)                                                                 | Ne jamais écrire un type à la main s'il peut être déduit                                                        |
-| `rules/`   | Règles métier en fonctions pures                                                                                                      | Voir [`regles-metier.md`](regles-metier.md). Pas d'accès réseau, pas de `Date.now()` : la date est un paramètre |
-| `api/`     | Interface `ApiClient` (toutes les opérations du MVP) + `createHttpApiClient`                                                          | Chaque réponse est validée par Zod. Erreurs : `ApiError { status, code, message }`                              |
-| `queries/` | Hooks TanStack Query + `queryKeys`                                                                                                    | Un hook par opération, ajoutés lot par lot                                                                      |
-| `mocks/`   | Seed, base en mémoire, handlers MSW                                                                                                   | Voir ci-dessous                                                                                                 |
-| `utils/`   | `formatPrice`, outils de dates, formulaires partagés site + app (`quoteForm`, `profileForms`, `eventForm`, `eventPlanning`, `money`…) | Les messages d'erreur des formulaires sont des constantes, traduites via `errorKeyOf`                           |
+| Dossier    | Rôle                                                                                                                                                                                                                       | À savoir                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `schemas/` | Schémas Zod : entités, formulaires (`…InputSchema`), vues renvoyées par l'API (`views.ts`)                                                                                                                                 | **Source de vérité.** Un fichier par bloc du modèle                                                             |
+| `types/`   | Types déduits des schémas (`z.infer`, `z.input` pour les formulaires)                                                                                                                                                      | Ne jamais écrire un type à la main s'il peut être déduit                                                        |
+| `rules/`   | Règles métier en fonctions pures                                                                                                                                                                                           | Voir [`regles-metier.md`](regles-metier.md). Pas d'accès réseau, pas de `Date.now()` : la date est un paramètre |
+| `api/`     | Interface `ApiClient` (toutes les opérations du MVP) + `createHttpApiClient` ; `geoClient.ts` : l'API Géo de l'État (communes), hors `ApiClient`                                                                           | Chaque réponse est validée par Zod. Erreurs : `ApiError { status, code, message }`                              |
+| `queries/` | Hooks TanStack Query + `queryKeys`                                                                                                                                                                                         | Un hook par opération, ajoutés lot par lot                                                                      |
+| `mocks/`   | Seed, base en mémoire, handlers MSW                                                                                                                                                                                        | Voir ci-dessous                                                                                                 |
+| `utils/`   | `formatPrice`, outils de dates, formulaires partagés site + app (`quoteForm`, `profileForms`, `eventForm`, `eventPlanning`, `money`…), brouillon du panneau des filtres (`filterDraft`), curseur de budget (`budgetRange`) | Les messages d'erreur des formulaires sont des constantes, traduites via `errorKeyOf`                           |
 
 ### Le chemin d'une donnée
 
@@ -52,9 +52,10 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - `storage.ts` : les photos (data URL des formulaires) déposées dans Storage, dossiers `provider-media/<profil>` et
   `avatars/<compte>`.
 - Un fichier par domaine : `accounts.ts` (S2), `catalogue.ts` (S3 : lit les vues `public_providers` /
-  `public_reviews` et appelle les fonctions SQL `search_providers`, `provider_unavailable_dates` par `rpc`),
+  `public_reviews` et appelle les fonctions SQL `search_providers`, `search_price_histogram`, `provider_unavailable_dates` par `rpc`),
   `myProvider.ts` (S4 : espace prestataire, photos dans le dossier Storage `provider-media`), `requests.ts` (S5 :
-  demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging`), `bookings.ts` (S6 : devis,
+  demandes et messagerie, vues `my_quote_requests` / `my_conversations`, temps réel avec `subscribeToMessaging` ;
+  actions du mode sélection par la fonction `update_my_conversations`, état par participant dans `conversation_states`), `bookings.ts` (S6 : devis,
   réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
   `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger), `events.ts` (S8 : planificateur,
   vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL
@@ -102,6 +103,14 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
 - `mocks/mappers.ts` : `toProviderCard`, `toPublicUser` (ce qu'on a le droit de montrer).
 - `mocks/index.ts` exporte le singleton **`mockDb`** et **`handlers`** (branchés dessus).
 
+### L'API Géo (autocomplétion des villes)
+
+`api/geoClient.ts` appelle directement `https://geo.api.gouv.fr/communes` (service public, sans clé) : ce n'est pas
+notre back-end, donc pas dans l'`ApiClient`, et le même appel sert en mode mock et Supabase. `useCommuneSearch(texte)`
+(`queries/`) attend 300 ms après la frappe. Le faux service est `geoHandlers` (`mocks/handlers/geo.ts`), **pas** dans
+`handlers` : on l'ajoute là où on veut couper Internet (tests Vitest, Playwright en mode `e2e`). Côté site, le champ
+réutilisable est `components/CityCombobox.tsx` (shadcn Command + Popover).
+
 Authentification mockée : le jeton est `demo:<userId>`, envoyé en `Authorization: Bearer …`
 (option `getToken` de `createHttpApiClient`).
 
@@ -121,14 +130,22 @@ Dans les tests web, `apps/web/src/test/setup.ts` appelle `mockDb.reset()` après
 
 ### Routes et espaces (lot 2)
 
-| Espace           | Préfixe                                                                                                | Garde                                                            | Gabarit                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ----------------------------------------- |
-| Public           | `/`, `/deconnexion`, `/recherche`, `/categories/:slug`, `/prestataires/:slug`, `/devenir-prestataire`… | aucune                                                           | `PublicLayout`                            |
-| Authentification | `/connexion`, `/inscription`, `/mot-de-passe-oublie`                                                   | aucune                                                           | `AuthLayout` (écran partagé, sans navbar) |
-| Client           | `/espace/…` (demandes, reservations, messages, avis, compte)                                           | `<RequireAuth />`                                                | `ClientLayout` (onglets)                  |
-| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, ajouter, devis)                     | `<RequireAuth />`                                                | `EventsLayout` (navbar seule)             |
-| Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, onboarding)                | `<RequireAuth role="provider" />` → sinon `/devenir-prestataire` | `ProLayout` (menu latéral)                |
-| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                                  | `<RequireAuth role="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu latéral, sans pied)   |
+| Espace           | Préfixe                                                                                         | Garde                                                            | Gabarit                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
+| Public (client)  | `/`, `/recherche`, `/categories/:slug`, `/favoris`                                              | `<ClientSideOnly />` : prestataire connecté → `/pro`             | `PublicLayout`                            |
+| Public           | `/prestataires/:slug`, `/comment-ca-marche`, `/faq`, pages légales, `/deconnexion`              | aucune (fiche : un prestataire ne voit que la sienne, en aperçu) | `PublicLayout`                            |
+| Visiteurs        | `/devenir-prestataire`                                                                          | `<VisitorOnly />` : connecté → son espace                        | `PublicLayout`                            |
+| Authentification | `/connexion`, `/inscription`, `/mot-de-passe-oublie`                                            | aucune                                                           | `AuthLayout` (écran partagé, sans navbar) |
+| Client           | `/espace/…` (demandes, reservations, messages, avis, compte), `/prestataires/:slug/demande`     | `<RequireAuth area="client" />` : prestataire → `/pro`           | `ClientLayout` (onglets)                  |
+| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, devis ; `ajouter` redirige)  | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
+| Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, compte, onboarding) | `<RequireAuth area="provider" />` : client → `/espace/demandes`  | `ProLayout` (menu latéral)                |
+| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                           | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu latéral, sans pied)   |
+
+Comptes séparés (V2-1a) : les gardes et les menus s'appuient sur les fonctions pures de
+`src/features/auth/lib/areaAccess.ts` (`areaRedirect`, `clientSideRedirect`, `visitorOnlyRedirect`, `homeFor`,
+`accountUrlFor`), elles-mêmes bâties sur les règles partagées `canAccessClientArea` / `canAccessProArea` de
+`@afro/common`. Non connecté sur une page protégée : `/connexion?retour=…`, sauf `/evenements` et `/espace/messages` (et ses
+conversations), qui montrent sur place un bloc « Connecte-toi » (`SignInRequired`, comme l'app) puis la page une fois connecté. Plus de bascule « mode client / mode pro ».
 
 Toutes les adresses sont dans `src/app/routes.tsx`. Chaque page est une route `lazy` vers `src/features/<fonctionnalité>/pages/…`
 (le helper `soon()` des pages « Bientôt disponible » a été retiré au lot 9 : toutes les pages du MVP existent).
@@ -137,31 +154,34 @@ Pages publiques de contenu (P7) : `/comment-ca-marche`, `/faq`, `/cgu`, `/mentio
 
 ### Session
 
-`src/stores/session.ts` (Zustand + localStorage) : `user`, `token`, `lastSpace`, `signIn`, `signOut`.
+`src/stores/session.ts` (Zustand + localStorage) : `user`, `token`, `signIn`, `signOut` (`lastSpace` retiré avec les
+comptes séparés, V2-1a).
 `AppProviders` passe `getToken` à l'ApiClient. Pour se déconnecter, on navigue vers `/deconnexion`
 (fermer la session depuis une page protégée déclencherait sa garde). Dans les tests :
 `renderRoute(url, { as: 'user-aissatou' })` ouvre une session ; `setup.ts` la ferme après chaque test.
 
 - `src/app/` : `App`, `AppProviders` (QueryClient + ApiClient), `routes.tsx`, layouts.
 - `src/features/<fonctionnalité>/` : `components/`, `pages/`, et leurs tests à côté.
-- `src/features/home/` : le hero de l'accueil. `HeroSection` (assemble tout), `HeroCarousel` (photos empilées, fondu,
-  zoom lent), `CategoryShortcuts` (8 raccourcis), `HeroDecor` (motifs SVG) ;
-  `lib/heroContent.ts` (slides, raccourcis), `lib/useCarousel.ts` (état + défilement automatique).
-  La recherche du hero est `features/search/components/SearchBar.tsx`, qui assemble la recherche guidée façon Airbnb
+- `src/features/home/` : le **feed de découverte** de l'accueil (V2, 06/12/2026), assemblé par
+  `features/search/pages/HomePage.tsx` : la recherche guidée `SearchBar` (ci-dessous), `FeedCategoryFilters`
+  (11 pilules, filtre dans l'adresse `?filtre=`), `MasonryFeed` (colonnes + transition de filtre, défilement infini)
+  et `MasonryCard` (photo, infos toujours visibles, cœur une fois connecté ; clic : View Transition vers la couverture
+  de la fiche, `src/lib/viewTransitions.ts`, fiche préchargée par `usePrefetchProvider`). Logique pure dans `lib/` : `feedFilters.ts` (chaque pilule traduite
+  en filtres de la recherche existante), `masonry.ts` (formats des photos, répartition « colonne la moins haute »,
+  colonnes par largeur), `useFeedColumns.ts`, `useHomeFeed.ts` (`useInfiniteProviderSearch` + état « en attente »).
+  Détail et mesures : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-validation.md).
+  `HowItWorksSection` (+ `lib/howItWorks.ts`) reste ici, utilisée par la page `/comment-ca-marche`.
+  La recherche de l'accueil est `features/search/components/SearchBar.tsx`, qui assemble la recherche guidée façon Airbnb
   de `features/search/components/guided-search/` : `SearchPill` (pilule, tablette et ordinateur), `MobileSearch`
   (plein écran par étapes, téléphone), `HeaderSearch` (version compacte de la navbar sur l'accueil), `useGuidedSearch`
   (logique commune) ; brouillon partagé et suggestions dans `features/search/lib/searchDraft.ts`.
-- `src/features/search/` (résultats, P2 et P4) : `SearchResults` assemble `ResultsSearchBar` (la recherche guidée de l'accueil, avec l'action
+- `src/features/search/` (résultats, P2 et P4) : `SearchResults` assemble `ResultsSearchBar` (la recherche guidée, avec l'action
   « Rechercher » fournie par `GuidedSearchActionContext`),
   `SearchFilters` (colonne ou panneau mobile), `ViewToggle` (Liste / Grille, store `lib/resultsView.ts`),
   `ProviderCard` (`layout` grid | list, `FavoriteButton`) et `Pagination` (`lib/pageRange.ts`). Les filtres vivent dans
   l'adresse (`lib/useSearchFilters.ts`). Favoris : `src/stores/favorites.ts` (localStorage).
 - `src/features/favorites/` (page `/favoris`) : `FavoritesPage`, `lib/useFavoriteProviders.ts` (recherche par `ids`),
   `lib/favoritesView.ts` (ordre des cœurs, pastilles par catégorie, filtre ; même logique que l'app mobile).
-  Section « Explorez nos univers » : `ExploreCategoriesSection`, `CategoryMosaic`, `CategoryImageCard` ;
-  `lib/homeCategories.ts` (les 8 catégories de l'accueil, source unique hero + mosaïque), `lib/categoryMosaic.ts`.
-  Section « Deux façons d'utiliser Wenzee » : `UserTypesSection`, `UserTypeCard`, `UserTypeIllustration` ;
-  `lib/userTypes.ts` (textes et liens des deux parcours).
 - `src/features/provider-profile/` (fiche prestataire, P5) : `ProviderProfilePage` assemble `ProfileCover` (photo plein
   écran, navbar transparente via `stores/navbarOverlay.ts`) avec `ProviderIdentity` posée dessus, puis `ProfileTabs`
   (Tabs Radix, état React `tab` ; liste dans `lib/profileTabs.ts`) : `AboutSection` (+ `AvailabilityCalendar`),
@@ -185,10 +205,24 @@ Pages publiques de contenu (P7) : `/comment-ca-marche`, `/faq`, `/cgu`, `/mentio
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`
   pour les décisions à motif.
 - `src/features/events/` (planificateur, page « Événements ») : `EventsPage`, `EventFormPage` (création ET
-  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `AddEventProviderPage`
-  (recherche `useProviderSearch`), `RequestQuotesPage` ; `components/AddToEventButton` (fiche prestataire).
+  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `AddProviderRedirect`
+  (ancienne adresse `/ajouter` → recherche « pour un événement »), `RequestQuotesPage` ; `components/AddToEventButton`
+  (fiche prestataire), `EventSearchBanner` et `AddToEventCardButton` (recherche « pour un événement »,
+  `lib/eventSearch.ts`, `lib/useEventSearchContext.ts`).
   Affichage : `lib/eventDisplay.ts` (icônes et photos par type, tons des statuts, familles conseillées).
-- `src/features/account/` (« Mon compte », C8) : `AccountPage` (rubrique dans `?rubrique=`, `lib/accountSections.ts`),
+- `src/features/messaging/` (messagerie C4 / S5) : `MessagesPage` (liste OU fil sur téléphone, selon l'adresse) ; sur
+  téléphone (`useIsPhone`), `PhoneConversationList` (titre, loupe, pastilles `?filtre=`, lignes façon app) et le fil en plein
+  écran ; `lib/conversationFilters.ts` (filtres, recherche, étiquettes, séparateurs de jour). Le statut des demandes vient de
+  `useQuoteRequests`, comme `useConversationList` dans l'app : le résumé d'une conversation ne le contient pas.
+  Liste commune téléphone / ordinateur : `lib/useConversationRows.ts` (pastilles, filtre, lignes), `ConversationFilterPills`.
+  Mode sélection (« ⋮ » → « Choisir des discussions ») : `lib/useConversationSelection.ts` (`useSelectionMode` :
+  sélection, actions, confirmation) et `components/selection/SelectionControls.tsx` (menu, en-tête, case ronde, barre
+  d'actions, confirmation) ; textes et logique dans `@afro/common` `utils/conversationSelection.ts` (mêmes textes que
+  l'app, `messages.selection` de l'i18n). Sur téléphone, la barre d'actions remplace la barre d'onglets
+  (`stores/mobileTabBar.ts`, `useHideMobileTabBar`). Dans l'app, même découpage : `features/messaging/selection/`
+  (`useSelectionMode`, `SelectionControls`).
+- `src/features/account/` (« Mon compte », C8) : `AccountPage` (rubrique dans `?rubrique=`, `lib/accountSections.ts` ;
+  sur téléphone, `useIsPhone` : accueil façon app `AccountHome` + `lib/accountHome.ts`, puis rubrique en plein écran),
   `AccountNavigation`, `PersonalInformation` + `ProfilePhotoEditor`, `NotificationSettings`, `SecuritySettings`
   (mot de passe, suppression du compte), `AccountPreferences` ; `lib/useSaveAccount.ts` (enregistrement partiel à
   partir du compte de la session), `lib/useUnsavedChangesGuard.tsx`. Bannière partagée avec le tableau de bord :
@@ -196,16 +230,41 @@ Pages publiques de contenu (P7) : `/comment-ca-marche`, `/faq`, `/cgu`, `/mentio
 - `src/components/Toaster.tsx` + `src/stores/toasts.ts` : les toasts de toute l'application (`toast({ title,
 description, action })`), montés une fois dans `RootRoute`. `src/components/ConfirmDialog.tsx` : confirmer une
   action sensible (focus sur « Annuler »).
-- `src/components/layout/Navbar.tsx` : **la navbar de toutes les pages** (4 gabarits). `overlay` sur l'accueil et la fiche prestataire (fixe,
-  transparente sur la photo ; recherche compacte avec `withSearch`, accueil seulement) ; ailleurs collée avec fond brun. `spaceLabel` (badge d'espace) et `children` (bascule
-  client ↔ prestataire) dans les espaces. `appShell` (back-office) : sans liens du site ni animation au défilement,
-  avec `leading` (bouton du tiroir) et `accountLabel` (« Admin »). `AppHeader` n'existe plus.
+- `src/components/layout/Navbar.tsx` : **la navbar de toutes les pages** (4 gabarits). Depuis la V2 (06/12/2026) : pleine
+  largeur, transparente en haut de la page puis fond blanc au défilement (logo et boutons clairs tant qu'elle est
+  transparente sur une photo), logo à gauche, **Profil** (`UserMenu variant="icon"` une fois connecté, sinon lien
+  « Se connecter ») et **Hamburger** (menu latéral avec toutes les pages, à toutes les tailles) à droite ; aucun lien au centre.
+  `overlay` sur l'accueil et la fiche prestataire (fixe, posée sur la photo ; recherche compacte avec `withSearch`, accueil
+  seulement) ; ailleurs collée en haut. `spaceLabel` (badge d'espace) et `children` (bascule client ↔ prestataire) dans les
+  espaces. `appShell` (back-office) : l'ancienne barre brune, sans hamburger ni animation au défilement, avec `leading`
+  (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` (espace pro) retire la barre d'onglets du bas.
+- Téléphone, côté client et visiteur (10/12/2026) : `Navbar` est toujours masquée sous 768 px ; sans onglets ni
+  en-tête de page, elle pose `PhoneFallbackHeader` (« Retour »). `usePhonePageHeader` : l'en-tête d'une page
+  simple (Ajouter un prestataire, Demander les devis, Demander un devis). Espace pro et admin : navbar inchangée.
+- `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
+  (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
+  au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).
+  Hauteur : `MOBILE_PAGE_HEADER_HEIGHT`. Voir `conventions.md`.
+- `src/components/layout/HamburgerMenu.tsx` : le menu Hamburger de la navbar. Visiteur : menu déroulant (Langue,
+  Devenir prestataire, Se connecter ou s'inscrire) ; connecté : le menu latéral `SignedInMenu` (08/12/2026) :
+  Recherche, Favoris, Événements, Profil | Notifications (`/espace/compte?rubrique=notifications`), Langue |
+  Se déconnecter (rouge `text-destructive`, confirmation `ConfirmDialog`). Séparateurs : le style de
+  `DropdownMenuSeparator` (`SEPARATOR`, pas de composant Separator de shadcn dans le projet).
+- `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`, `hasTabBar`, `useTabBarCollapse`) : copie exacte de
+  la `GlassTabBar` de l'app (rétraction en rond comprise) ; toutes ses valeurs viennent de
+  `packages/common/src/utils/tabBar.ts`, lues aussi par l'app (verres : contraste ≥ 4,5:1 vérifié dans le pire cas,
+  halo autour des icônes et des noms, voile presque opaque sans `backdrop-filter`, voir `index.css`). Sur téléphone (moins de 768 px), la
+  navbar du haut disparaît là où s'affiche la barre d'onglets en
+  verre de l'app mobile (Recherche, Favoris, Événements, Messages, Profil, mêmes mots que `tabs.*` de `@afro/common/i18n` ;
+  déconnecté, « Profil » devient « Connexion », choix fait par `tabLabelKey` de `@afro/common`, comme dans l'app),
+  vers des pages existantes. Absente sur les pages que l'app ouvre par-dessus les onglets (fiche prestataire, conversation,
+  pages d'un événement). Sa place en bas de page est réservée dans `index.css` (`body:has([data-mobile-tab-bar])`).
 - `src/components/layout/SiteFooter.tsx` : **le pied de page de toutes les pages** (4 gabarits). Contenu dans
   `footerContent.ts` (liens, réseaux sociaux), `NewsletterForm.tsx`, `SocialIcon.tsx`.
-- `public/images/hero/` : photos du hero en WebP (versions 900 px pour les téléphones) ; `public/images/categories/` :
-  photos de la mosaïque des catégories.
+- `public/images/hero/` et `public/images/categories/` : photos WebP de l'ancien accueil, encore utilisées par la
+  connexion, « Mon compte », le tableau de bord client et les événements.
 - `src/components/ui/` : composants shadcn/ui copiés dans le projet (modifiables).
-- `src/test/` : `setup.ts`, `server.ts` (MSW Node), `renderRoute.tsx`.
+- `src/test/` : `setup.ts`, `server.ts` (MSW Node : `handlers` + `geoHandlers`), `renderRoute.tsx`.
 - `e2e/` : Playwright (projets `desktop` et `mobile`).
 - MSW actif si `VITE_USE_MOCKS=true` ; sinon le site parle à Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) (`.env.development`, `.env.e2e`, et `.env.production` pour le site
   Vercel tant qu'il n'y a pas de back-end).
@@ -288,13 +347,15 @@ apps/mobile/
   src/components/QueryState.tsx Chargement → erreur (« Réessayer ») → contenu
   src/features/auth/   Connexion simulée : écrans, SignInRequired (garde), authFlowStore (où revenir), useFinishAuth
   src/features/navigation/ Barre d'onglets en verre rétractable (GlassTabBar, tabBarStore, useCollapseOnScroll), non-lus ;
+                         un écran peut la cacher (useHideTabBar : mode sélection de Messages) ;
                        libellés sous les icônes, en fondu sur la valeur `progress` de la rétractation
   src/test/            Outils de test : demoApi (client branché sur une base de démo), faux Reanimated
                        (branché par moduleNameMapper dans jest.config.js, voir reanimatedJest*.js)
   src/stores/          Session et mode client / pro (Zustand + AsyncStorage)
   src/theme/           Thème clair / sombre : palette, ThemeRoot (variables CSS), useThemeColors, themeStore
   src/i18n/            Traduction (i18next) : init (langue du téléphone), useLanguage, useErrorText, useCategoryName ;
-                       les textes eux-mêmes sont dans packages/common/src/i18n/ (fr.ts, en.ts)
+                       les textes eux-mêmes sont dans packages/common/src/i18n/ (fr.ts, en.ts ; valeurs.ts =
+                       noms des valeurs codées, partagés avec le site via utils/labels.ts)
   tailwind.config.js   NativeWind : preset partagé @afro/config/tailwind/preset.cjs (couleurs du site)
   global.css           Point d'entrée de NativeWind (importé dans app/_layout.tsx)
   app.json             Nom, icône, identifiants de l'app (Expo)

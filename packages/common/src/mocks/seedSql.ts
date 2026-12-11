@@ -80,7 +80,7 @@ export function sqlTimestamp(iso: string): string {
 }
 
 /** Un jour « AAAA-MM-JJ » du seed → `current_date + N` (relatif, comme les dates-heures). */
-export function sqlDate(isoDay: string): string {
+function sqlDate(isoDay: string): string {
   const reference = Date.parse(`${SEED_SQL_REFERENCE_DATE.toISOString().slice(0, 10)}T00:00:00Z`);
   const days = Math.round((Date.parse(`${isoDay}T00:00:00Z`) - reference) / 86_400_000);
   if (days === 0) return 'current_date';
@@ -362,6 +362,9 @@ function eventRow(e: PlannedEvent) {
     postal_code: sqlText(e.postalCode),
     guest_count: String(e.guestCount),
     budget: sqlNullableText(e.budget),
+    budget_amount: e.budgetAmount === null ? 'null' : String(e.budgetAmount),
+    // Des catégories : leurs identifiants dans la base (UUID), en texte.
+    desired_groups: sqlTextArray(e.desiredGroups.map(seedUuid)),
     description: sqlText(e.description),
     deleted_at: e.deletedAt ? sqlTimestamp(e.deletedAt) : 'null',
     created_at: sqlTimestamp(e.createdAt),
@@ -379,10 +382,6 @@ function eventProviderRow(l: EventProvider) {
     created_at: sqlTimestamp(l.createdAt),
     updated_at: sqlTimestamp(l.updatedAt),
   };
-}
-
-function sqlRoles(roles: readonly string[]): string {
-  return `array[${roles.map(sqlText).join(', ')}]::public.user_role[]`;
 }
 
 function userSql(user: User): string {
@@ -412,7 +411,8 @@ update public.profiles set
   phone = ${sqlNullableText(user.phone)},
   city = ${sqlNullableText(user.city)},
   avatar_url = ${sqlNullableText(user.avatarUrl)},
-  roles = ${sqlRoles(user.roles)},
+  account_type = ${sqlText(user.accountType)},
+  is_admin = ${String(user.isAdmin)},
   status = ${sqlText(user.status)},
   notification_prefs = ${sqlText(JSON.stringify(user.notificationPrefs))},
   created_at = ${created},
@@ -435,8 +435,8 @@ alter table public.profiles disable trigger profiles_set_updated_at;`,
     '-- ------------------------------------------------------------ Comptes de démo',
     ...seedDemoAccounts.map((account, position) => {
       const user = data.users.find((u) => u.id === account.userId)!;
-      return `insert into public.demo_accounts (user_id, email, label, description, roles, position)
-values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase())}, ${sqlText(account.label)}, ${sqlText(account.description)}, ${sqlRoles(account.roles)}, ${position});`;
+      return `insert into public.demo_accounts (user_id, email, label, description, account_type, is_admin, position)
+values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase())}, ${sqlText(account.label)}, ${sqlText(account.description)}, ${sqlText(account.accountType)}, ${String(account.isAdmin)}, ${position});`;
     }),
     '-- ------------------------------------------------------------ Catalogue (S3)',
     // Les groupes avant leurs sous-catégories (clé étrangère parent_id).
@@ -464,7 +464,10 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     '-- ------------------------------------------------------------ Journal de modération (S9)',
     insertRows('public.moderation_actions', data.moderationActions.map(moderationActionRow)),
     '-- ------------------------------------------------------------ Événements (S8)',
+    // Le trigger refuse une date passée (création par un client) ; la démo a des événements déjà passés.
+    'alter table public.events disable trigger events_check_date;',
     insertRows('public.events', data.events.map(eventRow)),
+    'alter table public.events enable trigger events_check_date;',
     // Le trigger vérifie que l'événement est celui du compte connecté : pas de compte pendant le seed.
     'alter table public.event_providers disable trigger event_providers_check;',
     insertRows('public.event_providers', data.eventProviders.map(eventProviderRow)),

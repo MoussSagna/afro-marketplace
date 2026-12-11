@@ -136,6 +136,10 @@ Sans être connecté.
 - [ ] Badge de messages non lus : il augmente à la réception, disparaît à l'ouverture.
 - [ ] Le prestataire refuse une demande (avec un motif). **Attendu** : la cliente voit « Refusée » et le motif.
 - [ ] La cliente annule une demande en attente. **Attendu** : « Annulée » des deux côtés.
+- [ ] **Actions sur plusieurs conversations** (après la PR 2 du mode sélection) : Aïssatou coche deux conversations →
+      « Non lu ». **Attendu** : pastille et filtre « Non lus » pour elle, rien ne change pour le prestataire. « Archiver »
+      → elles ne sont plus que dans « Archivées » ; le prestataire écrit → l'une revient dans « Toutes ». « Supprimer » →
+      elles disparaissent pour elle seulement ; le prestataire écrit → elle revient avec le nouveau message seul.
 
 ## 6. Devis et réservations (S6)
 

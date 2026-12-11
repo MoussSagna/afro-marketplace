@@ -97,7 +97,7 @@ describe('Panneau des filtres (bottom sheet)', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Beauté & soins' }));
     expect(screen.getByRole('radio', { name: 'Beauté & soins', checked: false })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('radio', { name: 'Beauté & soins' }));
-    await press('Valider');
+    // L'en-tête de la section montre tout de suite le choix.
     expect(screen.getByRole('button', { name: 'Catégorie, Beauté & soins' })).toBeOnTheScreen();
 
     // Lieu : les vraies villes des prestataires.
@@ -105,20 +105,17 @@ describe('Panneau des filtres (bottom sheet)', () => {
     await fireEvent.press(
       await screen.findByRole('button', { name: /^Paris, \d+ prestataires?$/ }),
     );
-    await press('Valider');
 
     // Date : le raccourci « Ce week-end », puis « Sans date ».
     await press('Date, Ajouter une date');
     await press('Ce week-end');
     expect(screen.getByRole('button', { name: 'Ce week-end', selected: true })).toBeOnTheScreen();
     await press('Sans date');
-    await press('Valider');
     expect(screen.getByRole('button', { name: 'Date, Ajouter une date' })).toBeOnTheScreen();
 
     // Note : 4 étoiles et plus.
     await press('Note, Toutes les notes');
     await fireEvent.press(screen.getByRole('radio', { name: '4 étoiles et plus' }));
-    await press('Valider');
 
     // Le bouton compte les prestataires qui correspondent, puis applique.
     await fireEvent.press(
@@ -155,8 +152,7 @@ describe('Panneau des filtres (bottom sheet)', () => {
     await open('/?categorie=beaute-soins');
     await press(/^Filtres/);
     await press('Note, Toutes les notes');
-    await fireEvent.press(screen.getByRole('radio', { name: '5 étoiles' }));
-    await press('Retour aux filtres');
+    await fireEvent.press(screen.getByRole('radio', { name: '5 étoiles et plus' }));
     expect(screen.getByRole('button', { name: 'Note, 5 étoiles' })).toBeOnTheScreen();
     await press('Fermer les filtres');
 
@@ -164,6 +160,66 @@ describe('Panneau des filtres (bottom sheet)', () => {
     expect(screen).toHaveSearchParams({ categorie: 'beaute-soins' });
     await press(/^Filtres/);
     expect(screen.getByRole('button', { name: 'Note, Toutes les notes' })).toBeOnTheScreen();
+  });
+});
+
+describe('Panneau des filtres : sections repliables, étoiles, budget à deux poignées', () => {
+  it('les sections sont repliées, sauf celles qui ont un filtre actif', async () => {
+    await open('/?categorie=beaute-soins&note=4');
+    await press(/^Filtres/);
+    const rating = await screen.findByRole('button', { name: 'Note, 4 étoiles et plus' });
+    expect(rating).toBeExpanded();
+    expect(
+      screen.getByRole('radio', { name: '4 étoiles et plus', checked: true }),
+    ).toBeOnTheScreen();
+    const budget = screen.getByRole('button', { name: 'Budget, Toutes les tranches' });
+    expect(budget).toBeCollapsed();
+    expect(screen.queryByRole('adjustable', { name: 'Budget minimum' })).toBeNull();
+
+    // Toucher l'en-tête déplie la section, le retoucher la replie.
+    await fireEvent.press(budget);
+    expect(budget).toBeExpanded();
+    expect(screen.getByRole('adjustable', { name: 'Budget minimum' })).toBeOnTheScreen();
+    await fireEvent.press(budget);
+    expect(screen.queryByRole('adjustable', { name: 'Budget minimum' })).toBeNull();
+  });
+
+  it('note : retoucher l’étoile choisie revient à toutes les notes', async () => {
+    await open('/?vue=resultats');
+    await press(/^Filtres/);
+    await press('Note, Toutes les notes');
+    await fireEvent.press(screen.getByRole('radio', { name: '3 étoiles et plus' }));
+    expect(screen.getByRole('button', { name: 'Note, 3 étoiles et plus' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: '3 étoiles et plus' }));
+    expect(screen.getByRole('button', { name: 'Note, Toutes les notes' })).toBeOnTheScreen();
+  });
+
+  it('budget : deux poignées (min et max), par pas de 50 €, appliquées à la recherche', async () => {
+    await open('/?vue=resultats');
+    await press(/^Filtres/);
+    await press('Budget, Toutes les tranches');
+    expect(
+      screen.getByTestId('price-histogram', { includeHiddenElements: true }).children,
+    ).toHaveLength(20);
+
+    const min = screen.getByRole('adjustable', { name: 'Budget minimum' });
+    const max = screen.getByRole('adjustable', { name: 'Budget maximum' });
+    expect(min).toHaveAccessibilityValue({ text: /^0\s€$/ });
+    expect(max).toHaveAccessibilityValue({ text: /^5\s000\s€ et \+$/ });
+
+    const step = (slider: typeof min, actionName: 'increment' | 'decrement') =>
+      fireEvent(slider, 'accessibilityAction', { nativeEvent: { actionName } });
+    await step(min, 'increment');
+    await step(min, 'increment');
+    await step(max, 'decrement');
+    expect(screen.getByRole('adjustable', { name: 'Budget minimum' })).toHaveAccessibilityValue({
+      text: /^100\s€$/,
+    });
+    expect(screen.getByRole('button', { name: /^Budget, 100\s€ – 4\s950\s€$/ })).toBeOnTheScreen();
+
+    await fireEvent.press(await screen.findByRole('button', { name: /^Afficher/ }));
+    expect(screen).toHaveSearchParams({ 'budget-min': '100', budget: '4950', vue: 'resultats' });
+    expect(screen.getByRole('button', { name: 'Filtres, 1 actif' })).toBeOnTheScreen();
   });
 });
 
@@ -177,6 +233,7 @@ describe('Brouillon des filtres', () => {
       category: undefined,
       city: 'Paris',
       date: undefined,
+      budgetMin: undefined,
       budgetMax: undefined,
       minRating: undefined,
       origins: undefined,

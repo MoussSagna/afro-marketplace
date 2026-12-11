@@ -4,19 +4,20 @@ async function signInAs(page: Page, account: string, retour: string) {
   await page.goto('/deconnexion');
   await page.goto(`/connexion?retour=${encodeURIComponent(retour)}`);
   await page.getByRole('button', { name: `Se connecter : ${account}` }).click();
-  await expect(page).toHaveURL(retour);
+  await expect(page).toHaveURL(new RegExp(`^[^?]*${retour}`));
 }
 
-test('parcours 5 : une cliente devient prestataire et envoie son profil en validation', async ({
+test('parcours 5 : une nouvelle prestataire crée son profil et l’envoie en validation', async ({
   page,
 }) => {
-  await signInAs(page, 'Aïssatou, cliente', '/devenir-prestataire');
-  await page.getByRole('button', { name: 'Créer mon profil gratuitement' }).first().click();
+  // V2-1a : Khadija vient de s'inscrire comme prestataire, sans profil. À sa connexion, elle arrive
+  // sur son tableau de bord, qui l'envoie créer son profil : le brouillon se crée tout seul.
+  await signInAs(page, 'Khadija, nouvelle prestataire', '/pro');
   await expect(page).toHaveURL('/pro/onboarding');
   const next = page.getByRole('button', { name: 'Continuer' });
 
   // 1. Identité
-  await page.getByLabel('Nom commercial').fill('Les Délices d’Aïssatou');
+  await page.getByLabel('Nom commercial').fill('Les Délices de Khadija');
   await next.click();
   // 2. Catégories
   await expect(page.getByRole('heading', { name: 'Ce que tu proposes' })).toBeVisible();

@@ -1,9 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** « Se connecter » depuis la navbar de l'accueil (dans le menu sur téléphone). */
+/**
+ * « Se connecter » depuis l'accueil : la même modal de connexion partout (11/12/2026), ouverte par l'icône
+ * Profil de la navbar sur ordinateur, par l'onglet du bas « Connexion » sur téléphone. Son lien
+ * « comptes de test » mène à la page de connexion.
+ */
 async function openLoginFromHome(page: Page, isMobile: boolean) {
-  if (isMobile) await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
-  await page.getByRole('link', { name: 'Se connecter', exact: true }).click();
+  if (isMobile) {
+    await page
+      .getByRole('navigation', { name: 'Onglets' })
+      .getByRole('link', { name: 'Connexion' })
+      .click();
+  } else {
+    await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  }
+  await page.getByRole('dialog').getByRole('link', { name: 'comptes de test' }).click();
+  await expect(page).toHaveURL('/connexion');
 }
 
 test.describe('connexion de démo', () => {
@@ -23,15 +35,15 @@ test.describe('connexion de démo', () => {
   }
 
   test('une page protégée renvoie vers la connexion puis revient', async ({ page }) => {
-    await page.goto('/espace/messages');
-    await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Fmessages');
+    await page.goto('/espace/reservations');
+    await expect(page).toHaveURL('/connexion?retour=%2Fespace%2Freservations');
 
     await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-    await expect(page).toHaveURL('/espace/messages');
+    await expect(page).toHaveURL('/espace/reservations');
 
     // La session survit au rechargement de la page.
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Mes réservations' })).toBeVisible();
   });
 
   test('se déconnecter ramène à l’accueil', async ({ page, isMobile }) => {
@@ -39,17 +51,40 @@ test.describe('connexion de démo', () => {
     await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
     await expect(page).toHaveURL('/espace/demandes');
 
-    await page.getByRole('button', { name: 'Menu de Aïssatou' }).click();
-    await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
+    if (isMobile) {
+      // Téléphone : pas de menu du compte en haut ; « Se déconnecter » est sur l'accueil de « Mon compte ».
+      await page.goto('/espace/compte');
+      await page
+        .getByTestId('account-home')
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Se déconnecter ?' })
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
+    } else {
+      // Ordinateur : le menu Hamburger, avec sa confirmation.
+      await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
+      await page
+        .getByRole('dialog', { name: 'Menu' })
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Se déconnecter ?' })
+        .getByRole('button', { name: 'Se déconnecter' })
+        .click();
+    }
 
     await expect(page).toHaveURL('/');
-    if (isMobile) await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
-    await expect(page.getByRole('link', { name: 'Se connecter', exact: true })).toBeVisible();
+    if (!isMobile) {
+      await expect(page.getByRole('button', { name: 'Se connecter', exact: true })).toBeVisible();
+    }
   });
 });
 
 test('« Continuer avec Google » (démo) : retour sur la page demandée, connecté', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('/connexion?retour=%2Ffavoris');
   await page.getByRole('button', { name: 'Continuer avec Google' }).click();
@@ -57,7 +92,9 @@ test('« Continuer avec Google » (démo) : retour sur la page demandée, connec
   await expect(page).toHaveURL('/favoris');
   // Le compte Google de démo (Awa) est connecté.
   await page.goto('/espace/compte');
-  await expect(page.getByRole('button', { name: 'Menu de Awa' })).toBeVisible();
+  await expect(page).toHaveURL('/espace/compte');
+  // L'avatar (lien vers le profil) est dans la navbar du haut, absente sur téléphone (comme l'app).
+  if (!isMobile) await expect(page.getByRole('link', { name: 'Profil de Awa' })).toBeVisible();
 });
 
 test.describe('page de connexion (refonte du 27/11/2026)', () => {
@@ -116,6 +153,7 @@ test.describe('page de connexion (refonte du 27/11/2026)', () => {
     await expect(page).toHaveURL('/inscription');
 
     await page.getByLabel('Prénom').fill('Fatou');
+    await page.getByLabel('Nom', { exact: true }).fill('Diallo');
     await page.getByLabel('Adresse e-mail').fill('fatou.e2e@example.com');
     await page.getByLabel('Mot de passe', { exact: true }).fill('Bonjour2026');
     await page.getByRole('checkbox').check();
@@ -130,11 +168,14 @@ test.describe('page de connexion (refonte du 27/11/2026)', () => {
 
 test('le menu du compte s’ouvre sans bloquer le défilement ni décaler la page', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'pas de barre en haut sur téléphone (navbar V2, comme l’app)');
   await page.goto('/connexion');
-  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-  await expect(page).toHaveURL('/espace/demandes');
-  const avatar = page.getByRole('button', { name: 'Menu de Aïssatou' });
+  // Le menu du compte (avatar qui ouvre un menu) ne reste que dans le back-office.
+  await page.getByRole('button', { name: 'Se connecter : Admin' }).click();
+  await expect(page).toHaveURL('/admin');
+  const avatar = page.getByRole('button', { name: 'Menu de Nadia' });
   const before = (await avatar.boundingBox())!;
 
   await avatar.click();

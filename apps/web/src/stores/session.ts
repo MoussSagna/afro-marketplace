@@ -1,20 +1,17 @@
-import type { Session, User, UserRole } from '@afro/common';
+import { canAccessAdminArea, canAccessProArea, type Session, type User } from '@afro/common';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 /** Les trois « espaces » de l'application, chacun avec son gabarit. */
-export type Space = 'client' | 'provider' | 'admin';
+type Space = 'client' | 'provider' | 'admin';
 
 interface SessionState {
   user: User | null;
   token: string | null;
-  /** Le dernier espace utilisé, pour y revenir depuis le menu (compte à deux rôles). */
-  lastSpace: Space;
   signIn(session: Session): void;
   signOut(): void;
-  /** Met à jour l'utilisateur connecté (ex. : rôle prestataire obtenu au lot 7). */
+  /** Met à jour l'utilisateur connecté (ex. : après « Mon compte »). */
   setUser(user: User): void;
-  setLastSpace(space: Space): void;
 }
 
 /**
@@ -30,11 +27,9 @@ export const useSessionStore = create<SessionState>()(
     (set) => ({
       user: null,
       token: null,
-      lastSpace: 'client',
-      signIn: ({ user, token }) => set({ user, token, lastSpace: defaultSpaceFor(user.roles) }),
-      signOut: () => set({ user: null, token: null, lastSpace: 'client' }),
+      signIn: ({ user, token }) => set({ user, token }),
+      signOut: () => set({ user: null, token: null }),
       setUser: (user) => set({ user }),
-      setLastSpace: (lastSpace) => set({ lastSpace }),
     }),
     {
       name: 'afro-marketplace:session',
@@ -44,9 +39,9 @@ export const useSessionStore = create<SessionState>()(
 );
 
 /** L'espace où l'on arrive après la connexion : admin > prestataire > client. */
-export function defaultSpaceFor(roles: readonly UserRole[]): Space {
-  if (roles.includes('admin')) return 'admin';
-  if (roles.includes('provider')) return 'provider';
+export function defaultSpaceFor(user: Pick<User, 'accountType' | 'isAdmin'>): Space {
+  if (canAccessAdminArea(user)) return 'admin';
+  if (canAccessProArea(user)) return 'provider';
   return 'client';
 }
 

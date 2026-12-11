@@ -15,6 +15,9 @@ export function DemoAccounts() {
   const signInMutation = useSignInAsDemo();
   const completeSignIn = useCompleteSignIn();
 
+  // Sur une base sans comptes de démo (la future production), la section disparaît.
+  if (accounts.isSuccess && accounts.data.length === 0) return null;
+
   return (
     <section
       aria-labelledby="demo-title"
@@ -52,9 +55,9 @@ export function DemoAccounts() {
       {accounts.isSuccess && (
         <ul className="flex flex-wrap gap-2">
           {accounts.data.map((account) => {
-            const Icon = account.roles.includes('admin')
+            const Icon = account.isAdmin
               ? Shield
-              : account.roles.includes('provider')
+              : account.accountType === 'provider'
                 ? Briefcase
                 : UserRound;
             return (

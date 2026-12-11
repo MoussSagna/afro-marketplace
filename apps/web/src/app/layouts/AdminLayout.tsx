@@ -4,7 +4,6 @@ import { Outlet, useLocation } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { Navbar } from '@/components/layout/Navbar';
 import { SpaceNav, type SpaceNavItem } from '@/components/layout/SpaceNav';
-import { useRememberSpace } from '@/components/layout/useRememberSpace';
 import {
   Dialog,
   DialogContent,
@@ -27,7 +26,6 @@ const items: SpaceNavItem[] = [
  * par le bouton ☰. Pas de pied de page : c'est un outil de travail, comme la maquette.
  */
 export function AdminLayout() {
-  useRememberSpace('admin');
   const [drawerOpen, setDrawerOpen] = useState(false);
   // La clé du fondu : la section (`/admin/prestataires/…` → `prestataires`), pas l'adresse complète.
   const section = useLocation().pathname.split('/')[2] ?? '';

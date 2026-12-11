@@ -2,8 +2,11 @@ import { expect, test } from '@playwright/test';
 
 test('un visiteur cherche, filtre et ouvre un profil', async ({ page, isMobile }) => {
   await page.goto('/');
+  // Ordinateur : la navbar et son logo ; téléphone : les onglets du bas, comme l'app (pas de barre en haut).
   await expect(
-    page.getByRole('banner').getByRole('link', { name: 'Wenzee, accueil' }),
+    isMobile
+      ? page.getByRole('navigation', { name: 'Onglets' })
+      : page.getByRole('banner').getByRole('link', { name: 'Wenzee, accueil' }),
   ).toBeVisible();
 
   // Accueil : recherche « Quoi ? » (pilule sur ordinateur, plein écran sur téléphone)
@@ -19,14 +22,22 @@ test('un visiteur cherche, filtre et ouvre un profil', async ({ page, isMobile }
   await expect(page).toHaveURL('/recherche?categorie=traiteurs');
   await expect(page.getByText('5 prestataires')).toBeVisible();
 
-  // Filtre « Sénégal » (sur téléphone, il faut d'abord ouvrir les filtres)
-  if (isMobile) await page.getByRole('button', { name: /^Filtres/ }).click();
-  const senegal = page.getByRole('checkbox', { name: 'Sénégal' });
-  await senegal.click();
-  await expect(senegal).toBeChecked();
+  // Filtre « Sénégal ». Ordinateur : la colonne de gauche, appliquée tout de suite.
+  // Téléphone : le panneau du bas (brouillon), appliqué par « Afficher 1 prestataire ».
+  if (isMobile) {
+    await page.getByRole('button', { name: /^Filtres/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Filtres' });
+    await sheet.getByRole('button', { name: /^Origines/ }).click();
+    await sheet.getByRole('button', { name: 'Sénégal' }).click();
+    await sheet.getByRole('button', { name: 'Afficher 1 prestataire' }).click();
+    await expect(sheet).toBeHidden();
+  } else {
+    await page.getByRole('button', { name: 'Origine culturelle' }).click();
+    const senegal = page.getByRole('checkbox', { name: 'Sénégal' });
+    await senegal.click();
+    await expect(senegal).toBeChecked();
+  }
   await expect(page).toHaveURL('/recherche?categorie=traiteurs&origines=senegal');
-  // Sur téléphone, le panneau de filtres se ferme avec son bouton « Voir 1 résultat ».
-  if (isMobile) await page.getByRole('button', { name: 'Voir 1 résultat' }).click();
   await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
 
   // Profil
@@ -35,7 +46,10 @@ test('un visiteur cherche, filtre et ouvre un profil', async ({ page, isMobile }
   await expect(page.getByRole('heading', { level: 1, name: 'Saveurs de Dakar' })).toBeVisible();
   await page.getByRole('tab', { name: 'Prestations' }).click();
   await expect(page.getByRole('heading', { name: 'Nos prestations' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Contacter le prestataire' })).toBeVisible();
+  // Téléphone : « Demander un devis » dans le pied fixe ; ailleurs, « Contacter le prestataire » sur la photo.
+  await expect(
+    page.getByRole('link', { name: isMobile ? 'Demander un devis' : 'Contacter le prestataire' }),
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Envoyer une demande' })).toBeVisible();
 });
 

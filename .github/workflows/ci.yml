@@ -23,6 +23,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - name: Versions alignées (paquets et app.json)
+        run: pnpm versions:check
+      - name: Tests des scripts de version
+        run: pnpm test:scripts
+      - name: Code mort (knip, fichiers, exports et dépendances inutilisés)
+        run: pnpm knip
       - run: pnpm turbo run lint typecheck test build
 
   e2e:

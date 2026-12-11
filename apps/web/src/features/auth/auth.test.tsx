@@ -62,18 +62,20 @@ describe('Connexion de démo', () => {
 
 describe('Gardes de routes', () => {
   it('renvoie vers la connexion, puis vers la page demandée', async () => {
-    const { router } = renderRoute('/espace/messages');
+    const { router } = renderRoute('/espace/reservations');
 
     await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Wenzee' });
     expect(router.state.location.pathname).toBe('/connexion');
-    expect(router.state.location.search).toBe('?retour=%2Fespace%2Fmessages');
+    expect(router.state.location.search).toBe('?retour=%2Fespace%2Freservations');
 
     await userEvent.click(
       await screen.findByRole('button', { name: 'Se connecter : Aïssatou, cliente' }),
     );
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Messages' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/espace/messages');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mes réservations' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/espace/reservations');
   });
 
   it('ignore une adresse de retour vers un autre site', async () => {
@@ -86,13 +88,22 @@ describe('Gardes de routes', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
   });
 
-  it('envoie un client sans profil prestataire vers « Devenir prestataire »', async () => {
+  it('V2-1a : renvoie un client qui ouvre l’espace pro vers son espace client', async () => {
     const { router } = renderRoute('/pro/agenda', { as: 'user-aissatou' });
 
     expect(
-      await screen.findAllByRole('button', { name: 'Créer mon profil gratuitement' }),
-    ).not.toHaveLength(0);
-    expect(router.state.location.pathname).toBe('/devenir-prestataire');
+      await screen.findByRole('heading', { level: 1, name: 'Mes demandes' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/espace/demandes');
+  });
+
+  it('V2-1a : renvoie un prestataire qui ouvre une page client vers son tableau de bord', async () => {
+    const { router } = renderRoute('/favoris', { as: 'user-saveurs-de-dakar' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pro');
   });
 
   it('refuse l’administration à un non-admin', async () => {
@@ -109,33 +120,34 @@ describe('Gardes de routes', () => {
 });
 
 describe('Menu du compte et gabarits', () => {
-  it('affiche « Se connecter » sur l’accueil quand personne n’est connecté', async () => {
+  it('affiche « Se connecter » (Profil) sur l’accueil quand personne n’est connecté', async () => {
     renderRoute('/');
 
-    const link = await screen.findByRole('link', { name: 'Se connecter' });
-    // Depuis l'accueil : pas de retour, on arrivera dans son espace.
-    expect(link).toHaveAttribute('href', '/connexion');
+    // Profil ouvre la modal « Se connecter ou s'inscrire » (V2), sans changer de page.
+    await userEvent.click(await screen.findByRole('button', { name: 'Se connecter' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' }),
+    ).toBeInTheDocument();
   });
 
-  it('garde la page en cours dans le lien « Se connecter »', async () => {
+  it('la modal garde la page en cours pour les pages de connexion (démo, mot de passe oublié)', async () => {
     renderRoute('/devenir-prestataire');
 
-    const link = within(await screen.findByRole('banner')).getByRole('link', {
-      name: 'Se connecter',
-    });
-    expect(link).toHaveAttribute('href', '/connexion?retour=%2Fdevenir-prestataire');
+    await userEvent.click(
+      within(await screen.findByRole('banner')).getByRole('button', { name: 'Se connecter' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+    expect(within(dialog).getByRole('link', { name: 'comptes de test' })).toHaveAttribute(
+      'href',
+      '/connexion?retour=%2Fdevenir-prestataire',
+    );
   });
 
-  it('permet à un compte à deux rôles de basculer entre client et prestataire', async () => {
-    const { router } = renderRoute('/espace/demandes', { as: 'user-saveurs-de-dakar' });
+  it('V2-1a : aucun bouton pour changer de côté dans l’espace pro', async () => {
+    renderRoute('/pro', { as: 'user-saveurs-de-dakar' });
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Passer en mode prestataire' }));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
-    ).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('link', { name: 'Passer en mode client' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
+    await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' });
+    expect(screen.queryByRole('link', { name: /mode client/i })).not.toBeInTheDocument();
   });
 
   it('ne propose pas le mode prestataire à une simple cliente', async () => {
@@ -157,20 +169,20 @@ describe('Menu du compte et gabarits', () => {
     );
   });
 
-  it('se déconnecte depuis le menu du compte', async () => {
-    const { router } = renderRoute('/espace/demandes', { as: 'user-aissatou' });
+  it('se déconnecte depuis le menu du compte (back-office)', async () => {
+    const { router } = renderRoute('/admin', { as: 'user-admin' });
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Menu de Aïssatou' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Menu de Nadia' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(useSessionStore.getState().user).toBeNull();
-    // Retour à l'accueil : la navbar du hero propose « Se connecter ».
-    expect(await screen.findByRole('link', { name: 'Se connecter' })).toBeInTheDocument();
+    // Retour à l'accueil : la navbar propose « Se connecter » (Profil).
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
   });
 
   it('propose l’administration seulement à l’admin', async () => {
-    renderRoute('/', { as: 'user-admin' });
+    renderRoute('/admin', { as: 'user-admin' });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Menu de Nadia' }));
     expect(await screen.findByRole('menuitem', { name: 'Administration' })).toBeInTheDocument();
@@ -180,14 +192,12 @@ describe('Menu du compte et gabarits', () => {
   });
 });
 
-describe('Raccourci « Mon espace »', () => {
-  it('ramène au dernier espace utilisé', async () => {
-    const { router } = renderRoute('/pro/agenda', { as: 'user-saveurs-de-dakar' });
-    await screen.findByRole('heading', { level: 1, name: 'Agenda' });
+describe('Profil connecté', () => {
+  it('l’avatar de la navbar mène directement au profil (« Mon compte »)', async () => {
+    const { router } = renderRoute('/', { as: 'user-aissatou' });
 
-    await router.navigate('/');
-    await userEvent.click(await screen.findByRole('link', { name: 'Mon espace' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Profil de Aïssatou' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/pro'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/compte'));
   });
 });

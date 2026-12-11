@@ -15,6 +15,7 @@ import type {
   BookingSummary,
   CancelBookingInput,
   Category,
+  ConversationAction,
   ConversationSummary,
   CreateQuoteInput,
   CreateQuoteRequestInput,
@@ -39,6 +40,7 @@ import type {
   ProviderProfile,
   ProviderSearchFilters,
   ProviderSearchResult,
+  PriceHistogram,
   Quote,
   QuoteRequest,
   QuoteRequestDetails,
@@ -124,6 +126,11 @@ export interface ApiClient {
   listCulturalOrigins(): Promise<CulturalOrigin[]>;
   listFeaturedProviders(): Promise<ProviderCard[]>;
   searchProviders(filters: ProviderSearchFilters): Promise<ProviderSearchResult>;
+  /**
+   * L'histogramme des prix « à partir de » (20 tranches de 250 €) des prestataires qui
+   * correspondent aux filtres, budget NON compris : il se dessine au-dessus du curseur de budget.
+   */
+  getPriceHistogram(filters: ProviderSearchFilters): Promise<PriceHistogram>;
   getProviderBySlug(slug: string): Promise<ProviderDetails>;
   /** Les jours indisponibles d'un prestataire entre deux dates (incluses). */
   listUnavailableDates(providerId: string, range: { from: string; to: string }): Promise<string[]>;
@@ -141,6 +148,11 @@ export interface ApiClient {
   listMessages(conversationId: string): Promise<Message[]>;
   sendMessage(conversationId: string, input: SendMessageInput): Promise<Message>;
   markConversationRead(conversationId: string): Promise<void>;
+  /**
+   * Mode sélection : marquer lues / non lues, archiver / désarchiver, supprimer plusieurs
+   * conversations d'un coup. Seulement pour moi ; tout ou rien (404 si l'une n'est pas à moi).
+   */
+  updateConversations(ids: string[], action: ConversationAction): Promise<void>;
   /**
    * Prévient (onChange) dès qu'un message arrive ou est lu dans mes conversations.
    * Renvoie la fonction pour se désabonner, ou null si le serveur ne sait pas faire

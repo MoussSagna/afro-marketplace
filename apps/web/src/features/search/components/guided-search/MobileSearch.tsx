@@ -15,8 +15,13 @@ const STEP_TITLES: Record<SearchStep, { short: string; question: string }> = {
 };
 
 interface MobileSearchProps {
-  /** `hero` : grand bouton blanc dans le hero ; `icon` : loupe ronde (en-tête). */
-  trigger?: 'hero' | 'icon';
+  /**
+   * `hero` : grand bouton blanc dans le hero ; `icon` : loupe ronde (en-tête) ;
+   * `compact` : la pilule sur deux lignes de la barre compacte des résultats (`summary`).
+   */
+  trigger?: 'hero' | 'icon' | 'compact';
+  /** Les deux lignes de la pilule `compact` (« Recherche en cours », « Traiteurs · Paris »). */
+  summary?: { title: string; hint: string };
   className?: string;
 }
 
@@ -26,7 +31,7 @@ interface MobileSearchProps {
  * montrent un résumé et se déplient d'un toucher. Choisir une valeur passe à l'étape suivante.
  * En bas, « Tout effacer » et « Rechercher » restent toujours à portée de pouce.
  */
-export function MobileSearch({ trigger = 'hero', className }: MobileSearchProps) {
+export function MobileSearch({ trigger = 'hero', summary, className }: MobileSearchProps) {
   const [open, setOpen] = useState(false);
   const search = useGuidedSearch({ onSubmit: () => setOpen(false) });
   const reduceMotion = useReducedMotion() ?? false;
@@ -59,6 +64,20 @@ export function MobileSearch({ trigger = 'hero', className }: MobileSearchProps)
             </span>
             <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-cta text-cta-foreground">
               <Search className="size-5" strokeWidth={2.4} aria-hidden />
+            </span>
+          </button>
+        ) : trigger === 'compact' ? (
+          <button
+            type="button"
+            aria-label={summary ? `${summary.title}, ${summary.hint}` : 'Rechercher un prestataire'}
+            className={cn(
+              'flex min-h-[68px] w-full min-w-0 flex-col items-center justify-center rounded-[40px] border border-border bg-card px-5 py-2 text-center text-foreground shadow-[0_6px_20px_rgb(43_26_18/0.12)] transition-transform outline-none focus-visible:ring-[3px] focus-visible:ring-ring active:scale-[0.98] max-[379px]:px-4',
+              className,
+            )}
+          >
+            <span className="max-w-full truncate text-[15px] font-bold">{summary?.title}</span>
+            <span className="max-w-full truncate text-sm text-muted-foreground">
+              {summary?.hint}
             </span>
           </button>
         ) : (

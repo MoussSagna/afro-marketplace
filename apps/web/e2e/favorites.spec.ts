@@ -8,16 +8,16 @@ test('un cœur dans la recherche se retrouve sur la page Favoris', async ({ page
   await page.goto('/recherche?q=Dakar');
   await page.getByRole('button', { name: 'Favori : Saveurs de Dakar' }).click();
 
-  // On passe par la navbar (ou le menu du téléphone) : plus de lien « Offres & Deals ».
+  // Visiteur (navbar V2) : l'onglet « Favoris » du bas sur téléphone, le pied de page sur ordinateur.
   if (isMobile) {
-    await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
-    const menu = page.getByRole('dialog', { name: 'Menu' });
-    await expect(menu.getByRole('link', { name: 'Offres & Deals' })).toHaveCount(0);
-    await menu.getByRole('link', { name: 'Favoris' }).click();
+    const tabs = page.getByRole('navigation', { name: 'Onglets' });
+    await tabs.getByRole('link', { name: 'Favoris' }).click();
+    await expect(tabs.getByRole('link', { name: 'Favoris' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   } else {
-    const nav = page.getByRole('banner').getByRole('navigation', { name: 'Navigation principale' });
-    await expect(nav.getByRole('link', { name: 'Offres & Deals' })).toHaveCount(0);
-    await nav.getByRole('link', { name: 'Favoris' }).click();
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Favoris' }).click();
   }
   await expect(page).toHaveURL('/favoris');
   await expect(page.getByRole('heading', { level: 1, name: 'Favoris' })).toBeVisible();

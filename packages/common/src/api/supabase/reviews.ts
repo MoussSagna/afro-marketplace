@@ -16,7 +16,7 @@ import {
   type ReviewRow,
 } from './mappers';
 
-export type ReviewsApi = Pick<
+type ReviewsApi = Pick<
   ApiClient,
   'createReview' | 'replyToReview' | 'listMyReviews' | 'createReport'
 >;

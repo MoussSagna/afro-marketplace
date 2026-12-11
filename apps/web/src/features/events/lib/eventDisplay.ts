@@ -1,4 +1,4 @@
-import type { EventProviderStatus, EventStatus, PlannedEventType } from '@afro/common';
+import type { EventProviderStatus, PlannedEventType } from '@afro/common';
 import {
   Briefcase,
   Cake,
@@ -35,12 +35,6 @@ export const EVENT_TYPE_PHOTOS: Record<PlannedEventType, string> = {
 };
 
 export type StatusTone = 'warning' | 'brand' | 'neutral' | 'success' | 'closed';
-
-export const EVENT_STATUS_TONES: Record<EventStatus, StatusTone> = {
-  preparation: 'warning',
-  quotes: 'brand',
-  past: 'closed',
-};
 
 /** Statut d'un prestataire : couleur + icône + texte (jamais la couleur seule). */
 export const EVENT_PROVIDER_STATUS_DISPLAY: Record<
@@ -83,3 +77,30 @@ export function formatEventDay(isoDate: string): string {
 /** « 1 invité », « 150 invités ». */
 export const plural = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count > 1 ? many : one}`;
+
+/** « aujourd'hui », « demain », « dans 185 jours », « il y a 3 jours » (d'après un écart en jours). */
+export function daysUntilLabel(days: number): string {
+  if (days === 0) return 'aujourd’hui';
+  if (days === 1) return 'demain';
+  if (days === -1) return 'hier';
+  return days > 0 ? `dans ${days} jours` : `il y a ${-days} jours`;
+}
+
+/** Le jour, à Paris comme l'affichage (l'écran peut lire l'horloge, pas les règles). */
+export const todayInParis = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+
+/** « 75 % » : espace insécable avant le signe, comme le veut le français. */
+export const formatPercent = (percent: number) => `${percent}\u00a0%`;
+
+/**
+ * Le `state` des liens qui ouvrent le parcours depuis la page où l'on reviendra (« Mon événement », la fiche
+ * prestataire) : une fois enregistré, le parcours revient d'un pas dans l'historique au lieu d'y ajouter cette
+ * page une seconde fois (sinon, le retour la rouvrirait).
+ */
+export const OPENED_FROM_PAGE = { ouvertDepuis: 'page' } as const;
+export const openedFromPage = (state: unknown) =>
+  (state as { ouvertDepuis?: unknown } | null)?.ouvertDepuis === OPENED_FROM_PAGE.ouvertDepuis;
+
+/** L'étape « Budget » du parcours de modification (« Ajouter un budget »). */
+export const budgetStepHref = (eventId: string) => `/evenements/${eventId}/modifier?etape=4`;

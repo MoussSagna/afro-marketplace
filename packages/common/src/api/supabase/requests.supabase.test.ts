@@ -16,7 +16,13 @@ async function newRequest() {
   const dakar = buildSeed(new Date()).providers.find((p) => p.slug === 'saveurs-de-dakar')!;
   const client = harness.newClient();
   const email = freshEmail('client');
-  await client.signUp({ firstName: 'Binta', email, password: DEMO_PASSWORD, acceptTerms: true });
+  await client.signUp({
+    firstName: 'Binta',
+    lastName: 'Test',
+    email,
+    password: DEMO_PASSWORD,
+    acceptTerms: true,
+  });
   await client.verifyOtp({ email, code: await harness.lastCode(email), purpose: 'sign-up' });
   const from = addDays(
     new Date().toISOString().slice(0, 10),

@@ -9,6 +9,11 @@
 - **App mobile, depuis M6b** : aucun texte affiché écrit en dur dans un écran. On ajoute la clé dans
   `packages/common/src/i18n/fr.ts` **et** `en.ts`, puis `t('section.cle')`. Un nouveau message d'erreur d'un schéma
   va aussi dans `fr.errors` (sinon il s'affiche en français). Le site n'est pas encore traduit.
+- **Un texte commun au site et à l'app s'écrit une seule fois**, dans `packages/common` (chantier « textes
+  mutualisés », depuis le 11/12/2026). Les noms des valeurs codées (types d'événement, budgets, statuts, langues,
+  motifs de signalement…) sont dans `packages/common/src/i18n/valeurs.ts` (`valeursFr`, `valeursEn`) : l'app les lit
+  via `t('eventTypes.wedding')` (fr.ts / en.ts y renvoient), le site via `EVENT_TYPE_LABELS` (`utils/labels.ts`).
+  Ne recopie jamais un de ces textes dans un écran : ajoute la valeur dans `valeurs.ts` (dans les deux langues).
 
 ## Données
 
@@ -49,6 +54,10 @@
   appelé dans `setup.ts`) : sur la CI, compiler une page à la volée au moment d'une navigation dépassait parfois les
   5 s d'attente (le test voyait encore la page d'avant). Le vrai chargement à la demande est couvert par Playwright.
 - Le seed a ses propres tests de cohérence (`mocks/seed/buildSeed.test.ts`) : si tu modifies le seed, ils doivent rester verts.
+- **« Aujourd'hui » dans un test web** : le seed date en UTC (`day(0)`), l'écran lit le jour à Paris (`todayInParis`).
+  Un test qui dépend du jour (« En cours », « dans N jours ») appelle `pinClockAtNoonUtc()` en haut de son
+  `describe` (`apps/web/src/test/noonClock.ts`) : `Date` figée à midi UTC, seed reconstruit ; sinon il échoue entre
+  minuit à Paris et minuit UTC. En Playwright, ne vérifier que des nombres indépendants de l'heure.
 
 ## Style
 
@@ -78,8 +87,13 @@
   de `origin/dev` à jour, même si elle réutilise le même nom de branche.
 
 - **Une PR par lot** (ou par sujet si le lot est gros), commits en français, au format `feat(common): …`, `fix(web): …`, `docs(agents): …`.
-- La CI doit être verte : format, lint, types, tests, build, Playwright.
+- La CI doit être verte : format, code mort (`pnpm knip`), lint, types, tests, build, Playwright.
+  Knip signale un fichier, un `export` ou une dépendance que rien n'utilise : on le retire (ou on retire le mot
+  `export` s'il ne sert que dans son fichier). Config : `knip.json` ; `components/ui/` (shadcn) et `apps/mobile` sont ignorés.
 - Chaque PR met à jour `agents/avancement.md` (et les autres fiches si besoin).
+- Une PR qui change quelque chose de visible (site ou app) ajoute un changeset : `pnpm changeset` (voir
+  `commandes.md`, « Versions et releases »). Avant chaque mise en production, une PR « version » lance
+  `pnpm release:version`.
 - Une décision reportée ou une question qui pourrait avoir un impact plus tard va dans `agents/questions-ouvertes.md` (choix actuel, impact, échéance), à mettre à jour dans la même PR.
 - On ne fusionne pas soi-même : Mouss relit et fusionne.
 
@@ -92,7 +106,35 @@
 - Rayons : `rounded-md` (10 px) boutons et champs, `rounded-xl` (16 px) cartes, `rounded-full` pastilles.
 - Logo : toujours le composant `Logo` (`components/Logo.tsx`), jamais un nom écrit à la main ; sur photo ou fond sombre, `variant="light"`.
 - En-tête et pied de page : une seule navbar (`components/layout/Navbar.tsx`) et un seul pied de page
-  (`components/layout/SiteFooter.tsx`) pour tout le site ; ne pas en recréer pour une page. Les SVG de la marque (versions claire, noire, blanche, icône) sont dans `/mnt/project-files/marque-wenzee/`.
+  (`components/layout/SiteFooter.tsx`) pour tout le site ; ne pas en recréer pour une page.
+- **Téléphone, côté client et visiteur : pas de navbar, nulle part** (demande de Mouss, 10/12/2026), comme l'app :
+  la barre d'onglets du bas, ou l'en-tête de la page. Une page sans onglets doit avoir son en-tête :
+  `MobilePageHeader` (visuel sous l'en-tête) ou `usePhonePageHeader` (page simple : en-tête + place réservée +
+  titre au centre ; retirer alors le lien « Retour » de la page sur téléphone). Sinon, `Navbar` pose l'en-tête de
+  secours `PhoneFallbackHeader` (« Retour » seul : chargement, erreur, « introuvable »). L'espace pro et l'admin
+  gardent leur navbar (leur seul menu).
+- **Page racine d'un onglet = `useTabRootHeader`** (`components/layout/useTabRootHeader.tsx`, 11/12/2026 : Favoris,
+  Mes événements, Messages, Profil) ; **page de détail = `usePhonePageHeader` ou `MobilePageHeader`**. `useTabRootHeader({ title,
+actions? })` renvoie `{ header, titleRef }` : `titleRef` sur le grand titre, rien de réservé en haut. La barre
+  (`MobilePageHeader` sans `onBack`, `revealOnScroll`) est invisible, `aria-hidden`, `inert` et sans clic en haut de
+  la page ; elle apparaît en fondu, fond plein, quand le titre passe sous elle **et** que la page a défilé, sans
+  Retour (la barre d'onglets sert à naviguer). `registers={false}` : elle ne masque pas de navbar (ces pages n'en ont
+  pas sur téléphone, et l'espace pro garde la sienne) ; l'en-tête de secours n'apparaît pas (il y a des onglets).
+  Actions à droite : `MobileHeaderButton`, ou un `Link` avec `MOBILE_HEADER_BUTTON_CLASS` pour une navigation.
+- **Carte cliquable avec des actions** (« Mes événements », 11/12/2026) : un lien « étiré » sur le titre (`after:absolute
+after:inset-0`) couvre toute la carte ; les boutons (⋮) et autres liens passent au-dessus (`relative z-10`). Jamais
+  un bouton dans un lien. Pas de soulèvement au survol (`hover:-translate-y`) : la carte bouge sous la souris et
+  oscille au bord.
+- **Supprimer un événement** : `DeleteEventDialog` (`features/events/components/`), partagé par le détail et la
+  liste (confirmation `ConfirmDialog`, puis « Annuler » dans le message pour restaurer).
+- **Page plein écran sur téléphone = `MobilePageHeader`** (`components/layout/MobilePageHeader.tsx`, 10/12/2026) :
+  Retour à gauche, titre au centre quand le h1 sort de l'écran (`useInView` du h1 avec
+  `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`), actions à droite en `MobileHeaderButton`. Il masque la navbar
+  lui-même (`useHidePhoneNavbar`) et n'est rendu qu'une fois la page chargée (chargement, erreur et 404 gardent la
+  navbar). **Ne pas recopier l'en-tête** : fiche prestataire (`ProviderMobileHeader`, une fine couche) et « Mon
+  événement » l'utilisent. Le visuel du haut passe dessous (marges de la page annulées, contenu décalé de 64 px +
+  zone de sécurité) ; une barre collante se pose à `top-[calc(64px+env(safe-area-inset-top))]`. Une seule
+  commande par action : pas de second bouton retour ou « ⋮ » dans la page sur téléphone. Les SVG de la marque (versions claire, noire, blanche, icône) sont dans `/mnt/project-files/marque-wenzee/`.
 - Piège du `Button` shadcn : avec une icône dedans, `has-[>svg]:px-3` écrase les marges passées en `className`.
   Pour élargir un bouton avec icône, ajouter aussi `has-[>svg]:px-…`.
 - Piège des marges responsives : un raccourci `lg:p-8` réécrit les 4 marges et efface un `md:pl-…` plus spécifique ;

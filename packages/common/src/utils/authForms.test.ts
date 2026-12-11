@@ -8,10 +8,12 @@ import {
   otpFormSchema,
   resetPasswordFormSchema,
   signUpFormSchema,
+  signUpWithConfirmFormSchema,
 } from './authForms';
 
 const valid = {
   firstName: 'Awa',
+  lastName: 'Diallo',
   email: ' Awa@Example.com ',
   password: 'Bonjour2026',
   acceptTerms: true,
@@ -124,5 +126,36 @@ describe('changePasswordFormSchema', () => {
       confirmPassword: 'court',
     });
     expect(weak.error?.issues.some((i) => i.path[0] === 'newPassword')).toBe(true);
+  });
+});
+
+describe('signUpWithConfirmFormSchema (modal de connexion)', () => {
+  const withConfirm = { ...valid, confirmPassword: valid.password };
+
+  it('accepte deux mots de passe identiques', () => {
+    expect(signUpWithConfirmFormSchema.safeParse(withConfirm).success).toBe(true);
+  });
+
+  it('refuse deux mots de passe différents, sous le champ de confirmation', () => {
+    const result = signUpWithConfirmFormSchema.safeParse({
+      ...withConfirm,
+      confirmPassword: 'Bonjour2027',
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['confirmPassword']);
+    expect(result.error?.issues[0]?.message).toBe(authFormMessages.passwordMismatch);
+  });
+
+  it('garde les règles de l’inscription (prénom, mot de passe, conditions)', () => {
+    const result = signUpWithConfirmFormSchema.safeParse({
+      firstName: '',
+      email: 'awa@example.com',
+      password: 'court',
+      confirmPassword: 'court',
+      acceptTerms: false,
+    });
+    expect(result.success).toBe(false);
+    const paths = result.error?.issues.map((issue) => issue.path[0]);
+    expect(paths).toEqual(expect.arrayContaining(['firstName', 'password', 'acceptTerms']));
   });
 });

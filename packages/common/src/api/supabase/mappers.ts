@@ -32,7 +32,7 @@ import { summarize } from '../../utils/summarize';
 
 /** Les colonnes de public.profiles qu'on lit pour construire un User. */
 export const PROFILE_COLUMNS =
-  'id, email, first_name, last_name, phone, avatar_url, city, roles, auth_provider, status, notification_prefs, created_at, updated_at';
+  'id, email, first_name, last_name, phone, avatar_url, city, account_type, is_admin, auth_provider, status, notification_prefs, created_at, updated_at';
 
 export interface ProfileRow {
   id: string;
@@ -42,7 +42,8 @@ export interface ProfileRow {
   phone: string | null;
   avatar_url: string | null;
   city: string | null;
-  roles: string[];
+  account_type: string;
+  is_admin: boolean;
   auth_provider: string;
   status: string;
   notification_prefs: unknown;
@@ -51,7 +52,7 @@ export interface ProfileRow {
 }
 
 /** Postgres renvoie « 2026-12-01 12:00:00+00 » : on repasse au format ISO de nos schémas. */
-export const toIso = (timestamp: string) => new Date(timestamp).toISOString();
+const toIso = (timestamp: string) => new Date(timestamp).toISOString();
 
 /** null (base) → absent (nos types). */
 const optional = <T>(value: T | null) => value ?? undefined;
@@ -65,7 +66,8 @@ export function toUser(row: ProfileRow): User {
     phone: optional(row.phone),
     avatarUrl: optional(row.avatar_url),
     city: optional(row.city),
-    roles: row.roles,
+    accountType: row.account_type,
+    isAdmin: row.is_admin,
     authProvider: row.auth_provider,
     status: row.status,
     notificationPrefs: row.notification_prefs,
@@ -451,7 +453,7 @@ export const toMessage = (row: MessageRow) =>
 
 // ------------------------------------------------------------ Devis et réservations (S6)
 
-export interface QuoteLineRow {
+interface QuoteLineRow {
   id: string;
   quote_id: string;
   position: number;
@@ -574,6 +576,8 @@ export interface EventRow {
   postal_code: string;
   guest_count: number;
   budget: string | null;
+  budget_amount: number | null;
+  desired_groups: string[] | null;
   description: string;
   deleted_at: string | null;
   created_at: string;
@@ -591,6 +595,8 @@ export function toEvent(row: EventRow) {
     postalCode: row.postal_code,
     guestCount: row.guest_count,
     budget: optional(row.budget),
+    budgetAmount: row.budget_amount ?? null,
+    desiredGroups: row.desired_groups ?? [],
     description: row.description,
     deletedAt: row.deleted_at ? toIso(row.deleted_at) : undefined,
     createdAt: toIso(row.created_at),

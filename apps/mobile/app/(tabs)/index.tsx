@@ -9,7 +9,7 @@ import { useSessionStore } from '@/stores/session';
  */
 export default function SearchTab() {
   const mode = useModeStore((s) => s.mode);
-  const isProvider = useSessionStore((s) => s.user?.roles.includes('provider') ?? false);
+  const isProvider = useSessionStore((s) => s.user?.accountType === 'provider');
   if (mode === 'pro' && isProvider) return <Redirect href="/pro" />;
   return <SearchScreen />;
 }

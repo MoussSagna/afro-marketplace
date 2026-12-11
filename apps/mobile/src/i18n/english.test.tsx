@@ -107,9 +107,10 @@ describe('L’app en anglais (lot M6b)', () => {
 
   it('traduit l’erreur du serveur « email déjà pris »', async () => {
     const { db } = await open('/inscription');
-    const client = seedDemoAccounts.find((a) => a.roles.length === 1)!;
+    const client = seedDemoAccounts.find((a) => a.accountType === 'client' && !a.isAdmin)!;
     const existing = db.data.users.find((u) => u.id === client.userId)!;
     await type('First name', 'Awa');
+    await type('Last name', 'Ndiaye');
     await type('Email', existing.email);
     await type('Password', 'Bissap2026');
     await fireEvent.press(screen.getByRole('checkbox'));
@@ -120,11 +121,12 @@ describe('L’app en anglais (lot M6b)', () => {
     ).toBeOnTheScreen();
   });
 
-  it('affiche la Recherche en anglais : pilule, catégories, nombre de résultats, filtres', async () => {
+  it('affiche la Recherche en anglais : barre compacte, catégories, nombre de résultats, filtres', async () => {
     const { api } = demoApi();
     const { total } = await api.searchProviders({}); // avant renderRouter (faux minuteurs)
     await renderRouter(routes, { initialUrl: '/?vue=resultats', wrapper: testProviders(api) });
-    expect(screen.getByRole('search', { name: /^What are you looking for\?/ })).toBeOnTheScreen();
+    // Pendant une recherche : la barre compacte (titre et invitation traduits).
+    expect(screen.getByRole('search', { name: 'Search, An idea, a provider…' })).toBeOnTheScreen();
     expect(await screen.findByText(`${total} providers`)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Food & drink' })).toBeOnTheScreen();
     await press('Filters');
@@ -132,10 +134,15 @@ describe('L’app en anglais (lot M6b)', () => {
       await screen.findByRole('button', { name: `Show ${total} providers` }),
     ).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Filters' })).toBeOnTheScreen();
-    // Le budget est un sous-écran du panneau (bottom sheet).
+    // Le budget est une section repliable du panneau (bottom sheet), avec ses deux poignées.
     await press('Budget, Any price');
-    expect(screen.getByRole('adjustable', { name: 'Maximum budget' })).toHaveAccessibilityValue({
-      text: 'No limit',
+    expect(screen.getByRole('adjustable', { name: 'Minimum budget' })).toHaveAccessibilityValue({
+      text: '€0',
     });
+    expect(screen.getByRole('adjustable', { name: 'Maximum budget' })).toHaveAccessibilityValue({
+      text: '€5,000+',
+    });
+    await press('Rating, Any rating');
+    expect(screen.getByRole('radio', { name: '1 star and up' })).toBeOnTheScreen();
   });
 });

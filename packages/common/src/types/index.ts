@@ -11,7 +11,7 @@ import type * as s from '../schemas';
  */
 
 // Comptes
-export type UserRole = z.infer<typeof s.userRoleSchema>;
+export type AccountType = z.infer<typeof s.accountTypeSchema>;
 export type UserStatus = z.infer<typeof s.userStatusSchema>;
 export type AuthProvider = z.infer<typeof s.authProviderSchema>;
 export type NotificationPrefs = z.infer<typeof s.notificationPrefsSchema>;
@@ -68,6 +68,8 @@ export type Booking = z.infer<typeof s.bookingSchema>;
 export type Conversation = z.infer<typeof s.conversationSchema>;
 export type MessageKind = z.infer<typeof s.messageKindSchema>;
 export type Message = z.infer<typeof s.messageSchema>;
+export type ConversationAction = z.infer<typeof s.conversationActionSchema>;
+export type ConversationState = z.infer<typeof s.conversationStateSchema>;
 export type Review = z.infer<typeof s.reviewSchema>;
 export type ReviewStatus = z.infer<typeof s.reviewStatusSchema>;
 
@@ -92,6 +94,7 @@ export type QuoteLineInput = z.input<typeof s.quoteLineInputSchema>;
 export type AcceptQuoteInput = z.input<typeof s.acceptQuoteInputSchema>;
 export type CancelBookingInput = z.input<typeof s.cancelBookingInputSchema>;
 export type SendMessageInput = z.input<typeof s.sendMessageInputSchema>;
+export type UpdateConversationsInput = z.input<typeof s.updateConversationsInputSchema>;
 export type CreateReviewInput = z.input<typeof s.createReviewInputSchema>;
 export type ReplyToReviewInput = z.input<typeof s.replyToReviewInputSchema>;
 export type CreateReportInput = z.input<typeof s.createReportInputSchema>;
@@ -101,6 +104,8 @@ export type SetUserStatusInput = z.input<typeof s.setUserStatusInputSchema>;
 // Vues renvoyées par l'API
 export type Paginated<T> = { items: T[]; total: number; page: number; pageSize: number };
 export type ProviderSearchResult = z.infer<typeof s.providerSearchResultSchema>;
+/** Combien de prestataires dans chaque tranche de 250 € (20 barres). */
+export type PriceHistogram = z.infer<typeof s.priceHistogramSchema>;
 export type ProviderDetails = z.infer<typeof s.providerDetailsSchema>;
 export type MyProviderDetails = z.infer<typeof s.myProviderDetailsSchema>;
 export type AdminOverview = z.infer<typeof s.adminOverviewSchema>;
@@ -123,7 +128,11 @@ export type PlannedEvent = z.infer<typeof s.eventSchema>;
 export type EventProvider = z.infer<typeof s.eventProviderSchema>;
 export type EventProviderStatus = z.infer<typeof s.eventProviderStatusSchema>;
 export type EventStatus = z.infer<typeof s.eventStatusSchema>;
+export type EventPeriod = z.infer<typeof s.eventPeriodSchema>;
 export type EventCounts = z.infer<typeof s.eventCountsSchema>;
 export type EventInput = z.input<typeof s.eventInputSchema>;
 export type RequestEventQuotesInput = z.input<typeof s.requestEventQuotesInputSchema>;
 export type RequestEventQuotesResult = z.infer<typeof s.requestEventQuotesResultSchema>;
+
+// Communes (autocomplétion des villes, API Géo)
+export type Commune = z.infer<typeof s.communeSchema>;

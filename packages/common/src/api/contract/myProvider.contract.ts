@@ -28,7 +28,14 @@ export function myProviderContract(h: ContractHarness) {
   async function newUser(firstName = 'Fatou'): Promise<ApiClient> {
     const api = h.newClient();
     const email = freshEmail('pro');
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({
+      firstName,
+      lastName: 'Diop',
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+      accountType: 'provider',
+    });
     await api.verifyOtp({ email, code: await h.lastCode(email), purpose: 'sign-up' });
     return api;
   }
@@ -64,15 +71,15 @@ export function myProviderContract(h: ContractHarness) {
   }
 
   describe('onboarding', () => {
-    it('« Créer mon profil » : un brouillon et le rôle prestataire (règle n° 1)', async () => {
+    it('« Créer mon profil » : un brouillon pour un compte prestataire (règle n° 1)', async () => {
       const api = await newUser('Fatou');
       const before = await errorOf(api.getMyProviderProfile());
       expect(before).toMatchObject({ status: 404, code: 'no_provider_profile' });
 
       const profile = await api.startProviderOnboarding();
       expect(profile).toMatchObject({ status: 'draft', onboardingStep: 1, isProVerified: false });
-      expect(profile.slug).toMatch(/^fatou(-\d+)?$/);
-      expect((await api.getMe()).roles).toContain('provider');
+      expect(profile.slug).toMatch(/^fatou-diop(-\d+)?$/);
+      expect(await api.getMe()).toMatchObject({ accountType: 'provider' });
       // Deuxième appel : le même profil.
       expect((await api.startProviderOnboarding()).id).toBe(profile.id);
       await expect(api.getMyProviderProfile()).resolves.toMatchObject({
@@ -243,8 +250,9 @@ export function myProviderContract(h: ContractHarness) {
   describe('agenda', () => {
     it('bloquer puis débloquer une date', async () => {
       const api = await demoProvider();
-      // Loin dans le futur, pour ne pas croiser les dates du jeu de démo.
-      const date = addDays(today(), 300 + Math.floor(Math.random() * 60));
+      // Loin dans le futur, pour ne pas croiser les dates du jeu de démo NI celles des tests de réservation
+      // (`bookings.contract.ts` bloque des dates de 120 à 550 jours, au même prestataire, en parallèle).
+      const date = addDays(today(), 600 + Math.floor(Math.random() * 60));
       const blocked = await api.blockDate(date);
       try {
         expect(blocked).toMatchObject({ date, reason: 'manual' });

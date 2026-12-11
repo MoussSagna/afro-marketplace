@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { bookingSchema } from './booking';
 import { mediaSchema, offeringSchema } from './catalogue';
-import { idSchema, isoDateSchema, isoDateTimeSchema, paginated } from './common';
+import { amountInCentsSchema, idSchema, isoDateTimeSchema, paginated } from './common';
 import { conversationSchema, messageSchema } from './messaging';
 import { providerCardSchema, providerProfileSchema, publicProviderProfileSchema } from './provider';
-import { quoteSchema } from './quote';
+import { quoteSchema, quoteStatusSchema } from './quote';
 import { quoteRequestSchema } from './quoteRequest';
 import { reviewSchema } from './review';
 import {
@@ -42,9 +42,6 @@ export const myProviderDetailsSchema = providerDetailsSchema.extend({
   profile: providerProfileSchema,
 });
 
-/** Les jours où le prestataire est indisponible, sans dire pourquoi (vie privée). */
-export const unavailableDatesSchema = z.array(isoDateSchema);
-
 /** Un avis accompagné de son auteur (prénom + initiale). */
 export const reviewWithAuthorSchema = reviewSchema.extend({ author: publicUserSchema });
 
@@ -72,8 +69,10 @@ export const conversationSummarySchema = z.object({
   /** Nom du prestataire concerné (« Saveurs de Dakar »). */
   providerName: z.string().min(1),
   lastMessage: messageSchema.optional(),
-  /** Non-lus pour l'utilisateur connecté. */
+  /** Non-lus pour l'utilisateur connecté (au moins 1 s'il l'a marquée « non lue »). */
   unreadCount: z.number().int().nonnegative(),
+  /** Archivée par l'utilisateur connecté (filtre « Archivées »). L'autre personne ne le voit pas. */
+  archived: z.boolean(),
 });
 
 /** Une réservation avec ce qu'il faut pour l'afficher dans une liste. */
@@ -171,6 +170,15 @@ export const eventSummarySchema = z.object({
   counts: eventCountsSchema,
   /** Les prestataires de l'événement (« Ajouter à un événement » sait s'il y est déjà). */
   providerIds: z.array(idSchema),
+  /**
+   * Le budget de la carte de « Mes événements », en centimes, calculé par `computeEventBudget` :
+   * `total` = le budget exact (`null` sans budget), `committed` = la somme des devis acceptés.
+   * Le budget exact est privé : ce résumé n'existe que dans les vues du client (ses propres événements).
+   */
+  budget: z.object({
+    total: amountInCentsSchema.nullable(),
+    committed: amountInCentsSchema,
+  }),
 });
 
 /** Le détail d'un événement : ses prestataires, chacun avec son statut calculé. */
@@ -180,6 +188,13 @@ export const eventDetailsSchema = eventSummarySchema.extend({
       link: eventProviderSchema,
       status: eventProviderStatusSchema,
       provider: providerCardSchema,
+      /**
+       * Le dernier devis de la demande liée (montant et statut), pour le budget de l'événement :
+       * « engagé » = devis acceptés (`computeEventBudget`).
+       */
+      latestQuote: z
+        .object({ totalAmount: amountInCentsSchema, status: quoteStatusSchema })
+        .optional(),
     }),
   ),
 });

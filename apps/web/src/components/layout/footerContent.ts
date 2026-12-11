@@ -15,6 +15,16 @@ export const FOOTER_DISCOVER: FooterLink[] = [
   { to: '/comment-ca-marche', label: 'Notre mission' },
 ];
 
+/**
+ * « Découvrir » pour un prestataire connecté (V2-1a) : aucun lien vers le côté client
+ * (recherche, événements, favoris), son tableau de bord à la place de l'accueil.
+ */
+export const FOOTER_DISCOVER_PROVIDER: FooterLink[] = [
+  { to: '/pro', label: 'Tableau de bord' },
+  { to: '/pro/demandes', label: 'Demandes reçues' },
+  { to: '/comment-ca-marche', label: 'Notre mission' },
+];
+
 /** « Je suis » : les deux parcours (mêmes destinations que la section « Deux façons d'utiliser Wenzee »). */
 export const FOOTER_PROFILES = [
   {

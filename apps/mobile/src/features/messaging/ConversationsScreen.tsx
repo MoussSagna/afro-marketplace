@@ -1,8 +1,9 @@
 import type { Side } from '@afro/common';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
@@ -18,14 +19,25 @@ import { ConversationSkeleton } from './list/ConversationSkeleton';
 import { MessagesEmptyState } from './list/MessagesEmptyState';
 import { MessagesFilters } from './list/MessagesFilters';
 import { MessagesHeader } from './list/MessagesHeader';
+import {
+  DeleteConversationsModal,
+  MessagesOptionsMenu,
+  SelectionActionBar,
+  SelectionHeader,
+} from './selection/SelectionControls';
+import { useSelectionMode } from './selection/useSelectionMode';
 import { useConversationList } from './useConversationList';
 
 /**
  * L'onglet Messages (C4, refonte du 28/11/2026) : une conversation par demande de devis,
  * la plus récente en haut, rafraîchie toutes les 7 s.
- * - En-tête : titre, loupe (recherche instantanée par nom ou catégorie), « Nouvelle conversation ».
- * - Pastilles : Tous, Non lus (n), Devis.
+ * - En-tête : titre, loupe (recherche instantanée par nom ou catégorie), « Nouvelle conversation »,
+ *   et « ⋮ » → « Choisir des discussions » (le mode sélection, aussi par un appui long sur une ligne).
+ * - Pastilles : Tous, Non lus (n), Devis, Archivées. Une conversation archivée ne se voit que dans
+ *   « Archivées » ; elle en sort toute seule quand l'autre personne écrit.
  * - Lignes : avatar, nom (+ badge vérifié), catégorie, dernier message, date, non-lus.
+ * - Mode sélection : cases rondes, « Annuler » / « N sélectionnées » / « Toutes », et la barre
+ *   d'actions (Lu, Non lu, Archiver ou Désarchiver, Supprimer) à la place de la barre d'onglets.
  * Côté prestataire (S5), la même liste au nom des clients, sans « Nouvelle conversation ».
  */
 export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
@@ -43,6 +55,31 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
     () => visibleConversations(list.entries, filter, query),
     [list.entries, filter, query],
   );
+  const shownIds = useMemo(() => shown.map((e) => e.summary.conversation.id), [shown]);
+  const selection = useSelectionMode(shownIds);
+  const { start: startSelection } = selection;
+  const archivedView = filter === 'archived';
+
+  // Le titre « Messages » revient en fondu après le mode sélection (pas à l'ouverture de l'onglet).
+  const [selectedOnce, setSelectedOnce] = useState(false);
+  // Entrer dans le mode sélection ferme la recherche (comme sur le site).
+  const startSelecting = useCallback(
+    (firstId?: string) => {
+      setSelectedOnce(true);
+      setSearching(false);
+      setQuery('');
+      startSelection(firstId);
+    },
+    [startSelection],
+  );
+
+  // La roue « tirer pour rafraîchir » ne tourne que si on a tiré : le rechargement automatique (toutes
+  // les 7 s, et après une action du mode sélection) ne doit pas faire sauter la liste vers le bas.
+  const [pulling, setPulling] = useState(false);
+  const pullToRefresh = () => {
+    setPulling(true);
+    void list.refetch().finally(() => setPulling(false));
+  };
 
   const toggleSearch = () => {
     setSearching((open) => !open);
@@ -69,6 +106,28 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
           description={t('messages.noResultHint')}
           actionLabel={t('messages.clearSearch')}
           onAction={() => setQuery('')}
+        />
+      );
+    }
+    // Toutes archivées : « Tous » n'a rien à montrer, mais on ne dit pas « Pas encore de messages ».
+    if (filter === 'all' && counts.all === 0) {
+      return (
+        <MessagesEmptyState
+          kind="archived"
+          title={t('messages.allArchivedTitle')}
+          description={t('messages.allArchivedHint')}
+          actionLabel={t('messages.showArchived')}
+          onAction={() => setFilter('archived')}
+        />
+      );
+    }
+    if (archivedView) {
+      return (
+        <MessagesEmptyState
+          kind="archived"
+          title={t('messages.selection.emptyArchived')}
+          actionLabel={t('messages.showAll')}
+          onAction={() => setFilter('all')}
         />
       );
     }
@@ -102,8 +161,16 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
         data={shown}
         keyExtractor={(entry) => entry.summary.conversation.id}
         accessibilityLabel={t('messages.list')}
+        extraData={selection.selected}
         renderItem={({ item }: { item: ConversationEntry }) => (
-          <ConversationItem entry={item} side={side} />
+          <ConversationItem
+            entry={item}
+            side={side}
+            selecting={selection.active}
+            checked={selection.selected.includes(item.summary.conversation.id)}
+            onToggle={selection.toggle}
+            onLongPress={startSelecting}
+          />
         )}
         ItemSeparatorComponent={Separator}
         onScroll={onScroll}
@@ -112,11 +179,7 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE, flexGrow: 1 }}
         refreshControl={
-          <RefreshControl
-            refreshing={list.isRefetching}
-            onRefresh={() => void list.refetch()}
-            tintColor={colors.ochre}
-          />
+          <RefreshControl refreshing={pulling} onRefresh={pullToRefresh} tintColor={colors.ochre} />
         }
         ListEmptyComponent={empty()}
       />
@@ -125,20 +188,52 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <MessagesHeader
-        searching={searching}
-        onToggleSearch={toggleSearch}
-        query={query}
-        onChangeQuery={setQuery}
-        canCompose={side === 'client'}
-        placeholder={t(
-          side === 'client' ? 'messages.searchPlaceholder' : 'messages.searchPlaceholderPro',
-        )}
-      />
+      {selection.active ? (
+        <SelectionHeader
+          count={selection.selected.length}
+          allSelected={selection.allSelected}
+          canSelect={shown.length > 0}
+          onCancel={selection.stop}
+          onToggleAll={selection.toggleAll}
+        />
+      ) : (
+        <Animated.View entering={selectedOnce ? FadeIn.duration(180) : undefined}>
+          <MessagesHeader
+            searching={searching}
+            onToggleSearch={toggleSearch}
+            query={query}
+            onChangeQuery={setQuery}
+            canCompose={side === 'client'}
+            placeholder={t(
+              side === 'client' ? 'messages.searchPlaceholder' : 'messages.searchPlaceholderPro',
+            )}
+            options={
+              list.entries.length > 0 ? (
+                <MessagesOptionsMenu onChoose={() => startSelecting()} />
+              ) : null
+            }
+          />
+        </Animated.View>
+      )}
       {list.entries.length > 0 ? (
         <MessagesFilters value={filter} onChange={setFilter} counts={counts} />
       ) : null}
       <View className="flex-1 pt-1">{body()}</View>
+
+      {selection.active ? (
+        <SelectionActionBar
+          archivedView={archivedView}
+          disabled={selection.selected.length === 0 || selection.pending}
+          onAction={selection.onAction}
+        />
+      ) : null}
+      <DeleteConversationsModal
+        count={selection.selected.length}
+        visible={selection.confirming}
+        pending={selection.pending}
+        onCancel={selection.cancelDelete}
+        onConfirm={selection.confirmDelete}
+      />
     </SafeAreaView>
   );
 }

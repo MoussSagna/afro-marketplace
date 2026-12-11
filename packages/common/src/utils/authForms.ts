@@ -25,6 +25,18 @@ export const authFormMessages = {
   samePassword: 'Choisis un mot de passe différent de l’actuel',
 } as const;
 
+/**
+ * L'inscription de la modal de connexion (V2) : le même formulaire, avec la confirmation du mot de passe.
+ * La confirmation reste dans le formulaire : l'API reçoit toujours prénom, email, mot de passe et conditions.
+ */
+export const signUpWithConfirmFormSchema = signUpFormSchema
+  .extend({ confirmPassword: z.string() })
+  .refine((values) => values.password === values.confirmPassword, {
+    message: authFormMessages.passwordMismatch,
+    path: ['confirmPassword'],
+  });
+export type SignUpWithConfirmFormValues = z.input<typeof signUpWithConfirmFormSchema>;
+
 /** La saisie du code à 6 chiffres reçu « par email » (fin d'inscription). */
 export const otpFormSchema = z.object({ code: otpCodeSchema });
 export type OtpFormValues = z.input<typeof otpFormSchema>;

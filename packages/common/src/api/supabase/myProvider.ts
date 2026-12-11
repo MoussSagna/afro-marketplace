@@ -20,7 +20,7 @@ import {
   type UnavailabilityRow,
 } from './mappers';
 
-export type MyProviderApi = Pick<
+type MyProviderApi = Pick<
   ApiClient,
   | 'getMyProviderProfile'
   | 'startProviderOnboarding'

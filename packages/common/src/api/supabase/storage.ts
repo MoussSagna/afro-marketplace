@@ -8,7 +8,7 @@ import { ApiError } from '../ApiClient';
  */
 
 /** La photo choisie dans le formulaire arrive en « data URL » : on la transforme en fichier. */
-export function dataUrlToFile(dataUrl: string): {
+function dataUrlToFile(dataUrl: string): {
   bytes: Uint8Array;
   contentType: string;
   ext: string;

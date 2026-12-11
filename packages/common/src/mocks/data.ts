@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import {
+  accountTypeSchema,
   bookingSchema,
   categorySchema,
   conversationSchema,
+  conversationStateSchema,
   culturalOriginSchema,
   eventProviderSchema,
   eventSchema,
@@ -55,13 +57,21 @@ export const mockDataSchema = z.object({
   favorites: z
     .array(z.object({ userId: z.string(), providerId: z.string(), createdAt: z.string() }))
     .default([]),
+  /**
+   * L'état d'une conversation pour CHAQUE participant (archivée, supprimée, marquée non lue).
+   * `.default([])` : une ancienne sauvegarde reste lisible.
+   */
+  conversationStates: z.array(conversationStateSchema).default([]),
   /** Inscriptions en attente du code de vérification. */
   pendingSignUps: z
     .array(
       z.object({
         email: z.string(),
         firstName: z.string(),
+        /** Absent dans une sauvegarde d'avant le champ « Nom » (11/12/2026). */
+        lastName: z.string().optional(),
         password: z.string(),
+        accountType: accountTypeSchema.optional(),
         createdAt: z.string(),
       }),
     )

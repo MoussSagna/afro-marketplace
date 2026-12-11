@@ -1,6 +1,13 @@
 import { maskContactDetails, shouldMaskContactDetails } from '../rules/contactMasking';
 import { computeQuoteRequestExpiresAt, shouldExpireQuoteRequest } from '../rules/quoteRequest';
-import type { Conversation, Message, MessageKind, QuoteRequest } from '../types';
+import type {
+  Conversation,
+  ConversationAction,
+  ConversationState,
+  Message,
+  MessageKind,
+  QuoteRequest,
+} from '../types';
 import type { MockDb } from './db';
 
 /*
@@ -33,7 +40,7 @@ export function postMessage(
   body: string,
   kind: MessageKind = 'text',
 ): Message {
-  const now = db.now().toISOString();
+  const now = afterLastDeletion(db, conversation.id).toISOString();
   const booking = db.data.bookings.find((b) => b.quoteRequestId === conversation.quoteRequestId);
   const masked =
     kind === 'text' && shouldMaskContactDetails(booking?.status)
@@ -51,6 +58,13 @@ export function postMessage(
     updatedAt: now,
   };
   db.data.messages.push(message);
+  // Comme le trigger de la base : ma conversation archivée revient quand l'AUTRE écrit.
+  for (const state of db.data.conversationStates) {
+    if (state.conversationId === conversation.id && state.userId !== senderId && state.archivedAt) {
+      delete state.archivedAt;
+      state.updatedAt = now;
+    }
+  }
 
   conversation.lastMessageAt = now;
   conversation.updatedAt = now;
@@ -106,4 +120,115 @@ export function extendQuoteRequestOnProviderReply(request: QuoteRequest, now: Da
 /** Les demandes terminées ferment la conversation : on ne peut plus écrire. */
 export function isConversationClosed(request: QuoteRequest): boolean {
   return ['declined', 'expired', 'cancelled'].includes(request.status);
+}
+
+/*
+ * L'état d'une conversation POUR UN participant (archivée, supprimée, marquée non lue).
+ * Mêmes règles que la table conversation_states et la vue my_conversations de Supabase.
+ */
+
+/** Mon état pour cette conversation (undefined : je n'ai jamais rien fait dessus). */
+export function conversationStateOf(
+  db: MockDb,
+  conversationId: string,
+  userId: string,
+): ConversationState | undefined {
+  return db.data.conversationStates.find(
+    (s) => s.conversationId === conversationId && s.userId === userId,
+  );
+}
+
+/**
+ * L'heure d'un nouveau message : maintenant, mais toujours APRÈS une suppression de la
+ * conversation. Dans la démo, l'horloge compte en millisecondes : un message envoyé dans la
+ * même milliseconde que la suppression serait sinon caché avec les anciens.
+ */
+function afterLastDeletion(db: MockDb, conversationId: string): Date {
+  let at = db.now().getTime();
+  for (const state of db.data.conversationStates) {
+    if (state.conversationId === conversationId && state.deletedAt) {
+      at = Math.max(at, Date.parse(state.deletedAt) + 1);
+    }
+  }
+  return new Date(at);
+}
+
+/** Supprimée pour moi, et aucun message n'est arrivé depuis : je ne la vois plus. */
+export function isConversationHiddenFor(
+  conversation: Conversation,
+  state: ConversationState | undefined,
+): boolean {
+  return state?.deletedAt !== undefined && conversation.lastMessageAt <= state.deletedAt;
+}
+
+/** Les messages que je vois : après ma suppression de la conversation, s'il y en a une. */
+export function visibleMessages(
+  messages: readonly Message[],
+  state: ConversationState | undefined,
+): Message[] {
+  const deletedAt = state?.deletedAt;
+  return deletedAt ? messages.filter((m) => m.createdAt > deletedAt) : [...messages];
+}
+
+/** Ouvrir une conversation (ou la marquer lue) : mes messages reçus sont lus, mes non-lus à 0. */
+export function markConversationReadFor(
+  db: MockDb,
+  conversation: Conversation,
+  userId: string,
+): void {
+  const now = db.now().toISOString();
+  for (const message of db.data.messages) {
+    if (
+      message.conversationId === conversation.id &&
+      message.senderId !== userId &&
+      !message.readAt
+    ) {
+      message.readAt = now;
+    }
+  }
+  if (conversation.clientId === userId) conversation.unreadCountClient = 0;
+  else conversation.unreadCountProvider = 0;
+  const state = conversationStateOf(db, conversation.id, userId);
+  if (state?.markedUnread) {
+    state.markedUnread = false;
+    state.updatedAt = now;
+  }
+}
+
+/** Applique une action du mode sélection à UNE conversation, pour moi seulement. */
+export function applyConversationAction(
+  db: MockDb,
+  conversation: Conversation,
+  userId: string,
+  action: ConversationAction,
+): void {
+  const now = db.now().toISOString();
+  let state = conversationStateOf(db, conversation.id, userId);
+  if (!state) {
+    state = { conversationId: conversation.id, userId, markedUnread: false, updatedAt: now };
+    db.data.conversationStates.push(state);
+  }
+  state.updatedAt = now;
+  switch (action) {
+    case 'read':
+      markConversationReadFor(db, conversation, userId);
+      break;
+    case 'unread':
+      state.markedUnread = true;
+      break;
+    case 'archive':
+      state.archivedAt = now;
+      break;
+    case 'unarchive':
+      delete state.archivedAt;
+      break;
+    case 'delete':
+      state.deletedAt = now;
+      delete state.archivedAt;
+      state.markedUnread = false;
+      // Mes non-lus repartent de zéro, sans marquer les messages « lus » pour l'autre.
+      if (conversation.clientId === userId) conversation.unreadCountClient = 0;
+      else conversation.unreadCountProvider = 0;
+      break;
+  }
 }

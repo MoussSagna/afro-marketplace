@@ -1,50 +1,29 @@
-import type { ProviderSearchFilters } from '@afro/common';
-import { BUDGET_LIMIT } from './BudgetSlider';
+import {
+  draftChanges as commonDraftChanges,
+  draftFrom as commonDraftFrom,
+  PANEL_DRAFT_KEYS,
+  type FiltersDraft,
+  type ProviderSearchFilters,
+} from '@afro/common';
 
 /**
- * Ce que règle le panneau des filtres. Ce sont les filtres QUE LE MOTEUR CONNAÎT
- * (`ProviderSearchFilters`, @afro/common) : une catégorie, une ville, une date, un budget maximum,
- * une note minimale, des origines, le tri, les profils vérifiés. Le texte (q) et les invités restent
- * dans la recherche plein écran (la pilule).
+ * Ce que règle le panneau des filtres : les filtres QUE LE MOTEUR CONNAÎT (une catégorie, une ville,
+ * une date, un budget, une note minimale, des origines, le tri, les profils vérifiés). Le texte (q) et
+ * les invités restent dans la recherche plein écran (la pilule).
+ * La logique du brouillon est partagée avec le site (`@afro/common`, `utils/filterDraft.ts`).
  */
-export type FiltersDraft = Pick<
-  ProviderSearchFilters,
-  'category' | 'city' | 'date' | 'budgetMax' | 'minRating' | 'origins' | 'sort' | 'verifiedOnly'
->;
-
-export const DRAFT_KEYS = [
-  'category',
-  'city',
-  'date',
-  'budgetMax',
-  'minRating',
-  'origins',
-  'sort',
-  'verifiedOnly',
-] as const satisfies readonly (keyof FiltersDraft)[];
+export type { FiltersDraft };
+export const DRAFT_KEYS = PANEL_DRAFT_KEYS;
 
 /** Le brouillon de départ : une COPIE des filtres en cours (rien n'est appliqué avant validation). */
 export function draftFrom(filters: ProviderSearchFilters): FiltersDraft {
-  const draft: FiltersDraft = {};
-  for (const key of DRAFT_KEYS) {
-    if (filters[key] !== undefined) Object.assign(draft, { [key]: filters[key] });
-  }
-  return draft;
+  return commonDraftFrom(filters, PANEL_DRAFT_KEYS);
 }
 
-/**
- * Ce que « Afficher les résultats » envoie à la recherche : chaque filtre du panneau, présent ou
- * remis à `undefined` (un filtre retiré dans le panneau doit disparaître de la recherche).
- */
+/** Ce que « Afficher les résultats » envoie : chaque filtre du panneau, présent ou remis à `undefined`. */
 export function draftChanges(draft: FiltersDraft): Partial<ProviderSearchFilters> {
-  return Object.fromEntries(DRAFT_KEYS.map((key) => [key, draft[key]])) as FiltersDraft;
+  return commonDraftChanges(draft, PANEL_DRAFT_KEYS);
 }
-
-/** Les suggestions de budget : des MAXIMUMS (le moteur ne connaît pas de minimum), en centimes. */
-export const BUDGET_SUGGESTIONS = [50_000, 100_000, 200_000, BUDGET_LIMIT] as const;
-
-/** Les notes minimales proposées (le moteur garde les prestataires dont la moyenne les atteint). */
-export const RATING_OPTIONS = [4, 4.5, 5] as const;
 
 /** Un jour local au format ISO (« 2026-12-05 »). */
 function iso(date: Date): string {

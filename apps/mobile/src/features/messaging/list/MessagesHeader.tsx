@@ -16,10 +16,12 @@ type MessagesHeaderProps = {
   /** « Nouvelle conversation » : côté client seulement (un prestataire ne démarre pas d'échange). */
   canCompose: boolean;
   placeholder: string;
+  /** Le bouton « ⋮ » (« Choisir des discussions »), tout à droite. */
+  options?: React.ReactNode;
 };
 
 /**
- * Le haut de l'onglet Messages : le titre, la loupe et « Nouvelle conversation ».
+ * Le haut de l'onglet Messages : le titre, la loupe, « Nouvelle conversation » et « ⋮ ».
  * La loupe ouvre un champ sous le titre ; la liste se filtre à chaque lettre.
  * « Nouvelle conversation » reprend le parcours existant : on contacte un prestataire
  * depuis la Recherche (fiche → demande de devis), ce qui ouvre la conversation.
@@ -31,6 +33,7 @@ export function MessagesHeader({
   onChangeQuery,
   canCompose,
   placeholder,
+  options,
 }: MessagesHeaderProps) {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -57,6 +60,7 @@ export function MessagesHeader({
               <SquarePen size={24} color={colors.foreground} strokeWidth={2} />
             </IconButton>
           ) : null}
+          {options}
         </View>
       </View>
 

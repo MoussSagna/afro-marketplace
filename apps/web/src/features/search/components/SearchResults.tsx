@@ -3,12 +3,13 @@ import {
   useCategories,
   useCulturalOrigins,
   useProviderSearch,
+  type ProviderCard as ProviderCardData,
   type ProviderSearchFilters,
   type ProviderSort,
 } from '@afro/common';
 import { ChevronDown, RotateCcw, SearchX, SlidersHorizontal } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,10 +23,13 @@ import {
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { SORT_LABELS } from '../lib/filterSheet';
 import { useResultsView } from '../lib/resultsView';
 import { Pagination } from './Pagination';
 import { ProviderCard } from './ProviderCard';
 import { ResultsSearchBar } from './ResultsSearchBar';
+import { FilterChips } from './FilterChips';
+import { FiltersSheet } from './FiltersSheet';
 import { SearchFilters } from './SearchFilters';
 import { ViewToggle } from './ViewToggle';
 
@@ -35,14 +39,15 @@ interface SearchResultsProps {
   onReset: () => void;
   /** Ce que fait « Rechercher » dans la barre du haut (par défaut : mettre à jour les filtres de la page). */
   onSearch?: (changes: Partial<ProviderSearchFilters>) => void;
+  /** Page catégorie : la catégorie est imposée (pas de puce pour la retirer). */
+  lockedCategory?: boolean;
+  /** Un bandeau sous la barre de recherche (recherche « pour un événement » : « Pour : … »). */
+  banner?: ReactNode;
+  /** Un bouton en bas de chaque carte (recherche « pour un événement » : « Ajouter »). */
+  cardAction?: (provider: ProviderCardData) => ReactNode;
+  /** L'adresse de la fiche de chaque carte (par défaut `/prestataires/<slug>`). */
+  profileHref?: (provider: ProviderCardData) => string;
 }
-
-const SORT_LABELS: Record<ProviderSort, string> = {
-  relevance: 'Pertinence',
-  rating: 'Meilleures notes',
-  price_asc: 'Prix croissant',
-  price_desc: 'Prix décroissant',
-};
 
 /** Les colonnes de la grille : 1 sur téléphone, 2 sur tablette, 3 sur grand écran. */
 const GRID_CLASS = 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-[1.375rem]';
@@ -56,13 +61,27 @@ const LIST_CLASS = 'grid gap-4 lg:gap-5';
  * - tablette et téléphone : filtres dans un panneau latéral, ouvert par le bouton « Filtres ».
  * Toute la recherche vit dans l'adresse (`useSearchFilters`) : ce composant ne fait que l'afficher.
  */
-export function SearchResults({ filters, onChange, onReset, onSearch }: SearchResultsProps) {
+export function SearchResults({
+  filters,
+  onChange,
+  onReset,
+  onSearch,
+  lockedCategory,
+  banner,
+  cardAction,
+  profileHref,
+}: SearchResultsProps) {
   const id = useId();
   const search = useProviderSearch(filters);
   const categories = useCategories();
   const origins = useCulturalOrigins();
   const view = useResultsView((state) => state.view);
+  /** Tablette : le panneau latéral (il applique chaque filtre tout de suite). */
   const [filtersOpen, setFiltersOpen] = useState(false);
+  /** Téléphone : le panneau du bas, comme l'app (brouillon, appliqué par « Afficher »). */
+  const [sheetOpen, setSheetOpen] = useState(false);
+  /** Le bouton Filtres de la barre compacte (téléphone) : il récupère le focus à la fermeture du panneau. */
+  const filtersOpener = useRef<HTMLElement | null>(null);
   const activeFilters = countActiveFilters(filters);
 
   const categoryName = (categoryId: string | undefined) =>
@@ -79,10 +98,34 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
 
   return (
     <div className="flex flex-col gap-6 lg:gap-[3.25rem]">
-      <ResultsSearchBar
+      <div className="flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-[84rem] lg:gap-5">
+        <ResultsSearchBar
+          filters={filters}
+          onSearch={onSearch ?? onChange}
+          activeFilters={activeFilters}
+          onOpenFilters={() => {
+            filtersOpener.current = document.activeElement as HTMLElement | null;
+            setSheetOpen(true);
+          }}
+        />
+        {banner}
+      </div>
+
+      {/* Le bouton Filtres de la barre compacte n'existe que sur téléphone (moins de 768 px). */}
+      <FiltersSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
         filters={filters}
-        onSearch={onSearch ?? onChange}
-        className="lg:mx-auto lg:w-full lg:max-w-[84rem]"
+        onApply={onChange}
+        lockedCategory={lockedCategory}
+        onCloseAutoFocus={(event) => {
+          const opener = filtersOpener.current;
+          filtersOpener.current = null;
+          if (opener?.isConnected) {
+            event.preventDefault();
+            opener.focus();
+          }
+        }}
       />
 
       <div className="flex items-start gap-6 xl:gap-[1.375rem]">
@@ -94,6 +137,12 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
         </aside>
 
         <section className="min-w-0 flex-1" aria-label="Résultats">
+          <FilterChips
+            filters={filters}
+            onChange={onChange}
+            onReset={onReset}
+            lockedCategory={lockedCategory}
+          />
           <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:mb-6">
             <h2
               className="font-display text-2xl font-bold text-primary sm:text-[2rem]"
@@ -113,10 +162,11 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
 
             <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-4">
               <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+                {/* Téléphone : le bouton Filtres est dans la barre compacte du haut ; celui-ci, sur tablette. */}
                 <DialogTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-card ring-1 ring-border outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring lg:hidden"
+                    className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-card ring-1 ring-border outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring md:inline-flex lg:hidden"
                   >
                     <SlidersHorizontal className="size-4" aria-hidden />
                     Filtres
@@ -129,7 +179,17 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
                     )}
                   </button>
                 </DialogTrigger>
-                <DialogContent className="top-0 left-0 flex h-dvh max-h-dvh w-full max-w-[min(26rem,100%)] translate-x-0 translate-y-0 flex-col gap-0 rounded-none rounded-r-2xl border-0 p-0 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-[26rem]">
+                <DialogContent
+                  onCloseAutoFocus={(event) => {
+                    const opener = filtersOpener.current;
+                    filtersOpener.current = null;
+                    if (opener?.isConnected) {
+                      event.preventDefault();
+                      opener.focus();
+                    }
+                  }}
+                  className="top-0 left-0 flex h-dvh max-h-dvh w-full max-w-[min(26rem,100%)] translate-x-0 translate-y-0 flex-col gap-0 rounded-none rounded-r-2xl border-0 p-0 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-[26rem]"
+                >
                   <div className="flex items-center gap-3 border-b border-border/70 py-4 pr-14 pl-5">
                     <DialogTitle className="font-sans text-xl font-bold">Filtres</DialogTitle>
                     <button
@@ -246,6 +306,8 @@ export function SearchResults({ filters, onChange, onReset, onSearch }: SearchRe
                       layout={view}
                       categoryName={categoryName(provider.categoryIds[0])}
                       tags={originNames(provider.culturalOriginIds)}
+                      profileHref={profileHref?.(provider)}
+                      action={cardAction?.(provider)}
                     />
                   </motion.li>
                 ))}

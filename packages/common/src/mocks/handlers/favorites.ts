@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
+import { canAccessClientArea } from '../../rules/accountType';
 import type { MockDb } from '../db';
-import { apiError, currentUser } from './http';
+import { accountTypeError, apiError, currentUser } from './http';
 
 /**
  * Favoris liés au compte (S10b). Avant, le site et l'app les gardaient seulement dans le
@@ -26,6 +27,7 @@ export function favoriteHandlers(db: MockDb) {
       await delay();
       const user = currentUser(db, request);
       if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
       const provider = db.data.providers.find((p) => p.id === params.providerId);
       if (!provider || provider.status !== 'published') {
         return apiError(404, 'provider_not_found', 'Prestataire introuvable.');

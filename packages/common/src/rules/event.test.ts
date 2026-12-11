@@ -7,6 +7,7 @@ import {
   computeEventProviderStatus,
   computeEventStatus,
   countEventProviders,
+  eventPeriod,
   isValidEventDate,
   toQuoteEventType,
 } from './event';
@@ -68,6 +69,28 @@ describe('computeEventStatus', () => {
     );
     expect(computeEventStatus({ date: '2027-02-10' }, ['received'], today)).toBe('preparation');
     expect(computeEventStatus({ date: '2027-02-10' }, [], today)).toBe('preparation');
+  });
+});
+
+describe('eventPeriod : à venir, en cours, passé', () => {
+  const today = '2027-02-23';
+
+  it('la veille de l’événement : à venir ; le jour J : en cours ; le lendemain : passé', () => {
+    expect(eventPeriod('2027-02-24', '2027-02-23')).toBe('upcoming');
+    expect(eventPeriod(today, today)).toBe('ongoing');
+    expect(eventPeriod('2027-02-22', today)).toBe('past');
+  });
+
+  it('loin dans le futur ou le passé, et au passage d’un mois ou d’une année', () => {
+    expect(eventPeriod('2028-01-01', today)).toBe('upcoming');
+    expect(eventPeriod('2020-06-12', today)).toBe('past');
+    expect(eventPeriod('2027-03-01', '2027-02-28')).toBe('upcoming');
+    expect(eventPeriod('2026-12-31', '2027-01-01')).toBe('past');
+  });
+
+  it('indépendante du statut : un événement du jour reste « En préparation » pour computeEventStatus', () => {
+    expect(computeEventStatus({ date: today }, [], today)).toBe('preparation');
+    expect(eventPeriod(today, today)).toBe('ongoing');
   });
 });
 

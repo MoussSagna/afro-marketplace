@@ -5,7 +5,7 @@ test.describe('section « Comment ça marche »', () => {
     page,
     isMobile,
   }) => {
-    await page.goto('/');
+    await page.goto('/comment-ca-marche');
     const section = page.locator('section[aria-labelledby="how-title"]');
     await section.scrollIntoViewIfNeeded();
     const steps = section.getByRole('listitem');
@@ -32,7 +32,7 @@ test.describe('section « Comment ça marche »', () => {
   });
 
   test('« Commencer ma recherche » ouvre la recherche', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/comment-ca-marche');
     await page
       .locator('section[aria-labelledby="how-title"]')
       .getByRole('link', { name: 'Commencer ma recherche' })
@@ -42,7 +42,7 @@ test.describe('section « Comment ça marche »', () => {
 
   test('« réduire les animations » : les cartes sont là tout de suite', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/comment-ca-marche');
     const step = page.locator('section[aria-labelledby="how-title"]').getByRole('listitem').first();
     await step.scrollIntoViewIfNeeded();
     expect(await step.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');

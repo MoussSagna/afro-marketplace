@@ -7,6 +7,7 @@ import {
   maskContactDetails,
   nextQuoteVersion,
   shouldMaskContactDetails,
+  budgetRangeFromAmount,
 } from '../../rules';
 import type {
   Booking,
@@ -25,15 +26,10 @@ import type {
 } from '../../types';
 import { formatPrice } from '../../utils/formatPrice';
 import { addDays, parseIsoDate, toIsoDate } from '../../utils/dates';
+import { providerGroupId, suggestedGroups } from '../../utils/eventPlanning';
 import type { MockData } from '../data';
 import { seedCategories, seedCulturalOrigins } from './catalogue';
-import {
-  DEMO_ADMIN_ID,
-  DEMO_CLIENT_ID,
-  DEMO_PASSWORD,
-  DEMO_PROVIDER_ID,
-  seedPeople,
-} from './people';
+import { DEMO_ADMIN_ID, DEMO_CLIENT_ID, DEMO_PASSWORD, seedPeople } from './people';
 import { seedProviderDefinitions } from './providers';
 
 /*
@@ -84,6 +80,7 @@ export function buildSeed(now: Date): MockData {
     events: [],
     eventProviders: [],
     favorites: [],
+    conversationStates: [],
     pendingSignUps: [],
   };
 
@@ -121,7 +118,8 @@ export function buildSeed(now: Date): MockData {
       firstName: def.owner.firstName,
       lastName: def.owner.lastName,
       email: `${def.slug}@example.com`,
-      roles: ['client', 'provider'],
+      accountType: 'provider',
+      isAdmin: false,
       authProvider: 'email',
       status: 'active',
       notificationPrefs: defaultPrefs,
@@ -477,7 +475,7 @@ export function buildSeed(now: Date): MockData {
     3: ['Correct, mais la communication avant l’événement était compliquée.'],
   };
   const historicalClients = seedPeople
-    .filter((p) => p.id !== DEMO_ADMIN_ID && p.id !== DEMO_CLIENT_ID)
+    .filter((p) => p.accountType === 'client' && !p.isAdmin && p.id !== DEMO_CLIENT_ID)
     .map((p) => p.id);
   const eventTypes: EventType[] = ['wedding', 'birthday', 'baptism', 'corporate', 'other'];
 
@@ -735,16 +733,16 @@ export function buildSeed(now: Date): MockData {
     });
   }
 
-  // 11. Mamadou (compte à deux rôles) réserve en tant que CLIENT chez Rire au Pays.
+  // 11. Moussa demande un maître de cérémonie à Rire au Pays (V2-1a : un prestataire ne réserve plus).
   addRequest({
-    clientId: DEMO_PROVIDER_ID,
+    clientId: 'user-moussa',
     providerSlug: 'rire-au-pays',
     eventType: 'corporate',
     eventDate: day(50),
     createdAt: at(-2, 14),
     guestCount: 100,
     message:
-      'Bonjour, je fête les 10 ans de mon restaurant et cherche un maître de cérémonie drôle et chaleureux.',
+      'Bonjour, je fête les 10 ans de mon entreprise et cherche un maître de cérémonie drôle et chaleureux.',
   });
 
   // 12. Kévin → Saveurs de Dakar : une deuxième demande en attente.
@@ -841,6 +839,12 @@ export function buildSeed(now: Date): MockData {
           r.providerId === provider(slug).id &&
           r.eventDate === day(75),
       )?.id;
+    /** Les familles (sans doublon) d'une liste de prestataires, comme la migration des anciens. */
+    const groupsOf = (slugs: string[]) => [
+      ...new Set(
+        slugs.flatMap((slug) => providerGroupId(provider(slug).categoryIds, data.categories) ?? []),
+      ),
+    ];
     const addEvent = (
       event: Omit<PlannedEvent, 'clientId' | 'createdAt' | 'updatedAt'>,
       createdAt: string,
@@ -868,7 +872,10 @@ export function buildSeed(now: Date): MockData {
         city: 'Paris',
         postalCode: '75011',
         guestCount: 150,
-        budget: 'over_20000',
+        // Le budget exact (privé) et la fourchette qu'en voient les prestataires.
+        budgetAmount: 1_500_000,
+        budget: budgetRangeFromAmount(1_500_000),
+        desiredGroups: suggestedGroups('wedding', data.categories),
         description:
           'Mariage traditionnel et moderne. Nous souhaitons une ambiance afro-chic avec des prestataires expérimentés.',
       },
@@ -889,11 +896,57 @@ export function buildSeed(now: Date): MockData {
         city: 'Saint-Denis',
         postalCode: '93200',
         guestCount: 80,
+        // Créé avant le budget exact : la fourchette seule, et les familles de ses prestataires.
         budget: '3000_5000',
+        budgetAmount: null,
+        desiredGroups: groupsOf(['dj-makossa-vibes', 'douceurs-creoles', 'selfie-box-ambiance']),
         description: '',
       },
       at(-3, 18),
       [{ slug: 'dj-makossa-vibes' }, { slug: 'douceurs-creoles' }, { slug: 'selfie-box-ambiance' }],
+    );
+    // « Mes événements » a trois filtres (À venir, En cours, Passés) : un événement aujourd'hui, et un
+    // événement passé, celui de la réservation terminée du scénario 4 (Douceurs Créoles, il y a 10 jours),
+    // dont le devis accepté donne le « Budget final ».
+    addEvent(
+      {
+        id: 'evt-soiree-amies',
+        type: 'party',
+        name: 'Soirée entre amies',
+        date: day(0),
+        city: 'Paris',
+        postalCode: '75018',
+        guestCount: 25,
+        budget: budgetRangeFromAmount(80_000),
+        budgetAmount: 80_000,
+        desiredGroups: suggestedGroups('party', data.categories),
+        description: '',
+      },
+      at(-12, 20),
+      [],
+    );
+    const pastRequestId = data.quoteRequests.find(
+      (r) =>
+        r.clientId === DEMO_CLIENT_ID &&
+        r.providerId === provider('douceurs-creoles').id &&
+        r.eventDate === day(-10),
+    )?.id;
+    addEvent(
+      {
+        id: 'evt-anniversaire-maman',
+        type: 'birthday',
+        name: 'Les 60 ans de maman',
+        date: day(-10),
+        city: 'Paris',
+        postalCode: '75018',
+        guestCount: 40,
+        budget: budgetRangeFromAmount(200_000),
+        budgetAmount: 200_000,
+        desiredGroups: groupsOf(['douceurs-creoles']),
+        description: '',
+      },
+      at(-60, 19),
+      [{ slug: 'douceurs-creoles', quoteRequestId: pastRequestId }],
     );
   }
 

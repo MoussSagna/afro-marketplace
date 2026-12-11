@@ -39,3 +39,37 @@ export const messageSchema = z.object({
 export const sendMessageInputSchema = z.object({
   body: text(1, 2000, 'Le message est vide'),
 });
+
+/**
+ * Les actions du mode sélection de la messagerie (bouton « ⋮ » → « Choisir des discussions »).
+ * Elles ne valent QUE pour la personne qui les fait : l'autre participant ne voit rien changer.
+ */
+export const conversationActionSchema = z.enum([
+  'read',
+  'unread',
+  'archive',
+  'unarchive',
+  'delete',
+]);
+
+/** Agir sur plusieurs conversations en un seul appel (tout ou rien). */
+export const updateConversationsInputSchema = z.object({
+  ids: z.array(idSchema).min(1, 'Choisis au moins une conversation').max(200),
+  action: conversationActionSchema,
+});
+
+/**
+ * L'état d'une conversation POUR UN participant (table `conversation_states`).
+ * - `archivedAt` : archivée (filtre « Archivées ») ; retiré quand l'autre personne écrit.
+ * - `deletedAt` : supprimée pour lui ; elle réapparaît si un message plus récent arrive,
+ *   avec seulement les messages d'après.
+ * - `markedUnread` : « marquée non lue » à la main, jusqu'à ce qu'il l'ouvre.
+ */
+export const conversationStateSchema = z.object({
+  conversationId: idSchema,
+  userId: idSchema,
+  archivedAt: isoDateTimeSchema.optional(),
+  deletedAt: isoDateTimeSchema.optional(),
+  markedUnread: z.boolean(),
+  updatedAt: isoDateTimeSchema,
+});

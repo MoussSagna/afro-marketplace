@@ -31,6 +31,92 @@ Détail côté site : [`docs/account-redesign-validation.md`](../docs/account-re
 compte (elle part de `accountDefaults(user)`), donc **elle ne les efface pas**. Ne pas casser ce comportement en
 construisant l'envoi à la main.
 
+## Accueil en feed de découverte (site, 06/12/2026)
+
+Détail côté site : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-validation.md). L'app ouvre sur la Recherche
+(rangées, catégories) : le feed n'y est **pas** porté pour l'instant (demande de Mouss : site seulement).
+
+| #   | Report                                                                                                                           | Déjà prêt dans `@afro/common`                                                                                                                                                      | Fait |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| M-8 | Feed de photos en colonnes (masonry), pilules de filtre (Tout, Mariage, Anniversaire, Baptême, familles…), cœur sur chaque photo | `useInfiniteProviderSearch`, `useCategories` ; logique du site dans `apps/web/src/features/home/lib/` (`feedFilters.ts`, `masonry.ts`, à déplacer dans `common` si l'app l'adopte) | ☐    |
+
+## Modal « Se connecter ou s'inscrire » (site, 06/12/2026)
+
+Détail côté site : [`docs/auth-modal-validation.md`](../docs/auth-modal-validation.md). L'app a ses propres écrans de
+connexion et d'inscription : rien à reporter tel quel, seulement la confirmation du mot de passe à l'inscription.
+
+| #   | Report                                                                               | Déjà prêt dans `@afro/common`                                                                                 | Statut  |
+| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------- |
+| M-9 | Inscription : champ « Confirmation du mot de passe » (message si les deux diffèrent) | `signUpWithConfirmFormSchema`, `authFormMessages.passwordMismatch` (déjà traduit : `errors.passwordMismatch`) | À faire |
+
+## Messagerie : actions sur plusieurs conversations (site, 10/12/2026)
+
+Côté serveur : PR 1 (#138) ; écran du site : PR 2 ; app : PR 3. Textes et logique de sélection déjà partagés
+(`utils/conversationSelection.ts`, `messages.selection` de l'i18n). L'app n'a **aucun code changé** : elle cache déjà les
+conversations supprimées sur le site, mais affiche les archivées avec les autres (question n° 81).
+
+| #    | Report                                                                                                                                             | Déjà prêt dans `@afro/common`                                                                                                                                                                                                       | Statut               |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| M-10 | Mode sélection dans la liste des Messages : cocher des conversations, puis Lu / Non lu / Archiver (Désarchiver) / Supprimer ; filtre « Archivées » | `useUpdateConversations`, `updateConversations(ids, action)`, `conversationActionSchema`, `archived` dans le résumé, `selectionActions`, `toggleAllVisible`, `keepVisibleSelection`, `isInArchiveView`, textes `messages.selection` | ✅ PR 3 (10/12/2026) |
+
+## Refonte Événements : parcours de création (site, 10/12/2026)
+
+PR 1 (#141, modèle et base), PR 2 (#142, parcours du site) puis PR 3 (page « Mon événement » du site). L'app garde aujourd'hui son formulaire en 3 étapes
+(`validateEventStep`, fourchette de budget) et n'envoie ni montant ni prestations : le serveur s'en accommode
+(`resolveEventBudget`, question n° 82).
+
+| #    | Report                                                                                                                                                                                                                                                | Déjà prêt dans `@afro/common`                                                                                                                                                                              | Statut |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| M-11 | Parcours « Créer un événement » en 5 étapes (Type, Date et lieu, Invités, Budget exact, Prestations) + récapitulatif + « Ton événement est prêt » ; même parcours pour la modification                                                                | `validateEventFlowStep`, `EVENT_FLOW_STEP_FIELDS`, `emptyEventFlowDraft`, `flowDraftFromEvent`, `draftBudgetAmount`, `SUGGESTED_EVENT_NAMES`, `suggestedGroups`, `categoryGroups`, `budgetRangeFromAmount` | ☐      |
+| M-12 | Page « Mon événement » : bandeau, onglets Vue d'ensemble / Budget / Prestataires, jauge du budget (`react-native-svg`, déjà installé), « Devis reçus », « Ajouter un budget », détail par prestataire, « À trouver » ; suppression dans le menu « ⋮ » | `computeEventBudget` (avec `pending`), `eventBudgetLineState`, `groupsToFind`, `ringGeometry`                                                                                                              | ☐      |
+
+## « Ajouter un prestataire » par la recherche du site (site, 10/12/2026)
+
+Le site n'a plus de page « Ajouter un prestataire » : il ouvre sa recherche avec `?evenement=<id>` (bandeau
+« Pour : … », bouton « Ajouter » sur chaque carte). L'app a déjà son propre « Ajouter à un événement » en bottom sheet
+(`AddToEventSheet`) et son écran d'ajout : **rien à reporter tout de suite**. À décider plus tard : aligner l'app
+(ouvrir sa Recherche avec le même paramètre, que `filtersFromParams` ignore déjà) ou garder son écran.
+
+| #    | Report                                                                                                                        | Déjà prêt dans `@afro/common`                                                                                   | Statut         |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
+| M-13 | (À décider) Recherche « pour un événement » : `evenement` dans les paramètres de la Recherche, bandeau, « Ajouter » par carte | `paramsFromFilters`, `useEvent`, `useAddEventProvider` (logique du site : `features/events/lib/eventSearch.ts`) | Note seulement |
+
+## Barre des pages racines d'onglet, révélée au défilement (site, 11/12/2026)
+
+Sur le site (téléphone), Favoris, Mes événements, Messages et Profil montrent une barre fine avec le titre quand le grand titre
+sort de l'écran (`useTabRootHeader`). Dans l'app, ces écrans d'onglet n'ont pas cette barre : son `DynamicHeader`
+ne sert qu'à la fiche prestataire et au détail d'un événement.
+
+| #    | Report                                                                                                                                                              | Déjà prêt dans `@afro/common` / l'app                                          | Statut |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
+| M-14 | Écrans d'onglet Favoris, Événements, Messages, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ☐      |
+
+## Autocomplétion des villes (site, 10/12/2026)
+
+| #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ |
+| M-15 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ☐      |
+
+## Refonte de « Mes événements » (site, 11/12/2026)
+
+Sur le site, la liste a des puces Tous / À venir / En cours / Passés (filtre dans l'adresse), une recherche (nom et
+ville, sans accents), un tri par période, une carte avec pastille de période, barre du budget engagé et menu ⋮
+(Modifier, Supprimer). L'app garde sa liste actuelle (statuts `computeEventStatus`).
+
+| #    | Report                                                                                                                                                         | Déjà prêt dans `@afro/common` / le site                                                                                                                                           | Statut |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| M-16 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ☐      |
+
+## Retour après la création ou la modification d'un événement (site, 11/12/2026)
+
+Sur le site, le retour depuis « Mon événement » rouvrait le parcours de création ou de modification ; corrigé (le
+parcours ne reste plus dans l'historique). **L'app n'a pas ce défaut**, rien à reporter, constaté dans
+`apps/mobile/src/features/events/EventFormScreen.tsx` : les étapes sont un état local (pas des écrans) ; après une
+création, `router.replace` vers l'événement (pas d'écran de succès) ; après une modification, `router.back()` (ou
+`router.replace` sans historique). Seul point à vérifier sur un vrai téléphone : la création depuis une fiche
+prestataire fait `router.navigate(backTo + ?CREATED_EVENT_PARAM=…)`, qui devrait revenir à la fiche déjà ouverte plutôt que
+d'en empiler une seconde (comportement d'expo-router, non testé ici).
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans

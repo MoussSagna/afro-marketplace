@@ -3,19 +3,24 @@ import { MessageCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { ConversationList } from '../components/ConversationList';
 import { ConversationThread } from '../components/ConversationThread';
+import { PhoneConversationList } from '../components/PhoneConversationList';
 
 /**
  * C4 / S5 : la messagerie, partagée par les deux espaces.
  * Sur ordinateur : la liste à gauche, le fil à droite.
- * Sur téléphone : la liste OU le fil, selon l'adresse.
+ * Sur téléphone : la liste OU le fil, selon l'adresse, façon app (maquette du 10/12/2026) :
+ * la liste avec ses filtres et sa recherche (`PhoneConversationList`), le fil en plein écran.
+ * À partir de 768 px, rien ne change.
  */
 export function MessagesPage({ side }: { side: Side }) {
   const { conversationId } = useParams();
   const conversations = useConversations(side);
+  const isPhone = useIsPhone();
   usePageMeta('Messages');
 
   if (conversations.isSuccess && conversations.data.length === 0) {
@@ -44,6 +49,22 @@ export function MessagesPage({ side }: { side: Side }) {
     );
   }
 
+  if (isPhone && !conversationId) return <PhoneConversationList side={side} />;
+  if (isPhone && conversationId) {
+    // Plein écran, comme un écran de l'app : par-dessus la page (la barre d'onglets est déjà masquée ici).
+    return (
+      <>
+        <h1 className="sr-only">Messages</h1>
+        <div
+          data-testid="phone-thread"
+          className="fixed inset-0 z-40 flex h-dvh flex-col bg-background"
+        >
+          <ConversationThread key={conversationId} side={side} conversationId={conversationId} />
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <h1
@@ -66,9 +87,7 @@ export function MessagesPage({ side }: { side: Side }) {
           !conversationId && 'mt-6',
         )}
       >
-        <div
-          className={cn('min-h-0 overflow-y-auto border-r', conversationId && 'hidden md:block')}
-        >
+        <div className={cn('min-h-0 border-r', conversationId && 'hidden md:block')}>
           <ConversationList side={side} activeId={conversationId} />
         </div>
         <div className={cn('min-h-0 min-w-0', !conversationId && 'hidden md:block')}>

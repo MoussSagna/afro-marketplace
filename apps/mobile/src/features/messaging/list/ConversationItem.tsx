@@ -12,6 +12,7 @@ import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
 import type { ConversationEntry } from '../conversationList';
 import { conversationHref } from '../conversationHref';
+import { SelectCircle } from '../selection/SelectionControls';
 
 /** Diamètre des avatars de la liste (tous identiques). */
 export const CONVERSATION_AVATAR = 52;
@@ -20,13 +21,25 @@ export const CONVERSATION_AVATAR = 52;
  * Une conversation de la liste : avatar, nom (+ badge vérifié), catégorie, dernier message,
  * date à droite, et la pastille ocre des non-lus. Toute la ligne ouvre la conversation.
  * Non lue : nom et aperçu en gras, point ocre avant le nom, fond légèrement ocre.
+ * Un appui long entre dans le mode sélection (cette conversation déjà cochée). En mode sélection, la
+ * ligne devient une case à cocher : un rond à gauche, toucher la ligne coche ou décoche.
  */
 export const ConversationItem = memo(function ConversationItem({
   entry,
   side,
+  selecting = false,
+  checked = false,
+  onToggle,
+  onLongPress,
 }: {
   entry: ConversationEntry;
   side: Side;
+  /** Le mode sélection est actif. */
+  selecting?: boolean;
+  checked?: boolean;
+  onToggle?(id: string): void;
+  /** Appui long (hors mode sélection) : on y entre avec cette conversation. */
+  onLongPress?(id: string): void;
 }) {
   const { t } = useTranslation();
   const { locale } = useLanguage();
@@ -43,25 +56,36 @@ export const ConversationItem = memo(function ConversationItem({
       : lastMessage.body;
   const time = conversationTime(conversation.lastMessageAt, locale, t('messages.yesterday'));
 
+  const details = [
+    name,
+    unread ? t('messages.unread', { count: unreadCount }) : undefined,
+    verified ? t('common.verified') : undefined,
+    subtitle,
+    preview,
+    time,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[
-        name,
-        unread ? t('messages.unread', { count: unreadCount }) : undefined,
-        verified ? t('common.verified') : undefined,
-        subtitle,
-        preview,
-        time,
-      ]
-        .filter(Boolean)
-        .join(', ')}
-      onPress={() => router.push(conversationHref(conversation.id, side))}
+      accessibilityRole={selecting ? 'checkbox' : 'button'}
+      accessibilityState={selecting ? { checked } : undefined}
+      accessibilityLabel={selecting ? t('messages.selection.checkbox', { name }) : details}
+      accessibilityHint={selecting ? details : undefined}
+      onPress={() =>
+        selecting
+          ? onToggle?.(conversation.id)
+          : router.push(conversationHref(conversation.id, side))
+      }
+      onLongPress={!selecting && onLongPress ? () => onLongPress(conversation.id) : undefined}
       className={cn(
         'flex-row items-center gap-3.5 py-3 pl-5 pr-3 active:bg-muted',
         unread && 'bg-cta/10',
+        selecting && checked && 'bg-cta/25',
       )}
     >
+      {selecting ? <SelectCircle checked={checked} /> : null}
       <ConversationAvatar name={name} uri={avatarUrl} />
 
       <View className="min-w-0 flex-1 gap-px">
@@ -104,7 +128,7 @@ export const ConversationItem = memo(function ConversationItem({
         </Text>
         {unread ? <UnreadIndicator count={unreadCount} /> : null}
       </View>
-      <ChevronRight size={20} color={colors['muted-foreground']} />
+      {selecting ? null : <ChevronRight size={20} color={colors['muted-foreground']} />}
     </Pressable>
   );
 });

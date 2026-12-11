@@ -1,0 +1,283 @@
+import type {
+  ClientType,
+  EventBudget,
+  EventProviderStatus,
+  EventStatus,
+  EventType,
+  LegalType,
+  PlannedEventType,
+  PricingType,
+  ProviderSort,
+  ReportReason,
+} from '../types';
+import type { ClientTabLabelKey } from '../utils/tabBar';
+
+/*
+ * Les noms affichés des valeurs codées en anglais (« wedding » → « Mariage »), écrits une seule fois
+ * pour le site et pour l'app.
+ *
+ * - Le site les lit via `utils/labels.ts` (EVENT_TYPE_LABELS…), en français.
+ * - L'app les lit via i18next : fr.ts et en.ts les rangent sous leurs clés habituelles
+ *   (`eventTypes`, `events.types`…), donc `t('eventTypes.wedding')` ne change pas.
+ *
+ * Ce fichier est volontairement petit : le site l'importe sans embarquer toutes les traductions de l'app.
+ * Le type `Valeurs` oblige chaque langue à nommer toutes les valeurs (TypeScript refuse un oubli).
+ */
+
+/** Les codes des langues parlées qu'on sait nommer (un prestataire peut en saisir d'autres). */
+type SpokenLanguage =
+  | 'fr'
+  | 'en'
+  | 'wolof'
+  | 'bambara'
+  | 'lingala'
+  | 'peul'
+  | 'soussou'
+  | 'yoruba'
+  | 'fon'
+  | 'ewe'
+  | 'créole'
+  | 'shikomori';
+
+/** Les badges d'une demande de devis (voir `requestStatusDisplay` du site). */
+type RequestStatusText =
+  | 'expiringSoon'
+  | 'waiting'
+  | 'toHandle'
+  | 'quoteReceived'
+  | 'quoteSent'
+  | 'accepted'
+  | 'declined'
+  | 'expired'
+  | 'cancelled';
+
+interface Valeurs {
+  /** Les onglets du bas côté client (site sur téléphone et app). */
+  clientTabs: Record<ClientTabLabelKey, string>;
+  /** L'ordre des résultats de recherche. */
+  providerSorts: Record<ProviderSort, string>;
+  /** Où en est une demande de devis, vue par le client ou le prestataire. */
+  requestStatuses: Record<RequestStatusText, string>;
+  /** Le type d'événement d'une demande de devis. */
+  eventTypes: Record<EventType, string>;
+  /** Qui organise l'événement (demande de devis). */
+  clientTypes: Record<ClientType, string>;
+  /** Le statut juridique d'un prestataire. */
+  legalTypes: Record<LegalType, string>;
+  /** Les langues parlées par un prestataire, par leur code. Les codes inconnus s'affichent tels quels. */
+  languages: Record<SpokenLanguage, string>;
+  /** Les motifs de signalement. */
+  reportReasons: Record<ReportReason, string>;
+  /** Comment le prix d'une formule est affiché. */
+  pricingTypes: Record<PricingType, string>;
+  /** Le type d'un événement du planificateur (« Mes événements »). */
+  plannedEventTypes: Record<PlannedEventType, string>;
+  eventBudgets: Record<EventBudget, string>;
+  eventStatuses: Record<EventStatus, string>;
+  /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
+  eventProviderStatuses: Record<EventProviderStatus, string>;
+}
+
+export const valeursFr = {
+  clientTabs: {
+    search: 'Recherche',
+    favorites: 'Favoris',
+    events: 'Événements',
+    messages: 'Messages',
+    profile: 'Profil',
+    signIn: 'Connexion',
+  },
+  providerSorts: {
+    relevance: 'Pertinence',
+    rating: 'Mieux notés',
+    price_asc: 'Prix croissant',
+    price_desc: 'Prix décroissant',
+  },
+  requestStatuses: {
+    expiringSoon: 'Expire bientôt',
+    waiting: 'En attente de réponse',
+    toHandle: 'À traiter',
+    quoteReceived: 'Devis reçu',
+    quoteSent: 'Devis envoyé',
+    accepted: 'Réservée',
+    declined: 'Déclinée',
+    expired: 'Expirée',
+    cancelled: 'Annulée',
+  },
+  eventTypes: {
+    wedding: 'Mariage',
+    birthday: 'Anniversaire',
+    baptism: 'Baptême',
+    corporate: 'Événement d’entreprise',
+    funeral: 'Funérailles',
+    other: 'Autre',
+  },
+  clientTypes: {
+    individual: 'À titre personnel',
+    business: 'Pour une entreprise ou une association',
+  },
+  legalTypes: {
+    individual: 'Indépendant',
+    company: 'Entreprise',
+    association: 'Association',
+  },
+  languages: {
+    fr: 'Français',
+    en: 'Anglais',
+    wolof: 'Wolof',
+    bambara: 'Bambara',
+    lingala: 'Lingala',
+    peul: 'Peul',
+    soussou: 'Soussou',
+    yoruba: 'Yoruba',
+    fon: 'Fon',
+    ewe: 'Éwé',
+    créole: 'Créole',
+    shikomori: 'Shikomori',
+  },
+  reportReasons: {
+    fraud: 'Arnaque ou tentative de fraude',
+    inappropriate: 'Contenu inapproprié ou insultant',
+    spam: 'Spam ou publicité',
+    fake_review: 'Faux avis',
+    other: 'Autre raison',
+  },
+  pricingTypes: {
+    from: 'À partir de',
+    fixed: 'Prix fixe',
+    per_person: 'Par personne',
+    on_quote: 'Sur devis',
+  },
+  plannedEventTypes: {
+    wedding: 'Mariage',
+    party: 'Soirée',
+    baptism: 'Baptême',
+    birthday: 'Anniversaire',
+    conference: 'Conférence',
+    other: 'Autre',
+  },
+  eventBudgets: {
+    under_1000: 'Moins de 1 000 €',
+    '1000_3000': '1 000 – 3 000 €',
+    '3000_5000': '3 000 – 5 000 €',
+    '5000_10000': '5 000 – 10 000 €',
+    '10000_20000': '10 000 – 20 000 €',
+    over_20000: 'Plus de 20 000 €',
+    undecided: 'À définir',
+  },
+  eventStatuses: {
+    preparation: 'En préparation',
+    quotes: 'Devis en cours',
+    past: 'Passé',
+  },
+  eventProviderStatuses: {
+    added: 'Ajouté',
+    requested: 'Devis demandé',
+    received: 'Devis reçu',
+    retained: 'Retenu',
+    booked: 'Réservé',
+    closed: 'Sans suite',
+  },
+} as const satisfies Valeurs;
+
+export const valeursEn: Valeurs = {
+  clientTabs: {
+    search: 'Search',
+    favorites: 'Favourites',
+    events: 'Events',
+    messages: 'Messages',
+    profile: 'Profile',
+    signIn: 'Log in',
+  },
+  providerSorts: {
+    relevance: 'Relevance',
+    rating: 'Top rated',
+    price_asc: 'Lowest price',
+    price_desc: 'Highest price',
+  },
+  requestStatuses: {
+    expiringSoon: 'Expires soon',
+    waiting: 'Awaiting reply',
+    toHandle: 'To handle',
+    quoteReceived: 'Quote received',
+    quoteSent: 'Quote sent',
+    accepted: 'Booked',
+    declined: 'Declined',
+    expired: 'Expired',
+    cancelled: 'Cancelled',
+  },
+  eventTypes: {
+    wedding: 'Wedding',
+    birthday: 'Birthday',
+    baptism: 'Christening',
+    corporate: 'Corporate event',
+    funeral: 'Funeral',
+    other: 'Other',
+  },
+  clientTypes: {
+    individual: 'Personally',
+    business: 'For a company or a non-profit',
+  },
+  legalTypes: {
+    individual: 'Self-employed',
+    company: 'Company',
+    association: 'Non-profit',
+  },
+  languages: {
+    fr: 'French',
+    en: 'English',
+    wolof: 'Wolof',
+    bambara: 'Bambara',
+    lingala: 'Lingala',
+    peul: 'Fula',
+    soussou: 'Susu',
+    yoruba: 'Yoruba',
+    fon: 'Fon',
+    ewe: 'Ewe',
+    créole: 'Creole',
+    shikomori: 'Shikomori',
+  },
+  reportReasons: {
+    fraud: 'Scam or fraud attempt',
+    inappropriate: 'Inappropriate or offensive content',
+    spam: 'Spam or advertising',
+    fake_review: 'Fake review',
+    other: 'Other reason',
+  },
+  pricingTypes: {
+    from: 'From',
+    fixed: 'Fixed price',
+    per_person: 'Per person',
+    on_quote: 'On quote',
+  },
+  plannedEventTypes: {
+    wedding: 'Wedding',
+    party: 'Party',
+    baptism: 'Christening',
+    birthday: 'Birthday',
+    conference: 'Conference',
+    other: 'Other',
+  },
+  eventBudgets: {
+    under_1000: 'Under €1,000',
+    '1000_3000': '€1,000 – €3,000',
+    '3000_5000': '€3,000 – €5,000',
+    '5000_10000': '€5,000 – €10,000',
+    '10000_20000': '€10,000 – €20,000',
+    over_20000: 'Over €20,000',
+    undecided: 'To be decided',
+  },
+  eventStatuses: {
+    preparation: 'In preparation',
+    quotes: 'Quotes in progress',
+    past: 'Past',
+  },
+  eventProviderStatuses: {
+    added: 'Added',
+    requested: 'Quote requested',
+    received: 'Quote received',
+    retained: 'Shortlisted',
+    booked: 'Booked',
+    closed: 'Closed',
+  },
+};

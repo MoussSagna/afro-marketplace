@@ -1,6 +1,7 @@
 import type { Side } from '@afro/common';
 import type { RouteObject } from 'react-router';
-import { RequireAuth } from '@/features/auth/components/RequireAuth';
+import { ClientSideOnly, RequireAuth, VisitorOnly } from '@/features/auth/components/RequireAuth';
+import { SIGN_IN_REASONS, SignInRequired } from '@/features/auth/components/SignInRequired';
 import { AdminLayout } from './layouts/AdminLayout';
 import { EventsLayout } from './layouts/EventsLayout';
 import { ClientLayout } from './layouts/ClientLayout';
@@ -92,27 +93,42 @@ export const routes: RouteObject[] = [
         element: <PublicLayout />,
         children: [
           {
-            index: true,
-            lazy: async () => ({
-              Component: (await import('@/features/search/pages/HomePage')).HomePage,
-            }),
+            // V2-1a : le côté client public (accueil, recherche, catégories, favoris). Visiteurs et
+            // clients oui ; un prestataire connecté est renvoyé sur son tableau de bord (/pro).
+            element: <ClientSideOnly />,
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('@/features/search/pages/HomePage')).HomePage,
+                }),
+              },
+              {
+                path: 'recherche',
+                lazy: async () => ({
+                  Component: (await import('@/features/search/pages/SearchPage')).SearchPage,
+                }),
+              },
+              {
+                path: 'categories/:slug',
+                lazy: async () => ({
+                  Component: (await import('@/features/search/pages/CategoryPage')).CategoryPage,
+                }),
+              },
+              {
+                // Les prestataires mis en favori (cœur des cartes) : pas besoin d'être connecté.
+                path: 'favoris',
+                lazy: async () => ({
+                  Component: (await import('@/features/favorites/pages/FavoritesPage'))
+                    .FavoritesPage,
+                }),
+              },
+            ],
           },
           {
             path: 'deconnexion',
             lazy: async () => ({
               Component: (await import('@/features/auth/pages/LogoutPage')).LogoutPage,
-            }),
-          },
-          {
-            path: 'recherche',
-            lazy: async () => ({
-              Component: (await import('@/features/search/pages/SearchPage')).SearchPage,
-            }),
-          },
-          {
-            path: 'categories/:slug',
-            lazy: async () => ({
-              Component: (await import('@/features/search/pages/CategoryPage')).CategoryPage,
             }),
           },
           {
@@ -123,8 +139,8 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            // C1 : il faut être connecté pour demander un devis (retour ici après la connexion).
-            element: <RequireAuth />,
+            // C1 : il faut être connecté (compte client) pour demander un devis (retour ici après la connexion).
+            element: <RequireAuth area="client" />,
             children: [
               {
                 path: 'prestataires/:slug/demande',
@@ -136,11 +152,18 @@ export const routes: RouteObject[] = [
             ],
           },
           {
-            path: 'devenir-prestataire',
-            lazy: async () => ({
-              Component: (await import('@/features/provider-onboarding/pages/BecomeProviderPage'))
-                .BecomeProviderPage,
-            }),
+            // Pour les visiteurs : un compte connecté retourne dans son espace (V2-1a).
+            element: <VisitorOnly />,
+            children: [
+              {
+                path: 'devenir-prestataire',
+                lazy: async () => ({
+                  Component: (
+                    await import('@/features/provider-onboarding/pages/BecomeProviderPage')
+                  ).BecomeProviderPage,
+                }),
+              },
+            ],
           },
           {
             path: 'comment-ca-marche',
@@ -160,13 +183,6 @@ export const routes: RouteObject[] = [
             path: 'contact',
             lazy: async () => ({
               Component: (await import('@/features/static/pages/ComingSoonPages')).ContactPage,
-            }),
-          },
-          {
-            // Les prestataires mis en favori (cœur des cartes) : pas besoin d'être connecté.
-            path: 'favoris',
-            lazy: async () => ({
-              Component: (await import('@/features/favorites/pages/FavoritesPage')).FavoritesPage,
             }),
           },
           {
@@ -202,20 +218,32 @@ export const routes: RouteObject[] = [
         ],
       },
       {
-        // Planificateur d'événements (page « Événements » de la navbar) : il suffit d'être connecté.
+        // Planificateur d'événements (page « Événements » de la navbar) : comptes client (V2-1a).
         // Gabarit à part : la navbar du site, sans la section « Espace client ».
+        // Déconnecté : la liste (/evenements) montre « Connecte-toi » sur place (SignInRequired, comme l'app) ;
+        // les autres pages renvoient vers la connexion (RequireAuth).
         path: 'evenements',
-        element: <RequireAuth />,
+        element: <EventsLayout />,
         children: [
           {
-            element: <EventsLayout />,
+            element: <SignInRequired title="Événements" reason={SIGN_IN_REASONS.events} />,
             children: [
               {
-                index: true,
-                lazy: async () => ({
-                  Component: (await import('@/features/events/pages/EventsPage')).EventsPage,
-                }),
+                element: <RequireAuth area="client" />,
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import('@/features/events/pages/EventsPage')).EventsPage,
+                    }),
+                  },
+                ],
               },
+            ],
+          },
+          {
+            element: <RequireAuth area="client" />,
+            children: [
               ...['nouveau', ':eventId/modifier'].map((path) => ({
                 path,
                 lazy: async () => ({
@@ -230,10 +258,11 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                // Ancienne page « Ajouter un prestataire » : redirige vers la recherche « pour cet événement ».
                 path: ':eventId/ajouter',
                 lazy: async () => ({
-                  Component: (await import('@/features/events/pages/AddEventProviderPage'))
-                    .AddEventProviderPage,
+                  Component: (await import('@/features/events/pages/AddProviderRedirect'))
+                    .AddProviderRedirect,
                 }),
               },
               {
@@ -248,14 +277,27 @@ export const routes: RouteObject[] = [
         ],
       },
       {
-        // Espace client (C2 à C8) : il suffit d'être connecté.
+        // Espace client (C2 à C8) : comptes client (V2-1a).
+        // Déconnecté : « Messages » (/espace/messages et ses conversations, une seule et même page) montre
+        // « Connecte-toi » sur place (SignInRequired) ; les autres pages renvoient vers la connexion (RequireAuth).
         path: 'espace',
-        element: <RequireAuth />,
+        element: <ClientLayout />,
         children: [
           {
-            element: <ClientLayout />,
+            element: <SignInRequired title="Messages" reason={SIGN_IN_REASONS.messages} />,
             children: [
-              ...spacePages('client'),
+              {
+                element: <RequireAuth area="client" />,
+                children: spacePages('client').filter((route) =>
+                  route.path?.startsWith('messages'),
+                ),
+              },
+            ],
+          },
+          {
+            element: <RequireAuth area="client" />,
+            children: [
+              ...spacePages('client').filter((route) => !route.path?.startsWith('messages')),
               {
                 path: 'reservations',
                 lazy: async () => ({
@@ -280,9 +322,9 @@ export const routes: RouteObject[] = [
         ],
       },
       {
-        // Espace prestataire (S1 à S8) : rôle « provider » exigé.
+        // Espace prestataire (S1 à S8) : comptes prestataire (V2-1a).
         path: 'pro',
-        element: <RequireAuth role="provider" />,
+        element: <RequireAuth area="provider" />,
         children: [
           {
             element: <ProLayout />,
@@ -329,14 +371,21 @@ export const routes: RouteObject[] = [
                     .OnboardingPage,
                 }),
               },
+              {
+                // « Mon compte » du prestataire : la même page que celle du client (V2-1a).
+                path: 'compte',
+                lazy: async () => ({
+                  Component: (await import('@/features/account/pages/AccountPage')).AccountPage,
+                }),
+              },
             ],
           },
         ],
       },
       {
-        // Administration (A1 à A4) : rôle « admin » exigé.
+        // Administration (A1 à A4) : comptes admin.
         path: 'admin',
-        element: <RequireAuth role="admin" />,
+        element: <RequireAuth area="admin" />,
         children: [
           {
             element: <AdminLayout />,

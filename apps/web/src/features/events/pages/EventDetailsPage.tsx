@@ -1,58 +1,80 @@
 import {
   ApiError,
-  EVENT_BUDGET_LABELS,
   PLANNED_EVENT_TYPE_LABELS,
   canRequestEventQuote,
+  daysBetween,
+  formatPrice,
+  groupsToFind,
   useCategories,
-  useDeleteEvent,
   useEvent,
   useRemoveEventProvider,
-  useRestoreEvent,
   useSetEventProviderRetained,
   type Category,
   type EventDetails,
 } from '@afro/common';
 import {
-  Award,
   CalendarDays,
   Check,
-  ChevronRight,
+  ChevronLeft,
+  EllipsisVertical,
+  Euro,
   FileText,
+  LayoutGrid,
   MapPin,
   Pencil,
   Plus,
   Send,
   Trash2,
-  TriangleAlert,
   Undo2,
   UserRound,
   Users,
-  Wallet,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { createPortal } from 'react-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import {
+  MOBILE_PAGE_HEADER_HEIGHT,
+  MobileHeaderButton,
+  MobilePageHeader,
+} from '@/components/layout/MobilePageHeader';
 import { Rating } from '@/components/Rating';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
-import { categoryIcon } from '@/features/provider-profile/lib/categoryIcon';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { groupIcon } from '@/features/search/lib/searchDraft';
+import { useInView } from '@/hooks/useInView';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { cn } from '@/lib/utils';
 import { toast } from '@/stores/toasts';
-import { EventProviderStatusBadge, EventStatusBadge } from '../components/EventBadges';
+import { EventProviderStatusBadge } from '../components/EventBadges';
+import { DeleteEventDialog } from '../components/DeleteEventDialog';
+import { EventBudgetCard } from '../components/EventBudgetCard';
 import { VerifiedIcon } from '../components/VerifiedIcon';
 import {
   EVENT_TYPE_ICONS,
-  EVENT_TYPE_PHOTOS,
+  OPENED_FROM_PAGE,
+  daysUntilLabel,
   formatEventDay,
-  missingGroups,
   plural,
-  providerGroupId,
+  todayInParis,
 } from '../lib/eventDisplay';
+import { eventSearchUrl } from '../lib/eventSearch';
 
-/** Le détail d'un événement : ses prestataires, leurs statuts, les actions. */
+/**
+ * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Budget / Prestataires,
+ * jauge du budget, prestataires avec leur devis, « À trouver » d'après les prestations souhaitées.
+ */
 export function EventDetailsPage() {
   const { eventId = '' } = useParams();
   const details = useEvent(eventId);
@@ -61,8 +83,8 @@ export function EventDetailsPage() {
   if (details.isPending) {
     return (
       <div role="status" aria-label="Chargement" className="flex flex-col gap-5">
-        <Skeleton className="h-48 rounded-2xl" />
-        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-52 rounded-[22px]" />
+        <Skeleton className="h-11 w-80 rounded-full" />
         <Skeleton className="h-64 rounded-2xl" />
       </div>
     );
@@ -80,29 +102,61 @@ export function EventDetailsPage() {
 
 type ProviderEntry = EventDetails['providers'][number];
 
+/** Les onglets de « Mon événement » (`?onglet=`). Tâches et Invités viendront avec leurs données (V2). */
+const TABS = [
+  { id: 'apercu', label: 'Vue d’ensemble', icon: LayoutGrid },
+  { id: 'budget', label: 'Budget', icon: Euro },
+  { id: 'prestataires', label: 'Prestataires', icon: Users },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+const isTab = (value: string | null): value is TabId => TABS.some((t) => t.id === value);
+
+/** Combien de prestataires dans la « Vue d'ensemble » (le reste : « Tout voir »). */
+const OVERVIEW_PROVIDERS = 3;
+
 function EventDetailsView({ details }: { details: EventDetails }) {
-  const { event, status, counts, providers } = details;
+  const { event, providers } = details;
   const categories = useCategories().data ?? [];
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('onglet');
+  const tab: TabId = isTab(asked) ? asked : 'apercu';
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const remove = useRemoveEventProvider(event.id);
-  const del = useDeleteEvent();
-  const restore = useRestoreEvent();
   const retain = useSetEventProviderRetained(event.id);
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
+  const isPhone = useIsPhone();
+  const location = useLocation();
+  // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran : le nom s'affiche au centre.
+  const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
+    `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
+  );
+  // Retour : la page précédente du site ; arrivé directement (lien, rechargement : `key` « default »),
+  // « Mes événements ».
+  const goBack = () => void (location.key === 'default' ? navigate('/evenements') : navigate(-1));
 
-  // Les prestataires groupés par famille (Traiteur & boissons, Musique & animation…).
-  const groups = new Map<string, ProviderEntry[]>();
-  for (const entry of providers) {
-    const group = providerGroupId(entry.provider.categoryIds, categories) ?? 'autre';
-    groups.set(group, [...(groups.get(group) ?? []), entry]);
-  }
-  const missing = missingGroups(event.type, groups.keys()).flatMap((id) => {
-    const group = categories.find((c) => c.id === id);
-    return group ? [group] : [];
-  });
+  const toFind = groupsToFind(
+    event.desiredGroups,
+    providers.map((p) => p.provider.categoryIds),
+    categories,
+  );
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
+  // « Ajouter un prestataire » et « Trouver » : la recherche du site « pour cet événement ».
+  const addUrl = eventSearchUrl(event);
+  const editUrl = `/evenements/${event.id}/modifier`;
+
+  function showTab(id: TabId) {
+    setParams(
+      (p) => {
+        if (id === 'apercu') p.delete('onglet');
+        else p.set('onglet', id);
+        return p;
+      },
+      { replace: true },
+    );
+    window.scrollTo?.({ top: 0 });
+  }
 
   function confirmRemove() {
     if (!removing) return;
@@ -118,40 +172,6 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     });
   }
 
-  function confirmDelete() {
-    del.mutate(event.id, {
-      onSuccess: () => {
-        setDeleting(false);
-        navigate('/evenements');
-        toast({
-          title: 'Événement supprimé',
-          description: 'L’événement a bien été supprimé.',
-          action: {
-            label: 'Annuler',
-            // La page du détail n'est plus affichée quand on clique : `mutateAsync` (et non un
-            // `onSuccess` de `mutate`, ignoré une fois le composant retiré).
-            onClick: () =>
-              void restore
-                .mutateAsync(event.id)
-                .then(() =>
-                  toast({
-                    title: 'Événement restauré',
-                    description: `« ${event.name} » et ses prestataires sont de retour.`,
-                  }),
-                )
-                .catch(() =>
-                  toast({
-                    tone: 'info',
-                    title: 'Restauration impossible',
-                    description: 'Réessayez dans un instant.',
-                  }),
-                ),
-          },
-        });
-      },
-    });
-  }
-
   function toggleRetained(entry: ProviderEntry, retained: boolean) {
     retain.mutate(
       { providerId: entry.provider.id, retained },
@@ -161,7 +181,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
             retained
               ? {
                   title: 'Prestataire retenu',
-                  description: `« ${entry.provider.displayName} » fait partie de vos choix. Ce n’est pas une réservation.`,
+                  description: `« ${entry.provider.displayName} » fait partie de tes choix. Ce n’est pas une réservation.`,
                 }
               : {
                   title: 'Choix retiré',
@@ -184,7 +204,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         asChild
         variant="cta"
         size="lg"
-        className={`h-12 text-base has-[>svg]:px-5 ${className}`}
+        className={`h-12 rounded-full text-base has-[>svg]:px-5 ${className}`}
       >
         <Link to={`/evenements/${event.id}/devis`}>
           <Send aria-hidden />
@@ -196,245 +216,302 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         variant="cta"
         size="lg"
         disabled
-        className={`h-12 text-base has-[>svg]:px-5 ${className}`}
-        title="Ajoutez d’abord un prestataire"
+        className={`h-12 rounded-full text-base has-[>svg]:px-5 ${className}`}
+        title="Ajoute d’abord un prestataire"
       >
         <Send aria-hidden />
         Demander les devis
       </Button>
     );
-  const addUrl = `/evenements/${event.id}/ajouter`;
 
-  return (
-    <section aria-labelledby="event-title" className="flex flex-col gap-5 sm:gap-6">
-      <Link
-        to="/evenements"
-        className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-      >
-        <ChevronRight className="size-4 rotate-180" aria-hidden />
-        Mes événements
-      </Link>
-
-      <header className="flex flex-col gap-4 rounded-2xl border bg-card p-3.5 shadow-card sm:flex-row sm:gap-6 sm:p-5">
-        <img
-          src={EVENT_TYPE_PHOTOS[event.type]}
-          alt=""
-          className="h-36 w-full shrink-0 rounded-xl object-cover sm:h-[150px] sm:w-[220px]"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3.5">
-              <h1 id="event-title" className="text-2xl leading-tight font-bold sm:text-[32px]">
-                {event.name}
-              </h1>
-              <EventStatusBadge status={status} />
-            </div>
-            <div className="flex w-full gap-2 sm:w-auto">
-              <Button
-                asChild
-                variant="outline"
-                className="h-10 flex-1 sm:flex-none has-[>svg]:px-4"
-              >
-                <Link to={`/evenements/${event.id}/modifier`}>
-                  <Pencil aria-hidden />
-                  Modifier
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-10 flex-1 border-destructive/40 text-destructive hover:bg-red-50 hover:text-destructive sm:flex-none has-[>svg]:px-4"
-                onClick={() => setDeleting(true)}
-              >
-                <Trash2 aria-hidden />
-                Supprimer
-              </Button>
-            </div>
-          </div>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px]">
-            <Meta icon={TypeIcon}>{PLANNED_EVENT_TYPE_LABELS[event.type]}</Meta>
-            <Meta icon={CalendarDays}>{formatEventDay(event.date)}</Meta>
-            <Meta icon={MapPin}>
-              {event.city} ({event.postalCode})
-            </Meta>
-            <Meta icon={Users}>{plural(event.guestCount, 'invité')}</Meta>
-            {event.budget && <Meta icon={Wallet}>{EVENT_BUDGET_LABELS[event.budget]}</Meta>}
-          </ul>
-          {event.description && (
-            <p className="max-w-[70ch] whitespace-pre-line text-muted-foreground">
-              {event.description}
-            </p>
-          )}
-        </div>
-      </header>
-
-      <ul aria-label="Indicateurs" className="grid grid-cols-4 gap-2 sm:gap-4">
-        <Stat
-          icon={UserRound}
-          value={counts.providers}
-          label={counts.providers > 1 ? 'prestataires ajoutés' : 'prestataire ajouté'}
-        />
-        <Stat
-          icon={Send}
-          value={counts.requested}
-          label={counts.requested > 1 ? 'devis demandés' : 'devis demandé'}
-        />
-        <Stat
-          icon={FileText}
-          value={counts.received}
-          label={counts.received > 1 ? 'devis reçus' : 'devis reçu'}
-        />
-        <Stat
-          icon={Award}
-          value={counts.retained}
-          label={counts.retained > 1 ? 'retenus' : 'retenu'}
-        />
-      </ul>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-labelledby="providers-title" className="flex min-w-0 flex-col gap-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="providers-title" className="text-xl font-bold sm:text-2xl">
-              Prestataires de l’événement ({counts.providers})
-            </h2>
-            <Button
-              asChild
-              variant="outline"
-              className="hidden h-10 sm:inline-flex has-[>svg]:px-4"
-            >
-              <Link to={addUrl}>
-                <Plus aria-hidden />
-                Ajouter un prestataire
-              </Link>
-            </Button>
-          </div>
-          {providers.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-6 py-10 text-center shadow-card">
-              <span className="flex size-12 items-center justify-center rounded-xl bg-muted text-primary">
-                <UserRound className="size-6" aria-hidden />
-              </span>
-              <h3 className="text-lg font-bold">Aucun prestataire pour l’instant</h3>
-              <p className="max-w-md text-muted-foreground">
-                Ajoutez les prestataires qui vous intéressent, puis envoyez-leur une demande de
-                devis en une fois.
-              </p>
-              <Button asChild variant="cta" size="lg" className="h-11 has-[>svg]:px-5">
-                <Link to={addUrl}>
-                  <Plus aria-hidden />
-                  Ajouter un prestataire
-                </Link>
-              </Button>
-            </div>
-          ) : (
-            [...groups].map(([groupId, entries]) => {
-              const group = categories.find((c) => c.id === groupId);
-              const GroupIcon = categoryIcon(group);
-              return (
-                <div
-                  key={groupId}
-                  className="overflow-hidden rounded-2xl border bg-card shadow-card"
-                >
-                  <h3 className="flex items-center gap-2 px-4 pt-3.5 pb-2.5 font-sans text-[15px] font-bold sm:px-5">
-                    <GroupIcon className="size-[18px] text-primary" aria-hidden />
-                    {group?.name ?? 'Autres'} ({entries.length})
-                  </h3>
-                  <ul>
-                    {entries.map((entry) => (
-                      <ProviderRow
-                        key={entry.link.id}
-                        entry={entry}
-                        categories={categories}
-                        onRemove={() => setRemoving(entry)}
-                        onRetain={(retained) => toggleRetained(entry, retained)}
-                        busy={retain.isPending}
-                      />
-                    ))}
-                  </ul>
-                </div>
-              );
-            })
-          )}
-        </section>
-
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
-          {missing.length > 0 && (
-            <section
-              aria-labelledby="complete-title"
-              className="rounded-2xl border bg-card p-5 shadow-card"
-            >
-              <h2 id="complete-title" className="text-xl font-bold">
-                Complétez votre événement
-              </h2>
-              <p className="mt-1 mb-3 text-sm text-muted-foreground">
-                Les prestataires souvent choisis pour un{' '}
-                {PLANNED_EVENT_TYPE_LABELS[event.type].toLowerCase()}.
-              </p>
-              <ul>
-                {missing.map((group) => {
-                  const Icon = categoryIcon(group);
-                  return (
-                    <li key={group.id} className="flex items-center gap-3 border-t py-2.5">
-                      <span
-                        aria-hidden
-                        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"
-                      >
-                        <Icon className="size-5" />
-                      </span>
-                      <span className="flex-1 text-[15px] font-semibold">{group.name}</span>
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="sm"
-                        className="font-semibold text-primary"
-                      >
-                        <Link
-                          to={`${addUrl}?categorie=${group.slug}`}
-                          aria-label={`Découvrir : ${group.name}`}
-                        >
-                          Découvrir
-                        </Link>
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-          <div className="hidden flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card sm:flex">
-            {requestButton('w-full')}
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="h-12 w-full text-base has-[>svg]:px-5"
-            >
-              <Link to={addUrl}>
-                <Plus aria-hidden />
-                Ajouter un prestataire
-              </Link>
-            </Button>
-            <p className="text-center text-sm text-muted-foreground">
-              Wenzee ne prend ni réservation ni paiement ici : comparez les devis et retenez vos
-              prestataires.
-            </p>
-          </div>
-        </aside>
+  const providersSection = (limit?: number) => (
+    <section aria-labelledby="providers-title" className="flex min-w-0 flex-col gap-2.5">
+      <div className="flex min-h-11 items-center justify-between gap-3 px-0.5">
+        <h2 id="providers-title" className="font-sans text-lg font-extrabold">
+          Mes prestataires{' '}
+          <span className="font-semibold text-muted-foreground">({providers.length})</span>
+        </h2>
+        {limit !== undefined && providers.length > limit && (
+          <button
+            type="button"
+            onClick={() => showTab('prestataires')}
+            className="min-h-11 text-[15px] font-extrabold text-primary hover:underline"
+          >
+            Tout voir
+          </button>
+        )}
       </div>
+      {providers.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-[20px] bg-card px-6 py-10 text-center shadow-card">
+          <span className="flex size-12 items-center justify-center rounded-xl bg-muted text-primary">
+            <UserRound className="size-6" aria-hidden />
+          </span>
+          <h3 className="text-lg font-bold">Aucun prestataire pour l’instant</h3>
+          <p className="max-w-md text-muted-foreground">
+            Ajoute les prestataires qui t’intéressent, puis envoie-leur une demande de devis en une
+            fois.
+          </p>
+          <Button asChild variant="cta" size="lg" className="h-11 rounded-full has-[>svg]:px-5">
+            <Link to={addUrl}>
+              <Plus aria-hidden />
+              Ajouter un prestataire
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {providers.slice(0, limit).map((entry) => (
+            <ProviderRow
+              key={entry.link.id}
+              entry={entry}
+              categories={categories}
+              onRemove={() => setRemoving(entry)}
+              onRetain={(retained) => toggleRetained(entry, retained)}
+              busy={retain.isPending}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 
-      {/* Téléphone : les deux actions restent sous le pouce. */}
-      <div className="sticky bottom-0 z-20 -mx-4 flex gap-2.5 border-t bg-card px-4 py-3 sm:hidden">
+  const aside = (
+    <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
+      {toFind.length > 0 && (
+        <section aria-labelledby="to-find-title">
+          <h2 id="to-find-title" className="mb-2.5 px-0.5 font-sans text-lg font-extrabold">
+            À trouver
+          </h2>
+          <ul className="overflow-hidden rounded-[20px] bg-card shadow-card">
+            {toFind.map((group) => {
+              const Icon = groupIcon(group.slug);
+              return (
+                <li key={group.id} className="border-b last:border-b-0">
+                  <Link
+                    to={eventSearchUrl(event, group.slug)}
+                    aria-label={`Trouver : ${group.name}`}
+                    className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted"
+                  >
+                    <span
+                      aria-hidden
+                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-dashed border-title-accent text-title-accent"
+                    >
+                      <Icon className="size-[18px]" />
+                    </span>
+                    <b className="flex-1 text-[15px]">{group.name}</b>
+                    <span className="text-sm font-extrabold text-primary">Trouver</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      <div className="hidden flex-col gap-3 rounded-[20px] bg-card p-5 shadow-card sm:flex">
+        {requestButton('w-full')}
         <Button
           asChild
           variant="outline"
           size="lg"
-          className="h-12 has-[>svg]:px-3.5"
-          aria-label="Ajouter un prestataire"
+          className="h-12 w-full rounded-full text-base has-[>svg]:px-5"
         >
           <Link to={addUrl}>
             <Plus aria-hidden />
+            Ajouter un prestataire
           </Link>
         </Button>
-        {requestButton('flex-1')}
+        <p className="text-center text-sm text-muted-foreground">
+          Wenzee ne prend ni réservation ni paiement ici : compare les devis et retiens tes
+          prestataires.
+        </p>
       </div>
+    </aside>
+  );
+
+  const days = daysBetween(todayInParis(), event.date);
+
+  /** Le menu « ⋮ » : un seul, dans l'en-tête sur téléphone, au-dessus du bandeau ailleurs. */
+  const optionsMenu = (trigger: React.ReactElement) => (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-52 rounded-xl p-1.5">
+        <DropdownMenuItem asChild className="min-h-11 text-[15px]">
+          <Link to={editUrl} state={OPENED_FROM_PAGE}>
+            <Pencil aria-hidden />
+            Modifier l’événement
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          variant="destructive"
+          className="min-h-11 text-[15px]"
+          onSelect={() => setDeleting(true)}
+        >
+          <Trash2 aria-hidden />
+          Supprimer l’événement
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  return (
+    <section aria-labelledby="event-title" className="flex flex-col gap-4 sm:gap-5">
+      {isPhone ? (
+        // Téléphone : l'en-tête de page (pas de navbar), comme la fiche prestataire.
+        <MobilePageHeader
+          title={event.name}
+          showTitle={!titleInView}
+          onBack={goBack}
+          backLabel="Retour à mes événements"
+          actions={optionsMenu(
+            <MobileHeaderButton aria-label="Options">
+              <EllipsisVertical className="size-5" strokeWidth={2.2} aria-hidden />
+            </MobileHeaderButton>,
+          )}
+        />
+      ) : (
+        // Tablette et ordinateur : la navbar du site, puis le retour et les options au-dessus du bandeau.
+        <div className="flex items-center gap-2">
+          <Link
+            to="/evenements"
+            className="flex min-h-11 items-center gap-1.5 text-[15px] font-extrabold text-primary hover:underline"
+          >
+            <ChevronLeft className="size-[18px]" aria-hidden />
+            Mes événements
+          </Link>
+          <span className="flex-1" />
+          {optionsMenu(
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Options"
+              className="size-11 rounded-xl border bg-card"
+            >
+              <EllipsisVertical className="size-[22px]" aria-hidden />
+            </Button>,
+          )}
+        </div>
+      )}
+
+      {/* Bandeau : type, nom, date, lieu, invités, « Modifier ». */}
+      {/* Téléphone : il passe sous l'en-tête fixe et touche le haut de l'écran (on annule les marges de la page),
+          son contenu commence sous l'en-tête (64 px + zone de sécurité). */}
+      <header
+        className={cn(
+          'relative overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_85%_30%,#e7a64a_0,#b8641f_30%,#5a2410_70%,#3d180b_100%)] px-[18px] pt-[18px] pb-16 text-primary-foreground md:min-h-[210px] md:px-8 md:py-7',
+          'max-md:-mx-4 max-md:-mt-6 max-md:rounded-t-none max-md:pt-[calc(64px+env(safe-area-inset-top)+8px)] sm:max-md:-mt-8',
+        )}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 100 100"
+          className="absolute top-8 -right-8 size-[190px] opacity-20 md:top-[-10px] md:right-10 md:size-[260px]"
+        >
+          <g fill="none" stroke="currentColor" strokeWidth="1.4">
+            <circle cx="40" cy="55" r="22" />
+            <circle cx="62" cy="55" r="22" />
+            <circle cx="51" cy="55" r="36" />
+          </g>
+        </svg>
+        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/20 px-3 py-1 text-[13px] font-extrabold">
+          <TypeIcon className="size-3.5" aria-hidden />
+          {PLANNED_EVENT_TYPE_LABELS[event.type]}
+        </span>
+        <h1
+          ref={titleRef}
+          id="event-title"
+          className="relative mt-2.5 font-sans text-[25px] leading-tight font-extrabold md:text-[34px]"
+        >
+          {event.name}
+        </h1>
+        <ul className="relative mt-2.5 flex flex-col gap-1.5 text-sm font-semibold">
+          <Meta icon={CalendarDays}>
+            {formatEventDay(event.date)} · {daysUntilLabel(days)}
+          </Meta>
+          <Meta icon={MapPin}>
+            {event.city} ({event.postalCode})
+          </Meta>
+          <Meta icon={Users}>{plural(event.guestCount, 'invité')}</Meta>
+        </ul>
+        <Link
+          to={editUrl}
+          state={OPENED_FROM_PAGE}
+          className="absolute right-3.5 bottom-3.5 flex h-10 items-center gap-1.5 rounded-full bg-primary-foreground px-3.5 text-sm font-extrabold text-foreground hover:bg-muted md:right-6 md:bottom-6"
+        >
+          <Pencil className="size-[15px]" aria-hidden />
+          Modifier
+        </Link>
+      </header>
+
+      <Tabs value={tab} onValueChange={(v) => isTab(v) && showTab(v)} className="gap-0">
+        <TabsList
+          aria-label="Sections de l’événement"
+          data-testid="event-tabs"
+          // Téléphone : collés sous l'en-tête fixe au défilement, avec un fond (toujours à portée de pouce).
+          className="-mx-4 flex h-auto w-auto justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent px-4 pb-1 [scrollbar-width:none] max-md:sticky max-md:top-[calc(64px+env(safe-area-inset-top))] max-md:z-30 max-md:bg-background/95 max-md:py-2 max-md:backdrop-blur-md sm:mx-0 sm:px-0 sm:max-md:-mx-4 sm:max-md:px-4"
+        >
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              className="h-11 flex-none gap-2 rounded-full px-4 text-[15px] font-bold text-foreground data-[state=active]:bg-[#5a2410] data-[state=active]:text-primary-foreground data-[state=active]:shadow-none [&_svg:not([class*='size-'])]:size-[18px]"
+            >
+              <Icon aria-hidden />
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        <TabsContent value="apercu" className="mt-4">
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="flex min-w-0 flex-col gap-5">
+              <EventBudgetCard
+                details={details}
+                categories={categories}
+                onShowDetail={() => showTab('budget')}
+              />
+              {providersSection(OVERVIEW_PROVIDERS)}
+            </div>
+            {aside}
+          </div>
+        </TabsContent>
+        <TabsContent value="budget" className="mt-4">
+          <div className="max-w-[720px]">
+            <EventBudgetCard details={details} categories={categories} detailed />
+          </div>
+        </TabsContent>
+        <TabsContent value="prestataires" className="mt-4">
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+            {providersSection()}
+            {aside}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Téléphone : les deux actions restent sous le pouce, fixées en bas de l'écran (une barre `sticky` se
+          décollait à la fin de son bloc). Posées dans <body> par un portail : le fondu d'arrivée de la page
+          (`EventsLayout`, un `transform` sur <main>) déplacerait sinon une barre `fixed` avec la page. Leur place
+          est réservée en bas de la page (`data-phone-action-bar`, `index.css`) : le dernier prestataire et le pied
+          de page ne passent pas dessous. */}
+      {createPortal(
+        <div
+          data-phone-action-bar
+          className="fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden"
+        >
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="h-12 rounded-full has-[>svg]:px-3.5"
+            aria-label="Ajouter un prestataire"
+          >
+            <Link to={addUrl}>
+              <Plus aria-hidden />
+            </Link>
+          </Button>
+          {requestButton('flex-1')}
+        </div>,
+        document.body,
+      )}
 
       <ConfirmDialog
         open={!!removing}
@@ -443,7 +520,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         title="Retirer le prestataire ?"
         description={
           <>
-            Souhaitez-vous vraiment retirer{' '}
+            Veux-tu vraiment retirer{' '}
             <strong className="text-foreground">« {removing?.provider.displayName} »</strong> de cet
             événement ?
           </>
@@ -464,22 +541,10 @@ function EventDetailsView({ details }: { details: EventDetails }) {
               : null
         }
       />
-      <ConfirmDialog
-        open={deleting}
+      <DeleteEventDialog
+        event={deleting ? event : null}
         onOpenChange={setDeleting}
-        icon={TriangleAlert}
-        title="Supprimer l’événement ?"
-        description={
-          <>
-            Cette action supprimera <strong className="text-foreground">« {event.name} »</strong> et
-            ses associations avec les prestataires. Les comptes des prestataires ne sont pas
-            supprimés.
-          </>
-        }
-        confirmLabel="Supprimer"
-        onConfirm={confirmDelete}
-        pending={del.isPending}
-        error={del.isError ? 'La suppression a échoué.' : null}
+        onDeleted={() => navigate('/evenements')}
       />
     </section>
   );
@@ -487,30 +552,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
 
 function Meta({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-1.5">
-      <Icon className="size-[18px] text-primary" aria-hidden />
+    <li className="flex items-center gap-2">
+      <Icon className="size-4 shrink-0" aria-hidden />
       {children}
-    </li>
-  );
-}
-
-function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: number; label: string }) {
-  return (
-    <li className="flex flex-col items-center justify-center gap-1 rounded-2xl border bg-card px-1.5 py-2.5 text-center shadow-card sm:flex-row sm:justify-start sm:gap-3.5 sm:px-4 sm:py-4 sm:text-left">
-      <span
-        aria-hidden
-        className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary sm:flex"
-      >
-        <Icon className="size-5" />
-      </span>
-      <span className="flex flex-col gap-0.5">
-        <span className="font-sans text-[22px] leading-none font-extrabold tabular-nums sm:text-[26px]">
-          {value}
-        </span>
-        <span className="text-[11.5px] leading-tight text-muted-foreground sm:text-sm">
-          {label}
-        </span>
-      </span>
     </li>
   );
 }
@@ -528,21 +572,33 @@ function ProviderRow({
   onRetain(retained: boolean): void;
   busy: boolean;
 }) {
-  const { provider, status, link } = entry;
+  const { provider, status, link, latestQuote } = entry;
   const category = categories.find((c) => c.id === provider.categoryIds[0]);
+  // Le montant du dernier devis (envoyé ou accepté) ; « devis attendu » tant qu'il n'y en a pas.
+  const amount =
+    latestQuote && (latestQuote.status === 'sent' || latestQuote.status === 'accepted')
+      ? formatPrice(latestQuote.totalAmount)
+      : status === 'requested'
+        ? 'devis attendu'
+        : null;
+  // Une ligne d'actions seulement s'il y a quelque chose à montrer (un statut autre que « Ajouté », un bouton).
+  const hasActions = status !== 'added' || Boolean(link.quoteRequestId);
   return (
-    <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 border-t px-4 py-3 sm:flex-nowrap sm:px-5">
+    // Toute la carte mène à la fiche du prestataire (lien « étiré » sur le nom) ; les boutons passent
+    // au-dessus (`relative z-10`) pour ne pas déclencher la navigation.
+    <li className="group relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-[20px] bg-card p-2.5 pr-3 shadow-card transition-colors hover:bg-muted/40 sm:flex-nowrap sm:pl-3">
       <img
         src={provider.coverUrl}
         alt=""
         loading="lazy"
-        className="size-12 shrink-0 rounded-xl bg-muted object-cover sm:size-14"
+        className="size-[58px] shrink-0 rounded-[14px] bg-muted object-cover"
       />
-      <div className="min-w-0 flex-1">
+      {/* Téléphone : la croix est en haut à droite, on garde de la place pour elle. */}
+      <div className="min-w-0 flex-1 pr-9 sm:pr-0">
         <p className="flex items-center gap-1.5 font-bold">
           <Link
             to={`/prestataires/${provider.slug}`}
-            className="truncate hover:text-primary hover:underline"
+            className="truncate group-hover:text-primary after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
           >
             {provider.displayName}
           </Link>
@@ -550,6 +606,7 @@ function ProviderRow({
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[13.5px] text-muted-foreground">
           {category && <span>{category.name}</span>}
+          {amount && <b className="font-bold text-foreground tabular-nums">{amount}</b>}
           {provider.ratingCount > 0 && (
             <Rating value={provider.ratingAverage} count={provider.ratingCount} variant="compact" />
           )}
@@ -559,55 +616,60 @@ function ProviderRow({
           </span>
         </p>
       </div>
-      <div className="ml-[62px] flex w-full items-center justify-between gap-2 sm:ml-0 sm:w-auto sm:justify-end">
-        <EventProviderStatusBadge status={status} />
-        <div className="flex items-center gap-1">
-          {status === 'received' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="font-semibold"
-              disabled={busy}
-              onClick={() => onRetain(true)}
-            >
-              <Check aria-hidden />
-              Retenir
-            </Button>
-          )}
-          {status === 'retained' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="font-semibold"
-              disabled={busy}
-              onClick={() => onRetain(false)}
-            >
-              <Undo2 aria-hidden />
-              Ne plus retenir
-            </Button>
-          )}
-          {link.quoteRequestId && (
-            <Button asChild variant="ghost" size="sm" className="font-semibold text-primary">
-              <Link
-                to={`/espace/demandes/${link.quoteRequestId}`}
-                aria-label={`Voir la demande à ${provider.displayName}`}
+      {hasActions && (
+        <div className="relative z-10 ml-[72px] flex w-full items-center justify-between gap-2 sm:ml-0 sm:w-auto sm:justify-end">
+          {/* « Ajouté » n'a pas de badge : il ressemblait à un bouton « + Ajouter » (retour de Mouss). */}
+          {status !== 'added' && <EventProviderStatusBadge status={status} />}
+          <div className="flex items-center gap-1">
+            {status === 'received' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="font-semibold"
+                disabled={busy}
+                onClick={() => onRetain(true)}
               >
-                <FileText aria-hidden />
-                <span className="hidden md:inline">Demande</span>
-              </Link>
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground hover:bg-red-50 hover:text-destructive"
-            aria-label={`Retirer ${provider.displayName}`}
-            onClick={onRemove}
-          >
-            <X aria-hidden />
-          </Button>
+                <Check aria-hidden />
+                Retenir
+              </Button>
+            )}
+            {status === 'retained' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="font-semibold"
+                disabled={busy}
+                onClick={() => onRetain(false)}
+              >
+                <Undo2 aria-hidden />
+                Ne plus retenir
+              </Button>
+            )}
+            {link.quoteRequestId && (
+              <Button asChild variant="ghost" size="sm" className="font-semibold text-primary">
+                <Link
+                  to={`/espace/demandes/${link.quoteRequestId}`}
+                  aria-label={`Voir la demande à ${provider.displayName}`}
+                >
+                  <FileText aria-hidden />
+                  <span className="hidden md:inline">Demande</span>
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+      {/* Téléphone : en haut à droite de la carte ; ordinateur : au bout de la ligne. */}
+      <Button
+        variant="ghost"
+        size="icon"
+        data-testid="remove-provider"
+        className="absolute top-1.5 right-1.5 z-10 text-muted-foreground hover:bg-red-50 hover:text-destructive sm:relative sm:top-auto sm:right-auto"
+        aria-label={`Retirer ${provider.displayName}`}
+        onClick={onRemove}
+      >
+        <X aria-hidden />
+      </Button>
     </li>
   );
 }

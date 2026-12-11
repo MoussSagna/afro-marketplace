@@ -1,6 +1,5 @@
 import {
   ApiError,
-  DEMO_OTP_CODE,
   forgotPasswordFormSchema,
   resetPasswordFormSchema,
   useForgotPassword,
@@ -27,6 +26,7 @@ import { AuthHeading, FormAlert } from '../components/AuthHeading';
 import { AuthInput, PasswordInput } from '../components/AuthInput';
 import { PasswordRules } from '../components/PasswordRules';
 import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
+import { DemoCodeHint } from '../components/DemoCodeHint';
 
 const LABEL = 'text-base font-semibold';
 const SUBMIT = 'mt-2 h-14 w-full rounded-full text-lg font-semibold';
@@ -134,10 +134,7 @@ function ResetStep({ email, onChangeEmail }: { email: string; onChangeEmail(): v
         Si un compte existe, nous avons envoyé un code à 6 chiffres à{' '}
         <span className="font-semibold text-foreground">{email}</span>.
       </AuthHeading>
-      <p className="w-full rounded-xl bg-secondary/60 p-4 text-center text-[15px]">
-        Version de démonstration : aucun e-mail n’est envoyé, le code est{' '}
-        <span className="font-semibold">{DEMO_OTP_CODE}</span>.
-      </p>
+      <DemoCodeHint className="p-4" />
       {reset.isError && (
         <FormAlert>
           {reset.error instanceof ApiError

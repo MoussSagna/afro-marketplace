@@ -1,0 +1,49 @@
+# @afro/web
+
+## 0.2.0
+
+### Minor Changes
+
+- 44c3a93: Villes : pendant la frappe, le site propose les communes de France (API Géo de l'État, gratuite et sans clé), avec leur département. Dans la création d'un événement, choisir une commune remplit aussi le code postal quand il n'y en a qu'un ; la recherche « Où ? » utilise les mêmes propositions.
+- 1ef1fdf: Barre d'onglets du bas : le site sur téléphone reproduit exactement celle de l'app (rétraction en rond au défilement, verre clair ou sombre selon le téléphone, pastille dans le rond). Les valeurs (onglets, dimensions, seuils, durée, courbe, couleurs) sont partagées dans `@afro/common` et lues par les deux apps.
+- 2514e13: App mobile : pendant une recherche, une barre compacte façon Airbnb remplace la pilule : flèche retour, résumé sur deux lignes (« Recherche en cours » et « Traiteur · Paris · 29 nov. · 150 invités ») et bouton Filtres. Le site affiche la même barre sur téléphone, en haut des résultats.
+- 94fa4c0: Site sur téléphone : sur Favoris, Mes événements, Messages et Profil, une barre fine avec le titre de la page apparaît en fondu quand on fait défiler la page, et disparaît en remontant (« + » pour créer un événement sur Mes événements).
+- 814f892: Événements du site : nouveau parcours « Créer un événement » en 5 étapes (type, date et lieu, invités, budget exact privé, prestations souhaitées), avec un récapitulatif et l'écran « Ton événement est prêt » qui mène aux prestataires à trouver. Le même parcours sert à modifier un événement, sur téléphone comme sur ordinateur.
+- ca63081: Accueil : un feed de découverte façon Pinterest remplace l'accueil vitrine. La recherche guidée, des filtres collants (Tout, Mariage, Anniversaire, Baptême, Traiteur, Décoration…) et une grille de photos en colonnes, avec une transition douce au changement de filtre, les informations sur chaque photo le cœur des favoris une fois connecté, et une transition animée de la photo vers la fiche du prestataire au clic.
+- 1db11c1: Fiche prestataire sur téléphone, comme dans l'app : plus de barre en haut, mais un en-tête fixe (Retour, Partager, Favoris) qui prend un fond au défilement et affiche le nom du prestataire quand son titre sort de l'écran, et un pied fixe avec le prix « À partir de » et « Demander un devis ».
+- a094a39: Inscription : quand le back-end ne demande pas de confirmer l'email (Supabase avec « Confirm email » coupé, pendant la phase de dev), le site et l'app connectent tout de suite, sans écran du code. Les emails de code (inscription, mot de passe oublié) sont aussi aux couleurs de Wenzee.
+- fda7322: Menu Hamburger d'un compte connecté réorganisé : Recherche, Favoris, Événements, Profil, puis Notifications et Langue, puis « Se déconnecter » en rouge (toujours avec sa confirmation).
+- f771e28: « Mes événements » sur le site : puces À venir / En cours / Passés avec leur nombre, recherche par nom ou ville, nouvelle carte avec la période, la barre du budget et un menu ⋮ (Modifier, Supprimer) ; deux événements de démo (aujourd'hui et passé).
+- efa26ac: Messagerie du site : le bouton « ⋮ » permet de choisir plusieurs discussions, puis de les marquer comme lues ou non lues, de les archiver (nouveau filtre « Archivées ») ou de les supprimer, sur téléphone comme sur ordinateur. Ces actions ne changent rien pour l'autre personne.
+- 24a51df: Site sur téléphone : l'onglet « Connexion », les boutons « Se connecter » / « Créer un compte » des pages Événements et Messages et « Ajouter à un événement » (visiteur) ouvrent la même fenêtre de connexion et d'inscription que sur ordinateur.
+- 9c1df48: Site : la connexion et l'inscription s'ouvrent dans une modal « Se connecter ou s'inscrire » depuis l'icône Profil et le menu Hamburger, sans quitter la page (onglets animés, confirmation du mot de passe, code à 6 chiffres, Google). Après la connexion, on reste sur la page.
+- ca00988: Site : nouvelle navbar V2 (logo, Profil, Hamburger ; transparente en haut de page, blanche au défilement) et barre d'onglets du bas sur téléphone, comme dans l'app.
+- 06328f2: Inscription : le formulaire demande aussi le nom (site : page et fenêtre d'inscription ; app : écran d'inscription).
+- 83dc7fc: Événements du site : « Ajouter un prestataire » ouvre la vraie recherche, « pour cet événement » (sa ville, sa date et, depuis « Trouver », la famille). Un bandeau rappelle l'événement et chaque carte a un bouton « Ajouter » en un clic ; la fiche d'un prestataire ouverte depuis cette recherche propose « Ajouter à <événement> ». L'ancienne page « Ajouter un prestataire » redirige vers cette recherche.
+
+### Patch Changes
+
+- 00c2b28: Site : une fois connecté, l'avatar à côté du menu Hamburger ouvre directement le profil (« Mon compte »), sans menu intermédiaire.
+- bfbacc8: Création d'un événement, étape Budget : le bloc « À définir » garde sa couleur normale (grisé, il semblait désactivé).
+- a9ac4eb: « Mon événement » : la carte d'un prestataire n'affiche plus le badge « Ajouté » (il ressemblait à un bouton), la croix « Retirer » est en haut à droite sur téléphone, et toute la carte ouvre la fiche du prestataire.
+- 20abce1: Création d'événement sur téléphone : la barre « Continuer » du bas se cache pendant la saisie, quand le clavier est ouvert, et revient dès qu'il se ferme. La touche « Suivant » du clavier passe à l'étape suivante.
+- 4efd934: Site : retrait de composants, d'une dépendance et d'images jamais utilisés (aucun changement visible).
+- c08eeb0: Site : dans le menu Hamburger d'un compte connecté, « Notre mission » est retirée et « Mon espace » devient « Se déconnecter » (avec une icône et une confirmation). Les espaces restent accessibles depuis le bouton de profil.
+- bfbacc8: Profil du site sur téléphone : la carte « Mon activité » (Mes réservations, Mes avis) est retirée.
+- 70d5ba6: Événements : après la création (« Voir mon événement ») ou une modification, le retour mène à « Mes événements » au lieu de rouvrir le parcours. Changer d'étape ne s'empile plus dans l'historique.
+- 622f9a7: Site sur les vraies données : les rappels de démo (code 123456, « données fictives », comptes de démo absents de la base) disparaissent quand le site lit Supabase.
+- cf390b4: Onglets, tri et statuts d'une demande : mêmes mots que l'app, écrits une seule fois ; le tri « Meilleures notes » devient « Mieux notés ».
+- Updated dependencies [44c3a93]
+- Updated dependencies [1ef1fdf]
+- Updated dependencies [2514e13]
+- Updated dependencies [599c4cb]
+- Updated dependencies [814f892]
+- Updated dependencies [ca63081]
+- Updated dependencies [a094a39]
+- Updated dependencies [f771e28]
+- Updated dependencies [7d687b3]
+- Updated dependencies [efa26ac]
+- Updated dependencies [9c1df48]
+- Updated dependencies [06328f2]
+- Updated dependencies [768cea3]
+  - @afro/common@0.2.0

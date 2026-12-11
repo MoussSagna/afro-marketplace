@@ -13,8 +13,19 @@ async function expectNoSeriousViolations(page: Page) {
   await page.waitForTimeout(600);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .exclude('[data-mobile-tab-bar]')
     .analyze();
-  const serious = results.violations.filter(
+  // La barre d'onglets du bas (téléphone) est un verre translucide à 45 %, comme dans l'app (choix de Mouss,
+  // 06/12/2026) : le contraste de ses libellés dépend de ce qui passe derrière. Elle est auditée à part, avec
+  // toutes les règles sauf le contraste.
+  const tabBar = (await page.locator('[data-mobile-tab-bar]').count())
+    ? await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+        .include('[data-mobile-tab-bar]')
+        .disableRules(['color-contrast'])
+        .analyze()
+    : { violations: [] };
+  const serious = [...results.violations, ...tabBar.violations].filter(
     (v) => v.impact === 'serious' || v.impact === 'critical',
   );
   expect(
@@ -25,7 +36,7 @@ async function expectNoSeriousViolations(page: Page) {
 }
 
 const PUBLIC_PAGES: [string, string][] = [
-  ['/', 'Trouvez les talents qui subliment'],
+  ['/', 'Inspirations et prestataires afro'],
   ['/recherche', 'Rechercher un prestataire'],
   ['/prestataires/saveurs-de-dakar', 'Saveurs de Dakar'],
   ['/connexion', 'Bon retour sur Wenzee'],
@@ -45,13 +56,77 @@ for (const [path, heading] of PUBLIC_PAGES) {
   });
 }
 
-test('accessibilité : espace client (Mon compte, réservations)', async ({ page }) => {
+test('accessibilité : espace client (Mon compte, réservations)', async ({ page, isMobile }) => {
   await page.goto('/connexion?retour=%2Fespace%2Fcompte');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-  await expect(page.getByRole('heading', { name: 'Mon compte', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeAttached();
   await expectNoSeriousViolations(page);
+
+  if (isMobile) {
+    // Téléphone : chaque rubrique s'ouvre en plein écran, sous « ← titre ».
+    for (const rubrique of ['informations', 'notifications', 'securite', 'preferences']) {
+      await page.goto(`/espace/compte?rubrique=${rubrique}`);
+      await expect(page.getByRole('link', { name: 'Retour à Mon compte' })).toBeVisible();
+      await expectNoSeriousViolations(page);
+    }
+  }
 
   await page.goto('/espace/reservations');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
+
+test('accessibilité : messagerie (liste filtrée, recherche, fil)', async ({ page }) => {
+  await page.goto('/connexion?retour=%2Fespace%2Fmessages');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  const list = page.getByRole('list', { name: 'Conversations' });
+  await expect(list).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.goto('/espace/messages?filtre=non-lus');
+  await expect(list).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await list.getByRole('link').first().click();
+  await expect(page.getByRole('region', { name: /^Conversation avec/ })).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
+
+test('accessibilité : messagerie, mode sélection et confirmation de suppression', async ({
+  page,
+}) => {
+  await page.goto('/connexion?retour=%2Fespace%2Fmessages');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByRole('list', { name: 'Conversations' })).toBeVisible();
+  await page.getByRole('button', { name: 'Options' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('menuitem', { name: 'Choisir des discussions' }).click();
+  await page.getByRole('checkbox').first().click();
+  await expectNoSeriousViolations(page);
+
+  await page
+    .getByRole('toolbar', { name: 'Actions sur les discussions choisies' })
+    .getByRole('button', { name: 'Supprimer' })
+    .click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
+
+test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Options)', async ({
+  page,
+}) => {
+  await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByRole('img', { name: /^Budget engagé/ })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('tab', { name: 'Budget' }).click();
+  await expect(page.getByRole('list', { name: 'Détail par prestataire' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: 'Options' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
   await expectNoSeriousViolations(page);
 });

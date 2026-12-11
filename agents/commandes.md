@@ -10,17 +10,22 @@
 | `pnpm turbo run lint typecheck test build` | Ce que lance la CI (avec `pnpm format:check`)                |
 | `pnpm test:e2e`                            | Playwright (build + Chromium), projets `desktop` et `mobile` |
 | `pnpm format` / `pnpm format:check`        | Prettier                                                     |
+| `pnpm knip`                                | Code mort : fichiers, exports, dépendances inutilisés (CI)   |
 | `pnpm --filter @afro/common test`          | Tests d'un seul paquet                                       |
 | `pnpm --filter @afro/web test:watch`       | Tests en continu                                             |
 | `pnpm --filter @afro/mobile start`         | App mobile : affiche un QR code à scanner avec Expo Go       |
 | `pnpm --filter @afro/mobile test`          | Tests de l'app mobile (jest-expo)                            |
+
+| `pnpm changeset` | Décrit un changement de la PR (correctif, nouveauté, cassant) pour la prochaine version |
+| `pnpm release:version` | Calcule la nouvelle version, écrit les `CHANGELOG.md` et recopie la version dans `app.json` |
+| `pnpm versions:check` / `pnpm test:scripts` | Vérifie que les versions sont alignées / teste les scripts de version (dans la CI) |
 
 | `pnpm db:start` / `pnpm db:stop` | Démarre / arrête Supabase **local** (Docker requis), voir plus bas |
 | `pnpm db:reset` | Recrée la base locale : migrations puis `supabase/seed.sql` |
 | `pnpm db:test` | Tests SQL (pgTAP) de `supabase/tests/` |
 | `pnpm test:supabase` | Tests du client Supabase (`*.supabase.test.ts`) contre la base locale |
 
-Avant de pousser : `pnpm format && pnpm turbo run lint typecheck test build`, puis `pnpm test:e2e` si un écran a changé.
+Avant de pousser : `pnpm format && pnpm knip && pnpm turbo run lint typecheck test build`, puis `pnpm test:e2e` si un écran a changé.
 
 ## Back-end Supabase en local (depuis S1, 02/12/2026)
 
@@ -55,6 +60,9 @@ Le site `dev` (Vercel) lit la base **wenzee-staging** ; `main` (production) rest
 font une seule fois, par Mouss, dans les interfaces de GitHub, Supabase et Vercel. **Jamais** le mot de passe de la
 base ni la clé secrète dans le dépôt ou dans un message.
 
+**État au 11/12/2026** : les étapes 1 et 2 sont faites (le workflow « Base staging » tourne à chaque fusion qui ajoute
+une migration, et la base a été remplie le 03/12). Restent les étapes 3 et 4, puis l'essai décrit plus bas.
+
 1. **GitHub** (dépôt → Settings → Secrets and variables → Actions) :
    - onglet _Variables_ : `SUPABASE_STAGING_REF` = l'identifiant du projet (dans son adresse `https://<ref>.supabase.co`) ;
      `SUPABASE_STAGING_POOLER_HOST` = l'hôte du _Session pooler_ (Supabase → bouton **Connect** → _Session pooler_, par
@@ -66,14 +74,30 @@ base ni la clé secrète dans le dépôt ou dans un message.
 2. **Remplir la base** : GitHub → Actions → « Base staging » → _Run workflow_, case « données de démo » cochée,
    **une seule fois** (base vide). Ensuite, chaque fusion dans `dev` qui ajoute une migration l'applique toute seule.
 3. **Supabase** (projet wenzee-staging) :
-   - Authentication → Sign In / Providers → Email : « Confirm email » activé, longueur du code (OTP) = **6** ;
+   - Authentication → Sign In / Providers → Email : longueur du code (OTP) = **6**. « Confirm email » est
+     **décoché** pendant la phase de dev (choix de Mouss, 11/12/2026) : l'inscription ouvre la session tout de suite,
+     sans email. À recocher avant la bêta, une fois Brevo branché ;
    - Authentication → Emails → Templates : recopier le sujet et le contenu de `supabase/templates/confirmation.html`
-     (« Confirm sign up ») et `recovery.html` (« Reset password ») ;
-   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel.
+     (« Confirm sign up », sujet « Ton code Wenzee ») et `recovery.html` (« Reset password », sujet « Réinitialise
+     ton mot de passe Wenzee »). Ces modèles sont aux couleurs de Wenzee (tableaux et styles en ligne, lus par tous les
+     clients mail) ; le logo est une image PNG (`supabase/templates/images/wenzee-logo.png`) lue sur GitHub via
+     `raw.githubusercontent.com` (branche `dev`, dépôt public). **Prérequis** : depuis le 03/06/2026, un projet
+     Supabase gratuit créé après cette date ne peut plus modifier ses modèles avec l'envoi par défaut (constaté par
+     Mouss le 11/12/2026 sur `wenzee-staging`). Il faut d'abord brancher **Brevo** (choix de Mouss, 11/12/2026) :
+     compte Brevo, expéditeur vérifié (Senders), clé **SMTP** (Settings → SMTP & API, pas la clé API), puis
+     Authentication → Emails → SMTP Settings → « Enable custom SMTP » : hôte `smtp-relay.brevo.com`, port `587`,
+     identifiant = l'email du compte Brevo, mot de passe = la clé SMTP, nom d'expéditeur `Wenzee`. Sans cela, le modèle par défaut envoie un **lien** et pas le code à
+     6 chiffres que le site attend : l'inscription ne peut pas aller au bout ;
+   - Authentication → URL Configuration : _Site URL_ = l'adresse du site `dev` sur Vercel
+     (`https://afromarket-git-dev-fatou3.vercel.app`) et, dans _Redirect URLs_, la même adresse suivie de `/**`.
 4. **Vercel** (projet → Settings → Environment Variables), environnement _Preview_, branche **`dev`** seulement :
    `VITE_USE_MOCKS` = `false`, `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`,
    `VITE_SUPABASE_PUBLISHABLE_KEY` = la clé **publique** (Project Settings → API Keys → _Publishable key_).
    Puis redéployer `dev` (Deployments → … → Redeploy).
+5. **Essai** sur le site `dev` : le pied de page ne dit plus « données fictives » ; se connecter avec un compte de
+   démo (mot de passe `Wenzee2026`) ; créer un compte avec une vraie adresse email : le code à 6 chiffres arrive par
+   email (plus de rappel « 123456 »). Ce qu'on crée est visible depuis un autre navigateur ou l'app (même base).
+   Le détail des essais : [`tests-manuels-back-end.md`](tests-manuels-back-end.md).
 
 Les **tâches de nuit** (`pg_cron`, migration `taches_planifiees`) tournent dans la base : réservations passées
 terminées, demandes sans réponse expirées, événements supprimés depuis 30 jours effacés. Limite du plan gratuit :
@@ -108,6 +132,46 @@ ni dans un message : il ne va que dans Supabase.
 
 Tant que l'écran de consentement est « en test » chez Google, seuls les comptes ajoutés comme _Test users_ peuvent
 se connecter : ajoute ton adresse Gmail (et celles des testeurs).
+
+## Versions et releases (Changesets, 06/12/2026)
+
+Un seul numéro de version pour tout Wenzee (site, app, code partagé) : c'est le mode **fixed** de
+[Changesets](https://changesets.dev) (`.changeset/config.json`). Il suit la règle `MAJEUR.MINEUR.CORRECTIF`
+(semver) : `0.1.0` → `0.1.1` pour un correctif, → `0.2.0` pour une nouveauté, → `1.0.0` pour un changement
+cassant (tant qu'on est en `0.x`, on garde les nouveautés en « minor »). Version de départ : **0.1.0**, celle déjà
+dans `apps/mobile/app.json`.
+
+**1. Dans chaque PR vers `dev`** qui change quelque chose de visible : `pnpm changeset`. Le terminal demande les
+paquets concernés (espace pour cocher `@afro/web`, `@afro/mobile`…), le type (`patch` = correctif, `minor` =
+nouveauté, `major` = cassant) et une phrase **en français, pour un lecteur non technique** (« Ajoute la page
+Favoris »). Un fichier `.changeset/<nom-au-hasard>.md` est créé : il se commite avec la PR. Une PR sans effet visible
+(docs, CI) n'en a pas besoin. Ce n'est pas vérifié par la CI pour l'instant (question n° 61).
+
+**2. Avant une mise en production** (`dev` → `main`), une petite PR « version » vers `dev` :
+
+```sh
+git checkout -B chore/version origin/dev
+pnpm release:version   # changeset version + recopie dans app.json + prettier
+git add -A && git commit -m "chore: version 0.2.0"
+```
+
+`pnpm release:version` additionne les changesets (le plus gros type l'emporte), écrit le même numéro dans les
+`package.json` de `apps/*` et `packages/*`, ajoute une section aux `CHANGELOG.md` de chaque paquet, efface les
+fichiers `.changeset/*.md` consommés et recopie la version dans `apps/mobile/app.json` (`expo.version`, celle
+qu'affichent les stores). Le **numéro de build** (`buildNumber` iOS, `versionCode` Android) reste géré par EAS
+(`appVersionSource: remote`, `autoIncrement` dans `eas.json`) : on n'y touche pas.
+
+**3. Fusion de `dev` dans `main`** (toujours en « Create a merge commit ») : le workflow
+`.github/workflows/release.yml` lit la version, et si le tag n'existe pas encore, crée le tag `vX.Y.Z` et la
+**release GitHub** « Wenzee vX.Y.Z » (onglet _Releases_ du dépôt). Les notes sont tirées des `CHANGELOG.md` par
+`scripts/release-notes.mjs` : regroupées en « Changements majeurs », « Nouveautés », « Corrections et
+améliorations », sans doublon. Une mise en production sans nouvelle version (étape 2 sautée) ne crée rien. Rien
+n'est publié sur npm : les paquets sont privés. Première release : `v0.2.0` (mise en production du 11/12/2026,
+PR « version » faite avant ; `v0.1.0` n'a jamais été taguée).
+
+Garde-fous : la CI lance `pnpm versions:check` (tous les paquets et `app.json` à la même version) et
+`pnpm test:scripts` (tests de `scripts/lib/versions.mjs` et des deux scripts, avec le lanceur de tests de Node).
+Si `app.json` a été modifié à la main : `node scripts/sync-versions.mjs` le réaligne.
 
 ## Versions (choisies au lot 0)
 

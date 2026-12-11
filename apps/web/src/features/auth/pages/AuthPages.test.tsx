@@ -165,7 +165,19 @@ describe('Connexion par email (simulée)', () => {
     const demo = await screen.findByRole('region', { name: 'Version de démonstration' });
     expect(demo).toHaveTextContent(DEMO_PASSWORD);
     expect(await within(demo).findAllByRole('button', { name: /^Se connecter : / })).toHaveLength(
-      3,
+      4,
+    );
+  });
+
+  it('cache la section quand la base n’a aucun compte de démo (production)', async () => {
+    server.use(http.get('*/api/auth/demo-accounts', () => HttpResponse.json([])));
+    renderRoute('/connexion');
+
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', { name: 'Version de démonstration' }),
+      ).not.toBeInTheDocument(),
     );
   });
 });
@@ -187,6 +199,7 @@ describe('Création de compte (simulée)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Créer mon compte' }));
     expect(await screen.findByText(authMessages.firstNameRequired)).toBeInTheDocument();
+    expect(screen.getByText(authMessages.lastNameRequired)).toBeInTheDocument();
     expect(screen.getByText(authMessages.acceptTerms)).toBeInTheDocument();
 
     const rules = screen.getByRole('list', { name: 'Règles du mot de passe' });
@@ -200,6 +213,7 @@ describe('Création de compte (simulée)', () => {
     const { router } = renderRoute('/inscription');
 
     await userEvent.type(await screen.findByLabelText('Prénom'), 'Awa');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'awa.nouvelle@example.com');
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
     await userEvent.click(screen.getByRole('checkbox'));
@@ -220,12 +234,79 @@ describe('Création de compte (simulée)', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
     expect(useSessionStore.getState().user?.firstName).toBe('Awa');
+    expect(useSessionStore.getState().user?.lastName).toBe('Diallo');
+  });
+
+  it('sans confirmation de l’e-mail (Supabase en dev), ouvre la session sans passer par le code', async () => {
+    // Le back-end renvoie la session dès l'inscription (« Confirm email » coupé dans Supabase).
+    server.use(
+      http.post('*/api/auth/sign-up', async ({ request }) => {
+        const signIn = await fetch(new URL('/api/auth/sign-in', request.url), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'aissatou.ndiaye@example.com', password: DEMO_PASSWORD }),
+        });
+        return HttpResponse.json(
+          { email: 'awa.directe@example.com', session: await signIn.json() },
+          { status: 201 },
+        );
+      }),
+    );
+    const { router } = renderRoute('/inscription');
+
+    await userEvent.type(await screen.findByLabelText('Prénom'), 'Awa');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'awa.directe@example.com');
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/demandes'));
+    expect(
+      screen.queryByRole('heading', { name: 'Vérifiez votre e-mail' }),
+    ).not.toBeInTheDocument();
+    expect(useSessionStore.getState().token).toBe('demo:user-aissatou');
+  });
+
+  it('V2-1a : client par défaut, « Je suis prestataire » crée un compte prestataire', async () => {
+    const { router } = renderRoute('/inscription');
+
+    const client = await screen.findByRole('radio', { name: /Je cherche des prestataires/ });
+    const provider = screen.getByRole('radio', { name: /Je suis prestataire/ });
+    expect(client).toBeChecked();
+    await userEvent.click(provider);
+    expect(provider).toBeChecked();
+
+    await userEvent.type(screen.getByLabelText('Prénom'), 'Moussa');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'moussa.dj@example.com');
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+    await userEvent.type(await screen.findByLabelText('Code à 6 chiffres'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
+
+    // Un prestataire tout neuf arrive sur la création de son profil.
+    await waitFor(() => expect(router.state.location.pathname).toBe('/pro/onboarding'));
+    expect(useSessionStore.getState().user?.accountType).toBe('provider');
+  });
+
+  it('V2-1a : ?type=prestataire préremplit le choix, et Google l’emporte avec lui', async () => {
+    renderRoute('/inscription?type=prestataire');
+
+    expect(await screen.findByRole('radio', { name: /Je suis prestataire/ })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer avec Google' }));
+    await waitFor(() => expect(leavePage).toHaveBeenCalled());
+    const url = new URL(vi.mocked(leavePage).mock.calls.at(-1)![0]);
+    expect(url.pathname).toBe('/connexion/google');
+    expect(url.searchParams.get('type')).toBe('provider');
   });
 
   it('signale sous le champ un email déjà inscrit', async () => {
     renderRoute('/inscription');
 
     await userEvent.type(await screen.findByLabelText('Prénom'), 'Aïssatou');
+    await userEvent.type(screen.getByLabelText('Nom'), 'Diallo');
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'aissatou.ndiaye@example.com');
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'Bonjour2026');
     await userEvent.click(screen.getByRole('checkbox'));
@@ -235,14 +316,17 @@ describe('Création de compte (simulée)', () => {
     expect(screen.getByLabelText('Adresse e-mail')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('la navbar mène à l’inscription avec « S’inscrire »', async () => {
+  it('le menu de la navbar ouvre la modal de connexion et d’inscription', async () => {
     renderRoute('/devenir-prestataire');
 
-    const banner = await screen.findByRole('banner');
-    expect(within(banner).getByRole('link', { name: 'S’inscrire' })).toHaveAttribute(
-      'href',
-      '/inscription?retour=%2Fdevenir-prestataire',
+    // Menu visiteur V2 : « Se connecter ou s’inscrire » ouvre la modal, avec ses deux onglets.
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const menu = await screen.findByRole('menu', { name: 'Ouvrir le menu' });
+    await userEvent.click(
+      within(menu).getByRole('menuitem', { name: 'Se connecter ou s’inscrire' }),
     );
+    const dialog = await screen.findByRole('dialog', { name: 'Se connecter ou s’inscrire' });
+    expect(within(dialog).getByRole('tab', { name: 'S’inscrire' })).toBeInTheDocument();
   });
 });
 
@@ -285,6 +369,16 @@ describe('Retour de Google (S12)', () => {
     expect(useSessionStore.getState().user).toMatchObject({
       email: 'google.demo@example.com',
       authProvider: 'google',
+    });
+  });
+
+  it('V2-1a : un nouveau compte Google prend le type choisi (?type=provider)', async () => {
+    const { router } = renderRoute('/connexion/google?code=demo-google&type=provider');
+
+    await waitFor(() => expect(router.state.location.pathname.startsWith('/pro')).toBe(true));
+    expect(useSessionStore.getState().user).toMatchObject({
+      authProvider: 'google',
+      accountType: 'provider',
     });
   });
 

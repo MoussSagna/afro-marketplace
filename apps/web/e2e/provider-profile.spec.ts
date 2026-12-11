@@ -8,6 +8,7 @@ const URL = '/prestataires/saveurs-de-dakar';
 
 test('la couverture touche les deux bords et le haut de l’écran, l’identité est dessus', async ({
   page,
+  isMobile,
 }) => {
   await page.goto(URL);
   const cover = page.getByTestId('profile-cover');
@@ -20,6 +21,13 @@ test('la couverture touche les deux bords et le haut de l’écran, l’identit�
   expect(box.width).toBe(viewport.width);
   expect(box.height).toBeGreaterThan(450);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  if (isMobile) {
+    // Téléphone : pas de navbar ; l'en-tête de la fiche (cœur) et son pied fixe (devis) remplacent les actions.
+    await expect(page.getByRole('banner')).toBeHidden();
+    await expect(page.getByTestId('provider-mobile-header')).toBeVisible();
+    await expect(cover.getByRole('link', { name: 'Contacter le prestataire' })).toBeHidden();
+    return;
+  }
   // Navbar transparente posée sur la photo.
   await expect(page.getByRole('banner')).toHaveCSS('position', 'fixed');
   await expect(cover.getByRole('link', { name: 'Contacter le prestataire' })).toBeVisible();

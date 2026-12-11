@@ -10,17 +10,36 @@ import { defaultSpaceFor, SPACE_HOME, useSessionStore } from '@/stores/session';
  * (`?retour=`, vérifiée par `safeRedirect`) ou, à défaut, à l'accueil de l'espace du compte.
  */
 export function useCompleteSignIn() {
-  const signIn = useSessionStore((state) => state.signIn);
-  const queryClient = useQueryClient();
+  const startSession = useStartSession();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   return (session: Session) => {
-    // Les données en cache appartenaient peut-être à un autre compte.
+    startSession(session);
+    const fallback = SPACE_HOME[defaultSpaceFor(session.user)];
+    navigate(safeRedirect(searchParams.get('retour'), fallback), { replace: true });
+  };
+}
+
+/**
+ * Ouvrir la session, sans changer de page. Utilisé par `useCompleteSignIn` et par la modal de connexion.
+ *
+ * - Par défaut : vider le cache (les données appartenaient peut-être à un autre compte), puis ranger la session.
+ * - `stayOnPage` (modal) : la personne reste sur la page affichée. Vider le cache laisserait cette page sans
+ *   données ; et un visiteur n'a en cache que des données publiques. On range la session, puis on fait
+ *   recharger les données en arrière-plan (cœurs, contenus liés au compte), sans écran de chargement.
+ */
+export function useStartSession({ stayOnPage = false }: { stayOnPage?: boolean } = {}) {
+  const signIn = useSessionStore((state) => state.signIn);
+  const queryClient = useQueryClient();
+  return (session: Session) => {
+    if (stayOnPage) {
+      signIn(session);
+      void queryClient.invalidateQueries();
+      return;
+    }
     queryClient.clear();
     signIn(session);
-    const fallback = SPACE_HOME[defaultSpaceFor(session.user.roles)];
-    navigate(safeRedirect(searchParams.get('retour'), fallback), { replace: true });
   };
 }
 

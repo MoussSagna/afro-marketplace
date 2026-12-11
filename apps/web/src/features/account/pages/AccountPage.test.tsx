@@ -18,8 +18,8 @@ function deletableUserId() {
   const today = mockDb.now().toISOString().slice(0, 10);
   return mockDb.data.users.find(
     (u) =>
-      u.roles.length === 1 &&
-      u.roles[0] === 'client' &&
+      u.accountType === 'client' &&
+      !u.isAdmin &&
       !mockDb.data.bookings.some(
         (b) => b.clientId === u.id && b.status === 'confirmed' && b.eventDate >= today,
       ),
@@ -329,5 +329,22 @@ describe('Mon compte : préférences', () => {
     const { router } = renderRoute('/espace/compte?rubrique=preferences', { as: CLIENT });
     await userEvent.click(await screen.findByRole('link', { name: 'Gérer mes notifications' }));
     expect(router.state.location.search).toBe('?rubrique=notifications');
+  });
+});
+
+describe('« Mon compte » d’un prestataire (V2-1a)', () => {
+  it('vit dans l’espace pro, sans la rubrique « Préférences »', async () => {
+    renderRoute('/pro/compte?rubrique=preferences', { as: 'user-saveurs-de-dakar' });
+
+    const nav = await screen.findByRole('navigation', { name: 'Rubriques du compte' });
+    expect(within(nav).getByRole('link', { name: 'Sécurité' })).toHaveAttribute(
+      'href',
+      '/pro/compte?rubrique=securite',
+    );
+    expect(within(nav).queryByRole('link', { name: 'Préférences' })).not.toBeInTheDocument();
+    // Une rubrique absente revient à la première.
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Informations personnelles' }),
+    ).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import {
+  Archive,
   CheckCheck,
   CloudOff,
   FileText,
@@ -16,6 +17,7 @@ const ICONS = {
   search: SearchX,
   unread: CheckCheck,
   quotes: FileText,
+  archived: Archive,
   error: CloudOff,
 } as const;
 
@@ -24,7 +26,8 @@ export type MessagesEmptyKind = keyof typeof ICONS;
 /**
  * Les écrans « rien à afficher » de l'onglet Messages, tous sur le même modèle
  * (comme l'état vide des Favoris) : une icône sur un rond sable, un titre, une phrase, un bouton.
- * - empty : aucune conversation ; search : recherche sans résultat ; unread / quotes : pastille vide ;
+ * - empty : aucune conversation ; search : recherche sans résultat ; unread / quotes / archived :
+ *   pastille vide ;
  *   error : chargement impossible (avec « Réessayer »).
  * Le grand rond (avec l'étincelle) est réservé à « aucune conversation » ; les autres restent discrets.
  */

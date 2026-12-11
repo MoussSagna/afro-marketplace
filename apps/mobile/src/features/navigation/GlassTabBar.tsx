@@ -1,3 +1,12 @@
+import {
+  badgeLabel,
+  TAB_BAR_ANIMATION,
+  TAB_BAR_BADGE,
+  TAB_BAR_BLUR_INTENSITY,
+  TAB_BAR_GLASS,
+  TAB_BAR_SIZE,
+  TAB_BAR_SPACE as SHARED_TAB_BAR_SPACE,
+} from '@afro/common';
 import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { CalendarDays, Heart, House, MessageCircle, Search, UserRound } from 'lucide-react-native';
@@ -17,46 +26,17 @@ import { useReduceMotion } from '@/lib/useReduceMotion';
 import { useColorSchemeName } from '@/theme/useTheme';
 import { useTabBarStore } from './tabBarStore';
 
-/** Les deux verres de la maquette : clair (section 6) et fumé (thème sombre, section 7). */
-const GLASS = {
-  light: {
-    tint: 'light',
-    active: '#7A1F0E',
-    inactive: '#7D6A5E', // gris chaud, plus effacé que l'onglet actif (contraste 4,6:1 sur le verre clair)
-    veil: 'rgba(255, 255, 255, 0.45)',
-    edge: 'rgba(255, 255, 255, 0.6)',
-    shadow: '0 10px 30px rgba(43, 26, 18, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
-    badgeEdge: '#FFFFFF',
-  },
-  dark: {
-    tint: 'dark',
-    active: '#F3B618',
-    inactive: '#9C8574',
-    veil: 'rgba(38, 25, 18, 0.62)',
-    edge: 'rgba(235, 217, 198, 0.14)',
-    shadow: '0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
-    badgeEdge: '#261912',
-  },
-  /** Mode prestataire (maquette, partie 6) : brun fumé, dans les deux thèmes, pour savoir où l'on est. */
-  pro: {
-    tint: 'dark',
-    active: '#F3B618',
-    inactive: '#AE9886',
-    veil: 'rgba(60, 40, 30, 0.62)',
-    edge: 'rgba(235, 217, 198, 0.18)',
-    shadow: '0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
-    badgeEdge: '#2B1A12',
-  },
-} as const;
-const SUN = '#F3B618'; // accent : la pastille de non-lus
-const INK = '#2B1A12';
+/** Les verres, la pastille, les dimensions et l'animation : partagés avec le site (`@afro/common`, `utils/tabBar.ts`). */
+const GLASS = TAB_BAR_GLASS;
+const SUN = TAB_BAR_BADGE.background; // accent : la pastille de non-lus
+const INK = TAB_BAR_BADGE.text;
 
 /** Dimensions de la barre dépliée et du rond. */
-const BAR_HEIGHT = 66;
-const BALL_SIZE = 60;
-const SIDE_MARGIN = 16;
+const BAR_HEIGHT = TAB_BAR_SIZE.barHeight;
+const BALL_SIZE = TAB_BAR_SIZE.ballSize;
+const SIDE_MARGIN = TAB_BAR_SIZE.sideMargin;
 /** Place à laisser en bas des écrans pour que la barre ne cache pas la fin du contenu. */
-export const TAB_BAR_SPACE = BAR_HEIGHT + 40;
+export const TAB_BAR_SPACE = SHARED_TAB_BAR_SPACE;
 
 /** Une icône d'onglet : une icône Lucide, ou une des nôtres qui prend les mêmes props. */
 export type TabIcon = ComponentType<{
@@ -81,7 +61,7 @@ function Badge({ count, edge, inBall = false }: { count: number; edge: string; i
       style={[styles.badge, { borderColor: edge }, inBall && styles.badgeInBall]}
       importantForAccessibility="no"
     >
-      <Text style={styles.badgeText}>{count > 99 ? '99+' : count}</Text>
+      <Text style={styles.badgeText}>{badgeLabel(count)}</Text>
     </View>
   );
 }
@@ -115,6 +95,7 @@ export function GlassTabBar({
   const { width } = useWindowDimensions();
   const collapsed = useTabBarStore((s) => s.collapsed);
   const expand = useTabBarStore((s) => s.expand);
+  const hidden = useTabBarStore((s) => s.hiddenBy > 0);
   const reduceMotion = useReduceMotion();
   const scheme = useColorSchemeName();
   const glass = GLASS[variant === 'pro' ? 'pro' : scheme];
@@ -131,8 +112,8 @@ export function GlassTabBar({
     }
     const animation = Animated.timing(progress, {
       toValue,
-      duration: 450,
-      easing: Easing.bezier(0.65, 0, 0.35, 1),
+      duration: TAB_BAR_ANIMATION.durationMs,
+      easing: Easing.bezier(...TAB_BAR_ANIMATION.easing),
       useNativeDriver: false,
     });
     animation.start();
@@ -150,7 +131,7 @@ export function GlassTabBar({
   };
   const tabsStyle = {
     opacity: progress.interpolate({
-      inputRange: [0, 0.4],
+      inputRange: [...TAB_BAR_ANIMATION.tabsFade],
       outputRange: [1, 0],
       extrapolate: 'clamp',
     }),
@@ -159,14 +140,14 @@ export function GlassTabBar({
   // (ils s'effacent un peu avant les icônes, puis reviennent avec elles).
   const labelStyle = {
     opacity: progress.interpolate({
-      inputRange: [0, 0.25],
+      inputRange: [...TAB_BAR_ANIMATION.labelsFade],
       outputRange: [1, 0],
       extrapolate: 'clamp',
     }),
   };
   const ballStyle = {
     opacity: progress.interpolate({
-      inputRange: [0.6, 1],
+      inputRange: [...TAB_BAR_ANIMATION.ballFade],
       outputRange: [0, 1],
       extrapolate: 'clamp',
     }),
@@ -177,17 +158,28 @@ export function GlassTabBar({
   const ActiveIcon = icons[activeRoute.name] ?? House;
   const activeBadge = Number(activeOptions.tabBarBadge ?? 0);
 
+  // Un écran a posé sa propre barre à la place (ex. les actions du mode sélection de Messages).
+  if (hidden) return null;
+
   return (
     <Animated.View
       style={[
         styles.bar,
-        { bottom: insets.bottom + 10, borderColor: glass.edge, boxShadow: glass.shadow },
+        {
+          bottom: insets.bottom + TAB_BAR_SIZE.bottomGap,
+          borderColor: glass.edge,
+          boxShadow: glass.shadow,
+        },
         barStyle,
       ]}
       testID={variant === 'pro' ? 'glass-tab-bar-pro' : 'glass-tab-bar'}
     >
       {/* Le verre : flou + voile clair + reflet en haut. */}
-      <BlurView intensity={50} tint={glass.tint} style={StyleSheet.absoluteFill} />
+      <BlurView
+        intensity={TAB_BAR_BLUR_INTENSITY}
+        tint={glass.tint}
+        style={StyleSheet.absoluteFill}
+      />
       <View
         style={[StyleSheet.absoluteFill, { backgroundColor: glass.veil }]}
         pointerEvents="none"
@@ -226,9 +218,9 @@ export function GlassTabBar({
               style={styles.tab}
             >
               <Icon
-                size={24}
+                size={TAB_BAR_SIZE.iconSize}
                 color={color}
-                strokeWidth={focused ? 2.4 : 2}
+                strokeWidth={focused ? TAB_BAR_SIZE.activeStroke : TAB_BAR_SIZE.inactiveStroke}
                 testID={`tab-icon-${route.name}`}
               />
               {/* Le nom, sous l'icône. Caché aux lecteurs d'écran : l'onglet l'annonce déjà (accessibilityLabel). */}
@@ -237,7 +229,13 @@ export function GlassTabBar({
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
                 testID={`tab-label-${route.name}`}
-                style={[styles.label, { color }, focused && styles.labelActive, labelStyle]}
+                style={[
+                  styles.label,
+                  // Halo de la couleur du verre : le nom se détache d'une photo ou d'un texte sombre derrière.
+                  { color, textShadowColor: glass.halo, textShadowRadius: 2 },
+                  focused && styles.labelActive,
+                  labelStyle,
+                ]}
               >
                 {label}
               </Animated.Text>
@@ -260,7 +258,11 @@ export function GlassTabBar({
           onPress={expand}
           style={styles.ballButton}
         >
-          <ActiveIcon size={26} color={glass.active} strokeWidth={2.4} />
+          <ActiveIcon
+            size={TAB_BAR_SIZE.ballIconSize}
+            color={glass.active}
+            strokeWidth={TAB_BAR_SIZE.activeStroke}
+          />
           {activeBadge > 0 ? <Badge count={activeBadge} edge={glass.badgeEdge} inBall /> : null}
         </Pressable>
       </Animated.View>
@@ -284,40 +286,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingHorizontal: 6,
+    paddingHorizontal: TAB_BAR_SIZE.rowPadding,
   },
   tab: {
-    width: 56,
-    height: 48,
+    width: TAB_BAR_SIZE.tabWidth,
+    height: TAB_BAR_SIZE.tabHeight,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 999,
   },
   badge: {
     position: 'absolute',
-    top: 4,
-    right: 8,
-    minWidth: 18,
-    height: 18,
+    top: TAB_BAR_BADGE.inTab.top,
+    right: TAB_BAR_BADGE.inTab.right,
+    minWidth: TAB_BAR_BADGE.size,
+    height: TAB_BAR_BADGE.size,
     paddingHorizontal: 4,
-    borderRadius: 9,
-    borderWidth: 2,
+    borderRadius: TAB_BAR_BADGE.size / 2,
+    borderWidth: TAB_BAR_BADGE.border,
     backgroundColor: SUN,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeInBall: { top: 6, right: 4 },
+  badgeInBall: { top: TAB_BAR_BADGE.inBall.top, right: TAB_BAR_BADGE.inBall.right },
   label: {
     // Un peu plus large que l'onglet (56) : « Événements » tient sur une ligne, sans changer la barre.
-    width: 64,
-    marginTop: 2,
+    width: TAB_BAR_SIZE.labelWidth,
+    marginTop: TAB_BAR_SIZE.labelGap,
     fontFamily: 'Nunito_500Medium',
-    fontSize: 10,
-    lineHeight: 12,
+    fontSize: TAB_BAR_SIZE.labelSize,
+    lineHeight: TAB_BAR_SIZE.labelLineHeight,
     textAlign: 'center',
   },
   labelActive: { fontFamily: 'Nunito_700Bold' },
-  badgeText: { fontFamily: 'Nunito_700Bold', fontSize: 10, color: INK },
+  badgeText: { fontFamily: 'Nunito_700Bold', fontSize: TAB_BAR_BADGE.fontSize, color: INK },
   ball: { position: 'absolute', left: 0, top: 0, width: BALL_SIZE, height: BALL_SIZE },
   ballButton: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

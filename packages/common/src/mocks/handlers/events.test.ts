@@ -40,12 +40,26 @@ describe('Événements : lecture', () => {
 
   it('« Mes événements » : le seed, triés par date, statuts et compteurs calculés', async () => {
     const events = await aissatou.listEvents();
-    expect(events.map((e) => e.event.name)).toEqual(['Mariage de Aïssatou', 'Anniversaire 30 ans']);
+    expect(events.map((e) => e.event.name)).toEqual([
+      'Les 60 ans de maman',
+      'Soirée entre amies',
+      'Mariage de Aïssatou',
+      'Anniversaire 30 ans',
+    ]);
+    // L'événement passé : le devis accepté de Douceurs Créoles (150 €) est engagé.
     expect(events[0]).toMatchObject({
+      counts: { providers: 1 },
+      budget: { total: 200_000, committed: 15_000 },
+    });
+    // L'événement du jour : pas encore de prestataire.
+    expect(events[1]).toMatchObject({ counts: { providers: 0 }, budget: { committed: 0 } });
+    expect(events[2]).toMatchObject({
       status: 'preparation',
       counts: { providers: 4, requested: 2, received: 1, retained: 0 },
+      // 15 000 € exacts ; le devis de Compagnie Akwaba est seulement reçu : rien d'engagé.
+      budget: { total: 1_500_000, committed: 0 },
     });
-    expect(events[1]).toMatchObject({
+    expect(events[3]).toMatchObject({
       status: 'preparation',
       counts: { providers: 3, requested: 0 },
     });
@@ -156,9 +170,12 @@ describe('Événements : prestataires', () => {
       eventCity: 'Paris',
       eventPostalCode: '75011',
       guestCount: 150,
-      budgetMin: 2_000_000,
+      // La fourchette du budget (15 000 € → 10 000 – 20 000 €), jamais le montant exact.
+      budgetMin: 1_000_000,
+      budgetMax: 2_000_000,
       status: 'pending',
     });
+    expect(JSON.stringify(created)).not.toContain('1500000');
     expect(created.message).toContain('« Mariage de Aïssatou »');
     // Une conversation est ouverte, comme pour une demande classique.
     expect(mockDb.data.conversations.some((c) => c.quoteRequestId === created.id)).toBe(true);

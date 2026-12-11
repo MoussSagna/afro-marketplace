@@ -12,16 +12,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { resetDemoData, USES_MOCKS } from '@/lib/resetDemoData';
+import { resetDemoData, usesMocks } from '@/lib/resetDemoData';
+import { accountUrlFor } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
+import { useBelowHeaderOffset } from './useBelowHeaderOffset';
+
+interface UserMenuProps {
+  /** Back-office : « Admin », affiché dès 640 px avec une flèche, à la place du prénom. */
+  label?: string;
+}
 
 /**
  * Le menu du compte connecté : changer d'espace, réinitialiser la démo, se déconnecter.
- * `label` (back-office : « Admin ») remplace le prénom, affiché dès 640 px avec une flèche.
  */
-export function UserMenu({ label }: { label?: string } = {}) {
+export function UserMenu({ label }: UserMenuProps = {}) {
   const user = useSessionStore((state) => state.user);
   const queryClient = useQueryClient();
+  // Écart entre le bouton et le panneau : l'avatar est à 18 px du bas de la barre des espaces, fixe.
+  const { triggerRef, sideOffset, measure: handleOpenChange } = useBelowHeaderOffset(18, false);
 
   if (!user) return null;
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
@@ -29,8 +37,8 @@ export function UserMenu({ label }: { label?: string } = {}) {
   return (
     // Non modal, comme le menu « Prestataires » : un menu modal bloque le défilement de la page et retire la
     // barre de défilement, ce qui décalait la page (et la navbar) à l'ouverture.
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
+    <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
+      <DropdownMenuTrigger ref={triggerRef} asChild>
         <Button variant="ghost" className="gap-2 px-2" aria-label={`Menu de ${user.firstName}`}>
           <Avatar className={label ? 'size-10 sm:size-11' : undefined}>
             {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
@@ -51,11 +59,10 @@ export function UserMenu({ label }: { label?: string } = {}) {
           )}
         </Button>
       </DropdownMenuTrigger>
-      {/* 18 px : l'avatar est à 18 px du bas de la navbar (72 px) sur ordinateur, 14 px sur mobile (64 px) ;
-          le panneau s'ouvre donc toujours sous la navbar, sans la chevaucher. */}
+      {/* Le panneau s'ouvre toujours sous la barre, sans la chevaucher (voir `sideOffset`). */}
       <DropdownMenuContent
         align="end"
-        sideOffset={18}
+        sideOffset={sideOffset}
         collisionPadding={12}
         className="w-60 rounded-xl p-2"
       >
@@ -65,19 +72,21 @@ export function UserMenu({ label }: { label?: string } = {}) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link to="/espace/demandes">
-              <User /> Mon espace client
-            </Link>
-          </DropdownMenuItem>
-          {user.roles.includes('provider') && (
+          {/* V2-1a : l'espace du compte seulement (client OU prestataire). */}
+          {user.accountType === 'provider' ? (
             <DropdownMenuItem asChild>
               <Link to="/pro">
                 <Briefcase /> Mon espace prestataire
               </Link>
             </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem asChild>
+              <Link to="/espace/demandes">
+                <User /> Mon espace client
+              </Link>
+            </DropdownMenuItem>
           )}
-          {user.roles.includes('admin') && (
+          {user.isAdmin && (
             <DropdownMenuItem asChild>
               <Link to="/admin">
                 <Shield /> Administration
@@ -85,13 +94,13 @@ export function UserMenu({ label }: { label?: string } = {}) {
             </DropdownMenuItem>
           )}
           <DropdownMenuItem asChild>
-            <Link to="/espace/compte">
+            <Link to={accountUrlFor(user)}>
               <Settings /> Mon compte
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {USES_MOCKS && (
+        {usesMocks() && (
           <DropdownMenuItem onSelect={() => void resetDemoData(queryClient)}>
             <RotateCcw /> Réinitialiser les données de démo
           </DropdownMenuItem>

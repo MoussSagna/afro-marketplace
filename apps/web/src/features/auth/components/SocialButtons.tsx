@@ -1,11 +1,28 @@
-import { ApiError, useStartGoogleSignIn } from '@afro/common';
+import { ApiError, useStartGoogleSignIn, type AccountType } from '@afro/common';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { leavePage } from '@/lib/leavePage';
+import { cn } from '@/lib/utils';
 
 const PROVIDERS = ['Google', 'Apple'] as const;
 type Provider = (typeof PROVIDERS)[number];
+/** Les méthodes qui marchent vraiment aujourd'hui (Apple arrive avec le lot M16). */
+const AVAILABLE_PROVIDERS: readonly Provider[] = ['Google'];
+
+interface SocialButtonsProps {
+  /** Vrai (modal de connexion) : seulement les méthodes réellement disponibles, sans « bientôt disponible ». */
+  availableOnly?: boolean;
+  /** La page où revenir après Google. Par défaut : le `?retour=` de l'adresse (pages de connexion). */
+  retour?: string;
+  /** Hauteur et coins des boutons, si le gabarit diffère (modal). */
+  buttonClassName?: string;
+  /**
+   * V2-1a : le type choisi sur la page d'inscription. Il voyage dans l'adresse de retour (`?type=`) et ne
+   * compte que si Google crée un compte NOUVEAU (un compte existant garde son type). Absent : client.
+   */
+  accountType?: AccountType;
+}
 
 /** Le « G » multicolore de Google (marque officielle, pour le bouton « Continuer avec Google »). */
 function GoogleIcon() {
@@ -47,9 +64,16 @@ const ICONS: Record<Provider, () => React.JSX.Element> = { Google: GoogleIcon, A
  * - Google (S12) : on demande l'adresse de la page Google, puis on y part. Google renvoie ensuite
  *   sur `/connexion/google` (GoogleCallbackPage), en gardant la page demandée (`?retour=`).
  *   Sur les données de démo, le faux serveur revient tout de suite avec un compte Google de démo.
- * - Apple : pas encore (avec le lot M16), un clic explique que ça arrive bientôt.
+ * - Apple : pas encore (avec le lot M16), un clic explique que ça arrive bientôt. Avec `availableOnly`
+ *   (modal de connexion), le bouton Apple n'est pas affiché du tout.
  */
-export function SocialButtons() {
+export function SocialButtons({
+  availableOnly = false,
+  retour,
+  buttonClassName,
+  accountType,
+}: SocialButtonsProps) {
+  const providers = availableOnly ? AVAILABLE_PROVIDERS : PROVIDERS;
   const [tapped, setTapped] = useState<Provider | null>(null);
   const startGoogle = useStartGoogleSignIn();
   const [searchParams] = useSearchParams();
@@ -60,15 +84,16 @@ export function SocialButtons() {
       return;
     }
     setTapped(null);
-    const retour = searchParams.get('retour');
+    const backTo = retour ?? searchParams.get('retour');
     const back = new URL('/connexion/google', window.location.origin);
-    if (retour) back.searchParams.set('retour', retour);
+    if (backTo) back.searchParams.set('retour', backTo);
+    if (accountType) back.searchParams.set('type', accountType);
     startGoogle.mutate({ redirectTo: back.toString() }, { onSuccess: ({ url }) => leavePage(url) });
   }
 
   return (
     <div className="flex w-full flex-col gap-4">
-      {PROVIDERS.map((provider) => {
+      {providers.map((provider) => {
         const Icon = ICONS[provider];
         const busy = provider === 'Google' && (startGoogle.isPending || startGoogle.isSuccess);
         return (
@@ -77,7 +102,10 @@ export function SocialButtons() {
             type="button"
             onClick={() => onClick(provider)}
             disabled={busy}
-            className="flex h-14 w-full items-center justify-center gap-3 rounded-full border bg-card text-base font-semibold text-foreground shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60"
+            className={cn(
+              'flex h-14 w-full items-center justify-center gap-3 rounded-full border bg-card text-base font-semibold text-foreground shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60',
+              buttonClassName,
+            )}
           >
             {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Icon />}
             Continuer avec {provider}

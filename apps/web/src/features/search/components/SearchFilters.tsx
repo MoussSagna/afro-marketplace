@@ -4,6 +4,8 @@ import { useId, useState, type FocusEvent, type FormEvent, type ReactNode } from
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { ratingLabel } from '../lib/activeFilters';
+import { BudgetRangeFilter } from './BudgetRangeFilter';
 
 interface SearchFiltersProps {
   filters: ProviderSearchFilters;
@@ -17,38 +19,63 @@ interface SearchFiltersProps {
 /** Origines visibles avant « Voir plus ». */
 const VISIBLE_ORIGINS = 6;
 
-/** Les choix de « Note minimale » (mêmes valeurs qu'avant : `?note=4` ou `?note=4.5`). */
-const RATING_CHOICES: { value: number | undefined; label: string; short: string }[] = [
-  { value: undefined, label: 'Toutes', short: 'Toutes' },
-  { value: 4, label: '4 et plus', short: '4+' },
-  { value: 4.5, label: '4,5 et plus', short: '4,5+' },
-];
-
+/**
+ * Une section repliable du panneau : le titre est un bouton pleine largeur, avec une flèche à droite
+ * qui pivote quand la section est ouverte (`aria-expanded` pour les lecteurs d'écran).
+ * `active` : la section contient un filtre en cours, elle s'ouvre d'office (on ne cache pas un filtre actif).
+ */
 function FilterSection({
   title,
+  active = false,
   children,
-  as: Tag = 'div',
 }: {
-  title: ReactNode;
+  title: string;
+  active?: boolean;
   children: ReactNode;
-  as?: 'div' | 'fieldset';
 }) {
-  const Title = Tag === 'fieldset' ? 'legend' : 'h3';
-  // Le filet est sur un <div> autour : sur un <fieldset>, la légende couperait la bordure.
+  const id = useId();
+  const [open, setOpen] = useState(active);
+  // Un filtre de la section devient actif ailleurs (puce rapide, adresse) : on l'ouvre.
+  // (Ajustement pendant le rendu, comme le conseille React, plutôt qu'un useEffect.)
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) setOpen(true);
+  }
   return (
-    <div className="border-t border-border/70 pt-5 first:border-t-0 first:pt-0">
-      <Tag className="grid gap-3">
-        {/* Une <legend> ne compte pas dans l'écart de la grille : elle a sa propre marge. */}
-        <Title
-          className={cn(
-            'font-sans text-base font-bold text-foreground',
-            Tag === 'fieldset' && 'mb-3',
-          )}
+    <div className="border-t border-border/70 pt-3 first:border-t-0 first:pt-0">
+      <h3 className="font-sans text-base font-bold text-foreground">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-content`}
+          onClick={() => setOpen((value) => !value)}
+          className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
-          {title}
-        </Title>
-        {children}
-      </Tag>
+          <span className="flex items-center gap-2">
+            {title}
+            {active && (
+              <>
+                <span className="size-2 rounded-full bg-primary" aria-hidden />
+                <span className="sr-only">(filtre actif)</span>
+              </>
+            )}
+          </span>
+          <ChevronDown
+            className={cn('size-5 shrink-0 transition-transform', open && 'rotate-180')}
+            aria-hidden
+          />
+        </button>
+      </h3>
+      <div
+        id={`${id}-content`}
+        role="group"
+        aria-label={title}
+        hidden={!open}
+        className="grid gap-3 pt-2 pb-2"
+      >
+        {open && children}
+      </div>
     </div>
   );
 }
@@ -57,12 +84,54 @@ const checkboxClass =
   'size-5 shrink-0 cursor-pointer rounded accent-cta outline-none focus-visible:ring-[3px] focus-visible:ring-ring';
 
 /**
+ * Note minimale : une ligne de 5 étoiles. La Ne étoile = « N étoiles et plus » ;
+ * recliquer sur l'étoile choisie revient à « Toutes les notes ».
+ */
+export function RatingStars({
+  value,
+  onChange,
+}: {
+  value: number | undefined;
+  onChange: (value: number | undefined) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div role="group" aria-label="Note minimale" className="flex">
+        {[1, 2, 3, 4, 5].map((stars) => {
+          const filled = value !== undefined && stars <= value;
+          return (
+            <button
+              key={stars}
+              type="button"
+              aria-label={ratingLabel(stars)}
+              aria-pressed={value === stars}
+              onClick={() => onChange(value === stars ? undefined : stars)}
+              className="grid size-10 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              <Star
+                aria-hidden
+                className={cn('size-7 text-ochre', filled ? 'fill-ochre' : 'fill-transparent')}
+                strokeWidth={1.5}
+              />
+            </button>
+          );
+        })}
+      </div>
+      <span className="text-sm font-semibold text-muted-foreground" aria-live="polite">
+        {value === undefined ? 'Toutes les notes' : ratingLabel(value)}
+      </span>
+    </div>
+  );
+}
+
+/**
  * Le panneau de filtres (P2). Il ne garde AUCUN état de recherche : il lit les filtres
  * reçus (venant de l'adresse) et signale les changements avec `onChange`.
  * La prestation, la ville et la date sont dans la barre du haut (`ResultsSearchBar`).
  *
- * Les cases et les choix s'appliquent tout de suite. Les champs nombre s'appliquent quand
- * on quitte le champ ou qu'on appuie sur Entrée, pour ne pas relancer une recherche à chaque chiffre.
+ * Chaque section se replie ; celles qui ont un filtre actif sont ouvertes d'office.
+ * Les cases et les choix s'appliquent tout de suite ; le curseur de budget quand on lâche la poignée ;
+ * le nombre d'invités quand on quitte le champ ou qu'on appuie sur Entrée.
  */
 export function SearchFilters({
   filters,
@@ -91,20 +160,15 @@ export function SearchFilters({
     onChange({ origins: next.length ? next : undefined });
   }
 
-  /** Lit un champ nombre ; vide ou invalide = filtre retiré. */
-  const numberValue = (value: string) => {
-    const number = Number(value);
-    return value.trim() === '' || !Number.isFinite(number) || number <= 0 ? undefined : number;
-  };
-
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const budget = numberValue(String(form.get('budget') ?? ''));
-    onChange({
-      budgetMax: budget === undefined ? undefined : Math.round(budget) * 100,
-      guests: numberValue(String(form.get('invites') ?? '')),
-    });
+    const value = String(new FormData(event.currentTarget).get('invites') ?? '');
+    const number = Number(value);
+    const guests =
+      value.trim() === '' || !Number.isFinite(number) || number <= 0
+        ? undefined
+        : Math.round(number);
+    if (guests !== filters.guests) onChange({ guests });
   }
 
   const submitOnBlur = (event: FocusEvent<HTMLInputElement>) =>
@@ -113,11 +177,11 @@ export function SearchFilters({
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn('flex flex-col gap-5', className)}
+      className={cn('flex flex-col gap-3', className)}
       aria-label="Filtres"
     >
       {showHeader && (
-        <div className="-mb-1 flex items-center justify-between gap-3">
+        <div className="mb-1 flex items-center justify-between gap-3">
           <h2 className="font-sans text-xl font-bold text-foreground">Filtres</h2>
           <button
             type="button"
@@ -130,46 +194,34 @@ export function SearchFilters({
         </div>
       )}
 
-      <FilterSection title="Budget et invités">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-budget`} className="text-xs font-medium text-muted-foreground">
-              Budget max (€)
-            </Label>
-            <Input
-              key={`budget-${filters.budgetMax ?? ''}`}
-              id={`${id}-budget`}
-              name="budget"
-              type="number"
-              min={1}
-              inputMode="numeric"
-              placeholder="Max"
-              className="h-10 rounded-[0.625rem] bg-card"
-              defaultValue={filters.budgetMax === undefined ? '' : filters.budgetMax / 100}
-              onBlur={submitOnBlur}
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-guests`} className="text-xs font-medium text-muted-foreground">
-              Invités
-            </Label>
-            <Input
-              key={`guests-${filters.guests ?? ''}`}
-              id={`${id}-guests`}
-              name="invites"
-              type="number"
-              min={1}
-              inputMode="numeric"
-              placeholder="Nombre"
-              className="h-10 rounded-[0.625rem] bg-card"
-              defaultValue={filters.guests ?? ''}
-              onBlur={submitOnBlur}
-            />
-          </div>
+      <FilterSection
+        title="Budget"
+        active={filters.budgetMin !== undefined || filters.budgetMax !== undefined}
+      >
+        <BudgetRangeFilter filters={filters} onChange={onChange} />
+      </FilterSection>
+
+      <FilterSection title="Invités" active={filters.guests !== undefined}>
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${id}-guests`} className="text-xs font-medium text-muted-foreground">
+            Nombre d’invités
+          </Label>
+          <Input
+            key={`guests-${filters.guests ?? ''}`}
+            id={`${id}-guests`}
+            name="invites"
+            type="number"
+            min={1}
+            inputMode="numeric"
+            placeholder="Nombre"
+            className="h-10 rounded-[0.625rem] bg-card"
+            defaultValue={filters.guests ?? ''}
+            onBlur={submitOnBlur}
+          />
         </div>
       </FilterSection>
 
-      <FilterSection title="Origine culturelle" as="fieldset">
+      <FilterSection title="Origine culturelle" active={!!filters.origins?.length}>
         <ul id={`${id}-origins`} className="grid gap-2.5">
           {shownOrigins.map((origin) => (
             <li key={origin.id}>
@@ -202,45 +254,11 @@ export function SearchFilters({
         )}
       </FilterSection>
 
-      <FilterSection title="Note minimale" as="fieldset">
-        <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
-          {RATING_CHOICES.map((choice) => {
-            const checked = filters.minRating === choice.value;
-            return (
-              <label
-                key={choice.label}
-                className={cn(
-                  'relative inline-flex h-10 cursor-pointer items-center justify-center gap-1 rounded-full text-sm font-semibold transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring',
-                  checked
-                    ? 'bg-primary text-primary-foreground shadow-card'
-                    : 'text-foreground hover:bg-card',
-                )}
-              >
-                <input
-                  type="radio"
-                  name={`${id}-note`}
-                  className="sr-only"
-                  checked={checked}
-                  onChange={() => onChange({ minRating: choice.value })}
-                />
-                {choice.value !== undefined && (
-                  <Star
-                    aria-hidden
-                    className={cn(
-                      'size-4',
-                      checked ? 'fill-accent text-accent' : 'fill-ochre text-ochre',
-                    )}
-                  />
-                )}
-                <span aria-hidden>{choice.short}</span>
-                <span className="sr-only">{choice.label}</span>
-              </label>
-            );
-          })}
-        </div>
-      </FilterSection>
-
-      <FilterSection title="Profil">
+      <FilterSection
+        title="Note et confiance"
+        active={filters.minRating !== undefined || !!filters.verifiedOnly}
+      >
+        <RatingStars value={filters.minRating} onChange={(minRating) => onChange({ minRating })} />
         <label className="flex cursor-pointer items-center gap-3 text-[0.9375rem]">
           <input
             type="checkbox"
@@ -253,7 +271,7 @@ export function SearchFilters({
         </label>
       </FilterSection>
 
-      {/* Bouton invisible : permet d'appliquer les champs nombre avec la touche Entrée. */}
+      {/* Bouton invisible : permet d'appliquer le nombre d'invités avec la touche Entrée. */}
       <button type="submit" hidden />
     </form>
   );

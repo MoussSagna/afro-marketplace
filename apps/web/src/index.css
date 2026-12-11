@@ -20,3 +20,88 @@
     @apply font-display;
   }
 }
+
+/*
+ * Téléphone : la barre d'onglets du bas (MobileTabBar) flotte au-dessus de la page ;
+ * on réserve sa place pour qu'elle ne cache pas la fin du contenu. `--tab-bar-space` vaut `TAB_BAR_SPACE`
+ * (@afro/common, 106 px comme dans l'app) : la barre le pose sur <html> ; 106 px en attendant.
+ */
+@media (width < 48rem) {
+  body:has([data-mobile-tab-bar]) {
+    padding-bottom: calc(var(--tab-bar-space, 106px) + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * Téléphone (sous `sm`, comme la barre) : une barre d'actions fixée en bas de l'écran (« Mon événement ») ; on
+ * réserve sa hauteur en bas de la page : 12 + 48 + 12 px + la bordure (1 px), plus la zone de sécurité.
+ */
+@media (width < 40rem) {
+  body:has([data-phone-action-bar]) {
+    padding-bottom: calc(73px + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * Le verre de la barre d'onglets (MobileTabBar) : flou + voile, valeurs de `TAB_BAR_GLASS` / `TAB_BAR_BLUR_PX`
+ * (@afro/common) posées par la barre en variables. Un navigateur sans `backdrop-filter` n'a pas de flou : on y
+ * met le voile presque opaque (`solidVeil`), sinon les onglets se confondraient avec la page derrière.
+ */
+[data-tab-bar-glass] {
+  background-color: var(--tab-veil);
+  -webkit-backdrop-filter: blur(var(--tab-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--tab-blur)) saturate(1.5);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-tab-bar-glass] {
+    background-color: var(--tab-veil-solid);
+  }
+}
+
+/*
+ * Téléphone : le pied fixe de la fiche prestataire (« À partir de… », « Demander un devis », 80 px) :
+ * même principe, sa place est réservée sous la page.
+ */
+@media (width < 48rem) {
+  body:has([data-provider-footer]) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * Transitions de page (View Transitions, voir `src/lib/viewTransitions.ts`).
+ * Carte du feed → fiche prestataire : la photo de la carte s'agrandit jusqu'à la couverture (450 ms, sans rebond),
+ * pendant que le reste de la page passe en fondu. `object-fit: cover` : la photo garde ses proportions pendant
+ * le changement de forme (portrait → bandeau) au lieu d'être étirée.
+ */
+::view-transition-group(provider-cover) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(provider-cover),
+::view-transition-new(provider-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+/* « Réduire les animations » : on change de page sans animation. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Panneau du bas (Drawer, vaul) : sans glissement quand on a demandé « Réduire les animations ».
+   Une durée minuscule plutôt que « none » : vaul attend la fin de l'animation pour retirer le panneau. */
+@media (prefers-reduced-motion: reduce) {
+  [data-vaul-drawer],
+  [data-vaul-overlay] {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

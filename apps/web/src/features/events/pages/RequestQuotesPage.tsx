@@ -21,6 +21,8 @@ import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
 import { VerifiedIcon } from '../components/VerifiedIcon';
 import { formatEventDay, plural } from '../lib/eventDisplay';
+import { usePhonePageHeader } from '@/components/layout/usePhonePageHeader';
+import { eventSearchUrl } from '../lib/eventSearch';
 
 /**
  * Demander les devis en une fois : une vraie demande par prestataire coché (mêmes règles qu'une
@@ -46,6 +48,15 @@ export function RequestQuotesPage() {
 
 function RequestQuotesForm({ details }: { details: EventDetails }) {
   const { event, providers } = details;
+  const {
+    isPhone,
+    header: phoneHeader,
+    titleRef,
+  } = usePhonePageHeader({
+    title: 'Demander les devis',
+    backTo: `/evenements/${event.id}`,
+    backLabel: 'Retour à l’événement',
+  });
   const eligible = providers
     .filter((p) => canRequestEventQuote(p.status))
     .map((p) => p.provider.id);
@@ -117,15 +128,22 @@ function RequestQuotesForm({ details }: { details: EventDetails }) {
 
   return (
     <section aria-labelledby="quotes-title" className="flex flex-col gap-5">
-      <Link
-        to={`/evenements/${event.id}`}
-        className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Retour à l’événement
-      </Link>
+      {phoneHeader}
+      {!isPhone && (
+        <Link
+          to={`/evenements/${event.id}`}
+          className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          Retour à l’événement
+        </Link>
+      )}
       <header>
-        <h1 id="quotes-title" className="text-[26px] leading-tight font-bold sm:text-4xl">
+        <h1
+          ref={titleRef}
+          id="quotes-title"
+          className="text-[26px] leading-tight font-bold sm:text-4xl"
+        >
           Demander les devis
         </h1>
         <p className="mt-1 text-sm text-muted-foreground sm:text-base">
@@ -162,7 +180,7 @@ function RequestQuotesForm({ details }: { details: EventDetails }) {
               <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
                 <p className="text-muted-foreground">Aucun prestataire dans cet événement.</p>
                 <Button asChild variant="outline">
-                  <Link to={`/evenements/${event.id}/ajouter`}>
+                  <Link to={eventSearchUrl(event)}>
                     <Plus aria-hidden />
                     Ajouter un prestataire
                   </Link>

@@ -1,9 +1,14 @@
-import type { QuoteRequest, QuoteRequestStatus, Side } from '@afro/common';
+import {
+  REQUEST_STATUS_LABELS as L,
+  type QuoteRequest,
+  type QuoteRequestStatus,
+  type Side,
+} from '@afro/common';
 
 /** Les couleurs des pastilles de statut (tokens de la maquette). */
 export type StatusTone = 'warning' | 'neutral' | 'brand' | 'success' | 'closed';
 
-export interface StatusDisplay {
+interface StatusDisplay {
   label: string;
   tone: StatusTone;
 }
@@ -13,6 +18,7 @@ const ONE_DAY_MS = 86_400_000;
 /**
  * Le libellé et la couleur d'une demande, selon le côté qui la regarde.
  * « Devis reçu » pour le client devient « Devis envoyé » pour le prestataire.
+ * Les mots sont ceux de l'app (`fr.requestStatus`), écrits une seule fois dans `@afro/common`.
  */
 export function requestStatusDisplay(
   request: Pick<QuoteRequest, 'status' | 'expiresAt'>,
@@ -23,22 +29,22 @@ export function requestStatusDisplay(
     case 'pending': {
       const expiresInMs = new Date(request.expiresAt).getTime() - now.getTime();
       if (expiresInMs > 0 && expiresInMs <= ONE_DAY_MS) {
-        return { label: 'Expire bientôt', tone: 'warning' };
+        return { label: L.expiringSoon, tone: 'warning' };
       }
       return side === 'provider'
-        ? { label: 'À traiter', tone: 'warning' }
-        : { label: 'En attente de réponse', tone: 'neutral' };
+        ? { label: L.toHandle, tone: 'warning' }
+        : { label: L.waiting, tone: 'neutral' };
     }
     case 'quoted':
-      return { label: side === 'provider' ? 'Devis envoyé' : 'Devis reçu', tone: 'brand' };
+      return { label: side === 'provider' ? L.quoteSent : L.quoteReceived, tone: 'brand' };
     case 'accepted':
-      return { label: 'Réservée', tone: 'success' };
+      return { label: L.accepted, tone: 'success' };
     case 'declined':
-      return { label: 'Déclinée', tone: 'closed' };
+      return { label: L.declined, tone: 'closed' };
     case 'expired':
-      return { label: 'Expirée', tone: 'closed' };
+      return { label: L.expired, tone: 'closed' };
     case 'cancelled':
-      return { label: 'Annulée', tone: 'closed' };
+      return { label: L.cancelled, tone: 'closed' };
   }
 }
 

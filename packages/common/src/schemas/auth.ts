@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { text } from './common';
+import { accountTypeSchema, sessionSchema } from './user';
 
 /*
  * Connexion et inscription par email (lot M5 de l'app mobile).
@@ -19,6 +20,7 @@ export const authMessages = {
   passwordUpperDigit: 'Une majuscule et un chiffre',
   otpFormat: 'Le code contient 6 chiffres',
   firstNameRequired: 'Indique ton prénom',
+  lastNameRequired: 'Indique ton nom',
   acceptTerms: 'Accepte les conditions pour continuer',
   passwordRequired: 'Indique ton mot de passe',
 } as const;
@@ -71,9 +73,16 @@ export const otpPurposeSchema = z.enum(['sign-up', 'reset-password']);
 
 export const signUpInputSchema = z.object({
   firstName: text(1, 50, authMessages.firstNameRequired),
+  /** Le nom de famille (11/12/2026, question n° 68) : affiché en initiale sur les avis. */
+  lastName: text(1, 50, authMessages.lastNameRequired),
   email: emailSchema,
   password: passwordSchema,
   acceptTerms: z.literal(true, authMessages.acceptTerms),
+  /**
+   * « Je cherche des prestataires » (client) ou « Je suis prestataire » (V2-1a). Ne change plus
+   * ensuite. Absent : client (les formulaires des apps le demandent à partir des PR B et C).
+   */
+  accountType: accountTypeSchema.optional(),
 });
 
 export const verifyOtpInputSchema = z.object({
@@ -99,7 +108,11 @@ export const startGoogleSignInInputSchema = z.object({ redirectTo: z.string().mi
 /** S12 : l'adresse de la page Google à ouvrir. */
 export const googleSignInStartSchema = z.object({ url: z.string().min(1) });
 /** S12 : au retour de Google, le code reçu dans l'adresse (« ?code=… »), échangé contre une session. */
-export const completeGoogleSignInInputSchema = z.object({ code: z.string().min(1) });
+export const completeGoogleSignInInputSchema = z.object({
+  code: z.string().min(1),
+  /** Le type choisi avant « Continuer avec Google » : compte pour un compte NOUVEAU seulement. */
+  accountType: accountTypeSchema.optional(),
+});
 
 /** « Mon compte › Sécurité » : changer son mot de passe en donnant l'actuel. */
 export const changePasswordInputSchema = z.object({
@@ -113,5 +126,10 @@ export const resetPasswordInputSchema = z.object({
   password: passwordSchema,
 });
 
-/** Réponse à l'inscription : le code a été « envoyé » à cette adresse. */
-export const signUpResultSchema = z.object({ email: z.email() });
+/**
+ * Réponse à l'inscription : le code a été « envoyé » à cette adresse.
+ * `session` est présente quand le back-end n'exige pas de confirmer l'email (Supabase avec
+ * « Confirm email » coupé, choix de Mouss pour la phase de dev) : le compte est ouvert tout de
+ * suite et les apps sautent l'écran du code.
+ */
+export const signUpResultSchema = z.object({ email: z.email(), session: sessionSchema.optional() });

@@ -1,11 +1,8 @@
-import { ApiError, useApiClient, useStartProviderOnboarding } from '@afro/common';
 import { CalendarCheck, HandCoins, MessagesSquare, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { useSessionStore } from '@/stores/session';
 
 const ARGUMENTS = [
   {
@@ -36,45 +33,23 @@ const STEPS = [
   'Ton profil est en ligne : les demandes de devis arrivent.',
 ];
 
-/** P6 : la page « Devenir prestataire », et le bouton qui lance l'onboarding (S1). */
+/** Créer un compte prestataire, puis arriver directement sur la création du profil. */
+const SIGN_UP_AS_PROVIDER = `/inscription?type=prestataire&retour=${encodeURIComponent('/pro/onboarding')}`;
+
+/**
+ * P6 : la page « Devenir prestataire », pour les visiteurs (V2-1a : un compte connecté est renvoyé dans
+ * son espace par la garde `VisitorOnly`). Le bouton mène à l'inscription, type « prestataire » déjà
+ * choisi ; une fois le compte créé, l'onboarding crée le profil tout seul.
+ */
 export function BecomeProviderPage() {
   usePageMeta(
     'Devenir prestataire',
     'Traiteur, DJ, danseur, coiffeuse… Rejoins Wenzee gratuitement et reçois des demandes de devis.',
   );
-  const user = useSessionStore((state) => state.user);
-  const setUser = useSessionStore((state) => state.setUser);
-  const api = useApiClient();
-  const start = useStartProviderOnboarding();
-  const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
-  const isProvider = user?.roles.includes('provider') ?? false;
 
-  async function handleStart() {
-    setError(null);
-    try {
-      await start.mutateAsync();
-      // Le serveur a ajouté le rôle « provider » : on met la session à jour avant d'entrer dans /pro.
-      setUser(await api.getMe());
-      navigate('/pro/onboarding');
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'La création du profil a échoué, réessaie.');
-    }
-  }
-
-  const cta = !user ? (
+  const cta = (
     <Button asChild variant="cta" size="lg">
-      <Link to={`/connexion?retour=${encodeURIComponent('/devenir-prestataire')}`}>
-        Créer mon profil gratuitement
-      </Link>
-    </Button>
-  ) : isProvider ? (
-    <Button asChild variant="cta" size="lg">
-      <Link to="/pro">Aller à mon espace pro</Link>
-    </Button>
-  ) : (
-    <Button variant="cta" size="lg" disabled={start.isPending} onClick={handleStart}>
-      Créer mon profil gratuitement
+      <Link to={SIGN_UP_AS_PROVIDER}>Créer mon profil gratuitement</Link>
     </Button>
   );
 
@@ -99,11 +74,6 @@ export function BecomeProviderPage() {
             prestataires afro en Île-de-France.
           </p>
           {cta}
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
         </div>
       </section>
 

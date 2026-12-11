@@ -6,16 +6,15 @@ import { describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
 import { useSessionStore } from '@/stores/session';
 
-/** Donne à Aïssatou (cliente) un profil prestataire brouillon, directement dans la base mockée. */
+/** Donne à Khadija (compte prestataire) un profil brouillon, directement dans la base mockée. */
 function draftFor(overrides: Partial<ProviderProfile> = {}) {
-  const user = mockDb.data.users.find((u) => u.id === 'user-aissatou')!;
-  user.roles.push('provider');
+  const user = mockDb.data.users.find((u) => u.id === 'user-khadija')!;
   const at = mockDb.now().toISOString();
   const profile: ProviderProfile = {
-    id: 'prov-aissatou',
+    id: 'prov-khadija',
     userId: user.id,
-    displayName: 'Aïssatou Ndiaye',
-    slug: 'aissatou-ndiaye',
+    displayName: 'Khadija Sow',
+    slug: 'khadija-sow',
     bio: '',
     legalType: 'individual',
     isProVerified: false,
@@ -40,32 +39,39 @@ function draftFor(overrides: Partial<ProviderProfile> = {}) {
   return profile;
 }
 
-const profile = () => mockDb.data.providers.find((p) => p.userId === 'user-aissatou')!;
+const profile = () => mockDb.data.providers.find((p) => p.userId === 'user-khadija')!;
 const next = () => userEvent.click(screen.getByRole('button', { name: 'Continuer' }));
 
-describe('Devenir prestataire (P6)', () => {
-  it('crée le profil, donne le rôle prestataire et ouvre l’onboarding', async () => {
-    renderRoute('/devenir-prestataire', { as: 'user-aissatou' });
-    expect(await screen.findByText('Gratuit au lancement')).toBeInTheDocument();
-    const [cta] = screen.getAllByRole('button', { name: 'Créer mon profil gratuitement' });
-    await userEvent.click(cta!);
-
-    expect(await screen.findByRole('heading', { name: 'Qui es-tu ?' })).toBeInTheDocument();
-    expect(useSessionStore.getState().user?.roles).toContain('provider');
-    expect(profile()).toMatchObject({ status: 'draft', onboardingStep: 1 });
-  });
-
-  it('un visiteur est invité à se connecter d’abord', async () => {
+describe('Devenir prestataire (P6) et premier profil (V2-1a)', () => {
+  it('un visiteur est invité à créer un compte prestataire', async () => {
     renderRoute('/devenir-prestataire');
     const [cta] = await screen.findAllByRole('link', { name: 'Créer mon profil gratuitement' });
-    expect(cta).toHaveAttribute('href', '/connexion?retour=%2Fdevenir-prestataire');
+    expect(cta).toHaveAttribute('href', '/inscription?type=prestataire&retour=%2Fpro%2Fonboarding');
+  });
+
+  it.each([
+    ['user-khadija', '/pro'],
+    ['user-aissatou', '/espace/demandes'],
+  ])('un compte connecté (%s) retourne dans son espace', async (as, home) => {
+    const { router } = renderRoute('/devenir-prestataire', { as });
+    await waitFor(() => expect(router.state.location.pathname).not.toBe('/devenir-prestataire'));
+    expect(router.state.location.pathname.startsWith(home)).toBe(true);
+  });
+
+  it('un compte prestataire sans profil : le brouillon se crée tout seul', async () => {
+    const { router } = renderRoute('/pro', { as: 'user-khadija' });
+
+    expect(await screen.findByRole('heading', { name: 'Qui es-tu ?' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pro/onboarding');
+    expect(useSessionStore.getState().user?.accountType).toBe('provider');
+    expect(profile()).toMatchObject({ status: 'draft', onboardingStep: 1 });
   });
 });
 
 describe('Onboarding en étapes (S1)', () => {
   it('valide chaque étape avant de passer à la suivante et enregistre la progression', async () => {
     draftFor();
-    renderRoute('/pro/onboarding', { as: 'user-aissatou' });
+    renderRoute('/pro/onboarding', { as: 'user-khadija' });
 
     // Étape 1 : identité.
     const siret = await screen.findByLabelText('SIRET (facultatif)');
@@ -109,14 +115,14 @@ describe('Onboarding en étapes (S1)', () => {
 
   it('reprend là où on s’était arrêté', async () => {
     draftFor({ onboardingStep: 5 });
-    renderRoute('/pro/onboarding', { as: 'user-aissatou' });
+    renderRoute('/pro/onboarding', { as: 'user-khadija' });
     expect(await screen.findByRole('heading', { name: 'Tes formules' })).toBeInTheDocument();
     expect(screen.getByText('Étape 5 sur 8')).toBeInTheDocument();
   });
 
   it('ajoute des photos et une formule', async () => {
     draftFor({ onboardingStep: 4, categoryIds: [mockDb.data.categories[0]!.id] });
-    renderRoute('/pro/onboarding', { as: 'user-aissatou' });
+    renderRoute('/pro/onboarding', { as: 'user-khadija' });
     const sample = await screen.findByRole('button', { name: 'Ajouter une photo d’exemple' });
     await userEvent.click(sample);
     expect(await screen.findByRole('img', { name: 'Photo 1' })).toBeInTheDocument();
@@ -142,7 +148,7 @@ describe('Onboarding en étapes (S1)', () => {
   it('règle n° 2 : l’envoi en validation attend un profil complet', async () => {
     const categoryId = mockDb.data.categories[0]!.id;
     const draft = draftFor({ onboardingStep: 8, categoryIds: [categoryId], city: 'Montreuil' });
-    renderRoute('/pro/onboarding', { as: 'user-aissatou' });
+    renderRoute('/pro/onboarding', { as: 'user-khadija' });
     const submit = await screen.findByRole('button', { name: 'Envoyer mon profil en validation' });
     expect(submit).toBeDisabled();
     expect(screen.getByText('Au moins 3 photos')).toBeInTheDocument();

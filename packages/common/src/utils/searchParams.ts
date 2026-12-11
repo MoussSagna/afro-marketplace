@@ -2,7 +2,7 @@ import type { ProviderSearchFilters, ProviderSort } from '../types';
 
 /*
  * Les filtres de recherche vivent dans l'ADRESSE de la page :
- *   /recherche?categorie=traiteurs&origines=senegal,mali&date=2027-06-12&budget=2000
+ *   /recherche?categorie=traiteurs&origines=senegal,mali&date=2027-06-12&budget-min=500&budget=2000
  * Avantages : on peut partager le lien, le bouton « retour » du navigateur
  * fonctionne, et un rechargement garde les filtres.
  *
@@ -30,6 +30,7 @@ function positiveNumber(value: string | null): number | undefined {
 export function filtersFromParams(params: URLSearchParams): ProviderSearchFilters {
   const text = (key: string) => params.get(key)?.trim() || undefined;
   const budgetEuros = positiveNumber(params.get('budget'));
+  const budgetMinEuros = positiveNumber(params.get('budget-min'));
   const guests = positiveNumber(params.get('invites'));
   const rating = positiveNumber(params.get('note'));
   const page = positiveNumber(params.get('page'));
@@ -42,6 +43,7 @@ export function filtersFromParams(params: URLSearchParams): ProviderSearchFilter
     origins: origins?.length ? origins : undefined,
     city: text('ville'),
     date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
+    budgetMin: budgetMinEuros === undefined ? undefined : Math.round(budgetMinEuros) * 100,
     budgetMax: budgetEuros === undefined ? undefined : Math.round(budgetEuros) * 100,
     guests: guests === undefined ? undefined : Math.round(guests),
     minRating: rating === undefined ? undefined : Math.min(rating, 5),
@@ -61,6 +63,10 @@ export function paramsFromFilters(filters: ProviderSearchFilters): URLSearchPara
   set('origines', filters.origins?.join(','));
   set('ville', filters.city);
   set('date', filters.date);
+  set(
+    'budget-min',
+    filters.budgetMin === undefined ? undefined : Math.round(filters.budgetMin / 100),
+  );
   set('budget', filters.budgetMax === undefined ? undefined : Math.round(filters.budgetMax / 100));
   set('invites', filters.guests);
   set('note', filters.minRating);
@@ -77,7 +83,8 @@ export function countActiveFilters(filters: ProviderSearchFilters): number {
     filters.origins?.length,
     filters.city,
     filters.date,
-    filters.budgetMax,
+    // Le budget compte pour UN filtre, avec une ou deux bornes.
+    filters.budgetMin || filters.budgetMax,
     filters.guests,
     filters.minRating,
     filters.verifiedOnly,

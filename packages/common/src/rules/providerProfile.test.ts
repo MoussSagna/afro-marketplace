@@ -16,16 +16,12 @@ const inactiveOffering = { isActive: false } as Pick<Offering, 'isActive'>;
 const completeProfile = { status: 'draft' as const, categoryIds: ['cat-caterer'], city: 'Paris' };
 
 describe('règle n° 1 : canHaveProviderProfile', () => {
-  it('accepte un utilisateur qui a le rôle prestataire', () => {
-    expect(canHaveProviderProfile({ roles: ['client', 'provider'] })).toBe(true);
+  it('accepte un compte prestataire', () => {
+    expect(canHaveProviderProfile({ accountType: 'provider' })).toBe(true);
   });
 
-  it('refuse un simple client', () => {
-    expect(canHaveProviderProfile({ roles: ['client'] })).toBe(false);
-  });
-
-  it('refuse un admin qui n’est pas prestataire', () => {
-    expect(canHaveProviderProfile({ roles: ['client', 'admin'] })).toBe(false);
+  it('refuse un compte client (admin compris)', () => {
+    expect(canHaveProviderProfile({ accountType: 'client' })).toBe(false);
   });
 });
 

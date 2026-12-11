@@ -1,4 +1,10 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useCallback } from 'react';
 import type { ProviderSearchFilters } from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
@@ -17,6 +23,29 @@ export function useProviderSearch(
     queryFn: () => api.searchProviders(filters),
     placeholderData: keepPreviousData,
     enabled,
+  });
+}
+
+/**
+ * L'histogramme des prix au-dessus du curseur de budget (site et app).
+ * On retire ce qui ne change pas la répartition des prix (budget, tri, page) : bouger le curseur
+ * ne recharge donc pas l'histogramme.
+ */
+export function usePriceHistogram(filters: ProviderSearchFilters) {
+  const api = useApiClient();
+  const {
+    budgetMin: _budgetMin,
+    budgetMax: _budgetMax,
+    sort: _sort,
+    page: _page,
+    pageSize: _pageSize,
+    ...rest
+  } = filters;
+  return useQuery({
+    queryKey: queryKeys.providers.priceHistogram(rest),
+    queryFn: () => api.getPriceHistogram(rest),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
   });
 }
 
@@ -46,6 +75,25 @@ export function useProvider(slug: string) {
     // Un slug vide = rien à charger (utile quand on attend une autre donnée).
     enabled: slug !== '',
   });
+}
+
+/**
+ * Précharge le profil d'un prestataire (même cache que `useProvider`) : appelé au survol ou au focus d'une carte,
+ * la fiche s'affiche ensuite tout de suite (utile pour la transition carte → fiche de l'accueil).
+ * Sans effet si le profil est déjà en cache et frais.
+ */
+export function usePrefetchProvider() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useCallback(
+    (slug: string) =>
+      void queryClient.prefetchQuery({
+        queryKey: queryKeys.providers.detail(slug),
+        queryFn: () => api.getProviderBySlug(slug),
+        staleTime: 60 * 1000,
+      }),
+    [api, queryClient],
+  );
 }
 
 export function useProviderReviews(providerId: string | undefined) {

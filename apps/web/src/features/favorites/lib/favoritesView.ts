@@ -1,9 +1,9 @@
 import type { Category, ProviderCard } from '@afro/common';
 
 /** Une pastille de filtre : une catégorie principale et le nombre de favoris qu'elle contient. */
-export type FavoriteCategoryChip = { category: Category; count: number };
+type FavoriteCategoryChip = { category: Category; count: number };
 
-export type FavoritesView = {
+type FavoritesView = {
   /** Les favoris à afficher, du plus récent au plus ancien (l'ordre des cœurs). */
   items: ProviderCard[];
   /** Tous les favoris trouvés (pour le compteur), quel que soit le filtre. */

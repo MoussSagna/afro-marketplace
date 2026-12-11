@@ -1,0 +1,22 @@
+# @afro/common
+
+## 0.2.0
+
+### Minor Changes
+
+- 44c3a93: Villes : pendant la frappe, le site propose les communes de France (API Géo de l'État, gratuite et sans clé), avec leur département. Dans la création d'un événement, choisir une commune remplit aussi le code postal quand il n'y en a qu'un ; la recherche « Où ? » utilise les mêmes propositions.
+- 1ef1fdf: Barre d'onglets du bas : le site sur téléphone reproduit exactement celle de l'app (rétraction en rond au défilement, verre clair ou sombre selon le téléphone, pastille dans le rond). Les valeurs (onglets, dimensions, seuils, durée, courbe, couleurs) sont partagées dans `@afro/common` et lues par les deux apps.
+- 2514e13: App mobile : pendant une recherche, une barre compacte façon Airbnb remplace la pilule : flèche retour, résumé sur deux lignes (« Recherche en cours » et « Traiteur · Paris · 29 nov. · 150 invités ») et bouton Filtres. Le site affiche la même barre sur téléphone, en haut des résultats.
+- 599c4cb: Événements : un budget exact facultatif (privé, seule sa fourchette est montrée aux prestataires) et les prestations souhaitées, préparés pour le nouveau parcours de création.
+- 814f892: Événements du site : nouveau parcours « Créer un événement » en 5 étapes (type, date et lieu, invités, budget exact privé, prestations souhaitées), avec un récapitulatif et l'écran « Ton événement est prêt » qui mène aux prestataires à trouver. Le même parcours sert à modifier un événement, sur téléphone comme sur ordinateur.
+- ca63081: Accueil : un feed de découverte façon Pinterest remplace l'accueil vitrine. La recherche guidée, des filtres collants (Tout, Mariage, Anniversaire, Baptême, Traiteur, Décoration…) et une grille de photos en colonnes, avec une transition douce au changement de filtre, les informations sur chaque photo le cœur des favoris une fois connecté, et une transition animée de la photo vers la fiche du prestataire au clic.
+- a094a39: Inscription : quand le back-end ne demande pas de confirmer l'email (Supabase avec « Confirm email » coupé, pendant la phase de dev), le site et l'app connectent tout de suite, sans écran du code. Les emails de code (inscription, mot de passe oublié) sont aussi aux couleurs de Wenzee.
+- f771e28: « Mes événements » sur le site : puces À venir / En cours / Passés avec leur nombre, recherche par nom ou ville, nouvelle carte avec la période, la barre du budget et un menu ⋮ (Modifier, Supprimer) ; deux événements de démo (aujourd'hui et passé).
+- efa26ac: Messagerie du site : le bouton « ⋮ » permet de choisir plusieurs discussions, puis de les marquer comme lues ou non lues, de les archiver (nouveau filtre « Archivées ») ou de les supprimer, sur téléphone comme sur ordinateur. Ces actions ne changent rien pour l'autre personne.
+- 9c1df48: Site : la connexion et l'inscription s'ouvrent dans une modal « Se connecter ou s'inscrire » depuis l'icône Profil et le menu Hamburger, sans quitter la page (onglets animés, confirmation du mot de passe, code à 6 chiffres, Google). Après la connexion, on reste sur la page.
+- 06328f2: Inscription : le formulaire demande aussi le nom (site : page et fenêtre d'inscription ; app : écran d'inscription).
+
+### Patch Changes
+
+- 7d687b3: Messagerie de l'app : le bouton « ⋮ » (ou un appui long sur une conversation) permet de choisir plusieurs discussions, puis de les marquer comme lues ou non lues, de les archiver (nouvelle pastille « Archivées ») ou de les supprimer. Ces actions ne changent rien pour l'autre personne. La liste ne saute plus vers le bas pendant son rechargement automatique.
+- 768cea3: Les noms des valeurs (types d'événement, budgets, statuts, langues…) sont écrits une seule fois pour le site et l'app.

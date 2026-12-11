@@ -21,7 +21,13 @@ export function accountsContract(h: ContractHarness) {
   async function signUpNewUser(firstName = 'Fatou'): Promise<{ api: ApiClient; email: string }> {
     const api = h.newClient();
     const email = freshEmail();
-    await api.signUp({ firstName, email, password: DEMO_PASSWORD, acceptTerms: true });
+    await api.signUp({
+      firstName,
+      lastName: 'Test',
+      email,
+      password: DEMO_PASSWORD,
+      acceptTerms: true,
+    });
     const session = await api.verifyOtp({
       email,
       code: await h.lastCode(email),
@@ -32,12 +38,13 @@ export function accountsContract(h: ContractHarness) {
   }
 
   describe('connexion de démo', () => {
-    it('liste les 3 comptes de démo', async () => {
+    it('liste les 4 comptes de démo, chacun avec son type de compte', async () => {
       const accounts = await h.newClient().listDemoAccounts();
-      expect(accounts.map((a) => a.label)).toEqual([
-        'Aïssatou, cliente',
-        'Saveurs de Dakar, prestataire',
-        'Admin',
+      expect(accounts.map((a) => [a.label, a.accountType, a.isAdmin])).toEqual([
+        ['Aïssatou, cliente', 'client', false],
+        ['Saveurs de Dakar, prestataire', 'provider', false],
+        ['Admin', 'client', true],
+        ['Khadija, nouvelle prestataire', 'provider', false],
       ]);
       expect(accounts[0]!.userId).toBe(h.id('user-aissatou'));
     });
@@ -50,7 +57,8 @@ export function accountsContract(h: ContractHarness) {
       await expect(api.getMe()).resolves.toMatchObject({
         id: h.id('user-aissatou'),
         email: AISSATOU_EMAIL,
-        roles: ['client'],
+        accountType: 'client',
+        isAdmin: false,
       });
     });
 
@@ -79,17 +87,43 @@ export function accountsContract(h: ContractHarness) {
       await expect(api.getMe()).resolves.toMatchObject({
         email,
         firstName: 'Fatou',
-        lastName: '-',
-        roles: ['client'],
+        lastName: 'Test',
+        accountType: 'client',
+        isAdmin: false,
         authProvider: 'email',
         status: 'active',
       });
     });
 
+    it('V2-1a : « Je suis prestataire » crée un compte prestataire', async () => {
+      const api = h.newClient();
+      const email = freshEmail();
+      await api.signUp({
+        firstName: 'Khadija',
+        lastName: 'Diop',
+        email,
+        password: DEMO_PASSWORD,
+        acceptTerms: true,
+        accountType: 'provider',
+      });
+      const session = await api.verifyOtp({
+        email,
+        code: await h.lastCode(email),
+        purpose: 'sign-up',
+      });
+      expect(session?.user).toMatchObject({ accountType: 'provider', isAdmin: false });
+    });
+
     it('refuse un code faux', async () => {
       const api = h.newClient();
       const email = freshEmail();
-      await api.signUp({ firstName: 'Fatou', email, password: DEMO_PASSWORD, acceptTerms: true });
+      await api.signUp({
+        firstName: 'Fatou',
+        lastName: 'Test',
+        email,
+        password: DEMO_PASSWORD,
+        acceptTerms: true,
+      });
       const code = await h.lastCode(email);
       const wrong = code === '000000' ? '111111' : '000000';
       const error = await errorOf(api.verifyOtp({ email, code: wrong, purpose: 'sign-up' }));
@@ -100,6 +134,7 @@ export function accountsContract(h: ContractHarness) {
       const error = await errorOf(
         h.newClient().signUp({
           firstName: 'Aïssatou',
+          lastName: 'Diop',
           email: AISSATOU_EMAIL,
           password: DEMO_PASSWORD,
           acceptTerms: true,
@@ -112,6 +147,7 @@ export function accountsContract(h: ContractHarness) {
       const error = await errorOf(
         h.newClient().signUp({
           firstName: 'Fatou',
+          lastName: 'Diop',
           email: freshEmail(),
           password: 'faible',
           acceptTerms: true,
@@ -123,7 +159,13 @@ export function accountsContract(h: ContractHarness) {
     it('renvoie le code sans erreur', async () => {
       const api = h.newClient();
       const email = freshEmail();
-      await api.signUp({ firstName: 'Fatou', email, password: DEMO_PASSWORD, acceptTerms: true });
+      await api.signUp({
+        firstName: 'Fatou',
+        lastName: 'Test',
+        email,
+        password: DEMO_PASSWORD,
+        acceptTerms: true,
+      });
       await h.beforeResend();
       await expect(api.resendOtp({ email, purpose: 'sign-up' })).resolves.toBeUndefined();
     });

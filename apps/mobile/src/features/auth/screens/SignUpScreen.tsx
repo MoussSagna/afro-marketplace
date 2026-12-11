@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { Button, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { errorCode } from '../authErrors';
+import { useFinishAuth } from '../useFinishAuth';
 import { AuthScreen } from '../components/AuthScreen';
 import { Checkbox } from '@/components/Checkbox';
 import { FormAlert } from '../components/FormAlert';
@@ -28,13 +29,14 @@ export function SignUpScreen() {
   const { apiError } = useErrorText();
   const router = useRouter();
   const signUp = useSignUp();
+  const { openSession } = useFinishAuth();
   const { control, handleSubmit, setError } = useForm<
     FormValues,
     unknown,
     z.output<typeof formSchema>
   >({
     resolver: zodResolver(formSchema),
-    defaultValues: { firstName: '', email: '', password: '', acceptTerms: false },
+    defaultValues: { firstName: '', lastName: '', email: '', password: '', acceptTerms: false },
   });
   const password = useWatch({ control, name: 'password' });
 
@@ -42,8 +44,15 @@ export function SignUpScreen() {
     signUp.mutate(
       { ...values, acceptTerms: true },
       {
-        onSuccess: ({ email }) =>
-          router.push({ pathname: '/verification', params: { email, purpose: 'sign-up' } }),
+        onSuccess: ({ email, session }) => {
+          // Sans confirmation de l'email (session déjà ouverte), on saute l'écran du code.
+          if (session) {
+            openSession(session);
+            router.replace({ pathname: '/compte-verifie', params: { reason: 'sign-up' } });
+          } else {
+            router.push({ pathname: '/verification', params: { email, purpose: 'sign-up' } });
+          }
+        },
         onError: (error) => {
           // Email déjà pris : on l'affiche sous le champ concerné.
           if (errorCode(error) === 'email_taken') {
@@ -68,6 +77,14 @@ export function SignUpScreen() {
           placeholder="Aïssatou"
           autoComplete="given-name"
           textContentType="givenName"
+        />
+        <FormInput
+          control={control}
+          name="lastName"
+          label={t('auth.lastName')}
+          placeholder="Diallo"
+          autoComplete="family-name"
+          textContentType="familyName"
         />
         <FormInput
           control={control}

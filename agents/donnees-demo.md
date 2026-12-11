@@ -4,11 +4,12 @@ Construites par `buildSeed(now)` (`packages/common/src/mocks/seed/`). Dates rela
 
 ## Comptes de démo (page de connexion du lot 2)
 
-| Compte                            | id                      | Rôles             | Ce qu'il permet de montrer                                                                                         |
-| --------------------------------- | ----------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Aïssatou Ndiaye, cliente          | `user-aissatou`         | client            | Une demande dans chaque statut, une réservation à venir, un avis à laisser                                         |
-| Mamadou Sow, « Saveurs de Dakar » | `user-saveurs-de-dakar` | client + provider | Demandes reçues (en attente, devis envoyé, réservée, annulée), agenda ; il a aussi envoyé une demande comme client |
-| Nadia, admin                      | `user-admin`            | client + admin    | Profils à valider, signalements ouverts                                                                            |
+| Compte                            | id                      | Rôles          | Ce qu'il permet de montrer                                                                            |
+| --------------------------------- | ----------------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
+| Aïssatou Ndiaye, cliente          | `user-aissatou`         | client         | Une demande dans chaque statut, une réservation à venir, un avis à laisser                            |
+| Mamadou Sow, « Saveurs de Dakar » | `user-saveurs-de-dakar` | provider       | Demandes reçues (en attente, devis envoyé, réservée, annulée), agenda                                 |
+| Nadia, admin                      | `user-admin`            | client + admin | Profils à valider, signalements ouverts                                                               |
+| Khadija Sow, nouvelle prestataire | `user-khadija`          | provider       | Compte prestataire sans profil : pour tester l'onboarding (créer son profil, l'envoyer en validation) |
 
 Jeton de démo : `demo:<id>` (en-tête `Authorization: Bearer demo:user-aissatou`).
 
@@ -52,10 +53,17 @@ n'est envoyé. Une inscription crée un vrai compte client dans la base de démo
 
 ## Événements d'Aïssatou (planificateur)
 
-| Événement                                       | Date           | Lieu                          | Prestataires (statut calculé)                                                                                                                               |
-| ----------------------------------------------- | -------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mariage de Aïssatou (`evt-mariage-aissatou`)    | dans 75 jours  | Paris 75011, 150 invités      | Saveurs de Dakar (Devis demandé : sa vraie demande en attente), Compagnie Akwaba (Devis reçu : son devis v2), Wax & Wedding Déco et Studio Sankofa (Ajouté) |
-| Anniversaire 30 ans (`evt-anniversaire-30-ans`) | dans 178 jours | Saint-Denis 93200, 80 invités | DJ Makossa Vibes, Douceurs Créoles, Selfie Box Ambiance (Ajouté)                                                                                            |
+Les quatre filtres de « Mes événements » ont du contenu : 2 à venir, 1 en cours (le jour même), 1 passé. Le mariage
+a un budget exact (15 000 €, rien d'engagé : barre à 0 %), l'anniversaire des 30 ans n'en a pas (« Ajouter un
+budget »). Les dates sont en UTC (`day(0)`) ; le site lit le jour à Paris : entre minuit à Paris et minuit UTC,
+« Soirée entre amies » apparaît dans « Passés ».
+
+| Événement                                       | Date            | Lieu                          | Prestataires (statut calculé)                                                                                                                               |
+| ----------------------------------------------- | --------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mariage de Aïssatou (`evt-mariage-aissatou`)    | dans 75 jours   | Paris 75011, 150 invités      | Saveurs de Dakar (Devis demandé : sa vraie demande en attente), Compagnie Akwaba (Devis reçu : son devis v2), Wax & Wedding Déco et Studio Sankofa (Ajouté) |
+| Anniversaire 30 ans (`evt-anniversaire-30-ans`) | dans 178 jours  | Saint-Denis 93200, 80 invités | DJ Makossa Vibes, Douceurs Créoles, Selfie Box Ambiance (Ajouté)                                                                                            |
+| Soirée entre amies (`evt-soiree-amies`)         | aujourd'hui     | Paris 75018, 25 invités       | Aucun (budget exact 800 € : barre à 0 %) — filtre « En cours »                                                                                              |
+| Les 60 ans de maman (`evt-anniversaire-maman`)  | il y a 10 jours | Paris 75018, 40 invités       | Douceurs Créoles (la réservation terminée du scénario 4 : devis accepté de 150 €) — filtre « Passés », « Budget final : 150 € »                             |
 
 ## Côté Saveurs de Dakar
 

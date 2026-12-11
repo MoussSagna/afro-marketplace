@@ -2,6 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { authMessages, passwordRules } from '../schemas/auth';
 import { formatPrice } from '../utils/formatPrice';
 import { en, errorKeyOf, fr, localeOf, pickLanguage } from './index';
+import {
+  CLIENT_TAB_LABELS,
+  CLIENT_TYPE_LABELS,
+  PROVIDER_SORT_LABELS,
+  REQUEST_STATUS_LABELS,
+  EVENT_BUDGET_LABELS,
+  EVENT_PROVIDER_STATUS_LABELS,
+  EVENT_STATUS_LABELS,
+  EVENT_TYPE_LABELS,
+  LANGUAGE_LABELS,
+  LEGAL_TYPE_LABELS,
+  PLANNED_EVENT_TYPE_LABELS,
+  PRICING_TYPE_LABELS,
+  REPORT_REASON_LABELS,
+} from '../utils/labels';
 
 /** Toutes les clés d'un arbre de textes : « auth.strength.weak »… */
 function keys(tree: object, prefix = ''): string[] {
@@ -66,5 +81,23 @@ describe('Traductions (lot M6b)', () => {
     expect(formatPrice(2500)).toMatch(/^25\s€$/);
     expect(formatPrice(1250, localeOf('en'))).toBe('€12.50');
     expect(formatPrice(2500, localeOf('en'))).toBe('€25');
+  });
+});
+
+describe('Libellés partagés site + app', () => {
+  it('le site (labels.ts) et l’app (fr.ts) lisent les mêmes textes', () => {
+    expect(fr.tabs).toMatchObject(CLIENT_TAB_LABELS);
+    expect(PROVIDER_SORT_LABELS).toBe(fr.search.sort);
+    expect(REQUEST_STATUS_LABELS).toBe(fr.requestStatus);
+    expect(EVENT_TYPE_LABELS).toBe(fr.eventTypes);
+    expect(CLIENT_TYPE_LABELS).toBe(fr.clientTypes);
+    expect(LEGAL_TYPE_LABELS).toBe(fr.profile.legal);
+    expect(LANGUAGE_LABELS).toBe(fr.languages);
+    expect(REPORT_REASON_LABELS).toBe(fr.profile.reportReasons);
+    expect(PRICING_TYPE_LABELS).toBe(fr.proEdit.pricing);
+    expect(PLANNED_EVENT_TYPE_LABELS).toBe(fr.events.types);
+    expect(EVENT_BUDGET_LABELS).toBe(fr.events.budgets);
+    expect(EVENT_STATUS_LABELS).toBe(fr.events.status);
+    expect(EVENT_PROVIDER_STATUS_LABELS).toBe(fr.events.providerStatus);
   });
 });

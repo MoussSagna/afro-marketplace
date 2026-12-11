@@ -1,6 +1,5 @@
 import {
   ApiError,
-  DEMO_OTP_CODE,
   otpFormSchema,
   signUpFormSchema,
   useResendOtp,
@@ -13,7 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyRound, Loader2, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -24,10 +23,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { AuthHeading, FormAlert } from '../components/AuthHeading';
+import { AccountTypeChoice, accountTypeFromParam } from '../components/AccountTypeChoice';
+import { AuthHeading, FormAlert, OrDivider } from '../components/AuthHeading';
 import { AuthInput, PasswordInput } from '../components/AuthInput';
 import { PasswordRules } from '../components/PasswordRules';
+import { SocialButtons } from '../components/SocialButtons';
 import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
+import { DemoCodeHint } from '../components/DemoCodeHint';
 
 const LABEL = 'text-base font-semibold';
 const SUBMIT = 'mt-2 h-14 w-full rounded-full text-lg font-semibold';
@@ -36,7 +38,9 @@ const SUBMIT = 'mt-2 h-14 w-full rounded-full text-lg font-semibold';
  * Inscription (nouvelle page, même authentification simulée que la connexion) :
  * 1. prénom, email, mot de passe, conditions → `useSignUp` « envoie » un code ;
  * 2. le code à 6 chiffres (toujours `123456` en démo) → `useVerifyOtp` crée le compte et ouvre la session.
- * Puis, comme à la connexion : la page demandée (`?retour=`) ou l'espace client.
+ * Puis, comme à la connexion : la page demandée (`?retour=`) ou l'espace du compte.
+ * V2-1a : on choisit d'abord son type de compte (client ou prestataire, `?type=prestataire` le préremplit) ;
+ * le bouton Google transmet ce choix, pour un compte Google créé ici.
  */
 export function SignUpPage() {
   usePageMeta('Créer un compte');
@@ -50,18 +54,29 @@ export function SignUpPage() {
 
 function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
   const signUp = useSignUp();
+  const completeSignIn = useCompleteSignIn();
   const authLink = useAuthLink();
+  const [searchParams] = useSearchParams();
   const form = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpFormSchema),
-    defaultValues: { firstName: '', email: '', password: '', acceptTerms: false },
+    defaultValues: {
+      accountType: accountTypeFromParam(searchParams.get('type')),
+      firstName: '',
+      lastName: '',
+      email: '',
+      password: '',
+      acceptTerms: false,
+    },
   });
   const password = useWatch({ control: form.control, name: 'password' });
+  const accountType = useWatch({ control: form.control, name: 'accountType' }) ?? 'client';
 
   const onSubmit = form.handleSubmit((values) =>
     signUp.mutate(
       { ...values, acceptTerms: true },
       {
-        onSuccess: ({ email }) => onCodeSent(email),
+        // Sans confirmation de l'email (session déjà ouverte), on saute l'écran du code.
+        onSuccess: ({ email, session }) => (session ? completeSignIn(session) : onCodeSent(email)),
         onError: (error) => {
           // Email déjà pris : le message va sous le champ concerné.
           if (error instanceof ApiError && error.code === 'email_taken') {
@@ -77,7 +92,9 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
   return (
     <>
       <AuthHeading title="Créer un compte">
-        Gratuit, en moins d’une minute. Trouvez ensuite les talents de vos événements.
+        {accountType === 'provider'
+          ? 'Gratuit, en moins d’une minute. Créez ensuite votre profil de prestataire.'
+          : 'Gratuit, en moins d’une minute. Trouvez ensuite les talents de vos événements.'}
       </AuthHeading>
 
       {serverError && (
@@ -97,22 +114,49 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
         >
           <FormField
             control={form.control}
-            name="firstName"
+            name="accountType"
             render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className={LABEL}>Prénom</FormLabel>
-                <FormControl>
-                  <AuthInput
-                    icon={UserRound}
-                    autoComplete="given-name"
-                    placeholder="Votre prénom"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+              <AccountTypeChoice value={field.value ?? 'client'} onChange={field.onChange} />
             )}
           />
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem className="gap-2.5">
+                  <FormLabel className={LABEL}>Prénom</FormLabel>
+                  <FormControl>
+                    <AuthInput
+                      icon={UserRound}
+                      autoComplete="given-name"
+                      placeholder="Votre prénom"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem className="gap-2.5">
+                  <FormLabel className={LABEL}>Nom</FormLabel>
+                  <FormControl>
+                    <AuthInput
+                      icon={UserRound}
+                      autoComplete="family-name"
+                      placeholder="Votre nom"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           <FormField
             control={form.control}
             name="email"
@@ -203,6 +247,9 @@ function SignUpStep({ onCodeSent }: { onCodeSent(email: string): void }) {
         </form>
       </Form>
 
+      <OrDivider />
+      <SocialButtons accountType={accountType} />
+
       <p className="text-center text-[17px]">
         Déjà un compte ?{' '}
         <Link
@@ -238,10 +285,7 @@ function VerifyCodeStep({ email, onChangeEmail }: { email: string; onChangeEmail
         Nous avons envoyé un code à 6 chiffres à{' '}
         <span className="font-semibold text-foreground">{email}</span>.
       </AuthHeading>
-      <p className="w-full rounded-xl bg-secondary/60 p-4 text-center text-[15px]">
-        Version de démonstration : aucun e-mail n’est envoyé, le code est{' '}
-        <span className="font-semibold">{DEMO_OTP_CODE}</span>.
-      </p>
+      <DemoCodeHint className="p-4" />
 
       {verify.isError && (
         <FormAlert>

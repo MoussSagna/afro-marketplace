@@ -205,7 +205,9 @@ describe('Recherche : passage aux résultats et retour', () => {
       initialUrl: '/?categorie=beaute-soins',
       wrapper: testProviders(demoApi().api),
     });
-    await fireEvent.press(await screen.findByRole('search', { name: /^Beauté & soins/ }));
+    await fireEvent.press(
+      await screen.findByRole('search', { name: /^Recherche en cours, Beauté & soins/ }),
+    );
     await fireEvent.press(screen.getByRole('button', { name: 'Tout effacer' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Rechercher' }));
 
@@ -219,6 +221,7 @@ describe('Recherche : passage aux résultats et retour', () => {
       wrapper: testProviders(demoApi().api),
     });
     expect(screen.getByTestId('search-state-results')).toBeOnTheScreen();
-    expect(screen.getByRole('search', { name: /^Tout · Paris/ })).toBeOnTheScreen();
+    // Barre compacte : seulement les critères renseignés, sans « Tout » ni séparateur en trop.
+    expect(screen.getByRole('search', { name: 'Recherche en cours, Paris' })).toBeOnTheScreen();
   });
 });

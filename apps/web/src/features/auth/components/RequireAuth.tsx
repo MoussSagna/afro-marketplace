@@ -1,11 +1,17 @@
-import type { UserRole } from '@afro/common';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { ForbiddenPage } from '@/app/ForbiddenPage';
 import { useSessionStore } from '@/stores/session';
+import {
+  areaRedirect,
+  canEnterAdmin,
+  clientSideRedirect,
+  visitorOnlyRedirect,
+  type Area,
+} from '../lib/areaAccess';
 
 interface RequireAuthProps {
-  /** Rôle exigé en plus d'être connecté. */
-  role?: Exclude<UserRole, 'client'>;
+  /** La partie du site réservée à un type de compte (V2-1a), en plus d'être connecté. */
+  area?: Area;
 }
 
 /**
@@ -14,13 +20,14 @@ interface RequireAuthProps {
  *
  * - Pas connecté → page de connexion, avec l'adresse demandée dans `?retour=`
  *   pour y revenir juste après.
- * - Connecté sans le rôle prestataire → page « Devenir prestataire ».
- * - Connecté sans le rôle admin → page « Accès refusé ».
+ * - `area="client"` et compte prestataire → son tableau de bord (/pro).
+ * - `area="provider"` et compte client → son espace client.
+ * - `area="admin"` sans accès admin → page « Accès refusé ».
  *
- * Attention : c'est du confort d'affichage, pas de la sécurité. Le vrai
- * contrôle des droits se fait côté serveur (ici, dans les handlers MSW).
+ * Attention : c'est du confort d'affichage, pas de la sécurité. Le vrai contrôle des droits se fait
+ * côté serveur (handlers MSW et Supabase refusent avec une 403, voir rules/accountType.ts).
  */
-export function RequireAuth({ role }: RequireAuthProps) {
+export function RequireAuth({ area }: RequireAuthProps) {
   const user = useSessionStore((state) => state.user);
   const location = useLocation();
 
@@ -28,11 +35,21 @@ export function RequireAuth({ role }: RequireAuthProps) {
     const retour = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/connexion?retour=${retour}`} replace />;
   }
-  if (role === 'provider' && !user.roles.includes('provider')) {
-    return <Navigate to="/devenir-prestataire" replace />;
-  }
-  if (role === 'admin' && !user.roles.includes('admin')) {
-    return <ForbiddenPage />;
-  }
-  return <Outlet />;
+  if (area === 'admin') return canEnterAdmin(user) ? <Outlet /> : <ForbiddenPage />;
+  const redirect = area && areaRedirect(area, user);
+  return redirect ? <Navigate to={redirect} replace /> : <Outlet />;
+}
+
+/** Pages publiques du côté client (accueil, recherche, favoris…) : un prestataire connecté va sur /pro. */
+export function ClientSideOnly() {
+  const user = useSessionStore((state) => state.user);
+  const redirect = clientSideRedirect(user);
+  return redirect ? <Navigate to={redirect} replace /> : <Outlet />;
+}
+
+/** Pages pour les visiteurs (« Devenir prestataire ») : un compte connecté retourne dans son espace. */
+export function VisitorOnly() {
+  const user = useSessionStore((state) => state.user);
+  const redirect = visitorOnlyRedirect(user);
+  return redirect ? <Navigate to={redirect} replace /> : <Outlet />;
 }

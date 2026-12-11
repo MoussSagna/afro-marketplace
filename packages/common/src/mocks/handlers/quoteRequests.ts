@@ -1,5 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 import {
+  ACCOUNT_TYPE_ERRORS,
+  canAccessClientArea,
   canChangeQuoteRequestStatus,
   canSendQuoteRequest,
   computeQuoteRequestExpiresAt,
@@ -29,7 +31,7 @@ const DENIAL_STATUS = {
 } as const;
 
 /** Ce que renvoie `sendQuoteRequest` : la demande créée, ou le refus (code HTTP, code, message). */
-export type SendQuoteRequestResult =
+type SendQuoteRequestResult =
   | { ok: true; request: QuoteRequest }
   | { ok: false; status: number; code: string; message: string };
 
@@ -71,6 +73,10 @@ export function sendQuoteRequest(
       message: verdict.message,
     };
   }
+
+  // V2-1a : un compte prestataire ne demande pas de devis. Vérifié en dernier, comme le trigger
+  // de la base (quote_requests_client_only) qui refuse l'insertion.
+  if (!canAccessClientArea(user)) return { ok: false, ...ACCOUNT_TYPE_ERRORS.clientOnly };
 
   const request = db.update(() => {
     const at = now.toISOString();

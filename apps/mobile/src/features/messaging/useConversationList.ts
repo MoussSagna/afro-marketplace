@@ -36,7 +36,6 @@ export function useConversationList(side: Side) {
     // Sans les demandes, la liste reste utilisable (sans photo ni catégorie) : seule l'erreur
     // des conversations bloque l'écran.
     isError: conversations.isError,
-    isRefetching: conversations.isRefetching,
     refetch: () => Promise.all([conversations.refetch(), requests.refetch()]),
   };
 }

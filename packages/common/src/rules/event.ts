@@ -1,6 +1,8 @@
 import type {
   EventBudget,
   EventCounts,
+  EventDetails,
+  EventPeriod,
   EventProviderStatus,
   EventStatus,
   EventType,
@@ -68,6 +70,17 @@ export function computeEventStatus(
   return 'preparation';
 }
 
+/**
+ * La période d'un événement par rapport à aujourd'hui (jours ISO, en UTC) : `ongoing` le jour même,
+ * `past` avant, `upcoming` après. Règle pure : on passe `today`, elle ne lit pas l'horloge.
+ * Différente de `computeEventStatus` (préparation, devis en cours, passé), que l'app utilise et qui ne change pas.
+ */
+export function eventPeriod(date: string, today: string): EventPeriod {
+  const days = daysBetween(today, date);
+  if (days === 0) return 'ongoing';
+  return days < 0 ? 'past' : 'upcoming';
+}
+
 /** La date d'un événement : aujourd'hui ou plus tard (les devis, eux, exigent demain au plus tôt). */
 export function isValidEventDate(date: string, today: string): boolean {
   return daysBetween(today, date) >= 0;
@@ -123,6 +136,128 @@ export function budgetRangeOf(budget?: EventBudget): { budgetMin?: number; budge
     default:
       return {};
   }
+}
+
+/**
+ * La fourchette déduite du budget exact (en centimes), celle que voient les prestataires. Mêmes bornes
+ * que `budgetRangeOf` : la borne basse est comprise (3 000 € → « 3 000 – 5 000 € »).
+ * Pas de montant (`null` ou absent) : « undecided ».
+ */
+export function budgetRangeFromAmount(amount: number | null | undefined): EventBudget {
+  if (amount === null || amount === undefined) return 'undecided';
+  if (amount < 100_000) return 'under_1000';
+  if (amount < 300_000) return '1000_3000';
+  if (amount < 500_000) return '3000_5000';
+  if (amount < 1_000_000) return '5000_10000';
+  if (amount < 2_000_000) return '10000_20000';
+  return 'over_20000';
+}
+
+/**
+ * Le budget à enregistrer (fourchette + montant exact) à partir du formulaire :
+ * - le montant est envoyé (site, nouveau parcours) : la fourchette en est déduite ;
+ * - il ne l'est pas (app mobile d'avant ce champ, qui envoie seulement la fourchette) : on garde le
+ *   montant existant s'il donne toujours la fourchette envoyée, sinon on l'efface (la personne a
+ *   changé de fourchette : l'ancien montant n'est plus vrai).
+ */
+export function resolveEventBudget(
+  input: { budget?: EventBudget; budgetAmount?: number | null },
+  existing?: { budgetAmount: number | null },
+): { budget?: EventBudget; budgetAmount: number | null } {
+  if (input.budgetAmount !== undefined) {
+    return { budget: budgetRangeFromAmount(input.budgetAmount), budgetAmount: input.budgetAmount };
+  }
+  const kept = existing?.budgetAmount ?? null;
+  if (kept !== null && budgetRangeFromAmount(kept) === input.budget) {
+    return { budget: input.budget, budgetAmount: kept };
+  }
+  return { budget: input.budget, budgetAmount: null };
+}
+
+/** Le budget d'un événement, en centimes (carte « Budget » de « Mon événement »). */
+export interface EventBudgetSummary {
+  /** Le budget exact du client ; `null` s'il n'en a pas donné. */
+  total: number | null;
+  /** Engagé : la somme des devis acceptés (réservations) des prestataires de l'événement. */
+  committed: number;
+  /**
+   * Devis reçus : la somme des derniers devis envoyés mais pas encore acceptés. Ne compte PAS dans
+   * l'engagé (question n° 82 : seul un devis accepté est engagé) ; affiché à part, à titre indicatif.
+   */
+  pending: number;
+  /** Ce qui reste : `total - committed`, négatif en cas de dépassement ; `null` sans total. */
+  remaining: number | null;
+  overBudget: boolean;
+  /** La part engagée, en pourcentage arrondi (peut dépasser 100) ; `null` sans total. */
+  percent: number | null;
+}
+
+/** Ce dont `computeEventBudget` a besoin : le budget exact et le dernier devis de chaque prestataire. */
+export interface EventBudgetInput {
+  event: Pick<PlannedEvent, 'budgetAmount'>;
+  providers: readonly Pick<EventDetails['providers'][number], 'latestQuote'>[];
+}
+
+/**
+ * La part engagée d'un budget, en % arrondi (peut dépasser 100). Budget de 0 : 100 si quelque chose est
+ * engagé, sinon 0. Utilisé par `computeEventBudget` et par la carte de « Mes événements ».
+ */
+export function budgetPercent(total: number, committed: number): number {
+  if (total === 0) return committed > 0 ? 100 : 0;
+  return Math.round((committed * 100) / total);
+}
+
+export function computeEventBudget(details: EventBudgetInput): EventBudgetSummary {
+  const sumOf = (status: 'accepted' | 'sent') =>
+    details.providers.reduce(
+      (sum, p) => sum + (p.latestQuote?.status === status ? p.latestQuote.totalAmount : 0),
+      0,
+    );
+  const committed = sumOf('accepted');
+  const pending = sumOf('sent');
+  const total = details.event.budgetAmount;
+  if (total === null) {
+    return { total: null, committed, pending, remaining: null, overBudget: false, percent: null };
+  }
+  return {
+    total,
+    committed,
+    pending,
+    remaining: total - committed,
+    overBudget: committed > total,
+    percent: budgetPercent(total, committed),
+  };
+}
+
+/**
+ * Le budget du résumé d'un événement (`EventSummary.budget`, carte de « Mes événements ») : `total` et
+ * `committed` de `computeEventBudget`, sans deuxième formule. Utilisé par le faux serveur et par Supabase.
+ */
+export function summarizeEventBudget(details: EventBudgetInput): {
+  total: number | null;
+  committed: number;
+} {
+  const { total, committed } = computeEventBudget(details);
+  return { total, committed };
+}
+
+/**
+ * Où en est un prestataire dans le budget (onglet Budget de « Mon événement ») :
+ * - `committed` : son dernier devis est accepté (compté dans « Engagé ») ;
+ * - `quoted` : son dernier devis est envoyé, pas encore accepté (« Devis reçu », pas engagé) ;
+ * - `waiting` : demande envoyée, pas encore de devis ;
+ * - `null` : rien à afficher (pas encore contacté, ou devis refusé, expiré, demande close).
+ */
+export type EventBudgetLineState = 'committed' | 'quoted' | 'waiting';
+
+export function eventBudgetLineState(
+  entry: Pick<EventDetails['providers'][number], 'status' | 'latestQuote'>,
+): EventBudgetLineState | null {
+  const quote = entry.latestQuote?.status;
+  if (quote === 'accepted') return 'committed';
+  if (quote === 'sent') return 'quoted';
+  if (!quote && entry.status === 'requested') return 'waiting';
+  return null;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', {

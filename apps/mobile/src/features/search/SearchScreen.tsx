@@ -14,6 +14,7 @@ import { useReduceMotion } from '@/lib/useReduceMotion';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
 import { CategoryBar } from './CategoryBar';
+import { CompactSearchHeader } from './CompactSearchHeader';
 import { countPanelFilters } from './countPanelFilters';
 import { SearchFiltersSheet, type SearchFiltersSheetRef } from './SearchFiltersSheet';
 import { SearchHome } from './SearchHome';
@@ -101,22 +102,39 @@ export function SearchScreen() {
         )}
       </Animated.View>
 
-      {/* La même pilule dans les deux états : posée sur la photo, ou en haut des résultats. */}
+      {/*
+        En haut de l'écran, selon l'état :
+        - « home » : la pilule de l'accueil, posée sur la photo (inchangée) ;
+        - « results » : la barre compacte façon Airbnb (retour, résumé, filtres), qui apparaît en se resserrant.
+        Mêmes actions dans les deux cas : effacer la recherche, l'ouvrir en plein écran, ouvrir les filtres.
+      */}
       <View
         className="absolute inset-x-0"
         style={{ top: insets.top }}
         onLayout={(event) => setPillHeight(event.nativeEvent.layout.height)}
       >
-        <SearchPill
-          filters={filters}
-          activeFilters={countPanelFilters(filters)}
-          canClear={mode === 'results'}
-          // Le bouton Filtres n'apparaît que pendant une recherche (état « résultats »), pas en découverte.
-          showFilters={mode === 'results'}
-          onOpen={() => setWizardOpen(true)}
-          onClear={reset}
-          onOpenFilters={() => filtersSheet.current?.present()}
-        />
+        {mode === 'home' ? (
+          <Animated.View key="home-pill" style={{ opacity: appear }}>
+            <SearchPill
+              filters={filters}
+              activeFilters={countPanelFilters(filters)}
+              canClear={false}
+              // Le bouton Filtres n'apparaît que pendant une recherche (état « résultats »), pas en découverte.
+              showFilters={false}
+              onOpen={() => setWizardOpen(true)}
+              onClear={reset}
+              onOpenFilters={() => filtersSheet.current?.present()}
+            />
+          </Animated.View>
+        ) : (
+          <CompactSearchHeader
+            filters={filters}
+            activeFilters={countPanelFilters(filters)}
+            onOpen={() => setWizardOpen(true)}
+            onBack={reset}
+            onOpenFilters={() => filtersSheet.current?.present()}
+          />
+        )}
       </View>
 
       <SearchWizard

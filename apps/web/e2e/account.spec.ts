@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 
 test('parcours C8 : la cliente modifie son compte ; la suppression attend ses réservations', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(
+    isMobile,
+    'Mise en page ordinateur ; le téléphone a son parcours (account-phone.spec.ts)',
+  );
   await page.goto('/connexion?retour=%2Fespace%2Fcompte');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeVisible();
@@ -41,7 +46,11 @@ test('parcours C8 : la cliente modifie son compte ; la suppression attend ses r�
   await expect(dialog.getByRole('alert')).toContainText('réservations à venir');
 });
 
-test('C8 : changer son mot de passe, puis se reconnecter avec', async ({ page }) => {
+test('C8 : changer son mot de passe, puis se reconnecter avec', async ({ page, isMobile }) => {
+  test.skip(
+    isMobile,
+    'Mise en page ordinateur ; le téléphone a son parcours (account-phone.spec.ts)',
+  );
   await page.goto('/connexion?retour=%2Fespace%2Fcompte%3Frubrique%3Dsecurite');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Sécurité' })).toBeVisible();

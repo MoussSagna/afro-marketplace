@@ -1,12 +1,14 @@
 import { act, fireEvent } from '@testing-library/react-native';
 import FavoritesTab from '../../../app/(tabs)/favoris';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { ComingSoonScreen } from '../coming-soon/ComingSoonScreen';
 import { ClientTabsLayout } from './ClientTabsLayout';
 import { GlassTabBar } from './GlassTabBar';
 import { useTabBarStore } from './tabBarStore';
+import { useAuthFlowStore } from '@/features/auth/authFlowStore';
+import { useSessionStore } from '@/stores/session';
 
 const soon = (title: string) =>
   function Screen() {
@@ -34,15 +36,16 @@ afterEach(() => {
 describe('Libellés et icônes de la barre d’onglets', () => {
   it('garde l’ordre des onglets, chacun avec son nom sous l’icône', async () => {
     await renderRouter(routes, { initialUrl: '/', wrapper: testProviders(demoApi().api) });
+    // Personne n'est connecté : le dernier onglet s'appelle « Connexion ».
     const names = screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel);
-    expect(names).toEqual(['Recherche', 'Favoris', 'Événements', 'Messages', 'Profil']);
+    expect(names).toEqual(['Recherche', 'Favoris', 'Événements', 'Messages', 'Connexion']);
 
     for (const [route, text] of [
       ['index', 'Recherche'],
       ['favoris', 'Favoris'],
       ['evenements', 'Événements'],
       ['messages', 'Messages'],
-      ['compte', 'Profil'],
+      ['compte', 'Connexion'],
     ] as const) {
       expect(label(route)).toHaveTextContent(text);
       expect(label(route)).toHaveStyle({ opacity: 1 });
@@ -56,8 +59,13 @@ describe('Libellés et icônes de la barre d’onglets', () => {
       backgroundColor: expect.anything(),
     });
     expect(label('index')).toHaveStyle({ fontFamily: 'Nunito_700Bold', color: '#7A1F0E' });
+    // Le halo du verre clair autour des noms (lisibles au-dessus d'une photo ou d'un texte sombre).
+    expect(label('index')).toHaveStyle({
+      textShadowColor: 'rgba(255, 255, 255, 0.9)',
+      textShadowRadius: 2,
+    });
     for (const route of ['favoris', 'evenements', 'messages', 'compte']) {
-      expect(label(route)).toHaveStyle({ fontFamily: 'Nunito_500Medium', color: '#7D6A5E' });
+      expect(label(route)).toHaveStyle({ fontFamily: 'Nunito_500Medium', color: '#615249' });
     }
   });
 
@@ -116,5 +124,27 @@ describe('Libellés et icônes de la barre d’onglets', () => {
     const icon = screen.getByTestId('tab-icon-evenements', { includeHiddenElements: true });
     // Un calendrier classique (Lucide), comme les autres onglets : plus le symbole Wenzee.
     expect(icon.props.className).toContain('lucide-calendar-days');
+  });
+
+  it('dernier onglet : « Connexion » déconnecté (ouvre la connexion), « Profil » une fois connecté', async () => {
+    const db = demoApi();
+    await renderRouter(
+      { ...routes, bienvenue: soon('Bienvenue') },
+      { initialUrl: '/', wrapper: testProviders(db.api) },
+    );
+    expect(label('compte')).toHaveTextContent('Connexion');
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Connexion' }));
+    expect(screen).toHavePathname('/bienvenue');
+    expect(useAuthFlowStore.getState().redirectTo).toBe('/compte');
+
+    const user = db.db.data.users.find((u) => u.accountType === 'client' && !u.isAdmin)!;
+    await act(() => useSessionStore.getState().signIn({ user, token: `demo:${user.id}` }));
+    await act(() => useAuthFlowStore.getState().startAuth(null));
+    await act(() => router.back());
+    // Connecté : le libellé change tout de suite, sans relancer l'app.
+    expect(label('compte')).toHaveTextContent('Profil');
+    expect(screen.getByRole('tab', { name: 'Profil' })).toBeOnTheScreen();
+    await act(() => useSessionStore.getState().signOut());
   });
 });

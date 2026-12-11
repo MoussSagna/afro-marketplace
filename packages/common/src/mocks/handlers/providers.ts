@@ -4,11 +4,11 @@ import { providerSearchFiltersSchema, publicProviderProfileSchema } from '../../
 import { addDays, daysBetween } from '../../utils/dates';
 import type { MockDb } from '../db';
 import { toPublicUser } from '../mappers';
-import { searchProviders } from '../search';
+import { priceHistogram, searchProviders } from '../search';
 import { apiError } from './http';
 
 /** Lit les filtres de recherche depuis l'adresse (« ?category=traiteurs&origins=senegal,mali »). */
-export function filtersFromSearchParams(params: URLSearchParams) {
+function filtersFromSearchParams(params: URLSearchParams) {
   const text = (key: string) => params.get(key) || undefined;
   const number = (key: string) => {
     const value = params.get(key);
@@ -21,6 +21,7 @@ export function filtersFromSearchParams(params: URLSearchParams) {
     ids: text('ids')?.split(',').filter(Boolean),
     city: text('city'),
     date: text('date'),
+    budgetMin: number('budgetMin'),
     budgetMax: number('budgetMax'),
     guests: number('guests'),
     minRating: number('minRating'),
@@ -47,6 +48,15 @@ export function providerHandlers(db: MockDb) {
         return apiError(400, 'invalid_filters', 'Les filtres de recherche sont invalides.');
       }
       return HttpResponse.json(searchProviders(db.data, filters.data));
+    }),
+
+    http.get('*/api/search/price-histogram', async ({ request }) => {
+      await delay();
+      const filters = filtersFromSearchParams(new URL(request.url).searchParams);
+      if (!filters.success) {
+        return apiError(400, 'invalid_filters', 'Les filtres de recherche sont invalides.');
+      }
+      return HttpResponse.json(priceHistogram(db.data, filters.data));
     }),
 
     http.get('*/api/providers/:providerId/unavailable-dates', async ({ params, request }) => {

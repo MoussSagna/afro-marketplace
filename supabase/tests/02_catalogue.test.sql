@@ -1,7 +1,7 @@
 -- Tests SQL (pgTAP) du catalogue (S3) : ce que le public voit, et ce qu'il ne voit pas.
 -- Jeu de démo (seed.sql) : 37 prestataires dont 33 publiés ; « Saveurs du Bénin » est en brouillon.
 begin;
-select plan(14);
+select plan(18);
 
 -- ------------------------------------------------ Non connecté (anon)
 set local role anon;
@@ -42,6 +42,25 @@ select is(
   (select total from public.search_providers(p_page_size => 1)),
   33::bigint,
   'La recherche ne compte que les prestataires publiés'
+);
+select throws_ok(
+  'select * from public.search_matching_providers()', '42501', null,
+  'Le filtre interne de la recherche (lignes complètes) n''est pas ouvert à l''API'
+);
+select is(
+  (select sum(n) from unnest(public.search_price_histogram()) as n),
+  (select count(*) from public.public_providers where price_from is not null)::bigint,
+  'Histogramme : chaque prestataire publié avec un prix est dans une tranche'
+);
+select is(
+  cardinality(public.search_price_histogram(p_category => 'inconnue')), 20,
+  'Histogramme : toujours 20 tranches, même sans résultat'
+);
+select is(
+  (select count(*) from public.search_providers(p_budget_min => 100000, p_page_size => 50)
+    where price_from is not null and price_from < 100000),
+  0::bigint,
+  'Budget minimum : aucun prix « à partir de » en dessous'
 );
 select is(
   (select count(*) from public.provider_unavailable_dates(

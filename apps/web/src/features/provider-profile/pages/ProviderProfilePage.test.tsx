@@ -33,9 +33,15 @@ describe('Profil prestataire (P5)', () => {
       'href',
       '/prestataires/saveurs-de-dakar/demande',
     );
-    // La couverture est tout en haut : rien avant elle dans la fiche (ni fil d'Ariane, ni bloc).
+    // La couverture est tout en haut : rien avant elle dans la fiche (ni fil d'Ariane, ni bloc), à part l'en-tête
+    // fixe du téléphone (hors du flux, posé sur la photo).
     const article = cover.closest('article')!;
-    expect([...article.children].filter((child) => child.tagName !== 'SCRIPT')[0]).toBe(cover);
+    const mobileHeader = screen.getByTestId('provider-mobile-header');
+    expect(
+      [...article.children].filter(
+        (child) => child.tagName !== 'SCRIPT' && child !== mobileHeader,
+      )[0],
+    ).toBe(cover);
     expect(screen.queryByRole('navigation', { name: /fil d’ariane|breadcrumb/i })).toBeNull();
   });
 
@@ -206,12 +212,16 @@ describe('Profil prestataire (P5)', () => {
   it('ajoute et retire le prestataire des favoris', async () => {
     renderRoute(URL);
 
-    const heart = await screen.findByRole('button', { name: 'Favori : Saveurs de Dakar' });
+    // Deux cœurs, le même favori : celui de l'en-tête du téléphone et celui de l'identité (tablette, ordinateur).
+    const [mobileHeart, heart] = await screen.findAllByRole('button', {
+      name: 'Favori : Saveurs de Dakar',
+    });
     expect(heart).toHaveAttribute('aria-pressed', 'false');
-    await userEvent.click(heart);
+    await userEvent.click(heart!);
     expect(heart).toHaveAttribute('aria-pressed', 'true');
+    expect(mobileHeart).toHaveAttribute('aria-pressed', 'true');
     expect(useFavoritesStore.getState().ids).toContain('prov-saveurs-de-dakar');
-    await userEvent.click(heart);
+    await userEvent.click(mobileHeart!);
     expect(heart).toHaveAttribute('aria-pressed', 'false');
   });
 
@@ -243,5 +253,33 @@ describe('Profil prestataire (P5)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument();
     expect(useNavbarOverlayStore.getState().requests).toBe(0);
+  });
+});
+
+describe('Profil prestataire vu par un prestataire (V2-1a)', () => {
+  it('sa propre page : un aperçu, sans favoris, ni demande de devis, ni événement', async () => {
+    renderRoute(URL, { as: 'user-saveurs-de-dakar' });
+
+    await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
+    expect(await screen.findByText('Aperçu de ta page publique')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Modifier mon profil' })).toHaveAttribute(
+      'href',
+      '/pro/profil',
+    );
+    expect(
+      screen.queryByRole('link', { name: /Contacter le prestataire/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Demander un devis/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Favori/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Traiteurs' })).not.toBeInTheDocument();
+  });
+
+  it('la page d’un autre prestataire : retour au tableau de bord', async () => {
+    const { router } = renderRoute('/prestataires/mama-coiffure', { as: 'user-saveurs-de-dakar' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pro');
   });
 });

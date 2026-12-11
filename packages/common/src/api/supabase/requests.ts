@@ -3,6 +3,7 @@ import {
   createQuoteRequestInputSchema,
   declineQuoteRequestInputSchema,
   sendMessageInputSchema,
+  updateConversationsInputSchema,
 } from '../../schemas';
 import type { ConversationSummary, QuoteRequestSummary } from '../../types';
 import { ApiError, type ApiClient, type Side } from '../ApiClient';
@@ -24,7 +25,7 @@ import {
   type QuoteRow,
 } from './mappers';
 
-export type RequestsApi = Pick<
+type RequestsApi = Pick<
   ApiClient,
   | 'createQuoteRequest'
   | 'listQuoteRequests'
@@ -35,6 +36,7 @@ export type RequestsApi = Pick<
   | 'listMessages'
   | 'sendMessage'
   | 'markConversationRead'
+  | 'updateConversations'
   | 'subscribeToMessaging'
 >;
 
@@ -64,6 +66,8 @@ interface MyConversationRow {
   provider_name: string;
   last_message: MessageRow | null;
   unread_count: number;
+  archived: boolean;
+  deleted_at: string | null;
 }
 
 function toSummary(row: MyQuoteRequestRow): QuoteRequestSummary {
@@ -83,6 +87,7 @@ function toConversationSummary(row: MyConversationRow): ConversationSummary {
     providerName: row.provider_name,
     lastMessage: row.last_message ? toMessage(row.last_message) : undefined,
     unreadCount: row.unread_count,
+    archived: row.archived,
   };
 }
 
@@ -218,18 +223,27 @@ export function requestsApi(supabase: SupabaseClient): RequestsApi {
       await requireSession();
       if (!UUID.test(conversationId)) throw conversationNotFound();
       const conversation = await supabase
-        .from('conversations')
-        .select('id')
+        .from('my_conversations')
+        .select('id, deleted_at')
         .eq('id', conversationId)
-        .maybeSingle();
+        .maybeSingle<Pick<MyConversationRow, 'id' | 'deleted_at'>>();
       if (conversation.error) throw fromDbError(conversation.error);
-      if (!conversation.data) throw conversationNotFound();
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('conversation_id', conversationId)
-        .order('created_at')
-        .order('id');
+      let query = supabase.from('messages').select('*').eq('conversation_id', conversationId);
+      if (conversation.data?.deleted_at) {
+        // Supprimée puis revenue : seulement les messages d'après la suppression.
+        query = query.gt('created_at', conversation.data.deleted_at);
+      } else if (!conversation.data) {
+        // Pas dans ma liste : soit pas à moi (404), soit supprimée sans nouveau message (fil vide).
+        const own = await supabase
+          .from('conversations')
+          .select('id')
+          .eq('id', conversationId)
+          .maybeSingle();
+        if (own.error) throw fromDbError(own.error);
+        if (!own.data) throw conversationNotFound();
+        return [];
+      }
+      const { data, error } = await query.order('created_at').order('id');
       if (error) throw fromDbError(error);
       return (data as MessageRow[]).map(toMessage);
     },
@@ -250,6 +264,19 @@ export function requestsApi(supabase: SupabaseClient): RequestsApi {
       if (!UUID.test(conversationId)) throw conversationNotFound();
       const { error } = await supabase.rpc('mark_conversation_read', {
         p_conversation_id: conversationId,
+      });
+      if (error) throw fromDbError(error);
+    },
+
+    async updateConversations(ids, action) {
+      await requireSession();
+      const data = parseInput(updateConversationsInputSchema, { ids, action });
+      if (!data.ids.every((conversationId) => UUID.test(conversationId))) {
+        throw conversationNotFound();
+      }
+      const { error } = await supabase.rpc('update_my_conversations', {
+        p_ids: data.ids,
+        p_action: data.action,
       });
       if (error) throw fromDbError(error);
     },

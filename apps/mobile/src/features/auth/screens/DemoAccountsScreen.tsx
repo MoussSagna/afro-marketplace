@@ -11,8 +11,8 @@ import { useFinishAuth } from '../useFinishAuth';
 import { useThemeColors } from '@/theme/useTheme';
 
 function iconFor(account: DemoAccount) {
-  if (account.roles.includes('admin')) return Shield;
-  if (account.roles.includes('provider')) return Briefcase;
+  if (account.isAdmin) return Shield;
+  if (account.accountType === 'provider') return Briefcase;
   return UserRound;
 }
 
@@ -61,9 +61,8 @@ export function DemoAccountsScreen() {
                     {account.description}
                   </Text>
                   <View className="mt-1 flex-row flex-wrap gap-1">
-                    {account.roles.map((role) => (
-                      <Badge key={role}>{t(`auth.roles.${role}`)}</Badge>
-                    ))}
+                    <Badge>{t(`auth.roles.${account.accountType}`)}</Badge>
+                    {account.isAdmin && <Badge>{t('auth.roles.admin')}</Badge>}
                   </View>
                 </View>
               </Card>
