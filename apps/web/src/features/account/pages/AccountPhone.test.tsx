@@ -15,7 +15,7 @@ simulatePhoneViewport();
 const home = () => screen.getByTestId('account-home');
 
 describe('« Mon compte » sur téléphone : l’accueil', () => {
-  it('cliente : photo, nom, badge, puis les cartes Mon compte, Mon activité, Aide', async () => {
+  it('cliente : photo, nom, badge, puis les cartes Mon compte et Aide (plus de Mon activité)', async () => {
     renderRoute('/espace/compte', { as: CLIENT });
     expect(await screen.findByTestId('account-home')).toBeInTheDocument();
     const user = savedUser();
@@ -38,15 +38,13 @@ describe('« Mon compte » sur téléphone : l’accueil', () => {
     const titles = within(home())
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent);
-    expect(titles).toEqual(['Mon compte', 'Mon activité', 'Aide']);
+    expect(titles).toEqual(['Mon compte', 'Aide']);
     expect(within(home()).getByRole('link', { name: /^Sécurité/ })).toHaveAttribute(
       'href',
       '/espace/compte?rubrique=securite',
     );
-    expect(within(home()).getByRole('link', { name: /^Mes réservations/ })).toHaveAttribute(
-      'href',
-      '/espace/reservations',
-    );
+    expect(within(home()).queryByRole('link', { name: /^Mes réservations/ })).toBeNull();
+    expect(within(home()).queryByRole('link', { name: /^Mes avis/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Devenir prestataire/ })).toBeNull();
   });
 

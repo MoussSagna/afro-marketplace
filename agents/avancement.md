@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 11/12/2026 (parcours « Créer un événement » du site, étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
@@ -403,7 +403,7 @@ sous 768 px : **rien ne change à partir de 768 px** (bannière, menu des rubriq
   choisie), le nom, l'e-mail, le badge « Particulier » / « Prestataire », « Ville · membre depuis … » ; ce bloc ouvre
   « Informations personnelles ». Puis des cartes de lignes (`lib/accountHome.ts`, `accountHomeGroups`) :
   « Mon compte » (rubriques ; sans « Préférences » pour un prestataire), « Mon activité » (client : Mes réservations,
-  Mes avis, sans pastille), « Aide » (Comment ça marche, FAQ, CGU). « Se déconnecter » en rouge, avec la confirmation
+  Mes avis, sans pastille ; **retirée le 11/12/2026** à la demande de Mouss), « Aide » (Comment ça marche, FAQ, CGU). « Se déconnecter » en rouge, avec la confirmation
   en panneau qui monte du bas (`ConfirmDialog`, option `sheetOnPhone`). Un h1 « Mon compte » masqué.
 - **Rubrique en plein écran** (`?rubrique=…`) : en-tête « ← titre » (retour à l'accueil du compte), puis le contenu
   habituel, restylé sur téléphone (champs de 48 px, boutons pleine largeur, zone « Supprimer mon compte » encadrée de

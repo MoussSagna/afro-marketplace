@@ -42,13 +42,15 @@ test.describe('téléphone', () => {
     await expect(home(page).getByTestId('account-type-badge')).toHaveText('Particulier');
     await expect(home(page).getByText(/membre depuis \p{L}+ \d{4}/iu)).toBeVisible();
 
-    // Les trois cartes, et pas de « Devenir prestataire ».
-    for (const title of ['Mon compte', 'Mon activité', 'Aide']) {
+    // Les deux cartes (plus de « Mon activité »), et pas de « Devenir prestataire ».
+    for (const title of ['Mon compte', 'Aide']) {
       await expect(home(page).getByRole('heading', { level: 2, name: title })).toBeVisible();
     }
-    for (const label of ['Mes réservations', 'Mes avis', 'Questions fréquentes']) {
-      await expect(home(page).getByRole('link', { name: new RegExp(label) })).toBeVisible();
-    }
+    await expect(home(page).getByRole('heading', { level: 2, name: 'Mon activité' })).toHaveCount(
+      0,
+    );
+    await expect(home(page).getByRole('link', { name: /Mes réservations/ })).toHaveCount(0);
+    await expect(home(page).getByRole('link', { name: /Questions fréquentes/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Devenir prestataire/ })).toHaveCount(0);
 
     // La barre d'onglets du bas reste là, « Profil » actif.

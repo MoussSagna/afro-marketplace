@@ -1,12 +1,5 @@
 import type { AccountType } from '@afro/common';
-import {
-  CalendarCheck,
-  CircleHelp,
-  FileText,
-  MessageSquareText,
-  Star,
-  type LucideIcon,
-} from 'lucide-react';
+import { CircleHelp, FileText, MessageSquareText, type LucideIcon } from 'lucide-react';
 import { accountSectionsFor, type AccountSectionId } from './accountSections';
 
 /** Une ligne de l'accueil du compte (téléphone) : icône, titre, phrase, et la page qu'elle ouvre. */
@@ -44,9 +37,9 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
 /**
  * Les cartes de l'accueil « Mon compte » sur téléphone, selon le type de compte :
  * - « Mon compte » : les rubriques du compte (sans « Préférences » pour un prestataire) ;
- * - « Mon activité » : client seulement (réservations, avis) ;
  * - « Aide » : les pages d'aide du site.
- * Pas de raccourcis chiffrés (Favoris, Événements…) : ils sont déjà dans la barre d'onglets du bas.
+ * Pas de raccourcis chiffrés (Favoris, Événements…) : ils sont déjà dans la barre d'onglets du bas. Plus de carte
+ * « Mon activité » (Mes réservations, Mes avis) depuis le 11/12/2026, à la demande de Mouss.
  */
 export function accountHomeGroups(accountType: AccountType, base: string): AccountHomeGroup[] {
   const account: AccountHomeGroup = {
@@ -59,27 +52,6 @@ export function accountHomeGroups(accountType: AccountType, base: string): Accou
       href: accountSectionScreenHref(section.id, base),
       icon: section.icon,
     })),
-  };
-  const activity: AccountHomeGroup = {
-    id: 'activite',
-    title: 'Mon activité',
-    rows: [
-      {
-        id: 'reservations',
-        label: 'Mes réservations',
-        description: 'À venir et passées',
-        href: '/espace/reservations',
-        icon: CalendarCheck,
-      },
-      {
-        // Pas encore de page « Mes avis » : on laisse un avis depuis une réservation passée.
-        id: 'avis',
-        label: 'Mes avis',
-        description: 'Noter une prestation terminée',
-        href: '/espace/reservations',
-        icon: Star,
-      },
-    ],
   };
   const help: AccountHomeGroup = {
     id: 'aide',
@@ -108,7 +80,7 @@ export function accountHomeGroups(accountType: AccountType, base: string): Accou
       },
     ],
   };
-  return accountType === 'client' ? [account, activity, help] : [account, help];
+  return [account, help];
 }
 
 /** « Particulier » ou « Prestataire » : le badge sous le nom. */
