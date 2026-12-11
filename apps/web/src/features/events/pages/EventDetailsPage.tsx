@@ -581,19 +581,24 @@ function ProviderRow({
       : status === 'requested'
         ? 'devis attendu'
         : null;
+  // Une ligne d'actions seulement s'il y a quelque chose à montrer (un statut autre que « Ajouté », un bouton).
+  const hasActions = status !== 'added' || Boolean(link.quoteRequestId);
   return (
-    <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-[20px] bg-card p-2.5 pr-3 shadow-card sm:flex-nowrap sm:pl-3">
+    // Toute la carte mène à la fiche du prestataire (lien « étiré » sur le nom) ; les boutons passent
+    // au-dessus (`relative z-10`) pour ne pas déclencher la navigation.
+    <li className="group relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-[20px] bg-card p-2.5 pr-3 shadow-card transition-colors hover:bg-muted/40 sm:flex-nowrap sm:pl-3">
       <img
         src={provider.coverUrl}
         alt=""
         loading="lazy"
         className="size-[58px] shrink-0 rounded-[14px] bg-muted object-cover"
       />
-      <div className="min-w-0 flex-1">
+      {/* Téléphone : la croix est en haut à droite, on garde de la place pour elle. */}
+      <div className="min-w-0 flex-1 pr-9 sm:pr-0">
         <p className="flex items-center gap-1.5 font-bold">
           <Link
             to={`/prestataires/${provider.slug}`}
-            className="truncate hover:text-primary hover:underline"
+            className="truncate group-hover:text-primary after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
           >
             {provider.displayName}
           </Link>
@@ -611,55 +616,60 @@ function ProviderRow({
           </span>
         </p>
       </div>
-      <div className="ml-[72px] flex w-full items-center justify-between gap-2 sm:ml-0 sm:w-auto sm:justify-end">
-        <EventProviderStatusBadge status={status} />
-        <div className="flex items-center gap-1">
-          {status === 'received' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="font-semibold"
-              disabled={busy}
-              onClick={() => onRetain(true)}
-            >
-              <Check aria-hidden />
-              Retenir
-            </Button>
-          )}
-          {status === 'retained' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="font-semibold"
-              disabled={busy}
-              onClick={() => onRetain(false)}
-            >
-              <Undo2 aria-hidden />
-              Ne plus retenir
-            </Button>
-          )}
-          {link.quoteRequestId && (
-            <Button asChild variant="ghost" size="sm" className="font-semibold text-primary">
-              <Link
-                to={`/espace/demandes/${link.quoteRequestId}`}
-                aria-label={`Voir la demande à ${provider.displayName}`}
+      {hasActions && (
+        <div className="relative z-10 ml-[72px] flex w-full items-center justify-between gap-2 sm:ml-0 sm:w-auto sm:justify-end">
+          {/* « Ajouté » n'a pas de badge : il ressemblait à un bouton « + Ajouter » (retour de Mouss). */}
+          {status !== 'added' && <EventProviderStatusBadge status={status} />}
+          <div className="flex items-center gap-1">
+            {status === 'received' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="font-semibold"
+                disabled={busy}
+                onClick={() => onRetain(true)}
               >
-                <FileText aria-hidden />
-                <span className="hidden md:inline">Demande</span>
-              </Link>
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground hover:bg-red-50 hover:text-destructive"
-            aria-label={`Retirer ${provider.displayName}`}
-            onClick={onRemove}
-          >
-            <X aria-hidden />
-          </Button>
+                <Check aria-hidden />
+                Retenir
+              </Button>
+            )}
+            {status === 'retained' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="font-semibold"
+                disabled={busy}
+                onClick={() => onRetain(false)}
+              >
+                <Undo2 aria-hidden />
+                Ne plus retenir
+              </Button>
+            )}
+            {link.quoteRequestId && (
+              <Button asChild variant="ghost" size="sm" className="font-semibold text-primary">
+                <Link
+                  to={`/espace/demandes/${link.quoteRequestId}`}
+                  aria-label={`Voir la demande à ${provider.displayName}`}
+                >
+                  <FileText aria-hidden />
+                  <span className="hidden md:inline">Demande</span>
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+      {/* Téléphone : en haut à droite de la carte ; ordinateur : au bout de la ligne. */}
+      <Button
+        variant="ghost"
+        size="icon"
+        data-testid="remove-provider"
+        className="absolute top-1.5 right-1.5 z-10 text-muted-foreground hover:bg-red-50 hover:text-destructive sm:relative sm:top-auto sm:right-auto"
+        aria-label={`Retirer ${provider.displayName}`}
+        onClick={onRemove}
+      >
+        <X aria-hidden />
+      </Button>
     </li>
   );
 }
