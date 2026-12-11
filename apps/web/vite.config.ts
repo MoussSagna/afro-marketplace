@@ -4,7 +4,12 @@ import react from '@vitejs/plugin-react';
 import type * as CommonMocks from '@afro/common/mocks';
 import { runnerImport, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { demoAccountsVisibleAtBuild } from './src/lib/demoAccountsBuild.ts';
 import { buildRobotsTxt, buildSitemap } from './src/lib/seo.ts';
+
+// Comptes de démo : jamais en production (voir src/lib/demoAccountsBuild.ts). La valeur calculée
+// écrase toute VITE_SHOW_DEMO_ACCOUNTS posée à la main (Vercel, fichier .env).
+process.env.VITE_SHOW_DEMO_ACCOUNTS = String(demoAccountsVisibleAtBuild(process.env));
 
 /**
  * SEO : génère sitemap.xml et robots.txt au build.

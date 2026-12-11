@@ -1,6 +1,7 @@
 import { ApiError, useDemoAccounts, useSignInAsDemo } from '@afro/common';
 import { Briefcase, Shield, UserRound } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { showsDemoAccounts } from '@/lib/demoAccounts';
 import { useCompleteSignIn } from '../lib/useCompleteSignIn';
 
 /** Le mot de passe de tous les comptes de démo (voir `agents/donnees-demo.md`). */
@@ -11,6 +12,12 @@ const DEMO_PASSWORD_HINT = 'Wenzee2026';
  * (la connexion de démo d'avant la refonte, gardée sous le formulaire).
  */
 export function DemoAccounts() {
+  // Jamais sur le site de production (voir src/lib/demoAccounts.ts).
+  if (!showsDemoAccounts()) return null;
+  return <DemoAccountsSection />;
+}
+
+function DemoAccountsSection() {
   const accounts = useDemoAccounts();
   const signInMutation = useSignInAsDemo();
   const completeSignIn = useCompleteSignIn();
