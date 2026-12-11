@@ -354,7 +354,8 @@ apps/mobile/
   src/stores/          Session et mode client / pro (Zustand + AsyncStorage)
   src/theme/           Thème clair / sombre : palette, ThemeRoot (variables CSS), useThemeColors, themeStore
   src/i18n/            Traduction (i18next) : init (langue du téléphone), useLanguage, useErrorText, useCategoryName ;
-                       les textes eux-mêmes sont dans packages/common/src/i18n/ (fr.ts, en.ts)
+                       les textes eux-mêmes sont dans packages/common/src/i18n/ (fr.ts, en.ts ; valeurs.ts =
+                       noms des valeurs codées, partagés avec le site via utils/labels.ts)
   tailwind.config.js   NativeWind : preset partagé @afro/config/tailwind/preset.cjs (couleurs du site)
   global.css           Point d'entrée de NativeWind (importé dans app/_layout.tsx)
   app.json             Nom, icône, identifiants de l'app (Expo)
