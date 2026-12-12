@@ -1,5 +1,12 @@
 # @afro/web
 
+## 0.2.1
+
+### Patch Changes
+
+- 6eb2671: Site de production : les raccourcis « comptes de démo » (page de connexion, lien « comptes de test ») n'apparaissent plus. Ils restent sur la préview dev et en local.
+- @afro/common@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes
