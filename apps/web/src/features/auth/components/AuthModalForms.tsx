@@ -15,6 +15,7 @@ import { KeyRound, Loader2, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useForm, useWatch, type UseFormReturn } from 'react-hook-form';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { showsDemoAccounts } from '@/lib/demoAccounts';
 import {
   Form,
   FormControl,
@@ -137,12 +138,14 @@ export function SignInPanel({ form, retour, onSignedIn, onLeave }: SignInPanelPr
       <OrDivider />
       <SocialButtons availableOnly retour={retour ?? '/'} buttonClassName="h-[54px]" />
 
-      <p className="text-center text-sm text-muted-foreground">
-        Version de démonstration :{' '}
-        <Link to={withRetour('/connexion', retour)} onClick={onLeave} className={LINK}>
-          comptes de test
-        </Link>
-      </p>
+      {showsDemoAccounts() && (
+        <p className="text-center text-sm text-muted-foreground">
+          Version de démonstration :{' '}
+          <Link to={withRetour('/connexion', retour)} onClick={onLeave} className={LINK}>
+            comptes de test
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

@@ -4,6 +4,9 @@ Construites par `buildSeed(now)` (`packages/common/src/mocks/seed/`). Dates rela
 
 ## Comptes de démo (page de connexion du lot 2)
 
+> Les boutons « Se connecter : … » ne s'affichent **pas** sur le site de production (`VERCEL_ENV=production`,
+> depuis le 11/12/2026). En prod démo, on s'y connecte par e-mail + `Wenzee2026` (ex. `admin@example.com`).
+
 | Compte                            | id                      | Rôles          | Ce qu'il permet de montrer                                                                            |
 | --------------------------------- | ----------------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
 | Aïssatou Ndiaye, cliente          | `user-aissatou`         | client         | Une demande dans chaque statut, une réservation à venir, un avis à laisser                            |

@@ -2,7 +2,7 @@ import { authFormMessages, authMessages } from '@afro/common';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toasts';
 import { renderRoute } from '@/test/renderRoute';
@@ -59,6 +59,21 @@ describe('AuthModal : la modal « Se connecter ou s’inscrire »', () => {
     );
     // On n'a pas changé de page.
     expect(router.state.location.pathname).toBe('/faq');
+  });
+
+  it('pas de lien « comptes de test » sur le site de production', async () => {
+    vi.stubEnv('VITE_SHOW_DEMO_ACCOUNTS', 'false');
+    try {
+      const { dialog } = await openFromProfile();
+
+      expect(within(dialog).getByLabelText('Adresse e-mail')).toBeInTheDocument();
+      expect(within(dialog).queryByText(/Version de démonstration/)).not.toBeInTheDocument();
+      expect(
+        within(dialog).queryByRole('link', { name: 'comptes de test' }),
+      ).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('afficher / masquer le mot de passe', async () => {

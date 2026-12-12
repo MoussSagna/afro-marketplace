@@ -27,6 +27,11 @@
 - Une règle qui autorise/refuse renvoie un `RuleResult` : `{ allowed: true }` ou
   `{ allowed: false, reason: 'code_stable', message: 'Phrase à afficher' }`.
 
+- **Comptes de démo : jamais en production** (règle de Mouss, 11/12/2026). Les raccourcis de connexion démo sont
+  cachés automatiquement quand Vercel construit la prod (`VERCEL_ENV=production`, voir
+  `apps/web/src/lib/demoAccountsBuild.ts`). Ne jamais contourner ce calcul ni retirer son test
+  (`envProduction.test.ts`) ; tout nouvel accès « démo » (bouton, lien, écran) passe par `showsDemoAccounts()`.
+
 ## Tests (exigés par Mouss)
 
 - **Unitaires** (Vitest) pour chaque règle et chaque schéma de formulaire non trivial, avec les cas limites.

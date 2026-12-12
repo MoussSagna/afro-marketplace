@@ -169,6 +169,21 @@ describe('Connexion par email (simulée)', () => {
     );
   });
 
+  it('cache la section sur le site de production, même avec des comptes de démo en base', async () => {
+    vi.stubEnv('VITE_SHOW_DEMO_ACCOUNTS', 'false');
+    try {
+      renderRoute('/connexion');
+
+      expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
+      expect(
+        screen.queryByRole('region', { name: 'Version de démonstration' }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Se connecter : / })).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('cache la section quand la base n’a aucun compte de démo (production)', async () => {
     server.use(http.get('*/api/auth/demo-accounts', () => HttpResponse.json([])));
     renderRoute('/connexion');
