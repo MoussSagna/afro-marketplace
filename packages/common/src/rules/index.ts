@@ -10,3 +10,4 @@ export * from './contactMasking';
 export * from './cancellation';
 export * from './acceptQuote';
 export * from './event';
+export * from './providerDashboard';

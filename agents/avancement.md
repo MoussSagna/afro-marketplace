@@ -1,11 +1,31 @@
 # Avancement
 
-Dernière mise à jour : 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Espace pro sur ordinateur, sprint 1 : menu latéral et tableau de bord (15/12/2026)
+
+Demande de Mouss : refaire l'espace prestataire du site d'après la maquette
+(`/mnt/project-files/maquette-espace-pro/`), **page par page**, d'abord sur ordinateur, puis sur téléphone ; l'app
+mobile plus tard. Plan des sprints : [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md).
+
+- **Menu latéral brun** (`ProSidebar`) à partir de 768 px : Tableau de bord, Demandes reçues (pastille « à traiter »),
+  Messages (non lus), Agenda, Avis | Mon profil, Ma page publique (si la fiche est publiée, ouvre la fiche publique),
+  Mon compte ; carte « Booste ta visibilité » (bientôt disponible). La navbar est cachée dans `/pro` sur ordinateur
+  (`hideFromTablet`). Téléphone inchangé (barre d'onglets du 15/12).
+- **Tableau de bord** : « Bonjour Prénom 👋 », bouton « Voir ma page », 4 chiffres (demandes à traiter + expirent sous
+  48 h, réservations à venir + prochaine dans N j, note moyenne + avis sans réponse, devis acceptés ce mois),
+  « Demandes récentes » (4 dernières, cliquables), « Complète ta fiche : N % » avec conseils, « Prochaines dates »
+  (7 jours, réservations et jours bloqués), « Tes performances » (anneau du taux de réponse, 30 jours).
+- Règles dans `@afro/common` (`rules/providerDashboard.ts`), calculées côté client, sans changement d'API ni de
+  Supabase. Choix par défaut : question n° 92.
+- Tests : `providerDashboard.test.ts` (6), `DashboardPage.test.tsx` (4), Playwright `e2e/pro-dashboard.spec.ts`
+  (ordinateur).
+- Capture : `/mnt/project-files/maquette-espace-pro/sprint-1/tableau-de-bord.png`.
 
 ## Espace pro sur téléphone : la barre d'onglets du mode pro (15/12/2026)
 
