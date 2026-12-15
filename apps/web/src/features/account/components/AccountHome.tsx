@@ -30,11 +30,8 @@ export function AccountHome({ user, base }: { user: User; base: string }) {
   const groups = accountHomeGroups(user.accountType, base);
   const infoHref = accountSectionScreenHref('informations', base);
   // La barre « Profil » (le nom de l'onglet) apparaît quand l'en-tête du profil (photo, nom) sort de l'écran.
-  // Un prestataire (/pro/compte) garde sa navbar du haut : pas de barre.
-  const { header, titleRef } = useTabRootHeader({
-    title: 'Profil',
-    enabled: user.accountType !== 'provider',
-  });
+  // Prestataire compris (/pro/compte) : c'est aussi la racine de son onglet « Profil » (15/12/2026).
+  const { header, titleRef } = useTabRootHeader({ title: 'Profil' });
 
   return (
     <div data-testid="account-home" className="flex flex-col gap-4">

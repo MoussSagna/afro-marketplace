@@ -237,10 +237,16 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   `overlay` sur l'accueil et la fiche prestataire (fixe, posée sur la photo ; recherche compacte avec `withSearch`, accueil
   seulement) ; ailleurs collée en haut. `spaceLabel` (badge d'espace) et `children` (bascule client ↔ prestataire) dans les
   espaces. `appShell` (back-office) : l'ancienne barre brune, sans hamburger ni animation au défilement, avec `leading`
-  (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` (espace pro) retire la barre d'onglets du bas.
+  (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` retire la barre d'onglets du bas (plus utilisé
+  depuis que l'espace pro a la sienne, 15/12/2026).
 - Téléphone, côté client et visiteur (10/12/2026) : `Navbar` est toujours masquée sous 768 px ; sans onglets ni
   en-tête de page, elle pose `PhoneFallbackHeader` (« Retour »). `usePhonePageHeader` : l'en-tête d'une page
-  simple (Ajouter un prestataire, Demander les devis, Demander un devis). Espace pro et admin : navbar inchangée.
+  simple (Ajouter un prestataire, Demander les devis, Demander un devis). Admin : navbar inchangée.
+- Espace pro sur téléphone (15/12/2026) : même règle, avec `MobileTabBar side="provider"` (onglets `PRO_TABS` de
+  `@afro/common` : Tableau, Demandes, Messages, Agenda, Profil → `/pro/compte` ; verre `TAB_BAR_GLASS.pro` ; pastilles
+  « à traiter » et « non lus »). `hasTabBar(pathname, side)` : pas d'onglets sur `/pro/messages/:id`,
+  `/pro/demandes/:id/devis`, `/pro/onboarding`. Un prestataire hors de `/pro` garde la navbar. `ProLayout` n'a plus la
+  rangée de liens du haut ; « Mon compte » d'un prestataire ajoute le groupe « Mon espace pro » (fiche, avis).
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).

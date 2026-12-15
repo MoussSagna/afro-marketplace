@@ -36,10 +36,22 @@ describe('Téléphone : plus de navbar côté client', () => {
     expect(screen.queryByTestId('phone-fallback-header')).toBeNull();
   });
 
-  it('espace prestataire : la navbar reste (son seul menu)', async () => {
+  it('espace prestataire : pas de navbar, la barre d’onglets du mode pro', async () => {
     renderRoute('/pro', { as: 'user-saveurs-de-dakar' });
-    await screen.findByRole('navigation', { name: 'Espace prestataire (mobile)' });
-    expect(navbarOf()).not.toHaveClass('max-md:hidden');
+    await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' });
+    expect(screen.getByRole('navigation', { name: 'Onglets' })).toHaveAttribute(
+      'data-side',
+      'provider',
+    );
+    expect(navbarOf()).toHaveClass('max-md:hidden');
     expect(screen.queryByTestId('phone-fallback-header')).toBeNull();
+  });
+
+  it('formulaire de devis (sans onglets) : en-tête de secours, Retour ramène au tableau de bord', async () => {
+    const { router } = renderRoute('/pro/demandes/req-1/devis', { as: 'user-saveurs-de-dakar' });
+    const header = await screen.findByTestId('phone-fallback-header');
+    expect(screen.queryByRole('navigation', { name: 'Onglets' })).toBeNull();
+    await userEvent.click(within(header).getByRole('button', { name: 'Retour' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/pro'));
   });
 });

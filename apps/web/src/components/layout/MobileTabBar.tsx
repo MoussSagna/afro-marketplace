@@ -6,6 +6,7 @@ import {
   TAB_BAR_GLASS,
   TAB_BAR_SIZE,
   TAB_BAR_SPACE,
+  useProviderDashboard,
   useUnreadCount,
   type TabBarGlass,
 } from '@afro/common';
@@ -23,7 +24,14 @@ import { usePrefersDark } from '@/hooks/usePrefersDark';
 import { useAuthModalStore } from '@/stores/authModal';
 import { useSessionStore } from '@/stores/session';
 import { useMobileTabBarStore } from '@/stores/mobileTabBar';
-import { hasTabBar, MOBILE_TABS, mobileTabHref, mobileTabLabel } from './mobileTabs';
+import {
+  hasTabBar,
+  mobileTabHref,
+  mobileTabLabel,
+  mobileTabsFor,
+  type MobileTab,
+  type TabBarSide,
+} from './mobileTabs';
 import { useTabBarCollapse } from './useTabBarCollapse';
 
 const S = TAB_BAR_SIZE;
@@ -40,21 +48,26 @@ const A = TAB_BAR_ANIMATION;
  *   le toucher, remonter ou changer d'onglet la redéplie. Une seule progression 0 → 1 pilote tout, comme dans l'app.
  * - « Réduire les animations » : change d'état sans mouvement.
  * - Thème : suit celui du téléphone (`prefers-color-scheme`), comme l'app par défaut.
+ * - Espace prestataire (`side="provider"`) : les 5 onglets du mode pro de l'app (Tableau, Demandes, Messages,
+ *   Agenda, Profil) dans le verre brun de l'app, pour qu'on sache toujours de quel côté on est ; pastille des
+ *   demandes à traiter sur « Demandes », des non-lus sur « Messages ».
  * Sa place en bas de page : `--tab-bar-space` (= `TAB_BAR_SPACE`), lu par `index.css`.
  */
-export function MobileTabBar() {
+export function MobileTabBar({ side = 'client' }: { side?: TabBarSide }) {
   const { pathname } = useLocation();
   const user = useSessionStore((state) => state.user);
   const openAuthModal = useAuthModalStore((state) => state.openAuthModal);
-  const glass = TAB_BAR_GLASS[usePrefersDark() ? 'dark' : 'light'];
+  const prefersDark = usePrefersDark();
+  const glass = TAB_BAR_GLASS[side === 'provider' ? 'pro' : prefersDark ? 'dark' : 'light'];
+  const tabs = mobileTabsFor(side);
   // Un léger halo de la couleur du verre autour des icônes et des noms : ils se détachent d'un fond chargé.
   const halo = `drop-shadow(0 0 2px ${glass.halo})`;
   const reduceMotion = useReducedMotion() ?? false;
-  const active = MOBILE_TABS.find((tab) => tab.match.test(pathname));
+  const active = tabs.find((tab) => tab.match.test(pathname));
   const { collapsed, expand } = useTabBarCollapse(active?.route ?? pathname);
   // Une page peut poser sa propre barre à la place (mode sélection de la messagerie).
   const replaced = useMobileTabBarStore((state) => state.requests > 0);
-  const visible = hasTabBar(pathname) && !replaced;
+  const visible = hasTabBar(pathname, side) && !replaced;
 
   // 0 = dépliée, 1 = rond : la durée et la courbe de l'app.
   const progress = useMotionValue(collapsed ? 1 : 0);
@@ -91,6 +104,7 @@ export function MobileTabBar() {
       aria-label="Onglets"
       data-mobile-tab-bar
       data-collapsed={collapsed}
+      data-side={side}
       className="fixed z-40 md:hidden"
       style={{
         left: S.sideMargin,
@@ -129,7 +143,7 @@ export function MobileTabBar() {
             pointerEvents: collapsed ? 'none' : 'auto',
           }}
         >
-          {MOBILE_TABS.map((tab) => {
+          {tabs.map((tab) => {
             const focused = tab === active;
             const Icon = tab.icon;
             const color = focused ? glass.active : glass.inactive;
@@ -169,7 +183,9 @@ export function MobileTabBar() {
                   >
                     {mobileTabLabel(tab, !!user)}
                   </motion.span>
-                  {tab.route === 'messages' && user && <UnreadBadge glass={glass} place="inTab" />}
+                  {tab.badge && user && (
+                    <TabBadge kind={tab.badge} side={side} glass={glass} place="inTab" />
+                  )}
                 </Link>
               </li>
             );
@@ -203,7 +219,9 @@ export function MobileTabBar() {
                 style={{ filter: halo }}
               />
             )}
-            {active?.route === 'messages' && user && <UnreadBadge glass={glass} place="inBall" />}
+            {active?.badge && user && (
+              <TabBadge kind={active.badge} side={side} glass={glass} place="inBall" />
+            )}
           </button>
         </motion.div>
       </motion.div>
@@ -211,14 +229,51 @@ export function MobileTabBar() {
   );
 }
 
-/** La pastille soleil des messages non lus (côté client), masquée à 0 ; « 99+ » au-delà. */
-function UnreadBadge({ glass, place }: { glass: TabBarGlass; place: 'inTab' | 'inBall' }) {
-  const unread = useUnreadCount('client');
-  if (unread <= 0) return null;
+interface TabBadgeProps {
+  kind: NonNullable<MobileTab['badge']>;
+  side: TabBarSide;
+  glass: TabBarGlass;
+  place: 'inTab' | 'inBall';
+}
+
+/** La pastille d'un onglet : messages non lus, ou demandes à traiter (côté pro). */
+function TabBadge({ kind, ...props }: TabBadgeProps) {
+  return kind === 'pending' ? <PendingBadge {...props} /> : <UnreadBadge {...props} />;
+}
+
+/** Les messages non lus du côté affiché. */
+function UnreadBadge({ side, glass, place }: Omit<TabBadgeProps, 'kind'>) {
+  const unread = useUnreadCount(side);
+  return <Badge count={unread} hint="non lus" testId="tab-unread" glass={glass} place={place} />;
+}
+
+/** Les demandes à traiter (le même chiffre que le tableau de bord, comme l'app). */
+function PendingBadge({ glass, place }: Omit<TabBadgeProps, 'kind' | 'side'>) {
+  const pending = useProviderDashboard().data?.pendingRequestsCount ?? 0;
+  return (
+    <Badge count={pending} hint="à traiter" testId="tab-pending" glass={glass} place={place} />
+  );
+}
+
+/** La pastille soleil, masquée à 0 ; « 99+ » au-delà. */
+function Badge({
+  count,
+  hint,
+  testId,
+  glass,
+  place,
+}: {
+  count: number;
+  hint: string;
+  testId: string;
+  glass: TabBarGlass;
+  place: 'inTab' | 'inBall';
+}) {
+  if (count <= 0) return null;
   const B = TAB_BAR_BADGE;
   return (
     <span
-      data-testid="tab-unread"
+      data-testid={testId}
       className="absolute flex items-center justify-center rounded-full px-1 leading-none font-bold"
       style={{
         top: B[place].top,
@@ -233,8 +288,8 @@ function UnreadBadge({ glass, place }: { glass: TabBarGlass; place: 'inTab' | 'i
         fontSize: B.fontSize,
       }}
     >
-      {badgeLabel(unread)}
-      <span className="sr-only"> non lus</span>
+      {badgeLabel(count)}
+      <span className="sr-only"> {hint}</span>
     </span>
   );
 }

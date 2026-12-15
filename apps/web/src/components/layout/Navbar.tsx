@@ -65,8 +65,8 @@ interface NavbarProps {
   /** Le nom affiché à côté de l'avatar du menu du compte (back-office : « Admin »). */
   accountLabel?: string;
   /**
-   * La barre d'onglets du bas sur téléphone (celle de l'app mobile). Vrai par défaut ;
-   * faux dans l'espace pro (les onglets sont ceux du client).
+   * La barre d'onglets du bas sur téléphone (celle de l'app mobile). Vrai par défaut. Un prestataire l'a dans son
+   * espace (`/pro`, onglets du mode pro) ; ailleurs (pages publiques), il garde la navbar du haut.
    */
   tabBar?: boolean;
 }
@@ -80,7 +80,8 @@ interface NavbarProps {
  *   et l'icône Hamburger (`HamburgerMenu` : menu déroulant pour un visiteur, menu latéral une fois connecté).
  * Rien au centre, sauf sur l'accueil : la recherche compacte quand celle du hero est sortie de l'écran.
  * Sur téléphone (moins de 768 px), comme dans l'app mobile : la barre d'onglets en verre en bas (`MobileTabBar`)
- * et plus de barre en haut, sauf sur les pages sans onglets (demande de devis, conversation, événement, espace pro).
+ * et plus de barre en haut, sauf sur les pages sans onglets (demande de devis, conversation, événement).
+ * Espace prestataire (`/pro`, 15/12/2026) : pareil, avec les onglets du mode pro de l'app.
  * La fiche prestataire non plus : elle a son propre en-tête sur téléphone (`useHidePhoneNavbar`).
  *
  * Animations au défilement (inchangées) :
@@ -118,10 +119,13 @@ export function Navbar({
   const location = useLocation();
   // Téléphone, côté client et visiteur : plus de barre en haut, nulle part (demande de Mouss, 10/12/2026), comme
   // dans l'app mobile : la barre d'onglets du bas, ou l'en-tête de la page (`MobilePageHeader`).
-  // V2-1a : un prestataire garde la barre du haut (son seul menu), le back-office aussi (son tiroir).
+  // Un prestataire aussi, dans son espace (`/pro`, 15/12/2026) ; ailleurs il garde la barre du haut, comme le
+  // back-office (son tiroir).
   const isProvider = user?.accountType === 'provider';
-  const clientSide = !appShell && tabBar && !isProvider;
-  const showsTabBar = clientSide && hasTabBar(location.pathname);
+  const inProSpace = /^\/pro(\/|$)/.test(location.pathname);
+  const tabSide = isProvider ? 'provider' : 'client';
+  const clientSide = !appShell && tabBar && (!isProvider || inProSpace);
+  const showsTabBar = clientSide && hasTabBar(location.pathname, tabSide);
   // Une page avec son propre en-tête (fiche prestataire, « Mon événement »…) masque aussi la barre du haut.
   const pageHeaderOnPhone = usePhoneNavbarStore((state) => state.requests > 0);
   // Ni onglets ni en-tête de page : un en-tête de secours avec « Retour » (sinon, aucune navigation).
@@ -277,8 +281,8 @@ export function Navbar({
           />
         )}
       </header>
-      {showsTabBar && <MobileTabBar />}
-      {needsFallbackHeader && <PhoneFallbackHeader />}
+      {showsTabBar && <MobileTabBar side={tabSide} />}
+      {needsFallbackHeader && <PhoneFallbackHeader home={isProvider ? '/pro' : '/'} />}
     </>
   );
 }

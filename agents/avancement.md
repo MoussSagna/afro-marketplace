@@ -1,11 +1,35 @@
 # Avancement
 
-Dernière mise à jour : 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Espace pro sur téléphone : la barre d'onglets du mode pro (15/12/2026)
+
+Demande de Mouss : améliorer l'expérience prestataire. Topo fait dans le fil (existant, écarts avec le client) ; premier
+choix de Mouss : la barre d'onglets du bas pour l'espace pro sur téléphone, comme le client et l'app en mode pro.
+
+- `@afro/common` : `PRO_TABS` (`utils/tabBar.ts`, ordre et adresses), `valeurs.proTabs` (« Tableau », « Demandes »,
+  « Messages », « Agenda », « Profil » ; l'app les lit via `fr.tabs` / `en.tabs`, mêmes mots qu'avant),
+  `PRO_TAB_LABELS` (`utils/labels.ts`).
+- Site : `MobileTabBar side="provider"` (`mobileTabs.ts` : `MOBILE_PRO_TABS`, `mobileTabsFor`, `hasTabBar(pathname,
+side)`), verre brun `TAB_BAR_GLASS.pro` comme l'app, pastille des demandes à traiter (`useProviderDashboard`) et
+  des non-lus. `Navbar` : un prestataire dans `/pro` n'a plus de navbar sur téléphone (ailleurs il la garde) ;
+  `PhoneFallbackHeader home="/pro"`. `ProLayout` : plus de rangée de liens en haut sur téléphone. Messages et
+  « Mon compte » du prestataire ont la barre de titre des racines d'onglet (`useTabRootHeader`).
+- « Profil » mène à « Mon compte » (`/pro/compte`), avec un nouveau groupe « Mon espace pro » (Ma fiche prestataire,
+  Avis reçus) ; l'onglet reste actif sur `/pro/profil` et `/pro/avis`. Choix par défaut : question n° 91.
+- Pas d'onglets sur une conversation, le formulaire de devis et la création du profil.
+- Tests : `MobileTabBar.test.tsx` (onglets pro, verre, pastille, onglet actif, pages sans onglets), `Navbar.test.tsx`,
+  `PhoneFallbackHeader.test.tsx`, `useTabRootHeader.test.tsx`, `accountLib.test.ts` ; Playwright
+  `pro-tab-bar.spec.ts` (nouveau), `phone-no-navbar.spec.ts`.
+- Déjà en échec sur `dev` avant cette PR (rien à voir) : Playwright `home.spec.ts` « transition animée » (mobile) et
+  Jest `bookings.test.tsx` « annule une réservation » (app).
+- Suite proposée : maquette de la refonte des pages pro, puis PR C (comptes séparés dans l'app), puis e-mails
+  prestataire avec Supabase.
 
 ## Mise en production, version 0.2.1 (12/12/2026)
 

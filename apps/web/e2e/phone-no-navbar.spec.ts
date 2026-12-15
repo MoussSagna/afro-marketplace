@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * Téléphone : plus de navbar (logo + ☰) côté client et visiteur, sur aucune page (demande de Mouss, 10/12/2026).
  * À la place : la barre d'onglets du bas, ou l'en-tête de la page (`MobilePageHeader`), ou l'en-tête de secours
- * (« Retour »). L'espace prestataire garde sa navbar (son seul menu).
+ * (« Retour »). L'espace prestataire aussi (15/12/2026), avec les onglets du mode pro de l'app.
  */
 const navbarLogo = (page: Page) => page.getByTestId('navbar-bar');
 
@@ -62,7 +62,9 @@ test('cliente : événements, devis, demande de devis, sans navbar ; Retour uniq
   await expect(page).toHaveURL('/prestataires/glow-by-aminata');
 });
 
-test('espace prestataire : la navbar reste (son seul menu)', async ({ page }) => {
+test('espace prestataire : pas de navbar, la barre d’onglets du mode pro', async ({ page }) => {
   await signIn(page, 'Saveurs de Dakar, prestataire', '/pro');
-  await expect(navbarLogo(page)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeVisible();
+  await expect(navbarLogo(page)).toBeHidden();
+  await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeVisible();
 });
