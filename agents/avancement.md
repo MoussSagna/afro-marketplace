@@ -26,8 +26,11 @@ side)`), verre brun `TAB_BAR_GLASS.pro` comme l'app, pastille des demandes à tr
 - Tests : `MobileTabBar.test.tsx` (onglets pro, verre, pastille, onglet actif, pages sans onglets), `Navbar.test.tsx`,
   `PhoneFallbackHeader.test.tsx`, `useTabRootHeader.test.tsx`, `accountLib.test.ts` ; Playwright
   `pro-tab-bar.spec.ts` (nouveau), `phone-no-navbar.spec.ts`.
-- Déjà en échec sur `dev` avant cette PR (rien à voir) : Playwright `home.spec.ts` « transition animée » (mobile) et
-  Jest `bookings.test.tsx` « annule une réservation » (app).
+- Corrigés au passage (la CI de la PR les a vus) : Jest `bookings.test.tsx` « annule une réservation » (app), qui
+  cassait depuis que la date de démo de la réservation (figée au 23/11 + 20 jours) est passée : la réservation est
+  maintenant placée dans un mois ; Vitest `GuidedSearch.test.tsx` attend la fin du fondu (CI lente).
+- Déjà en échec en local sur `dev` avant cette PR (rien à voir, pas dans la CI) : Playwright `home.spec.ts`
+  « transition animée » (mobile).
 - Suite proposée : maquette de la refonte des pages pro, puis PR C (comptes séparés dans l'app), puis e-mails
   prestataire avec Supabase.
 

@@ -1,3 +1,4 @@
+import { addDays, toIsoDate } from '@afro/common';
 import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
@@ -165,7 +166,14 @@ describe('Devis et réservations (lot M11)', () => {
     const booking = seed.data.bookings.find(
       (b) => b.clientId === DEMO_CLIENT_ID && b.status === 'confirmed',
     )!;
-    const { db } = await open(`/demande/${booking.quoteRequestId}`);
+    // Les données de test sont figées au 23/11/2026, mais l'écran compare la date de l'événement au VRAI jour
+    // (`canCancelBooking`) : on la place dans un mois, sinon le test casse une fois la date de démo passée.
+    const { db } = await open(`/demande/${booking.quoteRequestId}`, (db) => {
+      db.data.bookings.find((b) => b.id === booking.id)!.eventDate = addDays(
+        toIsoDate(new Date()),
+        30,
+      );
+    });
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Annuler la réservation' }));
     expect(screen.getByText(/de l’acompte te sera remboursé/)).toBeOnTheScreen();
