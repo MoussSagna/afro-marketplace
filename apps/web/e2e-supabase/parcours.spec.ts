@@ -96,12 +96,13 @@ test('inscription avec le code reçu, demande de devis, devis puis réservation'
 
   // Le prestataire envoie un devis.
   await signInAsDemo(page, 'Saveurs de Dakar, prestataire', '/pro/demandes');
+  // L'onglet « À traiter » (ouvert par défaut) : un tableau sur ordinateur, des cartes sur téléphone.
   await page
-    .getByRole('article')
-    .filter({ hasText: 'À traiter' })
+    .locator('tr, article')
     .filter({ hasText: 'Mariama' })
     .first()
     .getByRole('link')
+    .first()
     .click();
   await page.getByRole('link', { name: 'Envoyer un devis' }).click();
   await page.getByLabel('Libellé de la ligne 1').fill('Buffet sénégalais');
