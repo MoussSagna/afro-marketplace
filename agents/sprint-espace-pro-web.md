@@ -1,0 +1,28 @@
+# Refonte de l'espace prestataire du site : les sprints
+
+Demande de Mouss (15/12/2026) : refaire l'espace prestataire du site d'après la maquette
+(`/mnt/project-files/maquette-espace-pro/` : menu latéral brun, cartes), **une page par sprint**, une PR par sprint.
+Ordre : **le site sur ordinateur d'abord**, puis **le site sur téléphone**. L'app mobile viendra plus tard.
+
+## Site sur ordinateur
+
+| Sprint | Page                                                                                         | État               |
+| ------ | -------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Menu latéral + tableau de bord (chiffres, demandes récentes, prochaines dates, performances) | ✅ PR (15/12/2026) |
+| 2      | Demandes reçues : onglets, recherche, tri, bouton « Faire un devis »                         | ☐                  |
+| 3      | Détail d'une demande (et formulaire de devis)                                                | ☐                  |
+| 4      | Réservations : nouvelle page (à venir, passées, annulées)                                    | ☐                  |
+| 5      | Ma page publique : aperçu avec bandeau, copier le lien, modifier                             | ☐                  |
+| 6      | Agenda : devis en attente affichés, jours bloqués                                            | ☐                  |
+
+## Site sur téléphone
+
+Les mêmes pages, une par sprint, après les sprints ordinateur (la barre d'onglets du bas existe déjà depuis le
+15/12/2026).
+
+## Plus tard
+
+- Cloche des notifications (avec les e-mails prestataire : nouvelle demande, devis accepté).
+- Mise en avant payante (carte « Booste ta visibilité », aujourd'hui « Bientôt disponible »).
+- Statistiques calculées par Supabase (aujourd'hui calculées côté client).
+- App mobile : reprendre les pages une fois le site fini.

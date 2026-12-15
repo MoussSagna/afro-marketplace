@@ -69,6 +69,11 @@ interface NavbarProps {
    * espace (`/pro`, onglets du mode pro) ; ailleurs (pages publiques), il garde la navbar du haut.
    */
   tabBar?: boolean;
+  /**
+   * Masque la barre du haut à partir de 768 px (espace pro : le menu latéral `ProSidebar` porte le logo et les
+   * liens). Sur téléphone, rien ne change : barre d'onglets du bas et en-tête de secours.
+   */
+  hideFromTablet?: boolean;
 }
 
 /**
@@ -100,6 +105,7 @@ export function Navbar({
   leading,
   accountLabel,
   tabBar = true,
+  hideFromTablet = false,
 }: NavbarProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const scrollState = useScrollHeader({ canHide: !reduceMotion && !appShell });
@@ -148,6 +154,7 @@ export function Navbar({
             '-translate-y-full focus-within:translate-y-0 has-[[data-state=open]]:translate-y-0',
           overlay ? 'fixed' : 'sticky',
           (clientSide || pageHeaderOnPhone) && 'max-md:hidden',
+          hideFromTablet && 'md:hidden',
           appShell
             ? 'bg-foreground/95 text-white shadow-pop backdrop-blur-md backdrop-saturate-150'
             : [

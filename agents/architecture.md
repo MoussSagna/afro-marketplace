@@ -247,6 +247,13 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   « à traiter » et « non lus »). `hasTabBar(pathname, side)` : pas d'onglets sur `/pro/messages/:id`,
   `/pro/demandes/:id/devis`, `/pro/onboarding`. Un prestataire hors de `/pro` garde la navbar. `ProLayout` n'a plus la
   rangée de liens du haut ; « Mon compte » d'un prestataire ajoute le groupe « Mon espace pro » (fiche, avis).
+- Espace pro sur ordinateur (15/12/2026, sprint 1 de [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md)) :
+  `ProLayout` pose à partir de 768 px le **menu latéral brun** `ProSidebar` (`app/layouts/ProSidebar.tsx`, collant,
+  pleine hauteur : logo, liens avec pastilles « à traiter » / « non lus », « Ma page publique » si la fiche est
+  publiée, carte « Booste ta visibilité » bientôt disponible) et cache la navbar (`<Navbar hideFromTablet />`). Le
+  tableau de bord (`features/dashboard/`) lit ses chiffres dans les règles `@afro/common` `rules/providerDashboard.ts`
+  (expirent sous 48 h, avis sans réponse, devis acceptés ce mois, performances sur 30 jours, complétude de la fiche),
+  calculées côté client : pas de changement d'API.
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).
