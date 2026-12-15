@@ -18,7 +18,9 @@ export function ProLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Téléphone seulement : la barre d'onglets du bas et l'en-tête de secours (la barre du haut est masquée). */}
         <Navbar spaceLabel="Espace pro" hideFromTablet />
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 md:px-8 md:py-8 lg:px-10">
+        {/* Sur ordinateur, le contenu prend au moins toute la hauteur de l'écran : le pied de page reste
+            sous la ligne de flottaison, même sur une page courte (demande de Mouss, 15/12/2026). */}
+        <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 md:min-h-screen md:px-8 md:py-8 lg:px-10">
           <Outlet />
         </main>
         <SiteFooter />
