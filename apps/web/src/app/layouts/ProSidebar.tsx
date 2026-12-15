@@ -1,5 +1,6 @@
 import { useMyProviderProfile, useProviderDashboard, useUnreadCount } from '@afro/common';
 import {
+  CalendarCheck,
   CalendarDays,
   ExternalLink,
   Eye,
@@ -51,6 +52,7 @@ export function ProSidebar({ className }: { className?: string }) {
       badge: pending,
       badgeHint: 'à traiter',
     },
+    { to: '/pro/reservations', label: 'Réservations', icon: CalendarCheck },
     {
       to: '/pro/messages',
       label: 'Messages',

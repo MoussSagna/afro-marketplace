@@ -356,6 +356,14 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                // Sprint 4 de la refonte de l'espace pro (15/12/2026) : les devis acceptés.
+                path: 'reservations',
+                lazy: async () => ({
+                  Component: (await import('@/features/bookings/pages/ProBookingsPage'))
+                    .ProBookingsPage,
+                }),
+              },
+              {
                 path: 'agenda',
                 lazy: async () => ({
                   Component: (await import('@/features/agenda/pages/AgendaPage')).AgendaPage,
