@@ -1,11 +1,34 @@
 # Avancement
 
-Dernière mise à jour : 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Espace pro sur ordinateur, sprint 2 : « Demandes reçues » (15/12/2026)
+
+Sprint 2 du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md) (écran 2 de la maquette). Le sprint 1 (#172) est
+fusionné.
+
+- Nouvelle page `ProRequestsPage` (le client garde `RequestsPage`, désormais réservée au client) : **5 onglets** (À
+  traiter, Devis envoyés, Acceptées, Terminées = réservation dont l'événement est passé, Refusées ou expirées), gardés
+  dans l'adresse (`?onglet=a-traiter`, `devis-envoyes`, `acceptees`, `terminees`, `refusees`).
+- **Recherche** (prénom, ville, type d'événement, sans accents), **filtre « Date de l'événement »** (30 jours, 3 mois,
+  plus tard) et **tri** (délai le plus court, plus récentes, événement le plus proche ; par défaut selon l'onglet).
+- **Tableau sur ordinateur** : client et événement, date, lieu, budget (caché sous 1280 px), reçue (« hier »),
+  statut (pastille « Expire dans N j/h » sous 48 h, « Nouvelle » reçue depuis moins de 48 h), bouton **« Faire un
+  devis »** qui ouvre directement le formulaire de devis. Carte « Astuce : réponds vite » (délai moyen du profil).
+- **Téléphone** : mêmes onglets (défilement horizontal), recherche et tri, mais toujours les cartes d'avant, en
+  attendant le sprint téléphone.
+- Règles dans `@afro/common` (`rules/providerRequests.ts`) ; `requestBudgetLabel` remplace la fonction locale du
+  détail d'une demande.
+- Tests : `providerRequests.test.ts` (7), `ProRequestsPage.test.tsx` (4), `ProRequestsPhone.test.tsx` (1), Playwright
+  `e2e/pro-requests.spec.ts` ; `booking.spec.ts` trie par « Plus récentes » pour viser la bonne demande.
+- Pas encore : la pastille « Question posée » / bouton « Répondre » de la maquette (il faudrait savoir qu'un client
+  attend une réponse dans la conversation), question n° 93.
+- Capture : `/mnt/project-files/maquette-espace-pro/sprint-2/demandes-recues.png`.
 
 ## Espace pro sur ordinateur, sprint 1 : menu latéral et tableau de bord (15/12/2026)
 

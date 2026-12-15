@@ -6,14 +6,14 @@ Ordre : **le site sur ordinateur d'abord**, puis **le site sur téléphone**. L'
 
 ## Site sur ordinateur
 
-| Sprint | Page                                                                                         | État               |
-| ------ | -------------------------------------------------------------------------------------------- | ------------------ |
-| 1      | Menu latéral + tableau de bord (chiffres, demandes récentes, prochaines dates, performances) | ✅ PR (15/12/2026) |
-| 2      | Demandes reçues : onglets, recherche, tri, bouton « Faire un devis »                         | ☐                  |
-| 3      | Détail d'une demande (et formulaire de devis)                                                | ☐                  |
-| 4      | Réservations : nouvelle page (à venir, passées, annulées)                                    | ☐                  |
-| 5      | Ma page publique : aperçu avec bandeau, copier le lien, modifier                             | ☐                  |
-| 6      | Agenda : devis en attente affichés, jours bloqués                                            | ☐                  |
+| Sprint | Page                                                                                         | État                 |
+| ------ | -------------------------------------------------------------------------------------------- | -------------------- |
+| 1      | Menu latéral + tableau de bord (chiffres, demandes récentes, prochaines dates, performances) | ✅ #172 (15/12/2026) |
+| 2      | Demandes reçues : onglets, recherche, tri, bouton « Faire un devis »                         | ✅ PR (15/12/2026)   |
+| 3      | Détail d'une demande (et formulaire de devis)                                                | ☐                    |
+| 4      | Réservations : nouvelle page (à venir, passées, annulées)                                    | ☐                    |
+| 5      | Ma page publique : aperçu avec bandeau, copier le lien, modifier                             | ☐                    |
+| 6      | Agenda : devis en attente affichés, jours bloqués                                            | ☐                    |
 
 ## Site sur téléphone
 

@@ -4,11 +4,10 @@ import {
   EVENT_TYPE_LABELS,
   formatDateTime,
   formatEventDate,
-  formatPrice,
   isQuoteRequestOpen,
+  requestBudgetLabel,
   useProvider,
   useQuoteRequest,
-  type QuoteRequestDetails,
   type Side,
 } from '@afro/common';
 import { ArrowLeft, FileText, MessageCircle } from 'lucide-react';
@@ -26,14 +25,6 @@ import { CancelRequestDialog } from '../components/CancelRequestDialog';
 import { DeclineDialog } from '../components/DeclineDialog';
 import { RequestStatusBadge } from '../components/RequestStatusBadge';
 import { SPACE_PATHS } from '../lib/spacePaths';
-
-function budgetLabel({ budgetMin, budgetMax }: QuoteRequestDetails['request']) {
-  if (budgetMin !== undefined && budgetMax !== undefined)
-    return `${formatPrice(budgetMin)} à ${formatPrice(budgetMax)}`;
-  if (budgetMax !== undefined) return `Jusqu’à ${formatPrice(budgetMax)}`;
-  if (budgetMin !== undefined) return `À partir de ${formatPrice(budgetMin)}`;
-  return 'Non précisé';
-}
 
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -125,7 +116,7 @@ export function RequestDetailPage({ side }: { side: Side }) {
             {request.eventCity} ({request.eventPostalCode})
           </Info>
           <Info label="Invités">{request.guestCount ?? 'Non précisé'}</Info>
-          <Info label="Budget">{budgetLabel(request)}</Info>
+          <Info label="Budget">{requestBudgetLabel(request)}</Info>
           <Info label="Organisé">{CLIENT_TYPE_LABELS[request.clientType]}</Info>
         </dl>
         <h3 className="mt-6 mb-2 font-sans text-sm text-muted-foreground">Message</h3>
