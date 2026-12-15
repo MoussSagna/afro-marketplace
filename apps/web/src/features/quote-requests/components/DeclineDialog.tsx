@@ -1,6 +1,6 @@
 import { ApiError, declineQuoteRequestInputSchema, useDeclineQuoteRequest } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +29,14 @@ const SUGGESTED_REASONS = [
 ];
 
 /** S3 : décliner une demande, avec un motif (le client le verra dans la conversation). */
-export function DeclineDialog({ requestId }: { requestId: string }) {
+export function DeclineDialog({
+  requestId,
+  trigger,
+}: {
+  requestId: string;
+  /** Le bouton qui ouvre la fenêtre (par défaut : « Décliner », contour). */
+  trigger?: ReactElement;
+}) {
   const [open, setOpen] = useState(false);
   const decline = useDeclineQuoteRequest(requestId);
   const form = useForm({
@@ -51,7 +58,7 @@ export function DeclineDialog({ requestId }: { requestId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">Décliner</Button>
+        {trigger ?? <Button variant="outline">Décliner</Button>}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
