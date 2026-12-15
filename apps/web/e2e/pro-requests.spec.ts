@@ -41,3 +41,26 @@ test('onglets, recherche et « Faire un devis »', async ({ page }, testInfo) =>
     .click();
   await expect(page).toHaveURL(/\/pro\/demandes\/qr-[\w-]+\/devis$/);
 });
+
+test('détail d’une demande : en-tête photo, cases, actions et suivi (sprint 3)', async ({
+  page,
+}, testInfo) => {
+  await page.getByRole('table').getByRole('row').nth(1).getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/pro\/demandes\/qr-[\w-]+$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^\S+ (de |d’)\S+$/);
+  await expect(page.getByText('Ce jour-là', { exact: true })).toBeVisible();
+  const actions = page.getByRole('region', { name: 'Que faire ?' });
+  await expect(actions.getByRole('link', { name: 'Envoyer un devis' })).toBeVisible();
+  await expect(actions.getByRole('button', { name: 'Refuser la demande' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Suivi' })).toBeVisible();
+  // Le menu latéral garde « Demandes reçues » actif.
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Espace prestataire' })
+      .getByRole('link', { name: /^Demandes reçues/ }),
+  ).toHaveAttribute('aria-current', 'page');
+  await testInfo.attach('detail', { body: await page.screenshot(), contentType: 'image/png' });
+
+  await page.getByRole('navigation', { name: 'Fil d’Ariane' }).getByRole('link').click();
+  await expect(page).toHaveURL('/pro/demandes');
+});

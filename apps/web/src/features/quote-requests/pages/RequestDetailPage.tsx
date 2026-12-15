@@ -8,9 +8,8 @@ import {
   requestBudgetLabel,
   useProvider,
   useQuoteRequest,
-  type Side,
 } from '@afro/common';
-import { ArrowLeft, FileText, MessageCircle } from 'lucide-react';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
@@ -22,7 +21,6 @@ import { AcceptQuoteDialog } from '@/features/quotes/components/AcceptQuoteDialo
 import { DeclineQuoteButton } from '@/features/quotes/components/DeclineQuoteButton';
 import { QuoteCard } from '@/features/quotes/components/QuoteCard';
 import { CancelRequestDialog } from '../components/CancelRequestDialog';
-import { DeclineDialog } from '../components/DeclineDialog';
 import { RequestStatusBadge } from '../components/RequestStatusBadge';
 import { SPACE_PATHS } from '../lib/spacePaths';
 
@@ -35,12 +33,16 @@ function Info({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** C3 (côté client) et S3 (côté prestataire) : le détail d'une demande et ses actions. */
-export function RequestDetailPage({ side }: { side: Side }) {
+/**
+ * C3 : le détail d'une demande côté client et ses actions. Le prestataire a son propre détail depuis le
+ * 15/12/2026 (`ProRequestDetailPage`).
+ */
+export function RequestDetailPage() {
+  const side = 'client';
   const { id = '' } = useParams();
   const details = useQuoteRequest(id);
   // Côté client, la politique d'annulation du prestataire s'affiche avant d'accepter un devis.
-  const publicProfile = useProvider(side === 'client' ? (details.data?.provider.slug ?? '') : '');
+  const publicProfile = useProvider(details.data?.provider.slug ?? '');
   usePageMeta('Détail de la demande');
   const paths = SPACE_PATHS[side];
 
@@ -61,9 +63,8 @@ export function RequestDetailPage({ side }: { side: Side }) {
     );
   }
 
-  const { request, provider, client, quotes, booking, conversationId } = details.data;
-  const title =
-    side === 'client' ? provider.displayName : `${client.firstName} ${client.lastNameInitial}`;
+  const { request, provider, quotes, booking, conversationId } = details.data;
+  const title = provider.displayName;
   const conversationUrl = `${paths.messages}/${conversationId}`;
   const isOpen = isQuoteRequestOpen(request.status);
 
@@ -82,14 +83,12 @@ export function RequestDetailPage({ side }: { side: Side }) {
             Demande du {formatDateTime(request.createdAt)}
           </p>
           <h1 className="text-3xl font-semibold">{title}</h1>
-          {side === 'client' && (
-            <Link
-              to={`/prestataires/${provider.slug}`}
-              className="text-sm text-primary underline-offset-4 hover:underline"
-            >
-              Voir le profil
-            </Link>
-          )}
+          <Link
+            to={`/prestataires/${provider.slug}`}
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
+            Voir le profil
+          </Link>
         </div>
         <RequestStatusBadge request={request} side={side} className="text-sm" />
       </header>
@@ -133,7 +132,7 @@ export function RequestDetailPage({ side }: { side: Side }) {
           {/* La version la plus récente en premier. */}
           {[...quotes].reverse().map((quote) => (
             <QuoteCard key={quote.id} quote={quote}>
-              {side === 'client' && quote.status === 'sent' && request.status === 'quoted' && (
+              {quote.status === 'sent' && request.status === 'quoted' && (
                 <>
                   {publicProfile.data ? (
                     <AcceptQuoteDialog
@@ -155,23 +154,10 @@ export function RequestDetailPage({ side }: { side: Side }) {
         <Button asChild>
           <Link to={conversationUrl}>
             <MessageCircle aria-hidden />
-            {side === 'provider' && request.status === 'pending'
-              ? 'Poser une question'
-              : 'Ouvrir la conversation'}
+            Ouvrir la conversation
           </Link>
         </Button>
-        {side === 'provider' && isOpen && (
-          <Button asChild variant="outline">
-            <Link to={`${paths.requests}/${request.id}/devis`}>
-              <FileText aria-hidden />
-              {quotes.length === 0 ? 'Envoyer un devis' : 'Nouvelle version du devis'}
-            </Link>
-          </Button>
-        )}
-        {side === 'provider' && request.status === 'pending' && (
-          <DeclineDialog requestId={request.id} />
-        )}
-        {side === 'client' && isOpen && <CancelRequestDialog requestId={request.id} />}
+        {isOpen && <CancelRequestDialog requestId={request.id} />}
       </div>
     </article>
   );

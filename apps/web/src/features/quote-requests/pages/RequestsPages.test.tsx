@@ -46,7 +46,7 @@ describe('Demandes reçues (S3)', () => {
     const firstRow = within(panel).getAllByRole('row')[1]!;
     await userEvent.click(within(firstRow).getAllByRole('link')[0]!);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Décliner' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Refuser la demande' }));
     const dialog = await screen.findByRole('dialog');
     // Motif vide : refusé.
     await userEvent.click(within(dialog).getByRole('button', { name: 'Décliner la demande' }));

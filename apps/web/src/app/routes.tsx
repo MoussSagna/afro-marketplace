@@ -29,9 +29,15 @@ const spacePages = (side: Side): RouteObject[] => [
   {
     path: 'demandes/:id',
     lazy: async () => {
+      // Le prestataire a son propre détail (refonte du 15/12/2026).
+      if (side === 'provider') {
+        const { ProRequestDetailPage } =
+          await import('@/features/quote-requests/pages/ProRequestDetailPage');
+        return { element: <ProRequestDetailPage /> };
+      }
       const { RequestDetailPage } =
         await import('@/features/quote-requests/pages/RequestDetailPage');
-      return { element: <RequestDetailPage side={side} /> };
+      return { element: <RequestDetailPage /> };
     },
   },
   ...['messages', 'messages/:conversationId'].map((path) => ({

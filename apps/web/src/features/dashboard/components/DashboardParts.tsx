@@ -12,7 +12,6 @@ import {
   useMyUnavailabilities,
   useQuoteRequests,
   type BookingSummary,
-  type EventType,
   type QuoteRequestSummary,
 } from '@afro/common';
 import {
@@ -32,17 +31,10 @@ import {
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/utils';
+import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
 import { RequestStatusBadge } from '@/features/quote-requests/components/RequestStatusBadge';
 
 const CARD = 'rounded-[20px] border border-[#f1e5d8] bg-card shadow-card';
-
-/** Une photo d'ambiance par type d'événement (la demande n'a pas de photo à elle). */
-const EVENT_PHOTOS: Partial<Record<EventType, string>> = {
-  wedding: '/images/hero/mariage-900.webp',
-  birthday: '/images/hero/celebration-900.webp',
-  corporate: '/images/hero/soiree.webp',
-  baptism: '/images/hero/celebration.webp',
-};
 
 /** « sam. 27 févr. 2027 » : court, pour les lignes du tableau de bord. */
 function shortDate(isoDate: string): string {
@@ -259,7 +251,7 @@ export function Panel({
 /** Une demande récente : photo d'ambiance, type et invités, client, date, ville, statut. */
 export function RecentRequestRow({ summary }: { summary: QuoteRequestSummary }) {
   const { request, client } = summary;
-  const photo = EVENT_PHOTOS[request.eventType];
+  const photo = eventPhoto(request.eventType);
   const name = `${client.firstName} ${client.lastNameInitial}`;
   return (
     <article className="group relative flex items-center gap-4 border-t border-[#f3e8dc] py-3 first:border-t-0 first:pt-0">
