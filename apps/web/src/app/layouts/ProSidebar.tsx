@@ -2,7 +2,6 @@ import { useMyProviderProfile, useProviderDashboard, useUnreadCount } from '@afr
 import {
   CalendarCheck,
   CalendarDays,
-  ExternalLink,
   Eye,
   FileText,
   House,
@@ -90,15 +89,8 @@ export function ProSidebar({ className }: { className?: string }) {
         ))}
         <div className="mx-2 my-2 h-px bg-sidebar-border" aria-hidden />
         <SideLink item={{ to: '/pro/profil', label: 'Mon profil', icon: Store }} />
-        {published && profile && (
-          <Link
-            to={`/prestataires/${profile.slug}`}
-            className={cn(ITEM, 'text-sidebar-foreground hover:bg-white/10')}
-          >
-            <Eye className="size-5" aria-hidden />
-            Ma page publique
-            <ExternalLink className="ml-auto size-4 opacity-60" aria-hidden />
-          </Link>
+        {published && (
+          <SideLink item={{ to: '/pro/ma-page', label: 'Ma page publique', icon: Eye }} />
         )}
         <SideLink item={{ to: '/pro/compte', label: 'Mon compte', icon: UserRound }} />
       </nav>

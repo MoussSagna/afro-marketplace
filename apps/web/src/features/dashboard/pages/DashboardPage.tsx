@@ -50,7 +50,7 @@ export function DashboardPage({ now = new Date() }: { now?: Date }) {
         </div>
         {published && profile && (
           <Link
-            to={`/prestataires/${profile.slug}`}
+            to="/pro/ma-page"
             className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-extrabold shadow-[inset_0_0_0_1.5px_var(--color-border)] outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             <Eye className="size-4" aria-hidden />

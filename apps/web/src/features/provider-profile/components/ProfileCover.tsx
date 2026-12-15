@@ -1,6 +1,7 @@
 import { Images } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PROVIDER_COVER_TRANSITION } from '@/lib/viewTransitions';
+import { cn } from '@/lib/utils';
 import { useOverlayNavbar } from '@/stores/navbarOverlay';
 
 interface ProfileCoverProps {
@@ -11,6 +12,8 @@ interface ProfileCoverProps {
   onOpenGallery(): void;
   /** L'identité du prestataire, posée en bas de la photo. */
   children: ReactNode;
+  /** Moins haute, sans navbar posée dessus : l'aperçu « Ma page publique » de l'espace pro. */
+  compact?: boolean;
 }
 
 /**
@@ -29,8 +32,10 @@ export function ProfileCover({
   photoCount,
   onOpenGallery,
   children,
+  compact = false,
 }: ProfileCoverProps) {
-  useOverlayNavbar();
+  // Dans l'espace pro, pas de navbar transparente posée sur la photo.
+  useOverlayNavbar(!compact);
 
   return (
     <div
@@ -38,7 +43,12 @@ export function ProfileCover({
       // Toute la couverture (photo, dégradés, identité) : pendant la transition, le nom apparaît en fondu au lieu
       // de surgir à la fin.
       style={imageUrl ? { viewTransitionName: PROVIDER_COVER_TRANSITION } : undefined}
-      className="relative isolate flex min-h-[560px] w-full flex-col justify-end overflow-hidden bg-linear-to-br from-ochre via-primary to-foreground sm:min-h-[500px] lg:min-h-[540px] xl:min-h-[580px]"
+      className={cn(
+        'relative isolate flex w-full flex-col justify-end overflow-hidden bg-linear-to-br from-ochre via-primary to-foreground',
+        compact
+          ? 'min-h-[340px] lg:min-h-[380px]'
+          : 'min-h-[560px] sm:min-h-[500px] lg:min-h-[540px] xl:min-h-[580px]',
+      )}
     >
       {imageUrl && (
         <img
