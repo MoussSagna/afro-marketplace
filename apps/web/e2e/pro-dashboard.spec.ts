@@ -28,7 +28,8 @@ test('menu latéral et tableau de bord', async ({ page }, testInfo) => {
   const before = await side.boundingBox();
   await page.mouse.wheel(0, 600);
   await page.waitForTimeout(200);
-  expect((await side.boundingBox())!.y).toBe(before!.y);
+  // À un demi-pixel près (arrondi du navigateur quand la page défile).
+  expect((await side.boundingBox())!.y).toBeCloseTo(before!.y, 0);
   await testInfo.attach('tableau de bord, ordinateur', {
     body: await page.screenshot(),
     contentType: 'image/png',

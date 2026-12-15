@@ -19,6 +19,9 @@ test('réservations : onglets, cartes, message et détails', async ({ page }, te
     .click();
   await expect(page).toHaveURL('/pro/reservations');
   await expect(page.getByRole('heading', { level: 1, name: 'Réservations' })).toBeVisible();
+  // La zone de droite fait au moins la hauteur de l'écran : le pied de page reste en dessous.
+  const main = await page.getByRole('main').boundingBox();
+  expect(main!.height).toBeGreaterThanOrEqual(900);
 
   const first = page.getByRole('tabpanel').getByRole('article').first();
   await expect(first.getByText(/^(Aujourd’hui|Demain|Dans \d+ jours)$/)).toBeVisible();
