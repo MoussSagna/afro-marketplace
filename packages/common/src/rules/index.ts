@@ -11,3 +11,4 @@ export * from './cancellation';
 export * from './acceptQuote';
 export * from './event';
 export * from './providerDashboard';
+export * from './providerRequests';

@@ -10,12 +10,11 @@ async function signInAs(page: Page, account: string, retour: string) {
 test('parcours 2 et 3 : devis envoyé, accepté, date bloquée dans l’agenda', async ({ page }) => {
   // Parcours 2 : le prestataire reçoit la demande (seed) et envoie un devis.
   await signInAs(page, 'Saveurs de Dakar, prestataire', '/pro/demandes');
-  const pending = page
-    .getByRole('article')
-    .filter({ hasText: 'À traiter' })
-    .filter({ hasText: 'Aïssatou' })
-    .first();
-  await pending.getByRole('link').click();
+  // L'onglet « À traiter » : un tableau sur ordinateur, des cartes sur téléphone. Tri « Plus récentes », comme
+  // « Mes demandes » de la cliente : sa première demande à Saveurs de Dakar est celle qu'on traite ici.
+  await page.getByRole('combobox', { name: 'Trier' }).selectOption('recent');
+  const pending = page.locator('tr, article').filter({ hasText: 'Aïssatou' }).first();
+  await pending.getByRole('link').first().click();
   const eventDateText = await page
     .getByText(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+ \S+ \d{4}$/)
     .first()

@@ -42,8 +42,9 @@ describe('Demandes reçues (S3)', () => {
   it('le prestataire décline une demande avec un motif', async () => {
     renderRoute('/pro/demandes', { as: 'user-saveurs-de-dakar' });
     const panel = await screen.findByRole('tabpanel');
-    const pending = within(panel).getAllByText('À traiter')[0]!.closest('article')!;
-    await userEvent.click(within(pending).getByRole('link'));
+    // L'onglet « À traiter » ne liste que des demandes à traiter : la première ligne du tableau.
+    const firstRow = within(panel).getAllByRole('row')[1]!;
+    await userEvent.click(within(firstRow).getAllByRole('link')[0]!);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Décliner' }));
     const dialog = await screen.findByRole('dialog');
@@ -64,8 +65,9 @@ describe('Demandes reçues (S3)', () => {
   it('propose « Poser une question », qui ouvre la conversation', async () => {
     const { router } = renderRoute('/pro/demandes', { as: 'user-saveurs-de-dakar' });
     const panel = await screen.findByRole('tabpanel');
-    const pending = within(panel).getAllByText('À traiter')[0]!.closest('article')!;
-    await userEvent.click(within(pending).getByRole('link'));
+    // L'onglet « À traiter » ne liste que des demandes à traiter : la première ligne du tableau.
+    const firstRow = within(panel).getAllByRole('row')[1]!;
+    await userEvent.click(within(firstRow).getAllByRole('link')[0]!);
 
     await userEvent.click(await screen.findByRole('link', { name: 'Poser une question' }));
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/pro\/messages\/conv-/));

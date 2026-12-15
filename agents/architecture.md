@@ -254,6 +254,9 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   tableau de bord (`features/dashboard/`) lit ses chiffres dans les règles `@afro/common` `rules/providerDashboard.ts`
   (expirent sous 48 h, avis sans réponse, devis acceptés ce mois, performances sur 30 jours, complétude de la fiche),
   calculées côté client : pas de changement d'API.
+- « Demandes reçues » du prestataire (15/12/2026, sprint 2) : `features/quote-requests/pages/ProRequestsPage.tsx`
+  (5 onglets, recherche, filtre de date, tri, tableau sur ordinateur, cartes `RequestCard` sur téléphone via
+  `useIsPhone`) ; règles `@afro/common` `rules/providerRequests.ts`. `RequestsPage` ne sert plus qu'au client.
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).

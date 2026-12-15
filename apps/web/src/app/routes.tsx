@@ -17,8 +17,13 @@ const spacePages = (side: Side): RouteObject[] => [
   {
     path: 'demandes',
     lazy: async () => {
+      // Le prestataire a sa propre liste (onglets, recherche, tableau : refonte du 15/12/2026).
+      if (side === 'provider') {
+        const { ProRequestsPage } = await import('@/features/quote-requests/pages/ProRequestsPage');
+        return { element: <ProRequestsPage /> };
+      }
       const { RequestsPage } = await import('@/features/quote-requests/pages/RequestsPage');
-      return { element: <RequestsPage side={side} /> };
+      return { element: <RequestsPage /> };
     },
   },
   {

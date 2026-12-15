@@ -1,4 +1,4 @@
-import { useQuoteRequests, type Side } from '@afro/common';
+import { useQuoteRequests } from '@afro/common';
 import { FileText, Plus, SearchX } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
@@ -11,18 +11,11 @@ import { RequestCard } from '../components/RequestCard';
 import { requestTab, type RequestTab } from '../lib/requestStatus';
 import { SPACE_PATHS } from '../lib/spacePaths';
 
-const TABS: Record<Side, { value: RequestTab; label: string; empty: string }[]> = {
-  client: [
-    { value: 'open', label: 'En cours', empty: 'Aucune demande en cours.' },
-    { value: 'booked', label: 'Réservations', empty: 'Pas encore de réservation.' },
-    { value: 'closed', label: 'Terminées', empty: 'Aucune demande terminée.' },
-  ],
-  provider: [
-    { value: 'open', label: 'En cours', empty: 'Aucune demande à traiter pour le moment.' },
-    { value: 'booked', label: 'Réservées', empty: 'Pas encore de réservation.' },
-    { value: 'closed', label: 'Archivées', empty: 'Aucune demande archivée.' },
-  ],
-};
+const TABS: { value: RequestTab; label: string; empty: string }[] = [
+  { value: 'open', label: 'En cours', empty: 'Aucune demande en cours.' },
+  { value: 'booked', label: 'Réservations', empty: 'Pas encore de réservation.' },
+  { value: 'closed', label: 'Terminées', empty: 'Aucune demande terminée.' },
+];
 
 /**
  * « Nouvelle demande » : une demande se fait depuis le profil d'un prestataire
@@ -31,25 +24,25 @@ const TABS: Record<Side, { value: RequestTab; label: string; empty: string }[]> 
 const NEW_REQUEST_URL = '/recherche';
 
 /**
- * C2 « Mes demandes » (côté client) et S3 « Demandes reçues » (côté prestataire) :
- * la même page, avec le côté en paramètre. L'onglet choisi est gardé dans
+ * C2 « Mes demandes » (côté client). Le prestataire a sa propre liste depuis le 15/12/2026
+ * (`ProRequestsPage` : 5 onglets, recherche, tableau). L'onglet choisi est gardé dans
  * l'adresse (`?onglet=`) pour que le bouton « retour » y ramène.
  *
  * Côté client, c'est aussi le tableau de bord de l'espace : bannière « Bonjour … »
  * et 3 chiffres (`ClientDashboardSummary`) au-dessus de la liste.
  */
-export function RequestsPage({ side }: { side: Side }) {
+export function RequestsPage() {
+  const side = 'client';
   const requests = useQuoteRequests(side);
   const [searchParams, setSearchParams] = useSearchParams();
-  const tabs = TABS[side];
+  const tabs = TABS;
   const current = tabs.find((t) => t.value === searchParams.get('onglet'))?.value ?? 'open';
-  const title = side === 'client' ? 'Mes demandes' : 'Demandes reçues';
-  const isClient = side === 'client';
+  const title = 'Mes demandes';
   usePageMeta(title);
 
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
-      {isClient && <ClientDashboardSummary requests={requests.data} />}
+      <ClientDashboardSummary requests={requests.data} />
 
       <section aria-labelledby="requests-title" className="flex flex-col gap-5 sm:gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -59,18 +52,16 @@ export function RequestsPage({ side }: { side: Side }) {
           >
             {title}
           </h1>
-          {isClient && (
-            <Button
-              asChild
-              size="lg"
-              className="h-12 rounded-full px-6 text-base font-semibold shadow-card has-[>svg]:px-6 sm:h-[54px] sm:px-7 sm:text-lg"
-            >
-              <Link to={NEW_REQUEST_URL}>
-                <Plus aria-hidden className="size-5" />
-                Nouvelle demande
-              </Link>
-            </Button>
-          )}
+          <Button
+            asChild
+            size="lg"
+            className="h-12 rounded-full px-6 text-base font-semibold shadow-card has-[>svg]:px-6 sm:h-[54px] sm:px-7 sm:text-lg"
+          >
+            <Link to={NEW_REQUEST_URL}>
+              <Plus aria-hidden className="size-5" />
+              Nouvelle demande
+            </Link>
+          </Button>
         </div>
 
         {requests.isPending && (
@@ -88,20 +79,14 @@ export function RequestsPage({ side }: { side: Side }) {
         {requests.isSuccess && requests.data.length === 0 && (
           <EmptyState
             icon={FileText}
-            title={isClient ? 'Pas encore de demande' : 'Pas encore de demande reçue'}
-            description={
-              isClient
-                ? 'Trouve un prestataire et demande-lui un devis : c’est gratuit et sans engagement.'
-                : 'Les demandes des clients arriveront ici. Un profil complet en reçoit plus !'
-            }
+            title="Pas encore de demande"
+            description="Trouve un prestataire et demande-lui un devis : c’est gratuit et sans engagement."
             action={
-              isClient && (
-                <Button asChild className="rounded-full">
-                  <Link to={NEW_REQUEST_URL}>
-                    <Plus aria-hidden /> Faire une première demande
-                  </Link>
-                </Button>
-              )
+              <Button asChild className="rounded-full">
+                <Link to={NEW_REQUEST_URL}>
+                  <Plus aria-hidden /> Faire une première demande
+                </Link>
+              </Button>
             }
           />
         )}
