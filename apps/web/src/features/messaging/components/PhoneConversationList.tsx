@@ -72,11 +72,11 @@ export function PhoneConversationList({ side }: { side: Side }) {
   const selection = useSelectionMode(shown.map((row) => row.summary.conversation.id));
   useHideMobileTabBar(selection.active);
   // Page racine de l'onglet Messages : la barre « Messages » apparaît quand le grand titre sort de l'écran.
-  // Pas en mode sélection (son propre en-tête « Annuler / N sélectionnées / Toutes »), ni pour un prestataire
-  // (/pro/messages), qui garde sa navbar.
+  // Pas en mode sélection (son propre en-tête « Annuler / N sélectionnées / Toutes »). Prestataire compris
+  // (/pro/messages) : c'est aussi la racine de son onglet « Messages » (15/12/2026).
   const { header, titleRef } = useTabRootHeader({
     title: 'Messages',
-    enabled: side === 'client' && !selection.active,
+    enabled: !selection.active,
   });
 
   function startSelection() {

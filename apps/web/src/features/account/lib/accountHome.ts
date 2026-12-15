@@ -1,5 +1,12 @@
 import type { AccountType } from '@afro/common';
-import { CircleHelp, FileText, MessageSquareText, type LucideIcon } from 'lucide-react';
+import {
+  CircleHelp,
+  FileText,
+  MessageSquareText,
+  Star,
+  Store,
+  type LucideIcon,
+} from 'lucide-react';
 import { accountSectionsFor, type AccountSectionId } from './accountSections';
 
 /** Une ligne de l'accueil du compte (téléphone) : icône, titre, phrase, et la page qu'elle ouvre. */
@@ -12,7 +19,7 @@ interface AccountHomeRow {
 }
 
 interface AccountHomeGroup {
-  id: 'compte' | 'activite' | 'aide';
+  id: 'compte' | 'activite' | 'pro' | 'aide';
   title: string;
   rows: readonly AccountHomeRow[];
 }
@@ -36,6 +43,8 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
 
 /**
  * Les cartes de l'accueil « Mon compte » sur téléphone, selon le type de compte :
+ * - « Mon espace pro » (prestataire seulement, 15/12/2026) : sa fiche et ses avis, qui n'ont pas d'onglet dans la
+ *   barre du bas (Tableau, Demandes, Messages, Agenda, Profil) ;
  * - « Mon compte » : les rubriques du compte (sans « Préférences » pour un prestataire) ;
  * - « Aide » : les pages d'aide du site.
  * Pas de raccourcis chiffrés (Favoris, Événements…) : ils sont déjà dans la barre d'onglets du bas. Plus de carte
@@ -80,7 +89,28 @@ export function accountHomeGroups(accountType: AccountType, base: string): Accou
       },
     ],
   };
-  return [account, help];
+  if (accountType !== 'provider') return [account, help];
+  const pro: AccountHomeGroup = {
+    id: 'pro',
+    title: 'Mon espace pro',
+    rows: [
+      {
+        id: 'fiche',
+        label: 'Ma fiche prestataire',
+        description: 'Présentation, formules, photos, aperçu',
+        href: '/pro/profil',
+        icon: Store,
+      },
+      {
+        id: 'avis',
+        label: 'Avis reçus',
+        description: 'Lire et répondre aux avis',
+        href: '/pro/avis',
+        icon: Star,
+      },
+    ],
+  };
+  return [pro, account, help];
 }
 
 /** « Particulier » ou « Prestataire » : le badge sous le nom. */

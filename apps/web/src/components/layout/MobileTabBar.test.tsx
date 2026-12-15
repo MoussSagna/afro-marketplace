@@ -1,10 +1,10 @@
-import { CLIENT_TABS, TAB_BAR_BLUR_PX, TAB_BAR_GLASS } from '@afro/common';
+import { CLIENT_TABS, PRO_TABS, TAB_BAR_BLUR_PX, TAB_BAR_GLASS } from '@afro/common';
 import { fr } from '@afro/common/i18n';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
-import { MOBILE_TABS, mobileTabLabel, TAB_LABELS } from './mobileTabs';
+import { hasTabBar, MOBILE_PRO_TABS, MOBILE_TABS, mobileTabLabel, TAB_LABELS } from './mobileTabs';
 
 describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)', () => {
   it('ordre et adresses lus dans CLIENT_TABS (partagé avec l’app)', () => {
@@ -154,5 +154,66 @@ describe('MobileTabBar : les onglets de l’app mobile sur le site (téléphone)
     const halo = `drop-shadow(0 0 2px ${TAB_BAR_GLASS.light.halo})`;
     expect(link.querySelector('svg')).toHaveStyle({ filter: halo });
     expect(within(link).getByText('Favoris')).toHaveStyle({ filter: halo });
+  });
+});
+
+describe('MobileTabBar : les onglets du mode pro sur le site (espace prestataire, téléphone)', () => {
+  const PRO = { as: 'user-saveurs-de-dakar' } as const;
+
+  it('ordre, adresses et mots du mode pro de l’app (PRO_TABS, fr.tabs)', () => {
+    expect(MOBILE_PRO_TABS.map((tab) => tab.to)).toEqual(PRO_TABS.map((tab) => tab.webPath));
+    expect(MOBILE_PRO_TABS.map((tab) => mobileTabLabel(tab, true))).toEqual([
+      fr.tabs.dashboard,
+      fr.tabs.requests,
+      fr.tabs.messages,
+      fr.tabs.agenda,
+      fr.tabs.profile,
+    ]);
+  });
+
+  it('5 onglets pro, verre brun, Tableau actif sur le tableau de bord', async () => {
+    renderRoute('/pro', PRO);
+    await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' });
+    const tabs = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(
+      within(tabs)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/pro', '/pro/demandes', '/pro/messages', '/pro/agenda', '/pro/compte']);
+    expect(within(tabs).getByRole('link', { name: 'Tableau' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(tabs).getByTestId('tab-bar-glass').style.getPropertyValue('--tab-veil')).toBe(
+      TAB_BAR_GLASS.pro.veil,
+    );
+  });
+
+  it('pastille des demandes à traiter sur « Demandes »', async () => {
+    renderRoute('/pro/agenda', PRO);
+    const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
+    const requests = within(tabs).getByRole('link', { name: /^Demandes/ });
+    expect(await within(requests).findByTestId('tab-pending')).toHaveTextContent(/\d+ à traiter/);
+    expect(within(tabs).getByRole('link', { name: 'Agenda' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('« Profil » reste actif sur la fiche et les avis, ouverts depuis « Mon compte »', async () => {
+    renderRoute('/pro/avis', PRO);
+    const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
+    expect(within(tabs).getByRole('link', { name: 'Profil' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('pas de barre sur une conversation, le formulaire de devis et la création du profil', () => {
+    expect(hasTabBar('/pro/demandes/req-1', 'provider')).toBe(true);
+    expect(hasTabBar('/pro/messages', 'provider')).toBe(true);
+    expect(hasTabBar('/pro/messages/conv-1', 'provider')).toBe(false);
+    expect(hasTabBar('/pro/demandes/req-1/devis', 'provider')).toBe(false);
+    expect(hasTabBar('/pro/onboarding', 'provider')).toBe(false);
   });
 });

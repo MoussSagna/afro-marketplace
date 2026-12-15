@@ -46,13 +46,11 @@ export const fr = {
   },
   tabs: {
     ...valeursFr.clientTabs,
-    requests: 'Demandes',
+    ...valeursFr.proTabs,
     account: 'Compte',
     unread_one: 'Messages, {{count}} non lu',
     unread_other: 'Messages, {{count}} non lus',
     showTabs: 'Afficher les onglets, {{tab}} actif',
-    dashboard: 'Tableau',
-    agenda: 'Agenda',
   },
   /** Le mode prestataire (lots M13 à M15). */
   pro: {

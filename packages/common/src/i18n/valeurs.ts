@@ -10,7 +10,7 @@ import type {
   ProviderSort,
   ReportReason,
 } from '../types';
-import type { ClientTabLabelKey } from '../utils/tabBar';
+import type { ClientTabLabelKey, ProTabLabelKey } from '../utils/tabBar';
 
 /*
  * Les noms affichés des valeurs codées en anglais (« wedding » → « Mariage »), écrits une seule fois
@@ -54,6 +54,8 @@ type RequestStatusText =
 interface Valeurs {
   /** Les onglets du bas côté client (site sur téléphone et app). */
   clientTabs: Record<ClientTabLabelKey, string>;
+  /** Les onglets du bas côté prestataire (site sur téléphone et app, mode pro). */
+  proTabs: Record<ProTabLabelKey, string>;
   /** L'ordre des résultats de recherche. */
   providerSorts: Record<ProviderSort, string>;
   /** Où en est une demande de devis, vue par le client ou le prestataire. */
@@ -86,6 +88,13 @@ export const valeursFr = {
     messages: 'Messages',
     profile: 'Profil',
     signIn: 'Connexion',
+  },
+  proTabs: {
+    dashboard: 'Tableau',
+    requests: 'Demandes',
+    messages: 'Messages',
+    agenda: 'Agenda',
+    profile: 'Profil',
   },
   providerSorts: {
     relevance: 'Pertinence',
@@ -188,6 +197,13 @@ export const valeursEn: Valeurs = {
     messages: 'Messages',
     profile: 'Profile',
     signIn: 'Log in',
+  },
+  proTabs: {
+    dashboard: 'Dashboard',
+    requests: 'Requests',
+    messages: 'Messages',
+    agenda: 'Calendar',
+    profile: 'Profile',
   },
   providerSorts: {
     relevance: 'Relevance',

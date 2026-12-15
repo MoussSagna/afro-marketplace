@@ -133,15 +133,15 @@ describe('useTabRootHeader (pages racines des onglets, téléphone)', () => {
     expect(screen.queryByTestId('tab-root-header')).toBeNull();
   });
 
-  it('Messages d’un prestataire (/pro/messages) : pas de barre (il garde sa navbar)', async () => {
+  it('Messages d’un prestataire (/pro/messages) : la barre aussi (racine de son onglet)', async () => {
     renderRoute('/pro/messages', { as: 'user-saveurs-de-dakar' });
     await screen.findByTestId('phone-messages');
-    expect(screen.queryByTestId('tab-root-header')).toBeNull();
+    expect(screen.getByTestId('tab-root-header')).toBeInTheDocument();
   });
 
-  it('« Mon compte » d’un prestataire : pas de barre (il garde sa navbar)', async () => {
+  it('« Mon compte » d’un prestataire : la barre aussi (racine de son onglet « Profil »)', async () => {
     renderRoute('/pro/compte', { as: 'user-saveurs-de-dakar' });
     await screen.findByTestId('account-home');
-    expect(screen.queryByTestId('tab-root-header')).toBeNull();
+    expect(screen.getByTestId('tab-root-header')).toBeInTheDocument();
   });
 });

@@ -17,7 +17,7 @@ import type {
   AccountType,
   UserStatus,
 } from '../types';
-import type { ClientTabLabelKey } from './tabBar';
+import type { ClientTabLabelKey, ProTabLabelKey } from './tabBar';
 
 /*
  * Les libellés français des valeurs codées en anglais, pour le site.
@@ -28,6 +28,9 @@ import type { ClientTabLabelKey } from './tabBar';
 
 /** Les onglets du bas côté client (site sur téléphone), mêmes mots que l'app (`fr.tabs`). */
 export const CLIENT_TAB_LABELS: Record<ClientTabLabelKey, string> = valeursFr.clientTabs;
+
+/** Les onglets du bas côté prestataire (site sur téléphone), mêmes mots que l'app en mode pro (`fr.tabs`). */
+export const PRO_TAB_LABELS: Record<ProTabLabelKey, string> = valeursFr.proTabs;
 
 /** L'ordre des résultats de recherche. */
 export const PROVIDER_SORT_LABELS: Record<ProviderSort, string> = valeursFr.providerSorts;
