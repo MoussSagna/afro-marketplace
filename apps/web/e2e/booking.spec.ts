@@ -7,12 +7,22 @@ async function signInAs(page: Page, account: string, retour: string) {
   await expect(page).toHaveURL(retour);
 }
 
-test('parcours 2 et 3 : devis envoyé, accepté, date bloquée dans l’agenda', async ({ page }) => {
+test('parcours 2 et 3 : devis envoyé, accepté, date bloquée dans l’agenda', async ({
+  page,
+  isMobile,
+}) => {
   // Parcours 2 : le prestataire reçoit la demande (seed) et envoie un devis.
   await signInAs(page, 'Saveurs de Dakar, prestataire', '/pro/demandes');
   // L'onglet « À traiter » : un tableau sur ordinateur, des cartes sur téléphone. Tri « Plus récentes », comme
   // « Mes demandes » de la cliente : sa première demande à Saveurs de Dakar est celle qu'on traite ici.
-  await page.getByRole('combobox', { name: 'Trier' }).selectOption('recent');
+  // Sur téléphone (sprint T2), le tri est dans le panneau « Filtrer et trier ».
+  if (isMobile) {
+    await page.getByRole('button', { name: /^Filtrer et trier/ }).click();
+    await page.getByRole('radio', { name: 'Plus récentes' }).check();
+    await page.getByRole('button', { name: /^Voir \d+ demande/ }).click();
+  } else {
+    await page.getByRole('combobox', { name: 'Trier' }).selectOption('recent');
+  }
   const pending = page.locator('tr, article').filter({ hasText: 'Aïssatou' }).first();
   await pending.getByRole('link').first().click();
   const eventDateText = await page

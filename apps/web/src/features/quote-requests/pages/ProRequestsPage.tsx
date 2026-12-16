@@ -30,7 +30,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
-import { RequestCard } from '../components/RequestCard';
+import { ProRequestsPhone } from '../components/ProRequestsPhone';
 import { RequestStatusBadge } from '../components/RequestStatusBadge';
 import { SPACE_PATHS } from '../lib/spacePaths';
 
@@ -59,8 +59,8 @@ const detailPath = (id: string) => `${SPACE_PATHS.provider.requests}/${id}`;
 /**
  * « Demandes reçues » du prestataire (refonte du site, sprint 2, 15/12/2026, écran 2 de la maquette) :
  * 5 onglets, une recherche, un filtre par date d'événement et un tri. Sur ordinateur, un tableau
- * (client et événement, date, lieu, budget, reçue, statut, « Faire un devis ») ; sur téléphone, les cartes
- * d'avant, en attendant la version téléphone. L'onglet est gardé dans l'adresse (`?onglet=`) pour le retour.
+ * (client et événement, date, lieu, budget, reçue, statut, « Faire un devis ») ; sur téléphone (sprint T2,
+ * 16/12/2026), `ProRequestsPhone` : sans titre visible, en-tête dynamique, cartes et panneau des filtres. L'onglet est gardé dans l'adresse (`?onglet=`) pour le retour.
  */
 export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
   // L'heure est lue une fois (les tests la fixent) : les onglets ne bougent pas à chaque rendu.
@@ -101,9 +101,36 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
   };
   const responseTime = profile.data?.profile.responseTimeHours;
 
+  const tip = (
+    <aside
+      aria-label="Astuce"
+      className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-[20px] max-sm:p-4 sm:flex-row sm:items-center"
+    >
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/20 text-ochre max-sm:size-10">
+        <Lightbulb aria-hidden className="size-5" />
+      </span>
+      <div className="flex-1">
+        <p className="font-bold">Astuce : réponds vite</p>
+        <p className="text-sm text-muted-foreground">
+          Les clients acceptent plus souvent le premier devis reçu.
+          {responseTime !== undefined && ` Ton délai moyen : ${responseTime} h.`}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => changeTab('closed')}
+        className="inline-flex items-center gap-1.5 self-start text-sm font-bold text-primary hover:underline max-sm:col-start-2 max-sm:justify-self-start max-sm:text-left sm:self-center"
+      >
+        Voir les demandes refusées ou expirées
+        <ArrowRight aria-hidden className="size-4" />
+      </button>
+    </aside>
+  );
+
   return (
     <section aria-labelledby="requests-title" className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
+      {/* Sur téléphone, pas de titre visible : l'onglet « Demandes » du bas dit déjà où on est (maquette T2). */}
+      <header className={cn('flex flex-col gap-1', isPhone && 'sr-only')}>
         <h1
           id="requests-title"
           className="font-display text-[28px] font-bold tracking-tight sm:text-[32px]"
@@ -134,7 +161,35 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
         />
       )}
 
-      {requests.isSuccess && requests.data.length > 0 && (
+      {requests.isSuccess && requests.data.length > 0 && isPhone && (
+        <ProRequestsPhone
+          tabs={TABS}
+          byTab={byTab}
+          current={current}
+          onTabChange={changeTab}
+          visible={visible}
+          query={query}
+          onQueryChange={setQuery}
+          dateFilter={dateFilter}
+          sort={activeSort}
+          defaultSort={defaultSort(current)}
+          onApply={(date, nextSort) => {
+            setDateFilter(date);
+            setSort(nextSort === defaultSort(current) ? null : nextSort);
+          }}
+          countWith={(date) =>
+            byTab[current].filter(
+              (s) => matchesRequestSearch(s, query) && matchesRequestDate(s.request, date, now),
+            ).length
+          }
+          filtering={filtering}
+          onReset={resetFilters}
+          now={now}
+          tip={tip}
+        />
+      )}
+
+      {requests.isSuccess && requests.data.length > 0 && !isPhone && (
         <Tabs
           value={current}
           onValueChange={(value) => changeTab(value as ProviderRequestTab)}
@@ -221,47 +276,11 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
                     </Button>
                   )}
                 </div>
-              ) : isPhone ? (
-                <ul className="flex flex-col gap-3">
-                  {visible.map((summary) => (
-                    <li key={summary.request.id}>
-                      <RequestCard
-                        summary={summary}
-                        side="provider"
-                        to={detailPath(summary.request.id)}
-                      />
-                    </li>
-                  ))}
-                </ul>
               ) : (
                 <RequestsTable items={visible} now={now} />
               )}
 
-              {tab === 'toHandle' && (
-                <aside
-                  aria-label="Astuce"
-                  className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card sm:flex-row sm:items-center"
-                >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/20 text-ochre">
-                    <Lightbulb aria-hidden className="size-5" />
-                  </span>
-                  <div className="flex-1">
-                    <p className="font-bold">Astuce : réponds vite</p>
-                    <p className="text-sm text-muted-foreground">
-                      Les clients acceptent plus souvent le premier devis reçu.
-                      {responseTime !== undefined && ` Ton délai moyen : ${responseTime} h.`}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => changeTab('closed')}
-                    className="inline-flex items-center gap-1.5 self-start text-sm font-bold text-primary hover:underline sm:self-center"
-                  >
-                    Voir les demandes refusées ou expirées
-                    <ArrowRight aria-hidden className="size-4" />
-                  </button>
-                </aside>
-              )}
+              {tab === 'toHandle' && tip}
             </TabsContent>
           ))}
         </Tabs>
