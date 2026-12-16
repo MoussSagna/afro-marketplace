@@ -7,7 +7,8 @@ import {
 } from '@afro/common';
 
 /** Les pastilles de filtre de la liste, dans l'ordre. Valeur de `?filtre=` (absente : « Toutes »). */
-export type ConversationFilter = 'toutes' | 'non-lus' | 'devis' | 'reservations' | 'archivees';
+export type ConversationFilter =
+  'toutes' | 'non-lus' | 'demandes' | 'devis' | 'reservations' | 'archivees';
 
 export const CONVERSATION_FILTERS: readonly { id: ConversationFilter; label: string }[] = [
   { id: 'toutes', label: 'Toutes' },
@@ -18,8 +19,18 @@ export const CONVERSATION_FILTERS: readonly { id: ConversationFilter; label: str
   { id: 'archivees', label: selectionText('filterArchived') },
 ];
 
+/**
+ * « Demandes » : les conversations dont la demande attend ma réponse (à traiter). Seulement dans la messagerie
+ * de l'espace pro sur ordinateur (sprint 7, 16/12/2026), juste après « Non lus ».
+ */
+export const REQUESTS_FILTER: { id: ConversationFilter; label: string } = {
+  id: 'demandes',
+  label: 'Demandes',
+};
+
 /** Le filtre lu dans l'adresse ; une valeur inconnue revient à « Toutes ». */
 export function conversationFilterFrom(value: string | null): ConversationFilter {
+  if (value === REQUESTS_FILTER.id) return REQUESTS_FILTER.id;
   return CONVERSATION_FILTERS.find((f) => f.id === value)?.id ?? 'toutes';
 }
 
@@ -62,6 +73,7 @@ const normalize = (text: string) =>
 /**
  * Les lignes gardées par le filtre et la recherche (côté navigateur, sur la liste déjà chargée) :
  * - « Non lus » : `unreadCount > 0` ;
+ * - « Demandes » : la demande attend la réponse du prestataire (`pending`) ;
  * - « Devis » : un devis attend une réponse (demande `quoted`) ;
  * - « Réservations » : la demande est acceptée (`accepted`) ;
  * - « Archivées » : celles que j'ai archivées, qui n'apparaissent dans aucun autre filtre ;
@@ -83,12 +95,19 @@ export function filterConversations(
         return true;
       case 'non-lus':
         return row.summary.unreadCount > 0;
+      case 'demandes':
+        return row.status === 'pending';
       case 'devis':
         return row.status === 'quoted';
       case 'reservations':
         return row.status === 'accepted';
     }
   });
+}
+
+/** Le nombre de conversations dont la demande est à traiter (la pastille de « Demandes »). */
+export function pendingRequestConversationCount(rows: readonly ConversationRow[]): number {
+  return rows.filter((row) => !row.summary.archived && row.status === 'pending').length;
 }
 
 /** Le nombre de conversations non lues (la pastille de « Non lus », archivées non comprises). */

@@ -65,7 +65,7 @@ function useConversationSelection(visibleIds: readonly string[], escapeEnabled =
  * appel au serveur, puis un toast court (« 2 discussions archivées »). La liste se recharge toute seule
  * (le hook invalide le cache de React Query). En cas d'erreur : un toast, et la sélection reste.
  */
-function useConversationActions(
+export function useConversationActions(
   onDone: (action: ConversationAction, ids: readonly string[]) => void,
 ) {
   const mutation = useUpdateConversations();

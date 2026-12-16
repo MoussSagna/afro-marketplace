@@ -1,6 +1,7 @@
 import {
   useConversations,
   useQuoteRequests,
+  type EventType,
   type QuoteRequestStatus,
   type Side,
 } from '@afro/common';
@@ -10,6 +11,8 @@ import {
   CONVERSATION_FILTERS,
   conversationFilterFrom,
   filterConversations,
+  pendingRequestConversationCount,
+  REQUESTS_FILTER,
   unreadConversationCount,
   withRequestStatus,
   type ConversationFilter,
@@ -21,26 +24,42 @@ import {
  * Le statut des demandes (Devis, Réservations, étiquettes) vient de la liste des demandes, la même que
  * « Mes demandes » ; tant qu'elle n'est pas là, « Devis » et « Réservations » ne s'affichent pas.
  */
-export function useConversationRows(side: Side, query = '') {
+export function useConversationRows(
+  side: Side,
+  query = '',
+  /** Ajoute le filtre « Demandes » (à traiter) après « Non lus » : messagerie pro sur ordinateur. */
+  { withRequestsFilter = false }: { withRequestsFilter?: boolean } = {},
+) {
   const conversations = useConversations(side);
   const requests = useQuoteRequests(side);
   const [params, setParams] = useSearchParams();
 
   const statusKnown = requests.isSuccess;
-  const filters = CONVERSATION_FILTERS.filter(
-    (f) => statusKnown || (f.id !== 'devis' && f.id !== 'reservations'),
+  const filters = (
+    withRequestsFilter
+      ? [
+          CONVERSATION_FILTERS[0]!,
+          CONVERSATION_FILTERS[1]!,
+          REQUESTS_FILTER,
+          ...CONVERSATION_FILTERS.slice(2),
+        ]
+      : CONVERSATION_FILTERS
+  ).filter(
+    (f) => statusKnown || (f.id !== 'devis' && f.id !== 'reservations' && f.id !== 'demandes'),
   );
   const requested = conversationFilterFrom(params.get('filtre'));
   const filter = filters.some((f) => f.id === requested) ? requested : 'toutes';
 
-  const { statusById, coverById } = useMemo(() => {
+  const { statusById, coverById, eventTypeById } = useMemo(() => {
     const status = new Map<string, QuoteRequestStatus>();
     const cover = new Map<string, string>();
+    const eventType = new Map<string, EventType>();
     for (const { request, provider } of requests.data ?? []) {
       status.set(request.id, request.status);
+      eventType.set(request.id, request.eventType);
       if (provider.coverUrl) cover.set(request.id, provider.coverUrl);
     }
-    return { statusById: status, coverById: cover };
+    return { statusById: status, coverById: cover, eventTypeById: eventType };
   }, [requests.data]);
   const rows = useMemo(
     () => withRequestStatus(conversations.data ?? [], statusById),
@@ -70,6 +89,8 @@ export function useConversationRows(side: Side, query = '') {
     pick,
     shown,
     coverById,
+    eventTypeById,
     unread: unreadConversationCount(rows),
+    pendingRequests: pendingRequestConversationCount(rows),
   };
 }
