@@ -356,6 +356,14 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                // Sprint 5 : sa fiche vue comme un client, sans quitter l'espace pro.
+                path: 'ma-page',
+                lazy: async () => ({
+                  Component: (await import('@/features/provider-profile/pages/MyPublicPage'))
+                    .MyPublicPage,
+                }),
+              },
+              {
                 // Sprint 4 de la refonte de l'espace pro (15/12/2026) : les devis acceptés.
                 path: 'reservations',
                 lazy: async () => ({

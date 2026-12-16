@@ -28,7 +28,7 @@ describe('Espace pro, sprint 1 : menu latéral', () => {
       '/pro/agenda',
       '/pro/avis',
       '/pro/profil',
-      `/prestataires/${myProfile().slug}`,
+      '/pro/ma-page',
       '/pro/compte',
     ]);
     // La pastille des demandes à traiter, lue « N à traiter ».
@@ -54,7 +54,7 @@ describe('Espace pro, sprint 1 : tableau de bord', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Voir ma page' })).toHaveAttribute(
       'href',
-      `/prestataires/${myProfile().slug}`,
+      '/pro/ma-page',
     );
     expect(await screen.findByText('demandes à traiter')).toBeInTheDocument();
     expect(screen.getByText('réservations à venir')).toBeInTheDocument();

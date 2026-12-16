@@ -48,8 +48,18 @@ test('menu latéral et tableau de bord', async ({ page }, testInfo) => {
     'page',
   );
 
-  // « Ma page publique » : sa propre fiche, en aperçu.
+  // « Ma page publique » : sa propre fiche, en aperçu, sans quitter l'espace pro (sprint 5).
   await side.getByRole('link', { name: 'Ma page publique' }).click();
-  await expect(page).toHaveURL('/prestataires/saveurs-de-dakar');
+  await expect(page).toHaveURL('/pro/ma-page');
   await expect(page.getByRole('heading', { level: 1, name: /Saveurs de Dakar/ })).toBeVisible();
+  await expect(side).toBeVisible();
+  const banner = page.getByRole('region', { name: 'Aperçu de ta page publique' });
+  await expect(banner.getByRole('button', { name: 'Copier le lien' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Demander un devis' })).toBeDisabled();
+  await testInfo.attach('ma page publique', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
+  });
+  await banner.getByRole('link', { name: 'Modifier ma fiche' }).click();
+  await expect(page).toHaveURL('/pro/profil');
 });

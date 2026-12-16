@@ -22,10 +22,11 @@ export const useNavbarOverlayStore = create<NavbarOverlayState>()((set) => ({
 }));
 
 /** À appeler dans le composant de la photo : la navbar est transparente tant qu'il est affiché. */
-export function useOverlayNavbar() {
+export function useOverlayNavbar(enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const { request, release } = useNavbarOverlayStore.getState();
     request();
     return release;
-  }, []);
+  }, [enabled]);
 }

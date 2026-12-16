@@ -261,6 +261,9 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   actions, client, suivi) ; règles `rules/providerRequestDetail.ts`. `RequestDetailPage` ne sert plus qu'au client.
 - « Réservations » du prestataire (15/12/2026, sprint 4) : `/pro/reservations`, `features/bookings/pages/ProBookingsPage.tsx`
   (3 onglets, cartes) ; règles `rules/providerBookings.ts`. La page du client reste `BookingsPage`.
+- « Ma page publique » (15/12/2026, sprint 5) : `/pro/ma-page`, `provider-profile/pages/MyPublicPage.tsx` rend
+  `ProviderProfilePage` avec `embedded` (couverture `compact`, panneau « Demander un devis » désactivé, pas d'en-tête
+  de téléphone) sous un bandeau d'aperçu.
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).
