@@ -24,6 +24,14 @@ Hors sprint (16/12/2026) : **menu latéral rétractable** (ouvert 280 px / rédu
 Les mêmes pages, une par sprint, après les sprints ordinateur (la barre d'onglets du bas existe déjà depuis le
 15/12/2026).
 
+Chaque sprint commence par une maquette téléphone validée par Mouss (16/12/2026 : « je vais refaire la refonte
+d'abord »). L'ordinateur ne bouge pas.
+
+| Sprint | Page                                                                             | État                                                                                 |
+| ------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| T1     | Tableau de bord (`/pro`)                                                         | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-tableau/`, question n° 98 |
+| T2…    | Demandes, détail d'une demande, réservations, agenda, messages, ma page publique | À venir, une maquette d'abord                                                        |
+
 ## Plus tard
 
 - Cloche des notifications (avec les e-mails prestataire : nouvelle demande, devis accepté).
