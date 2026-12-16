@@ -46,6 +46,8 @@ describe('Agenda (S6)', () => {
 
   it('enregistre le maximum de réservations par jour', async () => {
     renderRoute('/pro/agenda', { as: 'user-saveurs-de-dakar' });
+    // Le réglage s'ouvre depuis le bouton du haut (sprint 6, 16/12/2026).
+    await userEvent.click(await screen.findByRole('button', { name: /max\. par jour/ }));
     const input = await screen.findByLabelText('Réservations maximum par jour');
     await waitFor(() => expect(input).not.toHaveValue(''));
     await userEvent.clear(input);
@@ -55,5 +57,26 @@ describe('Agenda (S6)', () => {
     expect(
       mockDb.data.providers.find((p) => p.slug === 'saveurs-de-dakar')!.maxBookingsPerDay,
     ).toBe(3);
+    // Le bouton du haut suit le nouveau réglage.
+    expect(await screen.findByText('3 réservations max. par jour')).toBeInTheDocument();
+  });
+
+  it('affiche aussi les demandes et devis en attente, qui ouvrent la demande', async () => {
+    renderRoute('/pro/agenda', { as: 'user-saveurs-de-dakar' });
+    const pending = mockDb.data.quoteRequests.find(
+      (r) =>
+        r.providerId === mockDb.data.providers.find((p) => p.slug === 'saveurs-de-dakar')!.id &&
+        r.status === 'quoted',
+    )!;
+    const [year, month] = pending.eventDate.split('-').map(Number);
+    const today = new Date();
+    const steps = (year! - today.getUTCFullYear()) * 12 + (month! - 1 - today.getUTCMonth());
+    for (let i = 0; i < steps; i++)
+      await userEvent.click(await screen.findByRole('button', { name: 'Mois suivant' }));
+    const link = await screen.findByRole('link', { name: /1 demande en attente, Devis · / });
+    expect(link).toHaveAttribute('href', `/pro/demandes/${pending.id}`);
+    expect(screen.getByRole('list', { name: 'Légende' })).toHaveTextContent(
+      'Demande ou devis en attente',
+    );
   });
 });
