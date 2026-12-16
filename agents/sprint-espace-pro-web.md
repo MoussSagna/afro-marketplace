@@ -13,7 +13,7 @@ Ordre : **le site sur ordinateur d'abord**, puis **le site sur téléphone**. L'
 | 3      | Détail d'une demande (et formulaire de devis)                                                | ✅ #174 (15/12/2026) |
 | 4      | Réservations : nouvelle page (à venir, passées, annulées)                                    | ✅ #175 (15/12/2026) |
 | 5      | Ma page publique : aperçu avec bandeau, copier le lien, modifier                             | ✅ #177 (16/12/2026) |
-| 6      | Agenda : devis en attente affichés, jours bloqués                                            | ✅ PR (16/12/2026)   |
+| 6      | Agenda : devis en attente affichés, jours bloqués                                            | ✅ #180 (16/12/2026) |
 | 7      | Messages : refonte de la messagerie du prestataire (ajout de Mouss, 16/12/2026)              | ☐                    |
 
 Hors sprint (16/12/2026) : **menu latéral rétractable** (ouvert 280 px / réduit 76 px aux icônes, infobulles,
