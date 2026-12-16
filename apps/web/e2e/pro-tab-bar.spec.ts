@@ -62,7 +62,7 @@ test('prestataire : on circule entre les 5 onglets du mode pro', async ({ page }
   await expect(page).toHaveURL('/pro/profil');
 });
 
-test('prestataire : pas d’onglets sur le formulaire de devis, Retour ramène à la demande', async ({
+test('prestataire : pas d’onglets sur le détail ni sur le formulaire de devis, Retour ramène à la demande', async ({
   page,
 }) => {
   await tabs(page)
@@ -82,5 +82,10 @@ test('prestataire : pas d’onglets sur le formulaire de devis, Retour ramène �
   await expect(tabs(page)).toHaveCount(0);
   await page.getByTestId('phone-fallback-header').getByRole('button', { name: 'Retour' }).click();
   await expect(page).toHaveURL(/\/pro\/demandes\/[^/]+$/);
+  // Le détail d'une demande n'a pas non plus d'onglets (sprint T3) : sa barre d'action à la place.
+  await expect(tabs(page)).toHaveCount(0);
+  await expect(page.getByTestId('request-action-bar')).toBeVisible();
+  await page.getByRole('button', { name: 'Retour aux demandes' }).click();
+  await expect(page).toHaveURL(/\/pro\/demandes(\?.*)?$/);
   await expect(tabs(page)).toBeVisible();
 });

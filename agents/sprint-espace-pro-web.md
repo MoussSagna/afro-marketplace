@@ -27,11 +27,12 @@ Les mêmes pages, une par sprint, après les sprints ordinateur (la barre d'ongl
 Chaque sprint commence par une maquette téléphone validée par Mouss (16/12/2026 : « je vais refaire la refonte
 d'abord »). L'ordinateur ne bouge pas.
 
-| Sprint | Page                                                                   | État                                                                                  |
-| ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| T1     | Tableau de bord (`/pro`)                                               | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-tableau/`, question n° 98  |
-| T2     | Demandes reçues (`/pro/demandes`)                                      | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-demandes/`, question n° 99 |
-| T3…    | Détail d'une demande, réservations, agenda, messages, ma page publique | À venir, une maquette d'abord                                                         |
+| Sprint | Page                                             | État                                                                                  |
+| ------ | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| T1     | Tableau de bord (`/pro`)                         | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-tableau/`, question n° 98  |
+| T2     | Demandes reçues (`/pro/demandes`)                | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-demandes/`, question n° 99 |
+| T3     | Détail d'une demande (`/pro/demandes/:id`)       | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-detail/`, question n° 100  |
+| T4…    | Réservations, agenda, messages, ma page publique | À venir, une maquette d'abord                                                         |
 
 ## Plus tard
 

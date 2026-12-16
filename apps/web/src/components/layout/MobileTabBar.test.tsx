@@ -209,8 +209,9 @@ describe('MobileTabBar : les onglets du mode pro sur le site (espace prestataire
     );
   });
 
-  it('pas de barre sur une conversation, le formulaire de devis et la création du profil', () => {
-    expect(hasTabBar('/pro/demandes/req-1', 'provider')).toBe(true);
+  it('pas de barre sur une conversation, le détail d’une demande, son devis et la création du profil', () => {
+    expect(hasTabBar('/pro/demandes', 'provider')).toBe(true);
+    expect(hasTabBar('/pro/demandes/req-1', 'provider')).toBe(false);
     expect(hasTabBar('/pro/messages', 'provider')).toBe(true);
     expect(hasTabBar('/pro/messages/conv-1', 'provider')).toBe(false);
     expect(hasTabBar('/pro/demandes/req-1/devis', 'provider')).toBe(false);
