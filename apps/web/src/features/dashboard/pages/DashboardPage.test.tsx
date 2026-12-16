@@ -1,5 +1,6 @@
 import { mockDb } from '@afro/common/mocks';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
 
@@ -43,7 +44,7 @@ describe('Espace pro, sprint 1 : menu latéral', () => {
     const side = await screen.findByRole('navigation', { name: 'Espace prestataire' });
     await within(side).findByRole('link', { name: 'Mon profil' });
     expect(within(side).queryByRole('link', { name: /Ma page publique/ })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Voir ma page' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Voir ma page/ })).toBeNull();
   });
 });
 
@@ -52,7 +53,7 @@ describe('Espace pro, sprint 1 : tableau de bord', () => {
     renderRoute('/pro', PRO);
     expect(await screen.findByText(/^Bonjour Mamadou/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: 'Voir ma page' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Voir ma page/ })).toHaveAttribute(
       'href',
       '/pro/ma-page',
     );
@@ -83,5 +84,45 @@ describe('Espace pro, sprint 1 : tableau de bord', () => {
     expect(card).toHaveTextContent(/Complète ta fiche : \d+ %/);
     expect(within(card).getByText('Tes cultures')).toBeInTheDocument();
     expect(within(card).getByText('SIRET (badge pro)')).toBeInTheDocument();
+  });
+});
+
+/** Sprint T1 (16/12/2026) : le tableau de bord sur téléphone (les classes `md:` ne jouent pas dans jsdom). */
+describe('Espace pro sur téléphone, sprint T1 : tableau de bord', () => {
+  it('en-tête avec logo et avatar, « Voir ma page publique », carte « Booste ta visibilité »', async () => {
+    renderRoute('/pro', PRO);
+    const header = await screen.findByTestId('pro-phone-header');
+    expect(within(header).getByRole('img', { name: 'Wenzee' })).toBeInTheDocument();
+    expect(within(header).getByText('Espace prestataire')).toBeInTheDocument();
+    expect(within(header).getByRole('link', { name: 'Mon compte' })).toHaveAttribute(
+      'href',
+      '/pro/compte',
+    );
+    const pageLink = await screen.findByRole('link', { name: /^Voir ma page/ });
+    expect(pageLink).toHaveAttribute('href', '/pro/ma-page');
+    expect(pageLink).toHaveTextContent(/^Voir ma page\s*publique$/);
+    expect(await screen.findByTestId('pro-phone-promo')).toHaveTextContent('Bientôt disponible');
+  });
+
+  it('« Prochaines dates » : les flèches passent aux 7 jours suivants et reviennent', async () => {
+    const user = userEvent.setup();
+    renderRoute('/pro', PRO);
+    const next = await screen.findByRole('region', { name: 'Prochaines dates' });
+    const previous = within(next).getByRole('button', { name: '7 jours précédents' });
+    expect(previous).toBeDisabled();
+    const label = within(next).getByText(/^Du /).textContent;
+    await user.click(within(next).getByRole('button', { name: '7 jours suivants' }));
+    expect(within(next).getByText(/^Du /).textContent).not.toBe(label);
+    expect(within(next).getAllByRole('listitem')).toHaveLength(7);
+    expect(previous).toBeEnabled();
+    await user.click(previous);
+    expect(within(next).getByText(/^Du /).textContent).toBe(label);
+  });
+
+  it('une demande récente montre le client dans le titre (téléphone) et la date courte', async () => {
+    renderRoute('/pro', PRO);
+    const recent = await screen.findByRole('region', { name: 'Demandes récentes' });
+    const row = (await within(recent).findAllByRole('article'))[0]!;
+    expect(within(row).getByRole('link').textContent).toMatch(/ · [A-ZÀ-Ü][\p{L}-]+ [A-Z]\.?$/u);
   });
 });
