@@ -63,3 +63,39 @@ test('menu latéral et tableau de bord', async ({ page }, testInfo) => {
   await banner.getByRole('link', { name: 'Modifier ma fiche' }).click();
   await expect(page).toHaveURL('/pro/profil');
 });
+
+test('menu latéral rétractable : réduit, infobulle, gardé après rechargement', async ({
+  page,
+}, testInfo) => {
+  const aside = page
+    .locator('aside')
+    .filter({ has: page.getByRole('navigation', { name: 'Espace prestataire' }) });
+  const side = aside.getByRole('navigation', { name: 'Espace prestataire' });
+  // La colonne de droite (le contenu, lui, reste limité à 1 240 px et centré).
+  const main = page.locator('main').locator('..');
+  expect((await aside.boundingBox())!.width).toBeCloseTo(280, 0);
+  const mainBefore = (await main.boundingBox())!;
+
+  await aside.getByRole('button', { name: 'Réduire le menu' }).click();
+  await expect.poll(async () => (await aside.boundingBox())!.width).toBeCloseTo(76, 0);
+  // La colonne de droite prend simplement la place libérée.
+  await expect
+    .poll(async () => (await main.boundingBox())!.width)
+    .toBeCloseTo(mainBefore.width + 204, 0);
+  await expect(page.getByTestId('pro-promo')).toHaveCSS('opacity', '0');
+  // Infobulle au survol, à droite de l'icône, avec la pastille.
+  await side.getByRole('link', { name: /^Demandes reçues/ }).hover();
+  await expect(page.getByRole('tooltip')).toHaveText(/Demandes reçues · \d+ à traiter/);
+  await testInfo.attach('menu réduit', { body: await page.screenshot(), contentType: 'image/png' });
+
+  // Les liens marchent toujours.
+  await side.getByRole('link', { name: 'Réservations' }).click();
+  await expect(page).toHaveURL('/pro/reservations');
+
+  // Gardé après rechargement.
+  await page.reload();
+  await expect(aside.getByRole('button', { name: 'Développer le menu' })).toBeVisible();
+  expect((await aside.boundingBox())!.width).toBeCloseTo(76, 0);
+  await aside.getByRole('button', { name: 'Développer le menu' }).click();
+  await expect.poll(async () => (await aside.boundingBox())!.width).toBeCloseTo(280, 0);
+});

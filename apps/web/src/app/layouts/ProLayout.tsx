@@ -14,7 +14,7 @@ import { ProSidebar } from './ProSidebar';
 export function ProLayout() {
   return (
     <div className="flex min-h-dvh">
-      <ProSidebar className="sticky top-0 hidden h-dvh w-[272px] shrink-0 overflow-y-auto md:flex lg:w-[284px]" />
+      <ProSidebar className="sticky top-0 hidden h-dvh shrink-0 overflow-y-auto md:flex" />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Téléphone seulement : la barre d'onglets du bas et l'en-tête de secours (la barre du haut est masquée). */}
         <Navbar spaceLabel="Espace pro" hideFromTablet />

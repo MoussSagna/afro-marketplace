@@ -12,8 +12,11 @@ Ordre : **le site sur ordinateur d'abord**, puis **le site sur téléphone**. L'
 | 2      | Demandes reçues : onglets, recherche, tri, bouton « Faire un devis »                         | ✅ #173 (15/12/2026) |
 | 3      | Détail d'une demande (et formulaire de devis)                                                | ✅ #174 (15/12/2026) |
 | 4      | Réservations : nouvelle page (à venir, passées, annulées)                                    | ✅ #175 (15/12/2026) |
-| 5      | Ma page publique : aperçu avec bandeau, copier le lien, modifier                             | ✅ PR (15/12/2026)   |
+| 5      | Ma page publique : aperçu avec bandeau, copier le lien, modifier                             | ✅ #177 (16/12/2026) |
 | 6      | Agenda : devis en attente affichés, jours bloqués                                            | ☐                    |
+
+Hors sprint (16/12/2026) : **menu latéral rétractable** (ouvert 280 px / réduit 76 px aux icônes, infobulles,
+état gardé dans le navigateur), demande de Mouss.
 
 ## Site sur téléphone
 
