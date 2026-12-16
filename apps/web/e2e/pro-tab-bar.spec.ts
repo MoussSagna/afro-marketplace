@@ -74,6 +74,7 @@ test('prestataire : pas d’onglets sur le formulaire de devis, Retour ramène �
     .filter({ hasText: 'À traiter' })
     .first()
     .getByRole('link')
+    .first()
     .click();
   await expect(page).toHaveURL(/\/pro\/demandes\/[^/]+$/);
   await page.getByRole('link', { name: 'Envoyer un devis' }).click();
