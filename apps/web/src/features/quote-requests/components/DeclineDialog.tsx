@@ -32,12 +32,22 @@ const SUGGESTED_REASONS = [
 export function DeclineDialog({
   requestId,
   trigger,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   requestId: string;
-  /** Le bouton qui ouvre la fenêtre (par défaut : « Décliner », contour). */
-  trigger?: ReactElement;
+  /** Le bouton qui ouvre la fenêtre (par défaut : « Décliner », contour). `null` : pas de bouton (fenêtre pilotée). */
+  trigger?: ReactElement | null;
+  /** Fenêtre pilotée par la page (le menu « ⋯ » du téléphone l'ouvre). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  };
   const decline = useDeclineQuoteRequest(requestId);
   const form = useForm({
     resolver: zodResolver(declineQuoteRequestInputSchema),
@@ -57,9 +67,11 @@ export function DeclineDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger ?? <Button variant="outline">Décliner</Button>}
-      </DialogTrigger>
+      {trigger !== null && (
+        <DialogTrigger asChild>
+          {trigger ?? <Button variant="outline">Décliner</Button>}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Décliner la demande</DialogTitle>

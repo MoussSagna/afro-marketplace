@@ -127,10 +127,11 @@ export function mobileTabsFor(side: TabBarSide): MobileTab[] {
 const WITHOUT_TAB_BAR = /^\/(prestataires\/|espace\/messages\/|evenements\/|deconnexion)/;
 
 /**
- * Espace pro : pas de barre sur une conversation (sa zone de saisie en bas), le formulaire de devis (ses boutons)
- * et la création du profil (ses étapes), comme les écrans de l'app qui s'ouvrent par-dessus les onglets.
+ * Espace pro : pas de barre sur une conversation (sa zone de saisie en bas), le détail d'une demande et son
+ * formulaire de devis (leurs boutons du bas, sprint T3) et la création du profil (ses étapes), comme les écrans
+ * de l'app qui s'ouvrent par-dessus les onglets.
  */
-const PRO_WITHOUT_TAB_BAR = /^\/pro\/(messages\/|demandes\/[^/]+\/devis|onboarding)/;
+const PRO_WITHOUT_TAB_BAR = /^\/pro\/(messages\/|demandes\/[^/]+|onboarding)/;
 
 /** Vrai si la barre d'onglets du bas s'affiche sur cette page (téléphone). */
 export function hasTabBar(pathname: string, side: TabBarSide = 'client') {
