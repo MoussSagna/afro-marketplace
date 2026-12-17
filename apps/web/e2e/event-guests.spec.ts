@@ -60,3 +60,36 @@ test('ajouter, chercher, changer la réponse et supprimer un invité', async ({ 
   await page.getByRole('button', { name: 'Effacer la recherche et les filtres' }).click();
   await expect(page.getByTestId('guest-row')).toHaveCount(14);
 });
+
+test('sélection : réponse groupée, export CSV de la sélection, suppression groupée', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'La version téléphone de l’onglet viendra dans une PR à part.');
+  await openGuests(page);
+  for (const name of ['Awa Coulibaly', 'Fatou Sow', 'Ibrahim Traoré']) {
+    await page.getByRole('checkbox', { name: `Sélectionner ${name}` }).check();
+  }
+  const bar = page.getByRole('toolbar', { name: 'Actions sur les invités sélectionnés' });
+  await expect(bar).toContainText('3 invités sélectionnés');
+
+  await bar.getByRole('button', { name: /Changer la réponse/ }).click();
+  await page.getByRole('menuitem', { name: /Confirmé/ }).click();
+  await expect(tile(page, /11\s*Confirmés/)).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await bar.getByRole('button', { name: 'Exporter la sélection' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('invites-mariage-de-aissatou-selection.csv');
+  const csv = (await file.createReadStream()).toArray();
+  const text = Buffer.concat(await csv).toString('utf8');
+  expect(text.startsWith('\uFEFFPrénom;Nom;')).toBe(true);
+  expect(text.split('\r\n')).toHaveLength(4);
+  expect(text).toContain('Fatou;Sow;');
+
+  await bar.getByRole('button', { name: 'Supprimer' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Supprimer 3 invités ?' });
+  await dialog.getByRole('button', { name: 'Supprimer les 3' }).click();
+  await expect(page.getByTestId('guest-row')).toHaveCount(11);
+  await expect(bar).toBeHidden();
+});

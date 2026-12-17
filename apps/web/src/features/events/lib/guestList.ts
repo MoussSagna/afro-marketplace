@@ -121,3 +121,21 @@ const addedFormatter = new Intl.DateTimeFormat('fr-FR', {
 });
 /** « 12 déc. » : le jour d'ajout d'un invité, à l'heure de Paris. */
 export const formatGuestDay = (iso: string) => addedFormatter.format(new Date(iso));
+
+/** L'état de la case « toute la page » : aucun, une partie ou tous les invités de la page cochés. */
+export function pageSelectionState(
+  pageIds: readonly string[],
+  selected: ReadonlySet<string>,
+): 'none' | 'some' | 'all' {
+  const count = pageIds.filter((id) => selected.has(id)).length;
+  if (count === 0) return 'none';
+  return count === pageIds.length ? 'all' : 'some';
+}
+
+/** « A », « A et B », « A, B et C », « A, B, C et 2 autres » (au plus `max` noms écrits). */
+export function namesList(names: readonly string[], max = 3): string {
+  if (names.length <= 1) return names[0] ?? '';
+  if (names.length <= max) return `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
+  const rest = names.length - max;
+  return `${names.slice(0, max).join(', ')} et ${rest} autre${rest > 1 ? 's' : ''}`;
+}

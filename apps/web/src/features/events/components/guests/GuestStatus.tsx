@@ -3,7 +3,7 @@ import {
   EVENT_GUEST_STATUS_ORDER,
   type EventGuestStatus,
 } from '@afro/common';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, CircleCheck } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -72,6 +72,37 @@ export function GuestStatusMenu({
           >
             <GuestStatusBadge status={option} className="h-7" />
             {option === status && <Check className="ml-auto text-primary" aria-label="Actuelle" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** « Changer la réponse » de la barre d'actions groupées : la même liste de réponses. */
+export function GuestBulkStatusMenu({
+  onChange,
+  disabled,
+  triggerClassName,
+}: {
+  onChange(status: EventGuestStatus): void;
+  disabled?: boolean;
+  triggerClassName?: string;
+}) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger disabled={disabled} className={triggerClassName}>
+        <CircleCheck aria-hidden />
+        Changer la réponse
+        <ChevronDown className="opacity-70" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-52 rounded-xl p-1.5">
+        <DropdownMenuLabel className="text-xs font-extrabold text-muted-foreground uppercase">
+          Réponse
+        </DropdownMenuLabel>
+        {EVENT_GUEST_STATUS_ORDER.map((option) => (
+          <DropdownMenuItem key={option} className="min-h-11" onSelect={() => onChange(option)}>
+            <GuestStatusBadge status={option} className="h-7" />
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

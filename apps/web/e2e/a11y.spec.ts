@@ -131,7 +131,9 @@ test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Optio
   await expectNoSeriousViolations(page);
 });
 
-test('accessibilité : onglet « Invités » (liste, formulaire, suppression)', async ({ page }) => {
+test('accessibilité : onglet « Invités » (liste, formulaire, suppression, sélection)', async ({
+  page,
+}) => {
   await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou%3Fonglet%3Dinvites');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page.getByTestId('guest-row')).toHaveCount(14);
@@ -143,5 +145,12 @@ test('accessibilité : onglet « Invités » (liste, formulaire, suppression)', 
 
   await page.getByRole('button', { name: 'Supprimer Aminata Diop' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: 'Annuler' }).click();
+
+  await page.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }).check();
+  await expect(
+    page.getByRole('toolbar', { name: 'Actions sur les invités sélectionnés' }),
+  ).toBeVisible();
   await expectNoSeriousViolations(page);
 });

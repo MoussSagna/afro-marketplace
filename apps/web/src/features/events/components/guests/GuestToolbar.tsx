@@ -1,5 +1,6 @@
 import { EVENT_GUEST_STATUS_ORDER, type EventGuestSummary } from '@afro/common';
-import { Search, X } from 'lucide-react';
+import { Download, Search, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
@@ -13,7 +14,7 @@ const STATUS_FILTERS = [
   })),
 ] as const;
 
-/** Recherche, filtre par réponse et par groupe, tri. */
+/** Recherche, filtre par réponse et par groupe, tri, export CSV de la liste affichée. */
 export function GuestToolbar({
   filters,
   onFiltersChange,
@@ -21,6 +22,8 @@ export function GuestToolbar({
   onSortChange,
   groups,
   summary,
+  exportCount,
+  onExport,
 }: {
   filters: GuestFilters;
   onFiltersChange(filters: GuestFilters): void;
@@ -28,6 +31,9 @@ export function GuestToolbar({
   onSortChange(sort: GuestSort): void;
   groups: readonly string[];
   summary: EventGuestSummary;
+  /** Le nombre d'invités affichés (toutes pages), ceux que l'export met dans le fichier. */
+  exportCount: number;
+  onExport(): void;
 }) {
   const set = (patch: Partial<GuestFilters>) => onFiltersChange({ ...filters, ...patch });
   const count = (id: (typeof STATUS_FILTERS)[number]['id']) =>
@@ -86,6 +92,16 @@ export function GuestToolbar({
           </option>
         ))}
       </NativeSelect>
+      <Button
+        variant="outline"
+        onClick={onExport}
+        disabled={exportCount === 0}
+        title={`Exporter ${exportCount > 1 ? `les ${exportCount} invités affichés` : 'l’invité affiché'} en CSV`}
+        className="h-10 rounded-[10px] text-sm font-bold"
+      >
+        <Download aria-hidden />
+        Exporter CSV
+      </Button>
       <div role="group" aria-label="Filtrer par réponse" className="flex w-full flex-wrap gap-1.5">
         {STATUS_FILTERS.map(({ id, label }) => (
           <button

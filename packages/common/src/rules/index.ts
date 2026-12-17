@@ -11,6 +11,7 @@ export * from './cancellation';
 export * from './acceptQuote';
 export * from './event';
 export * from './eventGuest';
+export * from './eventGuestCsv';
 export * from './providerDashboard';
 export * from './providerRequests';
 export * from './providerRequestDetail';
