@@ -54,7 +54,10 @@ test('parcours 2 et 3 : devis envoyé, accepté, date bloquée dans l’agenda',
     if (await page.getByText(`${monthName} ${year}`, { exact: true }).isVisible()) break;
     await page.getByRole('button', { name: 'Mois suivant' }).click();
   }
+  // Ordinateur : la case est un lien vers la demande ; téléphone : un bouton qui sélectionne le jour (sprint T5).
   await expect(
-    page.getByRole('link', { name: new RegExp(`^\\S+ ${day} ${monthName} : réservé`) }),
+    page.getByRole(isMobile ? 'button' : 'link', {
+      name: new RegExp(`^\\S+ ${day} ${monthName} : réservé`),
+    }),
   ).toBeVisible();
 });

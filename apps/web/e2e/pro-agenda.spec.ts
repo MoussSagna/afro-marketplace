@@ -5,10 +5,7 @@ import { expect, test } from '@playwright/test';
  * Réservations, demandes et devis en attente, jours bloqués sur le même mois ; le réglage par jour en haut.
  */
 test.beforeEach(async ({ page, isMobile }) => {
-  test.skip(
-    isMobile,
-    'ordinateur seulement (la version téléphone viendra avec les sprints téléphone)',
-  );
+  test.skip(isMobile, 'ordinateur seulement (téléphone : pro-agenda-mobile.spec.ts)');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/connexion?retour=${encodeURIComponent('/pro/agenda')}`);
   await page.getByRole('button', { name: 'Se connecter : Saveurs de Dakar, prestataire' }).click();
