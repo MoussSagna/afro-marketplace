@@ -157,7 +157,7 @@ describe('Gabarit du back-office', () => {
     );
   });
 
-  it('menu brun (17/12/2026) : badge, pastilles, « Voir le site », compte, déconnexion, réductible', async () => {
+  it('menu brun (17/12/2026) : badge, pastilles, compte (pas de « Voir le site »), déconnexion, réductible', async () => {
     renderRoute('/admin', { as: 'user-admin' });
     const nav = screen.getByRole('navigation', { name: 'Administration' });
     const aside = nav.closest('aside')!;
@@ -169,7 +169,8 @@ describe('Gabarit du back-office', () => {
     expect(
       within(nav).getByRole('link', { name: /^Signalements\s*2\s*à traiter$/ }),
     ).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Voir le site' })).toHaveAttribute('href', '/');
+    // Retiré à la demande de Mouss (17/12/2026).
+    expect(within(nav).queryByRole('link', { name: 'Voir le site' })).toBeNull();
     const account = within(aside).getByTestId('admin-account');
     expect(within(account).getByText('admin@example.com')).toBeInTheDocument();
     expect(within(account).getByRole('link', { name: 'Se déconnecter' })).toHaveAttribute(
