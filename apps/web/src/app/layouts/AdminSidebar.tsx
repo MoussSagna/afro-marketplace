@@ -1,6 +1,6 @@
 import { useAdminOverview } from '@afro/common';
 import { useQueryClient } from '@tanstack/react-query';
-import { Flag, Globe, LayoutGrid, LogOut, RotateCcw, UserCheck, Users } from 'lucide-react';
+import { Flag, LayoutGrid, LogOut, RotateCcw, UserCheck, Users } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   SIDEBAR_ANIM,
@@ -16,7 +16,7 @@ import { useSessionStore } from '@/stores/session';
 /**
  * Le menu latéral brun du back-office (17/12/2026), le même que l'espace pro (`SpaceSidebar`) : le logo et le badge
  * « Back office admin » en haut, les 4 pages avec leurs pastilles (profils à valider, signalements à traiter : elles
- * remplacent la cloche sur ordinateur), « Voir le site », puis en bas le compte connecté, « Réinitialiser les données
+ * remplacent la cloche sur ordinateur), puis en bas le compte connecté, « Réinitialiser les données
  * de démo » (mocks seulement) et « Se déconnecter ».
  * - Ordinateur (dès 1024 px) : à gauche, sur toute la hauteur, rétractable (état gardé dans le navigateur).
  * - Téléphone et tablette (`inDrawer`) : dans le tiroir ouvert par ☰, toujours ouvert, sans bouton « Réduire ».
@@ -55,7 +55,6 @@ export function AdminSidebar({
     },
     { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users },
   ];
-  const site: SpaceSidebarItem[] = [{ to: '/', label: 'Voir le site', icon: Globe, end: true }];
   const actions: SpaceSidebarItem[] = [
     ...(usesMocks()
       ? [
@@ -76,7 +75,7 @@ export function AdminSidebar({
       homeLabel="Wenzee, accueil du back-office"
       spaceLabel="Back office admin"
       navLabel="Administration"
-      groups={[pages, site]}
+      groups={[pages]}
       collapsed={collapsed}
       onToggle={inDrawer ? undefined : toggle}
       className={className}
