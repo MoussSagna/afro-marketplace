@@ -24,6 +24,7 @@ Il est lu en premier : `AGENTS.md` et `CLAUDE.md` à la racine y renvoient.
 | [`sprint-mobile.md`](sprint-mobile.md)                           | Plan de l'app mobile : sprints, lots M0 → M16, stack et tests                                                                | Avant de toucher à `apps/mobile`                |
 | [`reports-mobile.md`](reports-mobile.md)                         | Nouveautés du site à reporter plus tard dans l'app mobile                                                                    | Après une PR du site ; avant un lot mobile      |
 | [`v2-organisation-evenements.md`](v2-organisation-evenements.md) | Vision V2 (06/12/2026) : site façon app, invités, checklist, budget, lien d'invitation, comptes client / prestataire séparés | Avant de commencer la V2                        |
+| [`../docs/V2/ROADMAP-V2.md`](../docs/V2/ROADMAP-V2.md)           | Feuille de route V2 (17/12/2026) : piliers, phases, modèle cible, KPIs, décisions D1 à D20                                   | Avant de commencer un lot V2                    |
 | [`conception/`](conception/)                                     | Les 5 documents de conception validés (parcours, modèle, architecture, découpage, back-end Supabase)                         | Pour le détail d'un écran ou d'une entité       |
 
 ## Qui est Mouss
