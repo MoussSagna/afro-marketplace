@@ -7,6 +7,7 @@ import {
   groupsToFind,
   useCategories,
   useEvent,
+  useEventGuests,
   useRemoveEventProvider,
   useSetEventProviderRetained,
   type Category,
@@ -27,6 +28,7 @@ import {
   Trash2,
   Undo2,
   UserRound,
+  UserRoundCheck,
   Users,
   X,
   type LucideIcon,
@@ -58,6 +60,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
+import { GuestsTab } from '../components/guests/GuestsTab';
 import { DeleteEventDialog } from '../components/DeleteEventDialog';
 import { EventBudgetCard } from '../components/EventBudgetCard';
 import { VerifiedIcon } from '../components/VerifiedIcon';
@@ -102,11 +105,12 @@ export function EventDetailsPage() {
 
 type ProviderEntry = EventDetails['providers'][number];
 
-/** Les onglets de « Mon événement » (`?onglet=`). Tâches et Invités viendront avec leurs données (V2). */
+/** Les onglets de « Mon événement » (`?onglet=`). Tâches viendront plus tard (V2). */
 const TABS = [
   { id: 'apercu', label: 'Vue d’ensemble', icon: LayoutGrid },
   { id: 'budget', label: 'Budget', icon: Euro },
   { id: 'prestataires', label: 'Prestataires', icon: Users },
+  { id: 'invites', label: 'Invités', icon: UserRoundCheck },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 const isTab = (value: string | null): value is TabId => TABS.some((t) => t.id === value);
@@ -128,6 +132,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
   const isPhone = useIsPhone();
   const location = useLocation();
+  // Le nombre d'invités enregistrés, sur l'onglet (la liste est chargée une fois, partagée avec l'onglet).
+  const guestTotal = useEventGuests(event.id).data?.length;
   // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran : le nom s'affiche au centre.
   const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
     `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
@@ -430,7 +436,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           <Meta icon={MapPin}>
             {event.city} ({event.postalCode})
           </Meta>
-          <Meta icon={Users}>{plural(event.guestCount, 'invité')}</Meta>
+          {/* Les invités PRÉVUS à la création : distincts des invités enregistrés (onglet « Invités »). */}
+          <Meta icon={Users}>{plural(event.guestCount, 'invité')} prévus</Meta>
         </ul>
         <Link
           to={editUrl}
@@ -453,10 +460,21 @@ function EventDetailsView({ details }: { details: EventDetails }) {
             <TabsTrigger
               key={id}
               value={id}
-              className="h-11 flex-none gap-2 rounded-full px-4 text-[15px] font-bold text-foreground data-[state=active]:bg-[#5a2410] data-[state=active]:text-primary-foreground data-[state=active]:shadow-none [&_svg:not([class*='size-'])]:size-[18px]"
+              className="group h-11 flex-none gap-2 rounded-full px-4 text-[15px] font-bold text-foreground data-[state=active]:bg-[#5a2410] data-[state=active]:text-primary-foreground data-[state=active]:shadow-none [&_svg:not([class*='size-'])]:size-[18px]"
             >
               <Icon aria-hidden />
               {label}
+              {id === 'invites' && guestTotal !== undefined && guestTotal > 0 && (
+                <>
+                  <span
+                    aria-hidden
+                    className="rounded-full bg-muted px-1.5 text-xs font-black text-muted-foreground group-data-[state=active]:bg-primary-foreground/20 group-data-[state=active]:text-primary-foreground"
+                  >
+                    {guestTotal}
+                  </span>
+                  <span className="sr-only"> ({guestTotal})</span>
+                </>
+              )}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -479,6 +497,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
             <EventBudgetCard details={details} categories={categories} detailed />
           </div>
         </TabsContent>
+        <TabsContent value="invites" className="mt-4">
+          <GuestsTab event={event} />
+        </TabsContent>
         <TabsContent value="prestataires" className="mt-4">
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             {providersSection()}
@@ -492,26 +513,28 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           (`EventsLayout`, un `transform` sur <main>) déplacerait sinon une barre `fixed` avec la page. Leur place
           est réservée en bas de la page (`data-phone-action-bar`, `index.css`) : le dernier prestataire et le pied
           de page ne passent pas dessous. */}
-      {createPortal(
-        <div
-          data-phone-action-bar
-          className="fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden"
-        >
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="h-12 rounded-full has-[>svg]:px-3.5"
-            aria-label="Ajouter un prestataire"
+      {/* Sur l'onglet « Invités », pas d'actions de prestataires (la version téléphone des invités viendra). */}
+      {tab !== 'invites' &&
+        createPortal(
+          <div
+            data-phone-action-bar
+            className="fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden"
           >
-            <Link to={addUrl}>
-              <Plus aria-hidden />
-            </Link>
-          </Button>
-          {requestButton('flex-1')}
-        </div>,
-        document.body,
-      )}
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-12 rounded-full has-[>svg]:px-3.5"
+              aria-label="Ajouter un prestataire"
+            >
+              <Link to={addUrl}>
+                <Plus aria-hidden />
+              </Link>
+            </Button>
+            {requestButton('flex-1')}
+          </div>,
+          document.body,
+        )}
 
       <ConfirmDialog
         open={!!removing}

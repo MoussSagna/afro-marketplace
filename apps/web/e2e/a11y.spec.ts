@@ -130,3 +130,18 @@ test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Optio
   await expect(page.getByRole('menu')).toBeVisible();
   await expectNoSeriousViolations(page);
 });
+
+test('accessibilité : onglet « Invités » (liste, formulaire, suppression)', async ({ page }) => {
+  await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou%3Fonglet%3Dinvites');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByTestId('guest-row')).toHaveCount(14);
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: 'Modifier Mariama Bah' }).click();
+  await expect(page.getByRole('heading', { name: 'Modifier l’invité' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: 'Supprimer Aminata Diop' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
