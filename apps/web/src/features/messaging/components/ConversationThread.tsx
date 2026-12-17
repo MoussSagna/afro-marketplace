@@ -42,6 +42,7 @@ import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
 import { MessageBubble } from './MessageBubble';
 import { MessageComposer } from './MessageComposer';
+import { ProPhoneStatusStrip, ProPhoneThreadHeader } from './ProPhoneThreadParts';
 import { messageDayLabel } from '../lib/conversationFilters';
 import { faceColor, initialsOf } from '../lib/faces';
 import { useConversationActions } from '../lib/useConversationSelection';
@@ -82,6 +83,9 @@ export function ConversationThread({
   // Espace pro sur ordinateur (sprint 7, 16/12/2026) : en-tête avec l'événement, carte de la demande dans le
   // fil, séparateurs de jour, menu « ⋮ » de la conversation.
   const pro = side === 'provider' && !isPhone;
+  // Prestataire, ordinateur ET téléphone (sprint T6, 17/12/2026) : séparateurs de jour en pastille, carte de la
+  // demande sous le 1er message, bouton d'envoi orange.
+  const proThread = side === 'provider';
   const categories = useCategories();
 
   // À l'ouverture, et dès qu'un nouveau message arrive : la conversation est lue.
@@ -145,7 +149,16 @@ export function ConversationThread({
       aria-label={name ? `Conversation avec ${name}` : 'Conversation'}
       className="flex h-full min-h-0 flex-col"
     >
-      {isPhone ? (
+      {isPhone && side === 'provider' && summary ? (
+        <ProPhoneThreadHeader
+          name={name}
+          personId={summary.otherParticipant.id}
+          avatarUrl={avatarUrl}
+          request={quoteRequest}
+          conversationId={conversationId}
+          archived={summary.archived}
+        />
+      ) : isPhone ? (
         <PhoneThreadHeader
           name={name}
           avatarUrl={avatarUrl}
@@ -217,7 +230,11 @@ export function ConversationThread({
         </header>
       )}
 
-      {isPhone && quoteRequest && (
+      {isPhone && side === 'provider' && quoteRequest && (
+        <ProPhoneStatusStrip request={quoteRequest} quoteAmount={latestQuote?.totalAmount} />
+      )}
+
+      {isPhone && side === 'client' && quoteRequest && (
         <Link
           to={`${paths.requests}/${quoteRequest.id}`}
           className="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3 text-foreground shadow-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -287,7 +304,7 @@ export function ConversationThread({
                       data-day-separator
                       className={cn(
                         'my-1 self-center text-xs font-bold text-muted-foreground',
-                        pro && 'rounded-full bg-muted px-3.5 py-1 text-[13px] font-extrabold',
+                        proThread && 'rounded-full bg-muted px-3.5 py-1 text-[13px] font-extrabold',
                       )}
                     >
                       {day}
@@ -297,8 +314,9 @@ export function ConversationThread({
                     message={message}
                     isMine={message.senderId === userId}
                     timeOnly={isPhone || pro}
+                    pro={proThread}
                   />
-                  {pro && index === 0 && quoteRequest && (
+                  {proThread && index === 0 && quoteRequest && (
                     <ProRequestCard
                       request={quoteRequest}
                       to={`${paths.requests}/${quoteRequest.id}`}
@@ -317,7 +335,7 @@ export function ConversationThread({
           Cette demande est close : la conversation est fermée.
         </p>
       ) : (
-        <MessageComposer conversationId={conversationId} accent={pro} />
+        <MessageComposer conversationId={conversationId} accent={proThread} />
       )}
     </section>
   );
@@ -547,10 +565,10 @@ function ProRequestCard({
           : null;
   if (!card) return null;
   return (
-    <li className="my-1 self-center" data-request-card>
+    <li className="my-1 self-center max-md:self-stretch" data-request-card>
       <Link
         to={card.to}
-        className="flex w-[min(34rem,100%)] items-center gap-3.5 rounded-2xl border-[1.5px] bg-card px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
+        className="flex w-[min(34rem,100%)] items-center gap-3.5 rounded-2xl max-md:w-full max-md:gap-3 max-md:px-3 border-[1.5px] bg-card px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <span
           className={cn('flex size-11 shrink-0 items-center justify-center rounded-xl', card.tone)}
@@ -558,8 +576,12 @@ function ProRequestCard({
           <card.icon className="size-5" aria-hidden />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[15px] font-black">{card.title}</span>
-          <span className="truncate text-[13px] text-muted-foreground">{details}</span>
+          <span className="truncate text-[15px] font-black max-md:whitespace-normal">
+            {card.title}
+          </span>
+          <span className="truncate text-[13px] text-muted-foreground max-md:whitespace-normal">
+            {details}
+          </span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-extrabold text-primary">
           {card.action}
