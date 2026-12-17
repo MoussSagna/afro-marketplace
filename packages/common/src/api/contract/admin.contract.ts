@@ -74,6 +74,7 @@ export function adminContract(h: ContractHarness) {
         () => api.listAdminProviders({}),
         () => api.listReports(),
         () => api.listUsers({}),
+        () => api.getAdminUser(h.id('user-aissatou')),
         () => api.setUserStatus(h.id('user-aissatou'), { status: 'banned', note: 'Pirate !' }),
       ]) {
         expect(await errorOf(attempt())).toMatchObject({ status: 403, code: 'forbidden' });
@@ -351,6 +352,60 @@ export function adminContract(h: ContractHarness) {
       const refused = await errorOf(api.resolveReport(aboutAdmin.id, { outcome: 'suspend_user' }));
       expect(refused).toMatchObject({ status: 422, code: 'cannot_suspend_admin' });
       await api.resolveReport(aboutAdmin.id, { outcome: 'dismiss' });
+    });
+  });
+
+  describe('fiche d’un compte (A4 bis)', () => {
+    it('client : demandes envoyées, événements, signalements faits ; prestataire : demandes reçues, signalements visant sa fiche', async () => {
+      const api = await admin();
+      const aissatou = await api.getAdminUser(h.id('user-aissatou'));
+      expect(aissatou.user.id).toBe(h.id('user-aissatou'));
+      expect(aissatou.provider).toBeUndefined();
+      const { activity } = aissatou;
+      expect(activity.quoteRequestCount).toBeGreaterThan(0);
+      expect(activity.quoteRequests.length).toBe(Math.min(activity.quoteRequestCount, 5));
+      const created = activity.quoteRequests.map((r) => r.createdAt);
+      expect([...created].sort().reverse()).toEqual(created);
+      expect(activity.eventCount).toBeGreaterThan(0);
+      expect(activity.events.length).toBe(Math.min(activity.eventCount, 5));
+      // Côté client, l'autre partie est un prestataire.
+      const first = activity.quoteRequests[0]!.counterpart;
+      expect((await api.listAdminProviders({ tab: 'all', q: first })).total).toBeGreaterThan(0);
+
+      const claire = await api.getAdminUser(h.id('user-claire'));
+      expect(claire.reports.filed).toEqual([
+        expect.objectContaining({ reason: 'other', status: 'open' }),
+      ]);
+      expect(claire.reports.filed[0]!.label).toContain('Le Mafé Truck');
+
+      const mafe = (await api.listAdminProviders({ tab: 'all', q: 'Le Mafé Truck' })).items[0]!;
+      const owner = await api.getAdminUser(mafe.profile.userId);
+      expect(owner.provider).toMatchObject({ id: mafe.profile.id, displayName: 'Le Mafé Truck' });
+      expect(owner.reports.against.map((r) => r.id)).toContain(claire.reports.filed[0]!.id);
+      expect(owner.activity.eventCount).toBe(0);
+    });
+
+    it('journal du compte avec le nom de l’admin ; 404 pour un compte inconnu', async () => {
+      const target = await signedUp('Rokia');
+      const api = await admin();
+      await api.setUserStatus(target.me.id, { status: 'suspended', note: 'Vérification.' });
+      await api.setUserStatus(target.me.id, { status: 'active', note: 'Tout est en ordre.' });
+      const details = await api.getAdminUser(target.me.id);
+      expect(details.history.map((a) => a.action)).toEqual(['reactivate_user', 'suspend_user']);
+      expect(details.history[0]).toMatchObject({ note: 'Tout est en ordre.' });
+      const adminMe = await api.getMe();
+      expect(details.history[0]!.adminName).toBe(`${adminMe.firstName} ${adminMe.lastName}`);
+      expect(details.activity).toEqual({
+        quoteRequestCount: 0,
+        bookingCount: 0,
+        eventCount: 0,
+        quoteRequests: [],
+        events: [],
+      });
+      expect(details.reviewCount).toBe(0);
+
+      const unknown = await errorOf(api.getAdminUser(h.unknownUserId()));
+      expect(unknown).toMatchObject({ status: 404, code: 'user_not_found' });
     });
   });
 

@@ -232,3 +232,25 @@ test('page « Utilisateurs » : onglets par type, filtre de statut, sans débord
   await expect(page.getByText('Aucun compte trouvé')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+test('fiche d’un compte : ouverte depuis la liste, actions (barre du bas sur téléphone), sans débordement', async ({
+  page,
+  isMobile,
+}) => {
+  await signInAsAdmin(page, '/admin/utilisateurs');
+  await page.getByLabel('Rechercher un compte').fill('aissatou');
+  await expect(page.getByText(/^1 compte$/)).toBeVisible();
+  await page.getByRole('link', { name: 'Voir la fiche de Aïssatou Ndiaye' }).click();
+  await expect(page).toHaveURL(/\/admin\/utilisateurs\/.+/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Aïssatou Ndiaye' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Demandes envoyées' })).toBeVisible();
+  const suspend = page
+    .getByRole('button', { name: 'Suspendre le compte…' })
+    .filter({ visible: true });
+  await expect(suspend).toHaveCount(1);
+  if (isMobile) {
+    const box = (await suspend.boundingBox())!;
+    expect(box.y + box.height).toBeGreaterThan((page.viewportSize()?.height ?? 0) - 100);
+  }
+  await expectNoHorizontalOverflow(page);
+});

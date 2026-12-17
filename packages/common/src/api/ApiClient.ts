@@ -13,6 +13,7 @@ import type {
   AdminProviderDetails,
   AdminProviderList,
   AdminProviderQuery,
+  AdminUserDetails,
   AdminUserList,
   AdminUserQuery,
   AdminReport,
@@ -247,6 +248,8 @@ export interface ApiClient {
   listReports(status?: ReportStatus): Promise<AdminReport[]>;
   resolveReport(reportId: string, input: ResolveReportInput): Promise<Report>;
   listUsers(query: AdminUserQuery): Promise<AdminUserList>;
+  /** A4 bis : la fiche d'un compte (activité, signalements, journal). 404 `user_not_found`. */
+  getAdminUser(userId: string): Promise<AdminUserDetails>;
   setUserStatus(userId: string, input: SetUserStatusInput): Promise<User>;
 }
 

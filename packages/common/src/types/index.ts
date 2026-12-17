@@ -128,6 +128,8 @@ export type AdminProviderQuery = {
   sort?: AdminProviderSort;
   page?: number;
 };
+export type AdminUserActivity = z.infer<typeof s.adminUserActivitySchema>;
+export type AdminUserDetails = z.infer<typeof s.adminUserDetailsSchema>;
 export type AdminUserType = z.infer<typeof s.adminUserTypeSchema>;
 export type AdminUserStatusFilter = z.infer<typeof s.adminUserStatusFilterSchema>;
 export type AdminUserSort = z.infer<typeof s.adminUserSortSchema>;

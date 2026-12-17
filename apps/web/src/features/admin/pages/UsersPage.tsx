@@ -2,15 +2,14 @@ import {
   ACCOUNT_TYPE_LABELS,
   USER_STATUS_LABELS,
   useAdminUsers,
-  useSetUserStatus,
   type AdminUserListItem,
   type AdminUserSort,
   type AdminUserStatusFilter,
   type AdminUserType,
 } from '@afro/common';
-import { ChevronLeft, ChevronRight, CircleCheck, Search, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, Users } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -19,15 +18,8 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { AdminPageHeader } from '../components/AdminPageHeader';
-import {
-  AdminCell,
-  AdminFeedback,
-  AdminRow,
-  AdminTable,
-  StatusPill,
-} from '../components/AdminTable';
+import { AdminCell, AdminRow, AdminTable, StatusPill } from '../components/AdminTable';
 import { AdminTabs } from '../components/AdminTabs';
-import { ReasonDialog } from '../components/ReasonDialog';
 
 /** Les onglets, dans l'ordre, avec leur nom dans l'adresse (`?type=prestataires`). */
 const TABS: { value: AdminUserType; slug: string; label: string }[] = [
@@ -60,7 +52,6 @@ export function UsersPage() {
   const [status, setStatus] = useState<AdminUserStatusFilter | ''>('');
   const [sort, setSort] = useState<AdminUserSort>('recent');
   const [page, setPage] = useState(1);
-  const [feedback, setFeedback] = useState<string | null>(null);
   const users = useAdminUsers({ type, q, status: status || undefined, sort, page });
   const searchId = useId();
   const statusFieldId = useId();
@@ -90,15 +81,8 @@ export function UsersPage() {
       <AdminPageHeader
         id="users-title"
         title="Utilisateurs"
-        description="Retrouvez un compte, suspendez-le ou réactivez-le."
+        description="Retrouvez un compte, voyez son activité, suspendez-le si besoin."
       />
-      {feedback && (
-        <AdminFeedback>
-          <CircleCheck className="size-4 shrink-0" aria-hidden />
-          {feedback}
-        </AdminFeedback>
-      )}
-
       <AdminTabs
         label="Filtrer par type de compte"
         tabs={TABS}
@@ -194,7 +178,7 @@ export function UsersPage() {
             head={['Utilisateur', 'Type de compte', 'Ville', 'Inscrit le', 'Statut', 'Action']}
           >
             {data.items.map((user) => (
-              <UserRow key={user.id} user={user} onDone={setFeedback} />
+              <UserRow key={user.id} user={user} />
             ))}
           </AdminTable>
           {pageCount > 1 && (
@@ -230,10 +214,10 @@ export function UsersPage() {
   );
 }
 
-function UserRow({ user, onDone }: { user: AdminUserListItem; onDone: (message: string) => void }) {
-  const setStatus = useSetUserStatus(user.id);
+function UserRow({ user }: { user: AdminUserListItem }) {
   const name = `${user.firstName} ${user.lastName}`;
   const isAdmin = user.isAdmin;
+  const href = `/admin/utilisateurs/${user.id}`;
   const initials = `${user.firstName.charAt(0)}${user.lastName.replace(/[^\p{L}]/gu, '').charAt(0)}`;
 
   return (
@@ -247,7 +231,12 @@ function UserRow({ user, onDone }: { user: AdminUserListItem; onDone: (message: 
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <span className="block font-semibold whitespace-nowrap">{name}</span>
+            <Link
+              to={href}
+              className="block font-semibold whitespace-nowrap text-foreground hover:text-primary hover:underline"
+            >
+              {name}
+            </Link>
             <span className="block text-sm break-all text-muted-foreground md:break-normal">
               {user.email}
             </span>
@@ -278,44 +267,12 @@ function UserRow({ user, onDone }: { user: AdminUserListItem; onDone: (message: 
         </StatusPill>
       </AdminCell>
       <AdminCell label="Action" className="md:text-right">
-        {isAdmin ? (
-          <span className="text-sm text-muted-foreground">—</span>
-        ) : user.status === 'active' ? (
-          <ReasonDialog
-            trigger={
-              <Button size="sm" variant="outline" className="h-9" aria-label={`Suspendre ${name}`}>
-                Suspendre
-              </Button>
-            }
-            title={`Suspendre ${name}`}
-            description="Le compte ne pourra plus se connecter ; son profil prestataire sortira de la recherche."
-            confirmLabel="Suspendre le compte"
-            minLength={3}
-            destructive
-            onConfirm={(note) =>
-              setStatus
-                .mutateAsync({ status: 'suspended', note })
-                .then(() => onDone(`Compte de ${name} suspendu.`))
-            }
-          />
-        ) : (
-          <ReasonDialog
-            trigger={
-              <Button size="sm" variant="outline" className="h-9" aria-label={`Réactiver ${name}`}>
-                Réactiver
-              </Button>
-            }
-            title={`Réactiver ${name}`}
-            description="Le compte pourra de nouveau se connecter ; son profil prestataire revient en ligne."
-            confirmLabel="Réactiver le compte"
-            minLength={3}
-            onConfirm={(note) =>
-              setStatus
-                .mutateAsync({ status: 'active', note })
-                .then(() => onDone(`Compte de ${name} réactivé.`))
-            }
-          />
-        )}
+        <Button asChild size="sm" variant="outline" className="h-9 rounded-full">
+          <Link to={href} aria-label={`Voir la fiche de ${name}`}>
+            Voir la fiche
+            <ChevronRight aria-hidden />
+          </Link>
+        </Button>
       </AdminCell>
     </AdminRow>
   );

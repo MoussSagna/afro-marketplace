@@ -3,10 +3,16 @@ import type {
   AdminProviderList,
   AdminProviderQuery,
   AdminProviderTab,
+  AdminUserActivity,
+  AdminUserDetails,
   AdminUserList,
   AdminUserQuery,
   AdminUserType,
+  Booking,
   Category,
+  EventProvider,
+  PlannedEvent,
+  QuoteRequest,
   AdminReport,
   Media,
   Message,
@@ -367,5 +373,120 @@ export function searchAdminProviders(
     page,
     pageSize: ADMIN_PROVIDERS_PAGE_SIZE,
     counts,
+  };
+}
+
+const ADMIN_USER_RECENT = 5;
+
+/**
+ * A4 bis : l'activité d'un compte (le faux serveur ; Supabase fait le même calcul en SQL, fonction
+ * `admin_user_activity`). Ses demandes (envoyées, ou reçues par sa fiche), ses réservations et ses événements.
+ */
+export function buildAdminUserActivity(
+  data: {
+    users: readonly User[];
+    providers: readonly ProviderProfile[];
+    quoteRequests: readonly QuoteRequest[];
+    bookings: readonly Booking[];
+    events: readonly PlannedEvent[];
+    eventProviders: readonly EventProvider[];
+  },
+  userId: string,
+): AdminUserActivity {
+  const providerIds = new Set(data.providers.filter((p) => p.userId === userId).map((p) => p.id));
+  const mine = (row: { clientId: string; providerId: string }) =>
+    row.clientId === userId || providerIds.has(row.providerId);
+  const requests = data.quoteRequests
+    .filter(mine)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+  const events = data.events
+    .filter((e) => e.clientId === userId && !e.deletedAt)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const fullName = (id: string) => {
+    const user = data.users.find((u) => u.id === id);
+    if (!user) return 'Compte supprimé';
+    return user.lastName === '-' ? user.firstName : `${user.firstName} ${user.lastName}`;
+  };
+  return {
+    quoteRequestCount: requests.length,
+    bookingCount: data.bookings.filter(mine).length,
+    eventCount: events.length,
+    quoteRequests: requests.slice(0, ADMIN_USER_RECENT).map((r) => ({
+      id: r.id,
+      counterpart:
+        r.clientId === userId
+          ? (data.providers.find((p) => p.id === r.providerId)?.displayName ?? 'Profil supprimé')
+          : fullName(r.clientId),
+      eventType: r.eventType,
+      eventDate: r.eventDate,
+      eventCity: r.eventCity,
+      ...(r.guestCount ? { guestCount: r.guestCount } : {}),
+      status: r.status,
+      createdAt: r.createdAt,
+    })),
+    events: events.slice(0, ADMIN_USER_RECENT).map((e) => ({
+      id: e.id,
+      name: e.name,
+      date: e.date,
+      city: e.city,
+      providerCount: data.eventProviders.filter((ep) => ep.eventId === e.id).length,
+    })),
+  };
+}
+
+/**
+ * A4 bis : la fiche d'un compte. `data.reviews` doit contenir ses avis (laissés ou reçus) et ceux qui sont
+ * signalés ; l'activité vient de `buildAdminUserActivity` ou de la fonction SQL. `null` : compte inconnu.
+ */
+export function buildAdminUserDetails(
+  data: AdminActivityData,
+  userId: string,
+  activity: AdminUserActivity,
+): AdminUserDetails | null {
+  const user = data.users.find((u) => u.id === userId);
+  if (!user) return null;
+  const provider = data.providers.find((p) => p.userId === userId);
+  const toItem = (report: Report) => ({
+    id: report.id,
+    reason: report.reason,
+    status: report.status,
+    label: describeReportTarget(data, report).label,
+    createdAt: report.createdAt,
+  });
+  const newestFirst = <T extends { createdAt: string; id: string }>(a: T, b: T) =>
+    b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
+  const reports = [...data.reports].sort(newestFirst);
+  const adminName = (id: string) => {
+    const admin = data.users.find((u) => u.id === id);
+    return admin ? `${admin.firstName} ${admin.lastName}`.trim() : 'Compte supprimé';
+  };
+  return {
+    user,
+    ...(provider
+      ? {
+          provider: {
+            id: provider.id,
+            displayName: provider.displayName,
+            slug: provider.slug,
+            status: provider.status,
+          },
+        }
+      : {}),
+    reviewCount: data.reviews.filter(
+      (r) => r.authorId === userId || (provider && r.providerId === provider.id),
+    ).length,
+    activity,
+    reports: {
+      filed: reports.filter((r) => r.reporterId === userId).map(toItem),
+      against: reports.filter((r) => describeReportTarget(data, r).ownerId === userId).map(toItem),
+    },
+    history: data.moderationActions
+      .filter(
+        (a) =>
+          (a.targetType === 'user' && a.targetId === userId) ||
+          (provider !== undefined && a.targetType === 'provider' && a.targetId === provider.id),
+      )
+      .sort(newestFirst)
+      .map((a) => ({ ...a, adminName: adminName(a.adminId) })),
   };
 }
