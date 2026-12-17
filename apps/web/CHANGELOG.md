@@ -1,5 +1,29 @@
 # @afro/web
 
+## 0.4.0
+
+### Minor Changes
+
+- Mise en production de la refonte du back-office admin (#192 à #201) : gabarit comme l'espace pro, pages Prestataires et Utilisateurs, fiche d'un compte, signalements avec avertissement de l'auteur.
+
+### Patch Changes
+
+- d3c1784: Back-office admin : nouvelle fiche d'un compte (ses demandes, événements, signalements, informations, fiche prestataire et historique de modération), avec écrire par e-mail et suspendre ou réactiver.
+- 69d018b: Back-office admin : même menu latéral brun et rétractable que l'espace prestataire (pastilles « à valider » et « à traiter », compte et déconnexion en bas), le même menu dans le tiroir sur téléphone, filtres des signalements sur deux lignes et barre « Prendre une décision » en bas de la fiche à valider sur téléphone.
+- 62e57a6: Back-office admin, page « Prestataires » : un menu ⋮ sur chaque ligne pour voir la fiche publique ou le dossier, écrire par e-mail, donner ou retirer le badge « Pro vérifié », dépublier ou remettre en ligne, suspendre le compte.
+- 18912b6: Back-office admin : nouvelle page « Prestataires » (à la place de « Profils à valider ») avec tous les prestataires rangés par statut (à valider, en ligne, en pause, corrections, refusés ou suspendus), une recherche, un filtre par catégorie et un tri.
+- 60ac5df: Back-office admin : le lien « Voir le site » est retiré du menu.
+- 9d53733: Back-office admin, page « Signalements » : « Avertir l'auteur… » envoie un message que la personne lit à sa prochaine visite (« J'ai compris »), avec l'option de masquer aussi le contenu ; le nombre d'avertissements s'affiche à côté de l'auteur.
+- 06d4256: Back-office admin, page « Signalements » : onglets avec leur nombre sur une seule ligne, liens vers le contenu signalé, son auteur et la personne qui a signalé, et confirmation avant de suspendre un compte.
+- 4fadf14: Back-office admin, page « Utilisateurs » : onglets par type de compte (clients, prestataires, admins) avec leur nombre, filtre de statut, tri, et recherche par ville ou nom de la fiche prestataire.
+- Updated dependencies [d3c1784]
+- Updated dependencies [62e57a6]
+- Updated dependencies [18912b6]
+- Updated dependencies [9d53733]
+- Updated dependencies [06d4256]
+- Updated dependencies [4fadf14]
+  - @afro/common@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
