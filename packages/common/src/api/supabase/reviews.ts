@@ -14,11 +14,18 @@ import {
   type PublicUserJson,
   type ReportRow,
   type ReviewRow,
+  toUserWarning,
+  type UserWarningRow,
 } from './mappers';
 
 type ReviewsApi = Pick<
   ApiClient,
-  'createReview' | 'replyToReview' | 'listMyReviews' | 'createReport'
+  | 'createReview'
+  | 'replyToReview'
+  | 'listMyReviews'
+  | 'createReport'
+  | 'listMyWarnings'
+  | 'acknowledgeWarning'
 >;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -99,6 +106,28 @@ export function reviewsApi(supabase: SupabaseClient): ReviewsApi {
         .single<ReportRow>();
       if (error) throw fromDbError(error);
       return toReport(row);
+    },
+
+    async listMyWarnings() {
+      const session = await requireSession();
+      const { data, error } = await supabase
+        .from('user_warnings')
+        .select('id, user_id, message, created_at, acknowledged_at')
+        // Un admin lit tous les avertissements (règle d'accès) : on garde les siens.
+        .eq('user_id', session.user.id)
+        .is('acknowledged_at', null)
+        .order('created_at');
+      if (error) throw fromDbError(error);
+      return (data as UserWarningRow[]).map(toUserWarning);
+    },
+
+    async acknowledgeWarning(warningId) {
+      await requireSession();
+      if (!UUID.test(warningId)) {
+        throw new ApiError(404, 'Avertissement introuvable.', 'warning_not_found');
+      }
+      const { error } = await supabase.rpc('acknowledge_warning', { p_warning_id: warningId });
+      if (error) throw fromDbError(error);
     },
   };
 }

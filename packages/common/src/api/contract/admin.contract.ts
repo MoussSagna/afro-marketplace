@@ -359,6 +359,85 @@ export function adminContract(h: ContractHarness) {
       expect(refused).toMatchObject({ status: 422, code: 'cannot_suspend_admin' });
       await api.resolveReport(aboutAdmin.id, { outcome: 'dismiss' });
     });
+
+    it('avertir l’auteur (A3 bis) : message lu à sa prochaine visite, contenu masqué, journal', async () => {
+      const client = await signedUp('Awa');
+      const dakar = await demo('user-saveurs-de-dakar');
+      const providerId = (await dakar.getMyProviderProfile()).profile.id;
+      const request = await client.api.createQuoteRequest({
+        providerId,
+        clientType: 'individual',
+        eventType: 'birthday',
+        eventDate: addDays(today(), 200 + Math.floor(Math.random() * 300)),
+        eventCity: 'Paris',
+        eventPostalCode: '75019',
+        guestCount: 30,
+        message: 'Bonjour, un buffet pour un anniversaire, merci beaucoup !',
+      });
+      const { conversationId } = await client.api.getQuoteRequest(request.id);
+      const rude = await client.api.sendMessage(conversationId, { body: 'Réponse très impolie.' });
+      const reported = await dakar.createReport({
+        targetType: 'message',
+        targetId: rude.id,
+        reason: 'inappropriate',
+      });
+      expect(await client.api.listMyWarnings()).toEqual([]);
+
+      const api = await admin();
+      const listed = (await api.listReports('open')).find((r) => r.id === reported.id);
+      expect(listed?.target).toMatchObject({ ownerId: client.me.id, ownerWarnings: 0 });
+
+      const tooShort = await errorOf(
+        api.resolveReport(reported.id, { outcome: 'warn_user', note: 'Non.' }),
+      );
+      expect(tooShort).toMatchObject({ status: 400, code: 'invalid_input' });
+
+      const message = 'Merci de rester courtois avec les prestataires.';
+      const resolved = await api.resolveReport(reported.id, {
+        outcome: 'warn_user',
+        note: message,
+        hideContent: true,
+      });
+      expect(resolved.status).toBe('resolved');
+      const messages = await client.api.listMessages(conversationId);
+      expect(messages.find((m) => m.id === rude.id)?.body).toBe(HIDDEN_MESSAGE);
+
+      // La personne avertie le lit ; personne d'autre.
+      const [warning] = await client.api.listMyWarnings();
+      expect(warning).toMatchObject({ userId: client.me.id, message });
+      expect((await dakar.listMyWarnings()).some((w) => w.message === message)).toBe(false);
+
+      // Côté admin : le nombre d'avertissements à côté de l'auteur, et le journal de sa fiche.
+      const again = await dakar.createReport({
+        targetType: 'user',
+        targetId: client.me.id,
+        reason: 'other',
+      });
+      const next = (await api.listReports('open')).find((r) => r.id === again.id);
+      expect(next?.target.ownerWarnings).toBe(1);
+      const { history } = await api.getAdminUser(client.me.id);
+      expect(history[0]).toMatchObject({ action: 'warn_user', note: message });
+
+      // « J'ai compris » : il ne s'affiche plus.
+      await client.api.acknowledgeWarning(warning!.id);
+      expect(await client.api.listMyWarnings()).toEqual([]);
+      const foreign = await errorOf(dakar.acknowledgeWarning(warning!.id));
+      expect(foreign).toMatchObject({ status: 404, code: 'warning_not_found' });
+
+      // On n'avertit pas un admin.
+      const adminMe = await api.getMe();
+      const aboutAdmin = await client.api.createReport({
+        targetType: 'user',
+        targetId: adminMe.id,
+        reason: 'other',
+      });
+      const refused = await errorOf(
+        api.resolveReport(aboutAdmin.id, { outcome: 'warn_user', note: message }),
+      );
+      expect(refused).toMatchObject({ status: 422, code: 'cannot_warn_admin' });
+      await api.resolveReport(aboutAdmin.id, { outcome: 'dismiss' });
+      await api.resolveReport(again.id, { outcome: 'dismiss' });
+    });
   });
 
   describe('fiche d’un compte (A4 bis)', () => {

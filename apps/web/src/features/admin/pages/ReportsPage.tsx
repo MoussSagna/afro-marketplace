@@ -18,7 +18,7 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -63,7 +63,18 @@ const CONTENT_LINK_LABELS: Record<AdminReport['targetType'], string> = {
   user: 'Voir la fiche du compte',
 };
 
-/** A3 : les signalements. Classer sans suite, masquer le contenu ou suspendre son auteur. */
+/** La case « Masquer aussi … » d'un avertissement (pas pour un compte : le masquer, c'est le suspendre). */
+const HIDE_ALSO_LABELS: Partial<Record<AdminReport['targetType'], string>> = {
+  review: 'Masquer aussi l’avis',
+  message: 'Masquer aussi le message',
+  provider: 'Dépublier aussi le profil',
+  media: 'Retirer aussi la photo',
+};
+
+/** « 2 avertissements ». */
+const warningsLabel = (count: number) => `${count} avertissement${count > 1 ? 's' : ''}`;
+
+/** A3 : les signalements. Classer sans suite, masquer le contenu, avertir ou suspendre son auteur. */
 export function ReportsPage() {
   const [status, setStatus] = useState<ReportStatus | undefined>('open');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -149,7 +160,10 @@ function ReportItem({
   onDone: (message: string) => void;
 }) {
   const resolve = useResolveReport(report.id);
+  const [hideAlso, setHideAlso] = useState(false);
+  const hideAlsoId = useId();
   const { target } = report;
+  const hideAlsoLabel = target.hidden ? undefined : HIDE_ALSO_LABELS[report.targetType];
   const isOpen = report.status === 'open';
   const Icon = TARGET_ICONS[report.targetType];
   // `mutateAsync` plutôt que `mutate(…, { onSuccess })` : la carte d'un signalement traité quitte
@@ -238,6 +252,7 @@ function ReportItem({
                 className="font-semibold text-primary underline underline-offset-2"
               >
                 {target.ownerName ?? 'Voir sa fiche'}
+                {!!target.ownerWarnings && ` · ${warningsLabel(target.ownerWarnings)}`}
               </Link>
             </span>
           )}
@@ -270,6 +285,41 @@ function ReportItem({
           >
             Masquer le contenu
           </Button>
+          {target.ownerId && (
+            <ReasonDialog
+              trigger={
+                <Button size="sm" variant="outline" className="h-10" disabled={resolve.isPending}>
+                  Avertir l’auteur…
+                </Button>
+              }
+              title={`Avertir ${target.ownerName ?? 'l’auteur'}`}
+              description="Ce message s’affichera à sa prochaine visite. L’avertissement est inscrit au journal et sur sa fiche."
+              fieldLabel="Message"
+              confirmLabel="Envoyer l’avertissement"
+              minLength={10}
+              onConfirm={(note) =>
+                resolve
+                  .mutateAsync({ outcome: 'warn_user', note, hideContent: hideAlso })
+                  .then(() => onDone('Avertissement envoyé : le signalement est traité.'))
+              }
+              afterField={
+                hideAlsoLabel && (
+                  <div className="flex items-center gap-2.5">
+                    <input
+                      id={hideAlsoId}
+                      type="checkbox"
+                      className="size-4 accent-primary"
+                      checked={hideAlso}
+                      onChange={(event) => setHideAlso(event.target.checked)}
+                    />
+                    <label htmlFor={hideAlsoId} className="text-sm">
+                      {hideAlsoLabel}
+                    </label>
+                  </div>
+                )
+              }
+            />
+          )}
           {target.ownerId && (
             <ReasonDialog
               trigger={

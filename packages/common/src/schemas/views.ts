@@ -287,6 +287,8 @@ export const adminReportSchema = reportSchema.extend({
     ownerId: idSchema.optional(),
     /** Son nom complet (« Moussa Diop »), pour le lien vers sa fiche. */
     ownerName: z.string().optional(),
+    /** Combien d'avertissements il a déjà reçus (A3 bis, 17/12/2026). */
+    ownerWarnings: z.number().int().nonnegative().optional(),
     /**
      * Où voir le contenu (A3, 17/12/2026) : le dossier du prestataire (profil, photo), sa fiche publique
      * (avis) ou la fiche du compte. Rien pour un message (l'admin ne lit pas les conversations).

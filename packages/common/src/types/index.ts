@@ -80,6 +80,7 @@ export type ReportStatus = z.infer<typeof s.reportStatusSchema>;
 export type Report = z.infer<typeof s.reportSchema>;
 export type ModerationActionType = z.infer<typeof s.moderationActionTypeSchema>;
 export type ModerationAction = z.infer<typeof s.moderationActionSchema>;
+export type UserWarning = z.infer<typeof s.userWarningSchema>;
 
 // Formulaires (données saisies, avant validation)
 export type UpdateMeInput = z.input<typeof s.updateMeInputSchema>;

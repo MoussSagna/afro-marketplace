@@ -20,6 +20,7 @@ import {
   UserX,
   XCircle,
   type LucideIcon,
+  TriangleAlert,
 } from 'lucide-react';
 
 interface ActivityDisplay {
@@ -41,6 +42,7 @@ const MODERATION_ICONS: Record<ModerationActionType, LucideIcon> = {
   republish_profile: RotateCcw,
   verify_pro: BadgeCheck,
   unverify_pro: BadgeX,
+  warn_user: TriangleAlert,
 };
 
 /** Le titre, la phrase et l'icône d'un événement de l'activité récente (A1). */

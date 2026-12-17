@@ -19,6 +19,7 @@ import {
   reviewSchema,
   unavailabilitySchema,
   userSchema,
+  userWarningSchema,
 } from '../schemas';
 
 /**
@@ -62,6 +63,8 @@ export const mockDataSchema = z.object({
    * `.default([])` : une ancienne sauvegarde reste lisible.
    */
   conversationStates: z.array(conversationStateSchema).default([]),
+  /** Avertissements de l'équipe (A3 bis, 17/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
+  userWarnings: z.array(userWarningSchema).default([]),
   /** Inscriptions en attente du code de vérification. */
   pendingSignUps: z
     .array(

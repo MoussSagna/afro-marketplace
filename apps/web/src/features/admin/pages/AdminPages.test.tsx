@@ -529,6 +529,61 @@ describe('Signalements (A3)', () => {
     expect(await screen.findByText('Compte suspendu : le signalement est traité.')).toBeVisible();
     expect(mockDb.data.users.find((u) => u.id === ownerId)!.status).toBe('suspended');
   });
+
+  it('avertir l’auteur : message de 10 caractères, case « Masquer aussi l’avis », journal', async () => {
+    renderRoute('/admin/signalements', { as: 'user-admin' });
+    const item = (await screen.findAllByRole('article')).find((a) =>
+      a.getAttribute('aria-label')!.startsWith('Signalement : Avis'),
+    )!;
+    const report = mockDb.data.reports.find(
+      (r) => r.status === 'open' && r.targetType === 'review',
+    )!;
+    const review = mockDb.data.reviews.find((r) => r.id === report.targetId)!;
+    await userEvent.click(within(item).getByRole('button', { name: 'Avertir l’auteur…' }));
+    const dialog = await screen.findByRole('dialog', { name: /^Avertir / });
+    const send = within(dialog).getByRole('button', { name: 'Envoyer l’avertissement' });
+    await userEvent.type(within(dialog).getByLabelText(/Message/), 'Court');
+    expect(send).toBeDisabled();
+    await userEvent.type(within(dialog).getByLabelText(/Message/), ' : parle de la prestation.');
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Masquer aussi l’avis' }));
+    await userEvent.click(send);
+
+    expect(
+      await screen.findByText('Avertissement envoyé : le signalement est traité.'),
+    ).toBeVisible();
+    expect(review.status).toBe('hidden');
+    expect(mockDb.data.userWarnings).toMatchObject([
+      { userId: review.authorId, message: 'Court : parle de la prestation.' },
+    ]);
+    expect(mockDb.data.moderationActions.at(-1)).toMatchObject({
+      action: 'warn_user',
+      targetId: review.authorId,
+    });
+  });
+
+  it('le lien vers l’auteur indique ses avertissements', async () => {
+    const report = mockDb.data.reports.find(
+      (r) => r.status === 'open' && r.targetType === 'review',
+    )!;
+    const authorId = mockDb.data.reviews.find((r) => r.id === report.targetId)!.authorId;
+    mockDb.data.moderationActions.push({
+      id: 'mod-test-warn',
+      adminId: 'user-admin',
+      action: 'warn_user',
+      targetType: 'user',
+      targetId: authorId,
+      note: 'Premier avertissement.',
+      createdAt: new Date().toISOString(),
+    });
+    renderRoute('/admin/signalements', { as: 'user-admin' });
+    const item = (await screen.findAllByRole('article')).find((a) =>
+      a.getAttribute('aria-label')!.startsWith('Signalement : Avis'),
+    )!;
+    expect(within(item).getByRole('link', { name: /· 1 avertissement$/ })).toHaveAttribute(
+      'href',
+      `/admin/utilisateurs/${authorId}`,
+    );
+  });
 });
 
 describe('Utilisateurs (A4)', () => {

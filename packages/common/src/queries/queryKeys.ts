@@ -15,6 +15,8 @@ export const queryKeys = {
   auth: {
     demoAccounts: ['auth', 'demo-accounts'] as const,
     me: ['auth', 'me'] as const,
+    /** Les avertissements de l'équipe pas encore lus (A3 bis). */
+    warnings: ['auth', 'warnings'] as const,
   },
   categories: ['categories'] as const,
   /** Autocomplétion des villes (API Géo). */

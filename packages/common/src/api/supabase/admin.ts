@@ -239,12 +239,19 @@ export function adminApi(supabase: SupabaseClient): AdminApi {
       let query = supabase.from('reports').select('*').order('created_at', { ascending: false });
       if (status) query = query.eq('status', status);
       const reports = (await rows<ReportRow>(query)).map(toReport);
-      const data = await targetData(reports.map((r) => r.targetId));
+      const [data, warnings] = await Promise.all([
+        targetData(reports.map((r) => r.targetId)),
+        // Pour « Auteur : … · 2 avertissements ».
+        rows<ModerationActionRow>(
+          supabase.from('moderation_actions').select('*').eq('action', 'warn_user'),
+        ),
+      ]);
+      const withWarnings = { ...data, moderationActions: warnings.map(toModerationAction) };
       return reports.map((report) =>
         adminReportSchema.parse({
           ...report,
           reporter: publicUserOf(data.users.find((u) => u.id === report.reporterId)!),
-          target: describeReportTarget(data, report),
+          target: describeReportTarget(withWarnings, report),
         }),
       );
     },
@@ -255,12 +262,13 @@ export function adminApi(supabase: SupabaseClient): AdminApi {
       if (!UUID.test(reportId)) {
         throw new ApiError(404, 'Signalement introuvable.', 'report_not_found');
       }
-      const { outcome, note } = parseInput(resolveReportInputSchema, input);
+      const { outcome, note, hideContent } = parseInput(resolveReportInputSchema, input);
       const { data, error } = await supabase
         .rpc('admin_resolve_report', {
           p_report_id: reportId,
           p_outcome: outcome,
           p_note: note || null,
+          p_hide_content: outcome === 'warn_user' && hideContent === true,
         })
         .single<ReportRow>();
       if (error) throw fromDbError(error);

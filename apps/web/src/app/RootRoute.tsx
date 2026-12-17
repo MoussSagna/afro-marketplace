@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
+import { TeamWarningDialog } from '@/components/TeamWarningDialog';
 import { Toaster } from '@/components/Toaster';
 import { useAuthModalStore } from '@/stores/authModal';
 
@@ -30,6 +31,8 @@ export function RootRoute() {
       <Toaster />
       {/* La modal « Se connecter ou s'inscrire » : une seule pour tout le site (`useAuthModalStore`). */}
       <AuthModalSlot />
+      {/* Un avertissement de l'équipe pas encore lu (A3 bis) : affiché sur n'importe quelle page. */}
+      <TeamWarningDialog />
     </>
   );
 }
