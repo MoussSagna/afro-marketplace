@@ -1,5 +1,6 @@
 import type { AccountType } from '@afro/common';
 import {
+  CalendarCheck,
   CircleHelp,
   FileText,
   MessageSquareText,
@@ -43,7 +44,7 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
 
 /**
  * Les cartes de l'accueil « Mon compte » sur téléphone, selon le type de compte :
- * - « Mon espace pro » (prestataire seulement, 15/12/2026) : sa fiche et ses avis, qui n'ont pas d'onglet dans la
+ * - « Mon espace pro » (prestataire seulement, 15/12/2026) : ses réservations (sprint T4), sa fiche et ses avis, qui n'ont pas d'onglet dans la
  *   barre du bas (Tableau, Demandes, Messages, Agenda, Profil) ;
  * - « Mon compte » : les rubriques du compte (sans « Préférences » pour un prestataire) ;
  * - « Aide » : les pages d'aide du site.
@@ -94,6 +95,13 @@ export function accountHomeGroups(accountType: AccountType, base: string): Accou
     id: 'pro',
     title: 'Mon espace pro',
     rows: [
+      {
+        id: 'reservations',
+        label: 'Réservations',
+        description: 'Les devis acceptés : à venir, passées',
+        href: '/pro/reservations',
+        icon: CalendarCheck,
+      },
       {
         id: 'fiche',
         label: 'Ma fiche prestataire',

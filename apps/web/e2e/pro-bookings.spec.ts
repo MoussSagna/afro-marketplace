@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
  * écran 5), ouverte depuis le menu latéral.
  */
 test.beforeEach(async ({ page, isMobile }) => {
-  test.skip(isMobile, 'ordinateur seulement (la version téléphone viendra après)');
+  test.skip(isMobile, 'ordinateur seulement (téléphone : pro-bookings-mobile.spec.ts)');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/connexion?retour=${encodeURIComponent('/pro')}`);
   await page.getByRole('button', { name: 'Se connecter : Saveurs de Dakar, prestataire' }).click();

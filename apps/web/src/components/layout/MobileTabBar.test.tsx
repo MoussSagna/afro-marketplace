@@ -200,14 +200,17 @@ describe('MobileTabBar : les onglets du mode pro sur le site (espace prestataire
     );
   });
 
-  it('« Profil » reste actif sur la fiche et les avis, ouverts depuis « Mon compte »', async () => {
-    renderRoute('/pro/avis', PRO);
-    const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
-    expect(within(tabs).getByRole('link', { name: 'Profil' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-  });
+  it.each(['/pro/avis', '/pro/reservations'])(
+    '« Profil » reste actif sur %s, ouvert depuis « Mon compte »',
+    async (path) => {
+      renderRoute(path, PRO);
+      const tabs = await screen.findByRole('navigation', { name: 'Onglets' });
+      expect(within(tabs).getByRole('link', { name: 'Profil' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    },
+  );
 
   it('pas de barre sur une conversation, le détail d’une demande, son devis et la création du profil', () => {
     expect(hasTabBar('/pro/demandes', 'provider')).toBe(true);
