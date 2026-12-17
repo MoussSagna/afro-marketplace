@@ -478,7 +478,7 @@ describe('Signalements (A3)', () => {
 describe('Utilisateurs (A4)', () => {
   it('recherche un compte puis le suspend avec un motif', async () => {
     renderRoute('/admin/utilisateurs', { as: 'user-admin' });
-    await userEvent.type(await screen.findByLabelText('Rechercher (nom ou email)'), 'aissatou');
+    await userEvent.type(await screen.findByLabelText('Rechercher un compte'), 'aissatou');
     expect(await screen.findByText('1 compte')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /^Suspendre Aïssatou/ }));
@@ -491,9 +491,70 @@ describe('Utilisateurs (A4)', () => {
     expect(screen.getByText('Compte de Aïssatou Ndiaye suspendu.')).toBeVisible();
   });
 
+  const userTabs = () => screen.getByRole('group', { name: 'Filtrer par type de compte' });
+  const userRows = async () =>
+    within(await screen.findByRole('table', { name: 'Comptes' }))
+      .getAllByRole('row')
+      .slice(1);
+
+  it('onglets par type avec leur nombre, gardés dans l’adresse ; nom de la fiche sous « Prestataire »', async () => {
+    const { router } = renderRoute('/admin/utilisateurs', { as: 'user-admin' });
+    const live = mockDb.data.users.filter((u) => u.status !== 'deleted');
+    const providers = live.filter((u) => !u.isAdmin && u.accountType === 'provider').length;
+    expect(
+      await within(userTabs()).findByRole('button', {
+        name: new RegExp(`^Tous\\s*${live.length}$`),
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(
+      within(userTabs()).getByRole('button', {
+        name: new RegExp(`^Prestataires\\s*${providers}$`),
+      }),
+    );
+    await waitFor(() => expect(router.state.location.search).toBe('?type=prestataires'));
+    expect(await screen.findByText(`${providers} comptes`)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Rechercher un compte'), 'saveurs de dakar');
+    await waitFor(async () => expect(await userRows()).toHaveLength(1));
+    const [row] = await userRows();
+    expect(row).toHaveTextContent('Prestataire');
+    expect(row).toHaveTextContent('Saveurs de Dakar');
+  });
+
+  it('filtre « Suspendus » et tri par nom', async () => {
+    const target = mockDb.data.users.find((u) => u.id === 'user-aissatou')!;
+    target.status = 'suspended';
+    renderRoute('/admin/utilisateurs', { as: 'user-admin' });
+    await userRows();
+    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'suspended');
+    const suspended = mockDb.data.users.filter(
+      (u) => u.status === 'suspended' || u.status === 'banned',
+    ).length;
+    await waitFor(async () => expect(await userRows()).toHaveLength(suspended));
+    for (const row of await userRows()) expect(row).toHaveTextContent(/Suspendu|Banni/);
+
+    await userEvent.selectOptions(screen.getByLabelText('Statut'), '');
+    await userEvent.selectOptions(screen.getByLabelText('Trier'), 'name');
+    await waitFor(async () => {
+      const names = (await userRows()).map(
+        (r) => within(r).getAllByRole('cell')[0]!.textContent ?? '',
+      );
+      expect(names[0]).not.toBe('');
+      const lastNames = mockDb.data.users
+        .filter((u) => u.status !== 'deleted')
+        .sort(
+          (a, b) =>
+            a.lastName.localeCompare(b.lastName, 'fr') ||
+            a.firstName.localeCompare(b.firstName, 'fr'),
+        )
+        .slice(0, 3)
+        .map((u) => `${u.firstName} ${u.lastName}`);
+      lastNames.forEach((n, i) => expect(names[i]).toContain(n));
+    });
+  });
+
   it('aucun compte trouvé', async () => {
     renderRoute('/admin/utilisateurs', { as: 'user-admin' });
-    await userEvent.type(await screen.findByLabelText('Rechercher (nom ou email)'), 'zzzz');
+    await userEvent.type(await screen.findByLabelText('Rechercher un compte'), 'zzzz');
     expect(await screen.findByText('Aucun compte trouvé')).toBeVisible();
   });
 });

@@ -128,6 +128,19 @@ export type AdminProviderQuery = {
   sort?: AdminProviderSort;
   page?: number;
 };
+export type AdminUserType = z.infer<typeof s.adminUserTypeSchema>;
+export type AdminUserStatusFilter = z.infer<typeof s.adminUserStatusFilterSchema>;
+export type AdminUserSort = z.infer<typeof s.adminUserSortSchema>;
+export type AdminUserListItem = z.infer<typeof s.adminUserListItemSchema>;
+export type AdminUserList = z.infer<typeof s.adminUserListSchema>;
+/** Les critères de la page « Utilisateurs » (A4 bis). */
+export type AdminUserQuery = {
+  type?: AdminUserType;
+  status?: AdminUserStatusFilter;
+  q?: string;
+  sort?: AdminUserSort;
+  page?: number;
+};
 export type ReviewWithAuthor = z.infer<typeof s.reviewWithAuthorSchema>;
 export type QuoteRequestSummary = z.infer<typeof s.quoteRequestSummarySchema>;
 export type QuoteRequestDetails = z.infer<typeof s.quoteRequestDetailsSchema>;

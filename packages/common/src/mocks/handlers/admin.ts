@@ -5,6 +5,9 @@ import {
   adminProviderActionInputSchema,
   adminProviderSortSchema,
   adminProviderTabSchema,
+  adminUserSortSchema,
+  adminUserStatusFilterSchema,
+  adminUserTypeSchema,
   reportStatusSchema,
   resolveReportInputSchema,
   setUserStatusInputSchema,
@@ -357,10 +360,21 @@ export function adminHandlers(db: MockDb) {
       if (admin instanceof Response) return admin;
       const url = new URL(request.url);
       return HttpResponse.json(
-        searchAdminUsers(db.data.users, {
-          q: url.searchParams.get('q') ?? undefined,
-          page: Number(url.searchParams.get('page')) || 1,
-        }),
+        searchAdminUsers(
+          { users: db.data.users, providers: db.data.providers },
+          {
+            type: adminUserTypeSchema.catch('all').parse(url.searchParams.get('type') ?? undefined),
+            status: adminUserStatusFilterSchema
+              .optional()
+              .catch(undefined)
+              .parse(url.searchParams.get('status') ?? undefined),
+            sort: adminUserSortSchema
+              .catch('recent')
+              .parse(url.searchParams.get('sort') ?? undefined),
+            q: url.searchParams.get('q') ?? undefined,
+            page: Number(url.searchParams.get('page')) || 1,
+          },
+        ),
       );
     }),
 

@@ -178,6 +178,28 @@ export const adminProviderListSchema = paginated(adminProviderListItemSchema).ex
   counts: z.record(adminProviderTabSchema, z.number().int().nonnegative()),
 });
 
+/**
+ * A4 bis (17/12/2026) : la page « Utilisateurs ». Les onglets : tous, clients, prestataires, admins (un admin
+ * n'est compté que dans « Admins »).
+ */
+export const adminUserTypeSchema = z.enum(['all', 'client', 'provider', 'admin']);
+
+/** Le filtre de statut : actifs, ou suspendus (suspendus et bannis). */
+export const adminUserStatusFilterSchema = z.enum(['active', 'suspended']);
+
+/** Le tri de la liste : plus récents (date d'inscription) ou nom (A → Z). */
+export const adminUserSortSchema = z.enum(['recent', 'name']);
+
+/** Une ligne de la liste : le compte, et le nom de sa fiche si c'est un prestataire. */
+export const adminUserListItemSchema = userSchema.extend({
+  providerDisplayName: z.string().optional(),
+});
+
+/** La liste, paginée, avec le nombre de comptes de chaque onglet (recherche et statut appliqués). */
+export const adminUserListSchema = paginated(adminUserListItemSchema).extend({
+  counts: z.record(adminUserTypeSchema, z.number().int().nonnegative()),
+});
+
 /** A3 : un signalement, avec qui l'a fait et un aperçu de ce qui est signalé. */
 export const adminReportSchema = reportSchema.extend({
   reporter: publicUserSchema,

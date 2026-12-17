@@ -26,7 +26,6 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { cn } from '@/lib/utils';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import {
   AdminCell,
@@ -35,6 +34,7 @@ import {
   AdminTable,
   StatusPill,
 } from '../components/AdminTable';
+import { AdminTabs } from '../components/AdminTabs';
 import { ProviderActionsMenu } from '../components/ProviderActionsMenu';
 import { ProviderThumbnail } from '../components/ProviderThumbnail';
 
@@ -141,43 +141,13 @@ export function ProvidersPage() {
         </AdminFeedback>
       )}
 
-      {/* Les onglets : une rangée qui défile sur téléphone, un bloc posé dès 640 px. */}
-      <div
-        role="group"
-        aria-label="Filtrer par statut"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-fit sm:gap-1 sm:rounded-xl sm:border sm:bg-card sm:p-1 sm:shadow-card"
-      >
-        {TABS.map((t) => {
-          const active = t.value === tab;
-          const count = data?.counts[t.value];
-          return (
-            <button
-              key={t.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => chooseTab(t.value)}
-              className={cn(
-                'flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:rounded-lg sm:border-0',
-                active
-                  ? 'border-foreground bg-foreground font-bold text-background sm:bg-title-accent/12 sm:text-primary'
-                  : 'bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
-            >
-              {t.label}
-              {count !== undefined && (
-                <span
-                  className={cn(
-                    'flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold',
-                    active ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground',
-                  )}
-                >
-                  {count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <AdminTabs
+        label="Filtrer par statut"
+        tabs={TABS}
+        value={tab}
+        counts={data?.counts}
+        onChange={chooseTab}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="relative w-full sm:max-w-sm sm:flex-1">

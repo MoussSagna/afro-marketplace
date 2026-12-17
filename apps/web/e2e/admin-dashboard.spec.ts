@@ -215,3 +215,20 @@ test('page « Prestataires » : menu ⋮, dépublier puis remettre en ligne (pan
   await expect(page.getByText('« Saveurs de Dakar » est de nouveau en ligne.')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+test('page « Utilisateurs » : onglets par type, filtre de statut, sans débordement', async ({
+  page,
+}) => {
+  await signInAsAdmin(page, '/admin/utilisateurs');
+  const tabs = page.getByRole('group', { name: 'Filtrer par type de compte' });
+  await expect(tabs.getByRole('button', { name: /^Tous/ })).toHaveAttribute('aria-pressed', 'true');
+  await tabs.getByRole('button', { name: /^Prestataires/ }).click();
+  await expect(page).toHaveURL('/admin/utilisateurs?type=prestataires');
+  await page.getByLabel('Rechercher un compte').fill('dakar');
+  await expect(page.getByText(/^1 compte$/)).toBeVisible();
+  await expect(page.getByText('Saveurs de Dakar')).toBeVisible();
+  await page.getByLabel('Rechercher un compte').fill('');
+  await page.getByLabel('Statut').selectOption('suspended');
+  await expect(page.getByText('Aucun compte trouvé')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
