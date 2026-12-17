@@ -1,6 +1,8 @@
 import {
   ApiError,
   EVENT_GUEST_STATUS_LABELS,
+  eventGuestsCsvFileName,
+  eventGuestsToCsv,
   guestFullName,
   summarizeEventGuests,
   useAddEventGuest,
@@ -29,6 +31,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { downloadCsv } from '@/lib/downloadCsv';
 import { toast } from '@/stores/toasts';
 import { plural } from '../../lib/eventDisplay';
 import {
@@ -38,11 +41,13 @@ import {
   guestGroups,
   guestsPage,
   hasGuestFilters,
+  namesList,
   pageCount,
   sortGuests,
   type GuestFilters,
   type GuestSort,
 } from '../../lib/guestList';
+import { GuestBulkBar } from './GuestBulkBar';
 import { GuestForm } from './GuestForm';
 import { GuestStats } from './GuestStats';
 import { GuestTable } from './GuestTable';
@@ -51,7 +56,8 @@ import { GuestToolbar } from './GuestToolbar';
 /**
  * L'onglet « Invités » de « Mon événement » : indicateurs, liste (recherche, filtres, tri, pages) et,
  * à droite, le panneau pour ajouter un invité ou modifier celui qu'on a choisi. Tout se met à jour
- * tout de suite après chaque action (le cache de la liste est mis à jour par les hooks).
+ * tout de suite après chaque action (le cache de la liste est mis à jour par les hooks). Cocher des
+ * invités fait apparaître la barre d'actions groupées (réponse, export CSV, suppression).
  */
 export function GuestsTab({ event }: { event: PlannedEvent }) {
   const guestsQuery = useEventGuests(event.id);
@@ -86,7 +92,11 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
   const [sort, setSort] = useState<GuestSort>('name');
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<EventGuest | null>(null);
-  const [deleting, setDeleting] = useState<EventGuest | null>(null);
+  /** Les invités à supprimer (un seul depuis sa ligne, plusieurs depuis la barre d'actions). */
+  const [deleting, setDeleting] = useState<EventGuest[]>([]);
+  // À part : les textes restent ceux des invités choisis pendant la fermeture de la fenêtre.
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [selection, setSelection] = useState<ReadonlySet<string>>(() => new Set());
   const panelRef = useRef<HTMLElement>(null);
   const add = useAddEventGuest(event.id);
   const update = useUpdateEventGuest(event.id);
@@ -104,10 +114,58 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
   const shown = guestsPage(visible, current);
   // L'invité modifié, à jour (il a pu changer de réponse depuis la liste).
   const editingGuest = editing && guests.find((g) => g.id === editing.id);
+  // Les invités cochés, toujours présents dans la liste et dans l'ordre affiché.
+  const selected = visible.filter((g) => selection.has(g.id));
 
+  // Changer la recherche ou les filtres décoche tout : on n'agit jamais sur des invités qu'on ne voit pas.
   function changeFilters(next: GuestFilters) {
     setFilters(next);
     setPage(1);
+    setSelection(new Set());
+  }
+
+  function toggle(guest: EventGuest) {
+    const next = new Set(selection);
+    if (!next.delete(guest.id)) next.add(guest.id);
+    setSelection(next);
+  }
+
+  function togglePage(select: boolean) {
+    const next = new Set(selection);
+    for (const guest of shown) {
+      if (select) next.add(guest.id);
+      else next.delete(guest.id);
+    }
+    setSelection(next);
+  }
+
+  function exportCsv(list: readonly EventGuest[], { selection = false } = {}) {
+    const fileName = eventGuestsCsvFileName(event.name, { selection });
+    downloadCsv(fileName, eventGuestsToCsv(list));
+    toast({
+      title: 'Fichier CSV téléchargé',
+      description: `${fileName} : ${plural(list.length, 'invité')}.`,
+    });
+  }
+
+  function changeSelectedStatus(status: EventGuestStatus) {
+    const list = selected;
+    setStatus.mutate(
+      { guestIds: list.map((g) => g.id), status },
+      {
+        onSuccess: () =>
+          toast({
+            title: list.length > 1 ? 'Réponses enregistrées' : 'Réponse enregistrée',
+            description: `${plural(list.length, 'invité')} : « ${EVENT_GUEST_STATUS_LABELS[status]} ».`,
+          }),
+        onError: (error) =>
+          toast({
+            tone: 'info',
+            title: 'Réponses non enregistrées',
+            description: error instanceof ApiError ? error.message : 'Réessaie dans un instant.',
+          }),
+      },
+    );
   }
 
   function startEdit(guest: EventGuest) {
@@ -134,14 +192,27 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
     );
   }
 
+  function askDelete(list: EventGuest[]) {
+    setDeleting(list);
+    setDeleteOpen(true);
+  }
+
   function confirmDelete() {
-    if (!deleting) return;
-    const name = guestFullName(deleting);
-    remove.mutate([deleting.id], {
+    const ids = new Set(deleting.map((g) => g.id));
+    const names = namesList(deleting.map(guestFullName));
+    remove.mutate([...ids], {
       onSuccess: () => {
-        if (editing?.id === deleting.id) setEditing(null);
-        setDeleting(null);
-        toast({ title: 'Invité supprimé', description: `${name} n’est plus dans ta liste.` });
+        if (editing && ids.has(editing.id)) setEditing(null);
+        setSelection(new Set([...selection].filter((id) => !ids.has(id))));
+        setDeleteOpen(false);
+        toast(
+          ids.size > 1
+            ? {
+                title: `${ids.size} invités supprimés`,
+                description: `${names} ne sont plus dans ta liste.`,
+              }
+            : { title: 'Invité supprimé', description: `${names} n’est plus dans ta liste.` },
+        );
       },
     });
   }
@@ -205,7 +276,7 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
                   type="button"
                   variant="ghost"
                   className="h-11 font-bold text-destructive hover:bg-red-50 hover:text-destructive"
-                  onClick={() => setDeleting(editingGuest)}
+                  onClick={() => askDelete([editingGuest])}
                 >
                   <Trash2 aria-hidden />
                   Supprimer
@@ -278,14 +349,29 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
               aria-label="Liste des invités"
               className="overflow-hidden rounded-[20px] bg-card shadow-card"
             >
-              <GuestToolbar
-                filters={filters}
-                onFiltersChange={changeFilters}
-                sort={sort}
-                onSortChange={setSort}
-                groups={groups}
-                summary={summary}
-              />
+              {selected.length > 0 ? (
+                <GuestBulkBar
+                  count={selected.length}
+                  selectableCount={visible.length}
+                  onSelectAll={() => setSelection(new Set(visible.map((g) => g.id)))}
+                  onStatusChange={changeSelectedStatus}
+                  onExport={() => exportCsv(selected, { selection: true })}
+                  onDelete={() => askDelete(selected)}
+                  onClear={() => setSelection(new Set())}
+                  pending={setStatus.isPending || remove.isPending}
+                />
+              ) : (
+                <GuestToolbar
+                  filters={filters}
+                  onFiltersChange={changeFilters}
+                  sort={sort}
+                  onSortChange={setSort}
+                  groups={groups}
+                  summary={summary}
+                  exportCount={visible.length}
+                  onExport={() => exportCsv(visible)}
+                />
+              )}
               {visible.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
                   <SearchX className="size-8 text-primary" aria-hidden />
@@ -303,9 +389,12 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
                   guests={shown}
                   editingId={editingGuest?.id}
                   onEdit={startEdit}
-                  onDelete={setDeleting}
+                  onDelete={(guest) => askDelete([guest])}
                   onStatusChange={changeStatus}
                   statusPending={setStatus.isPending}
+                  selected={selection}
+                  onToggle={toggle}
+                  onTogglePage={togglePage}
                 />
               )}
               <div className="flex items-center justify-between gap-3 border-t px-[18px] py-3 text-sm text-muted-foreground">
@@ -347,23 +436,10 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
       {panel}
 
       <ConfirmDialog
-        open={!!deleting}
-        onOpenChange={(open) => !open && setDeleting(null)}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
         icon={Trash2}
-        title="Supprimer l’invité ?"
-        description={
-          <>
-            Veux-tu vraiment retirer{' '}
-            <strong className="text-foreground">« {deleting && guestFullName(deleting)} »</strong>{' '}
-            de ta liste ?
-          </>
-        }
-        note={
-          deleting && deleting.companions + deleting.children > 0
-            ? 'Ses accompagnants et ses enfants ne seront plus comptés non plus.'
-            : undefined
-        }
-        confirmLabel="Supprimer"
+        {...deleteTexts(deleting)}
         onConfirm={confirmDelete}
         pending={remove.isPending}
         error={
@@ -398,4 +474,37 @@ function GuestsSkeleton() {
       <Skeleton className="h-[640px] rounded-[20px]" />
     </div>
   );
+}
+
+/** Les textes de la confirmation de suppression : un invité ou plusieurs. */
+function deleteTexts(guests: readonly EventGuest[]) {
+  const withParty = guests.some((g) => g.companions + g.children > 0);
+  if (guests.length <= 1) {
+    const guest = guests[0];
+    return {
+      title: 'Supprimer l’invité ?',
+      description: (
+        <>
+          Veux-tu vraiment retirer{' '}
+          <strong className="text-foreground">« {guest && guestFullName(guest)} »</strong> de ta
+          liste ?
+        </>
+      ),
+      note: withParty
+        ? 'Ses accompagnants et ses enfants ne seront plus comptés non plus.'
+        : undefined,
+      confirmLabel: 'Supprimer',
+    };
+  }
+  return {
+    title: `Supprimer ${guests.length} invités ?`,
+    description: (
+      <>
+        <strong className="text-foreground">{namesList(guests.map(guestFullName))}</strong> seront
+        retirés de ta liste{withParty && ', avec leurs accompagnants et leurs enfants'}.
+      </>
+    ),
+    note: 'Astuce : exporte la sélection avant, si tu veux garder une trace.',
+    confirmLabel: `Supprimer les ${guests.length}`,
+  };
 }

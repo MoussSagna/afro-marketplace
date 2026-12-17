@@ -8,8 +8,10 @@ import {
   guestPartyLabel,
   guestsPage,
   hasGuestFilters,
+  namesList,
   NO_GUEST_FILTERS,
   pageCount,
+  pageSelectionState,
   sortGuests,
 } from './guestList';
 
@@ -112,5 +114,21 @@ describe('groupes, pages et affichage', () => {
     expect(guestPartyLabel({ companions: 0, children: 1 })).toBe('1 enfant');
     // 23 h 30 UTC le 31 décembre = 1er janvier à Paris.
     expect(formatGuestDay('2026-12-31T23:30:00.000Z')).toBe('1 janv.');
+  });
+});
+
+describe('sélection', () => {
+  it('la case de la page : aucun, une partie, tous', () => {
+    expect(pageSelectionState(['a', 'b'], new Set())).toBe('none');
+    expect(pageSelectionState(['a', 'b'], new Set(['b', 'z']))).toBe('some');
+    expect(pageSelectionState(['a', 'b'], new Set(['a', 'b']))).toBe('all');
+  });
+
+  it('les noms des invités choisis, en français', () => {
+    expect(namesList(['Awa'])).toBe('Awa');
+    expect(namesList(['Awa', 'Grace'])).toBe('Awa et Grace');
+    expect(namesList(['Awa', 'Grace', 'Moussa'])).toBe('Awa, Grace et Moussa');
+    expect(namesList(['A', 'B', 'C', 'D'])).toBe('A, B, C et 1 autre');
+    expect(namesList(['A', 'B', 'C', 'D', 'E'])).toBe('A, B, C et 2 autres');
   });
 });

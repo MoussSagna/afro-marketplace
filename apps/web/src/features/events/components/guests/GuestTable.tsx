@@ -1,8 +1,14 @@
 import { guestFullName, type EventGuest, type EventGuestStatus } from '@afro/common';
 import { Pencil, Trash2, UserPlus, Utensils } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { formatGuestDay, guestInitials, guestPartyLabel } from '../../lib/guestList';
+import {
+  formatGuestDay,
+  guestInitials,
+  guestPartyLabel,
+  pageSelectionState,
+} from '../../lib/guestList';
 import { GuestStatusMenu } from './GuestStatus';
 
 /** Les couleurs des initiales, tirées de la palette (une par invité, stable). */
@@ -39,7 +45,8 @@ const empty = (
 
 /**
  * Le tableau des invités (ordinateur). Un invité « décliné » a son nom barré. La pastille de réponse
- * ouvre un menu pour la changer ; le crayon ouvre la fiche dans le panneau de droite.
+ * ouvre un menu pour la changer ; le crayon ouvre la fiche dans le panneau de droite. Une case par
+ * ligne choisit l'invité ; celle de l'en-tête coche ou décoche toute la page.
  */
 export function GuestTable({
   guests,
@@ -48,21 +55,40 @@ export function GuestTable({
   onDelete,
   onStatusChange,
   statusPending,
+  selected,
+  onToggle,
+  onTogglePage,
 }: {
   guests: readonly EventGuest[];
   editingId?: string;
+  selected: ReadonlySet<string>;
+  onToggle(guest: EventGuest): void;
+  /** Coche toute la page (`true`) ou la décoche (`false`). */
+  onTogglePage(select: boolean): void;
   onEdit(guest: EventGuest): void;
   onDelete(guest: EventGuest): void;
   onStatusChange(guest: EventGuest, status: EventGuestStatus): void;
   statusPending: boolean;
 }) {
+  const pageState = pageSelectionState(
+    guests.map((g) => g.id),
+    selected,
+  );
   return (
     <div className="overflow-x-auto">
       {/* En attendant la version téléphone (cartes), le tableau garde sa largeur et défile de côté. */}
       <table className="w-full min-w-[820px] border-collapse text-[14.5px]">
         <thead>
           <tr className="border-b bg-[#fcf6ef] text-left text-[12.5px] font-extrabold tracking-wide text-muted-foreground uppercase">
-            <th scope="col" className="py-3 pr-2.5 pl-[18px]">
+            <th scope="col" className="w-12 py-3 pr-0 pl-[18px]">
+              <SelectBox
+                label="Sélectionner les invités de la page"
+                checked={pageState === 'all'}
+                indeterminate={pageState === 'some'}
+                onChange={() => onTogglePage(pageState !== 'all')}
+              />
+            </th>
+            <th scope="col" className="py-3 pr-2.5 pl-2">
               Invité
             </th>
             <th scope="col" className="px-2.5 py-3">
@@ -91,12 +117,21 @@ export function GuestTable({
                 key={guest.id}
                 data-testid="guest-row"
                 aria-current={guest.id === editingId || undefined}
+                data-selected={selected.has(guest.id) || undefined}
                 className={cn(
                   'border-b last:border-b-0',
+                  selected.has(guest.id) && 'bg-[#fdf3e7]',
                   guest.id === editingId && 'bg-[#fff3e0] shadow-[inset_4px_0_0_var(--ochre)]',
                 )}
               >
-                <td className="py-2.5 pr-2.5 pl-[18px]">
+                <td className="py-2.5 pr-0 pl-[18px]">
+                  <SelectBox
+                    label={`Sélectionner ${name}`}
+                    checked={selected.has(guest.id)}
+                    onChange={() => onToggle(guest)}
+                  />
+                </td>
+                <td className="py-2.5 pr-2.5 pl-2">
                   <div className="flex items-center gap-3">
                     <GuestAvatar guest={guest} />
                     <div className="min-w-0">
@@ -191,5 +226,33 @@ function EmailText({ email }: { email: string }) {
       <wbr />
       {email.slice(at)}
     </>
+  );
+}
+
+/** Une case à cocher (native : clavier et lecteurs d'écran), avec l'état « une partie » pour l'en-tête. */
+function SelectBox({
+  label,
+  checked,
+  indeterminate = false,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  indeterminate?: boolean;
+  onChange(): void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = indeterminate;
+  }, [indeterminate]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      onChange={onChange}
+      className="block size-[18px] cursor-pointer accent-[#5a2410]"
+    />
   );
 }
