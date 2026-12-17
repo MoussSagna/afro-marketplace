@@ -2,6 +2,7 @@ import type { AccountType } from '@afro/common';
 import {
   CalendarCheck,
   CircleHelp,
+  Eye,
   FileText,
   MessageSquareText,
   Star,
@@ -44,14 +45,19 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
 
 /**
  * Les cartes de l'accueil « Mon compte » sur téléphone, selon le type de compte :
- * - « Mon espace pro » (prestataire seulement, 15/12/2026) : ses réservations (sprint T4), sa fiche et ses avis, qui n'ont pas d'onglet dans la
+ * - « Mon espace pro » (prestataire seulement, 15/12/2026) : sa page publique (sprint T7, seulement si sa fiche est
+ *   publiée : `publishedPage`), ses réservations (sprint T4), sa fiche et ses avis, qui n'ont pas d'onglet dans la
  *   barre du bas (Tableau, Demandes, Messages, Agenda, Profil) ;
  * - « Mon compte » : les rubriques du compte (sans « Préférences » pour un prestataire) ;
  * - « Aide » : les pages d'aide du site.
  * Pas de raccourcis chiffrés (Favoris, Événements…) : ils sont déjà dans la barre d'onglets du bas. Plus de carte
  * « Mon activité » (Mes réservations, Mes avis) depuis le 11/12/2026, à la demande de Mouss.
  */
-export function accountHomeGroups(accountType: AccountType, base: string): AccountHomeGroup[] {
+export function accountHomeGroups(
+  accountType: AccountType,
+  base: string,
+  { publishedPage = false }: { publishedPage?: boolean } = {},
+): AccountHomeGroup[] {
   const account: AccountHomeGroup = {
     id: 'compte',
     title: 'Mon compte',
@@ -95,6 +101,17 @@ export function accountHomeGroups(accountType: AccountType, base: string): Accou
     id: 'pro',
     title: 'Mon espace pro',
     rows: [
+      ...(publishedPage
+        ? [
+            {
+              id: 'ma-page',
+              label: 'Ma page publique',
+              description: 'Ta fiche telle que la voient les clients',
+              href: '/pro/ma-page',
+              icon: Eye,
+            },
+          ]
+        : []),
       {
         id: 'reservations',
         label: 'Réservations',

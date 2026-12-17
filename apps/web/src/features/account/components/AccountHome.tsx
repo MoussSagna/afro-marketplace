@@ -1,4 +1,4 @@
-import { ApiError, type User } from '@afro/common';
+import { ApiError, useMyProviderProfile, type User } from '@afro/common';
 import { ChevronRight, LogOut, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -27,7 +27,12 @@ const ROW =
 export function AccountHome({ user, base }: { user: User; base: string }) {
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const groups = accountHomeGroups(user.accountType, base);
+  const isProvider = user.accountType === 'provider';
+  const mine = useMyProviderProfile({ enabled: isProvider });
+  // « Ma page publique » (sprint T7) : seulement une fois la fiche en ligne, comme dans le menu ordinateur.
+  const groups = accountHomeGroups(user.accountType, base, {
+    publishedPage: isProvider && mine.data?.profile.status === 'published',
+  });
   const infoHref = accountSectionScreenHref('informations', base);
   // La barre « Profil » (le nom de l'onglet) apparaît quand l'en-tête du profil (photo, nom) sort de l'écran.
   // Prestataire compris (/pro/compte) : c'est aussi la racine de son onglet « Profil » (15/12/2026).

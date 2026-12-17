@@ -27,15 +27,16 @@ Les mêmes pages, une par sprint, après les sprints ordinateur (la barre d'ongl
 Chaque sprint commence par une maquette téléphone validée par Mouss (16/12/2026 : « je vais refaire la refonte
 d'abord »). L'ordinateur ne bouge pas.
 
-| Sprint | Page                                       | État                                                                                          |
-| ------ | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| T1     | Tableau de bord (`/pro`)                   | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-tableau/`, question n° 98          |
-| T2     | Demandes reçues (`/pro/demandes`)          | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-demandes/`, question n° 99         |
-| T3     | Détail d'une demande (`/pro/demandes/:id`) | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-detail/`, question n° 100          |
-| T4     | Réservations (`/pro/reservations`)         | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-reservations/`, question n° 101    |
-| T5     | Agenda (`/pro/agenda`)                     | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-agenda/`, question n° 102          |
-| T6     | Messages (`/pro/messages`)                 | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-messages/`, question n° 103        |
-| T7     | Ma page publique                           | À venir, une maquette d'abord. Puis report de tous les sprints T sur l'app mobile (plus tard) |
+| Sprint | Page                                        | État                                                                                        |
+| ------ | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| T1     | Tableau de bord (`/pro`)                    | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-tableau/`, question n° 98        |
+| T2     | Demandes reçues (`/pro/demandes`)           | Fait (16/12/2026), maquette `maquette-espace-pro/telephone-demandes/`, question n° 99       |
+| T3     | Détail d'une demande (`/pro/demandes/:id`)  | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-detail/`, question n° 100        |
+| T4     | Réservations (`/pro/reservations`)          | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-reservations/`, question n° 101  |
+| T5     | Agenda (`/pro/agenda`)                      | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-agenda/`, question n° 102        |
+| T6     | Messages (`/pro/messages`)                  | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-messages/`, question n° 103      |
+| T7     | Ma page publique (`/pro/ma-page`)           | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-page-publique/`, question n° 104 |
+| App    | Report des sprints T1 à T7 sur l'app mobile | Plus tard (demande de Mouss, 17/12/2026)                                                    |
 
 ## Plus tard
 

@@ -15,6 +15,7 @@ import {
 import {
   Clock,
   Eye,
+  Pencil,
   Globe2,
   Languages,
   MapPin,
@@ -28,7 +29,9 @@ import { NotFoundPage } from '@/app/NotFoundPage';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useHideMobileTabBar } from '@/stores/mobileTabBar';
 import { buildProviderJsonLd } from '@/lib/seo';
 import { PRO_HOME } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
@@ -44,6 +47,7 @@ import { ProfileTabs } from '../components/ProfileTabs';
 import { ProviderIdentity } from '../components/ProviderIdentity';
 import { ProviderMobileFooter } from '../components/ProviderMobileFooter';
 import { ProviderMobileHeader } from '../components/ProviderMobileHeader';
+import { PublicPageShareSheet } from '../components/PublicPageShareSheet';
 import { ReviewList } from '../components/ReviewList';
 import { categoryIcon } from '../lib/categoryIcon';
 import { formatResponseTime, maxGuestsOf } from '../lib/profileDisplay';
@@ -68,6 +72,7 @@ import { shareProvider } from '../lib/shareProvider';
 export function ProviderProfilePage({
   slug: slugProp,
   embedded = false,
+  notice,
 }: {
   /** La fiche à montrer (par défaut, celle de l'adresse `/prestataires/:slug`). */
   slug?: string;
@@ -76,6 +81,8 @@ export function ProviderProfilePage({
    * de téléphone (la barre d'onglets pro est là), et à droite le bouton « Demander un devis » désactivé.
    */
   embedded?: boolean;
+  /** Sous les onglets, sur téléphone en mode `embedded` : le conseil « Visible seulement par toi » (sprint T7). */
+  notice?: ReactNode;
 } = {}) {
   const params = useParams();
   const slug = slugProp ?? params.slug ?? '';
@@ -90,6 +97,13 @@ export function ProviderProfilePage({
   const [tab, setTab] = useState<ProfileTab>(reviewPublished ? 'avis' : 'presentation');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const navigate = useNavigate();
+  const isPhone = useIsPhone();
+  // « Ma page publique » sur téléphone (sprint T7, 17/12/2026) : la page exactement comme le client la voit (en-tête
+  // à boutons ronds, couverture haute, pied avec le prix), avec « Aperçu · vue client », Partager en panneau du bas
+  // et « Modifier ma fiche » à la place de « Demander un devis » ; la barre d'onglets pro est cachée.
+  const phonePreview = embedded && isPhone;
+  useHideMobileTabBar(phonePreview);
+  const [shareOpen, setShareOpen] = useState(false);
   // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran.
   const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
     `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
@@ -213,20 +227,30 @@ export function ProviderProfilePage({
   };
 
   // Retour : la page précédente ; arrivé directement sur la fiche (lien partagé, `key` « default »), l'accueil
-  // (en aperçu : « Mon profil »).
-  const goBack = () =>
-    void (location.key === 'default' ? navigate(preview ? '/pro/profil' : '/') : navigate(-1));
+  // (en aperçu : « Mon profil » ; « Ma page publique » : l'onglet Profil, `/pro/compte`).
+  const fallback = embedded ? '/pro/compte' : preview ? '/pro/profil' : '/';
+  const goBack = () => void (location.key === 'default' ? navigate(fallback) : navigate(-1));
+  const publicUrl = `${window.location.origin}/prestataires/${p.slug}`;
 
   return (
     <article className="pb-16 lg:pb-24">
-      {!embedded && (
+      {(!embedded || phonePreview) && (
         <ProviderMobileHeader
           providerId={p.id}
           providerName={p.displayName}
           showTitle={!titleInView}
           onBack={goBack}
-          onShare={() => void shareProvider(p.displayName)}
+          onShare={() => (phonePreview ? setShareOpen(true) : void shareProvider(p.displayName))}
           preview={preview}
+          previewBadge={phonePreview}
+        />
+      )}
+      {phonePreview && (
+        <PublicPageShareSheet
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          url={publicUrl}
+          providerName={p.displayName}
         />
       )}
 
@@ -241,7 +265,7 @@ export function ProviderProfilePage({
         providerName={p.displayName}
         photoCount={images.length}
         onOpenGallery={() => setLightboxIndex(0)}
-        compact={embedded}
+        compact={embedded && !isPhone}
       >
         <ProviderIdentity
           profile={p}
@@ -264,8 +288,9 @@ export function ProviderProfilePage({
           value={tab}
           onValueChange={setTab}
           panels={panels}
+          notice={phonePreview ? notice : undefined}
           aside={
-            embedded ? (
+            phonePreview ? null : embedded ? (
               <PreviewQuotePanel priceFrom={p.priceFrom} />
             ) : preview ? (
               <aside
@@ -301,7 +326,26 @@ export function ProviderProfilePage({
         />
       </div>
 
-      {!preview && <ProviderMobileFooter priceFrom={p.priceFrom} requestUrl={requestUrl} />}
+      {(!preview || phonePreview) && (
+        <ProviderMobileFooter
+          priceFrom={p.priceFrom}
+          requestUrl={requestUrl}
+          action={
+            phonePreview ? (
+              <Button
+                asChild
+                size="lg"
+                className="h-12 shrink-0 rounded-full bg-accent px-5 text-base font-extrabold text-accent-foreground hover:bg-accent/90"
+              >
+                <Link to="/pro/profil">
+                  <Pencil aria-hidden />
+                  Modifier ma fiche
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
 
       <PhotoLightbox
         images={images}

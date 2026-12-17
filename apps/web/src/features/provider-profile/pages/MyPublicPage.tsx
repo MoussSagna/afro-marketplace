@@ -2,6 +2,7 @@ import { profileCompletion, useMyProviderProfile } from '@afro/common';
 import { ArrowRight, Check, Eye, Link2, Pencil, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,6 +16,7 @@ import { ProviderProfilePage } from './ProviderProfilePage';
  */
 export function MyPublicPage() {
   const mine = useMyProviderProfile();
+  const isPhone = useIsPhone();
 
   if (mine.isPending) {
     return (
@@ -51,31 +53,94 @@ export function MyPublicPage() {
   const completion = profileCompletion(profile, media, offerings);
   const tip = completion.tips[0];
 
+  // Téléphone (sprint T7, 17/12/2026) : pas de bandeau brun ; la page est celle du client, avec l'étiquette
+  // « Aperçu · vue client », Partager en panneau du bas et « Modifier ma fiche » en bas. Le conseil passe sous les
+  // onglets, avec une barre de progression.
+  if (isPhone) {
+    return (
+      <div className="-mx-4 -mt-6">
+        <ProviderProfilePage
+          slug={profile.slug}
+          embedded
+          notice={tip && <CompletionTip percent={completion.percent} label={tip.label} phone />}
+        />
+      </div>
+    );
+  }
+
   return (
     // La page déborde des marges de l'espace pro : la couverture va d'un bord à l'autre, comme pour le client.
     <div className="-mx-4 -mt-6 md:-mx-8 md:-mt-8 lg:-mx-10">
       <PreviewBanner slug={profile.slug} />
       <ProviderProfilePage slug={profile.slug} embedded />
-      {tip && (
-        <aside
-          aria-label="Visible seulement par toi"
-          className="mx-4 -mt-8 mb-8 flex flex-col gap-3 rounded-2xl border border-dashed border-ochre/60 bg-accent/10 p-5 sm:flex-row sm:items-center md:mx-8 lg:mx-10"
-        >
-          <Sparkles aria-hidden className="size-5 shrink-0 text-ochre" />
-          <p className="flex-1 text-sm">
-            <strong>Visible seulement par toi :</strong> ta fiche est complète à{' '}
-            {completion.percent} %. Prochaine étape : {tip.label.toLowerCase()}.
+      {tip && <CompletionTip percent={completion.percent} label={tip.label} />}
+    </div>
+  );
+}
+
+/** « Visible seulement par toi » : où en est la fiche et la prochaine étape. Téléphone : sous les onglets. */
+function CompletionTip({
+  percent,
+  label,
+  phone = false,
+}: {
+  percent: number;
+  label: string;
+  phone?: boolean;
+}) {
+  if (phone) {
+    return (
+      <aside
+        aria-label="Visible seulement par toi"
+        className="flex gap-3 rounded-2xl border-[1.5px] border-dashed border-ochre/60 bg-accent/10 p-3.5 text-sm"
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ochre text-white">
+          <Sparkles aria-hidden className="size-4" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <p>
+            <strong className="font-black">Visible seulement par toi</strong> · ta fiche est
+            complète à {percent} %. Prochaine étape : {label.toLowerCase()}.
           </p>
+          <div
+            role="progressbar"
+            aria-label="Fiche complète"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1.5 overflow-hidden rounded-full bg-card"
+          >
+            <div className="h-full rounded-full bg-ochre" style={{ width: `${percent}%` }} />
+          </div>
           <Link
             to="/pro/profil"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+            className="inline-flex items-center gap-1 font-black text-primary hover:underline"
           >
             Compléter ma fiche
             <ArrowRight aria-hidden className="size-4" />
           </Link>
-        </aside>
-      )}
-    </div>
+        </div>
+      </aside>
+    );
+  }
+  return (
+    <aside
+      aria-label="Visible seulement par toi"
+      className="mx-4 -mt-8 mb-8 flex flex-col gap-3 rounded-2xl border border-dashed border-ochre/60 bg-accent/10 p-5 sm:flex-row sm:items-center md:mx-8 lg:mx-10"
+    >
+      <Sparkles aria-hidden className="size-5 shrink-0 text-ochre" />
+      <p className="flex-1 text-sm">
+        <strong>Visible seulement par toi :</strong> ta fiche est complète à {percent} %. Prochaine
+        étape : {label.toLowerCase()}.
+      </p>
+      <Link
+        to="/pro/profil"
+        className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+      >
+        Compléter ma fiche
+        <ArrowRight aria-hidden className="size-4" />
+      </Link>
+    </aside>
   );
 }
 
