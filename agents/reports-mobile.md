@@ -122,3 +122,12 @@ d'en empiler une seconde (comportement d'expo-router, non testé ici).
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans
 [`questions-ouvertes.md`](questions-ouvertes.md) ;
 elles pourront être rangées ici au fil des prochaines PR.
+
+## Invités d'un événement (site, 17/12/2026)
+
+Sur le site, « Mon événement » a un onglet « Invités » (PR 1 : données et API dans `@afro/common` ; PR 2 : onglet sur
+ordinateur). L'app n'a pas encore d'invités.
+
+| #    | Report                                                                                                                                                            | Déjà prêt dans `@afro/common` / le site                                                                                                                                                               | Statut |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| M-17 | Onglet « Invités » de « Mon événement » : chiffres (invités, réponses, personnes attendues), liste, recherche, filtres, ajout, modification, réponse, suppression | `useEventGuests` et les autres hooks, `summarizeEventGuests`, `findGuestDuplicates`, `eventGuestInputSchema`, `EVENT_GUEST_STATUS_LABELS` ; logique pure du site : `features/events/lib/guestList.ts` | ☐      |
