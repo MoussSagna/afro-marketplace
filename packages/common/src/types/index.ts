@@ -114,6 +114,7 @@ export type EventDetails = z.infer<typeof s.eventDetailsSchema>;
 export type AdminActivityItem = z.infer<typeof s.adminActivityItemSchema>;
 export type AdminProviderDetails = z.infer<typeof s.adminProviderDetailsSchema>;
 export type AdminReport = z.infer<typeof s.adminReportSchema>;
+export type AdminProviderActionInput = z.infer<typeof s.adminProviderActionInputSchema>;
 export type AdminProviderTab = z.infer<typeof s.adminProviderTabSchema>;
 export type AdminProviderSort = z.infer<typeof s.adminProviderSortSchema>;
 export type AdminProviderListItem = z.infer<typeof s.adminProviderListItemSchema>;

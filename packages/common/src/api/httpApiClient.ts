@@ -264,6 +264,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     listProvidersToReview: () => get('/admin/providers/to-review', z.array(providerProfileSchema)),
     listAdminProviders: (query) =>
       get(`/admin/providers${toQueryString(query)}`, adminProviderListSchema),
+    updateAdminProvider: (providerId, input) =>
+      request('POST', `/admin/providers/${id(providerId)}/actions`, providerProfileSchema, input),
     getAdminProvider: (providerId) =>
       get(`/admin/providers/${id(providerId)}`, adminProviderDetailsSchema),
     moderateProvider: (providerId, input) =>

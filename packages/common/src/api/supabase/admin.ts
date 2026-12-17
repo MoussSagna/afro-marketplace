@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { toPublicUser as publicUserOf } from '../../mocks/mappers';
 import {
   adminReportSchema,
+  adminProviderActionInputSchema,
   moderateProviderInputSchema,
   resolveReportInputSchema,
   setUserStatusInputSchema,
@@ -44,6 +45,7 @@ type AdminApi = Pick<
   | 'listAdminProviders'
   | 'getAdminProvider'
   | 'moderateProvider'
+  | 'updateAdminProvider'
   | 'listReports'
   | 'resolveReport'
   | 'listUsers'
@@ -205,6 +207,23 @@ export function adminApi(supabase: SupabaseClient): AdminApi {
           p_decision: decision.decision,
           p_reason: decision.decision === 'validate' ? null : decision.reason,
           p_is_pro_verified: decision.decision === 'validate' && decision.isProVerified,
+        })
+        .single<ProviderProfileRow>();
+      if (error) throw fromDbError(error);
+      return toProviderProfile(data);
+    },
+
+    async updateAdminProvider(providerId, input) {
+      const { data: auth } = await supabase.auth.getSession();
+      if (!auth.session) throw unauthenticated();
+      if (!UUID.test(providerId)) throw providerNotFound();
+      const action = parseInput(adminProviderActionInputSchema, input);
+      const { data, error } = await supabase
+        .rpc('admin_update_provider', {
+          p_provider_id: providerId,
+          p_action: action.action,
+          p_reason: action.action === 'unpublish' ? action.reason : null,
+          p_is_pro_verified: action.action === 'set_pro_verified' ? action.isProVerified : null,
         })
         .single<ProviderProfileRow>();
       if (error) throw fromDbError(error);

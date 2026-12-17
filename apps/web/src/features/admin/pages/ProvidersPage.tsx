@@ -35,6 +35,7 @@ import {
   AdminTable,
   StatusPill,
 } from '../components/AdminTable';
+import { ProviderActionsMenu } from '../components/ProviderActionsMenu';
 import { ProviderThumbnail } from '../components/ProviderThumbnail';
 
 /** Le message laissé par la fiche après une décision (`navigate(…, { state: { flash } })`). */
@@ -98,6 +99,8 @@ export function ProvidersPage() {
   const [sort, setSort] = useState<AdminProviderSort>('recent');
   const [page, setPage] = useState(1);
   const flash = (useLocation().state as AdminFlashState | null)?.flash;
+  // Le message après une action du menu ⋮ (remplace celui laissé par la fiche).
+  const [feedback, setFeedback] = useState<string | null>(null);
   const list = useAdminProviders({ tab, q, categoryId: categoryId || undefined, sort, page });
   const categories = useCategories();
   const searchId = useId();
@@ -131,10 +134,10 @@ export function ProvidersPage() {
         title="Prestataires"
         description="Validez les nouveaux profils et gardez la main sur ceux qui sont en ligne."
       />
-      {flash && (
+      {(feedback ?? flash) && (
         <AdminFeedback>
           <CircleCheck className="size-4 shrink-0" aria-hidden />
-          {flash}
+          {feedback ?? flash}
         </AdminFeedback>
       )}
 
@@ -267,10 +270,15 @@ export function ProvidersPage() {
         <>
           <AdminTable
             caption="Prestataires"
-            head={['Prestataire', 'Ville', 'Avis', 'Mis à jour le', 'Statut', 'Action']}
+            head={['Prestataire', 'Ville', 'Avis', 'Mis à jour le', 'Statut', 'Actions']}
           >
             {data.items.map((item) => (
-              <ProviderRow key={item.profile.id} item={item} categories={categories.data ?? []} />
+              <ProviderRow
+                key={item.profile.id}
+                item={item}
+                categories={categories.data ?? []}
+                onDone={setFeedback}
+              />
             ))}
           </AdminTable>
           {pageCount > 1 && (
@@ -309,9 +317,11 @@ export function ProvidersPage() {
 function ProviderRow({
   item,
   categories,
+  onDone,
 }: {
   item: AdminProviderListItem;
   categories: readonly Category[];
+  onDone(message: string): void;
 }) {
   const { profile, owner } = item;
   const nameId = `provider-${profile.id}`;
@@ -375,18 +385,21 @@ function ProviderRow({
           {STATUS_LABEL[profile.status] ?? PROVIDER_STATUS_LABELS[profile.status]}
         </StatusPill>
       </AdminCell>
-      <AdminCell label="Action" primary className="md:text-right">
-        <Button
-          asChild
-          size="sm"
-          variant={toReview ? 'default' : 'outline'}
-          className="h-10 gap-1 px-4 has-[>svg]:px-4 max-md:w-full"
-        >
-          <Link to={href} aria-describedby={nameId}>
-            {toReview ? 'Examiner' : 'Dossier'}
-            <ChevronRight className="size-4" aria-hidden />
-          </Link>
-        </Button>
+      <AdminCell label="Actions" primary className="md:text-right">
+        <div className="flex items-center gap-2 md:justify-end">
+          <Button
+            asChild
+            size="sm"
+            variant={toReview ? 'default' : 'outline'}
+            className="h-10 gap-1 px-4 has-[>svg]:px-4 max-md:flex-1"
+          >
+            <Link to={href} aria-describedby={nameId}>
+              {toReview ? 'Examiner' : 'Dossier'}
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
+          <ProviderActionsMenu item={item} onDone={onDone} />
+        </div>
       </AdminCell>
     </AdminRow>
   );
