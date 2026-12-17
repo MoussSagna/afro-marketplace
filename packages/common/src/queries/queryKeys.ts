@@ -74,5 +74,6 @@ export const queryKeys = {
     reports: (status?: ReportStatus) =>
       [...queryKeys.admin.all, 'reports', status ?? 'all'] as const,
     users: (query: AdminUserQuery) => [...queryKeys.admin.all, 'users', query] as const,
+    user: (id: string) => [...queryKeys.admin.all, 'user', id] as const,
   },
 };

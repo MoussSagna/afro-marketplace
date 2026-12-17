@@ -3,9 +3,14 @@ import { bookingSchema } from './booking';
 import { mediaSchema, offeringSchema } from './catalogue';
 import { amountInCentsSchema, idSchema, isoDateTimeSchema, paginated } from './common';
 import { conversationSchema, messageSchema } from './messaging';
-import { providerCardSchema, providerProfileSchema, publicProviderProfileSchema } from './provider';
+import {
+  providerCardSchema,
+  providerProfileSchema,
+  providerStatusSchema,
+  publicProviderProfileSchema,
+} from './provider';
 import { quoteSchema, quoteStatusSchema } from './quote';
-import { quoteRequestSchema } from './quoteRequest';
+import { eventTypeSchema, quoteRequestSchema, quoteRequestStatusSchema } from './quoteRequest';
 import { reviewSchema } from './review';
 import {
   eventCountsSchema,
@@ -19,6 +24,7 @@ import {
   moderationActionTypeSchema,
   reportReasonSchema,
   reportSchema,
+  reportStatusSchema,
 } from './moderation';
 import { publicUserSchema, userSchema, userStatusSchema } from './user';
 
@@ -198,6 +204,75 @@ export const adminUserListItemSchema = userSchema.extend({
 /** La liste, paginée, avec le nombre de comptes de chaque onglet (recherche et statut appliqués). */
 export const adminUserListSchema = paginated(adminUserListItemSchema).extend({
   counts: z.record(adminUserTypeSchema, z.number().int().nonnegative()),
+});
+
+/**
+ * A4 bis : l'activité d'un compte, lue par une fonction réservée aux admins (les admins ne lisent pas les
+ * demandes, réservations et événements eux-mêmes) : des nombres et les 5 dernières lignes, sans message ni
+ * adresse. Pour un prestataire, ce sont les demandes reçues et les réservations de sa fiche.
+ */
+export const adminUserActivitySchema = z.object({
+  quoteRequestCount: z.number().int().nonnegative(),
+  bookingCount: z.number().int().nonnegative(),
+  eventCount: z.number().int().nonnegative(),
+  /** Les 5 dernières demandes ; `counterpart` : le prestataire (client) ou le client (prestataire). */
+  quoteRequests: z.array(
+    z.object({
+      id: idSchema,
+      counterpart: z.string(),
+      eventType: eventTypeSchema,
+      eventDate: z.string(),
+      eventCity: z.string(),
+      guestCount: z.number().int().positive().optional(),
+      status: quoteRequestStatusSchema,
+      createdAt: isoDateTimeSchema,
+    }),
+  ),
+  /** Les 5 derniers événements (clients), hors événements supprimés. */
+  events: z.array(
+    z.object({
+      id: idSchema,
+      name: z.string(),
+      date: z.string(),
+      city: z.string(),
+      providerCount: z.number().int().nonnegative(),
+    }),
+  ),
+});
+
+/** Un signalement vu depuis la fiche d'un compte. */
+const adminUserReportSchema = z.object({
+  id: idSchema,
+  reason: reportReasonSchema,
+  status: reportStatusSchema,
+  /** « Avis de Grace M. », « Profil Saveurs de Dakar »… */
+  label: z.string(),
+  createdAt: isoDateTimeSchema,
+});
+
+/** A4 bis : la fiche d'un compte (`/admin/utilisateurs/:id`). */
+export const adminUserDetailsSchema = z.object({
+  user: userSchema,
+  /** Sa fiche, si c'est un prestataire. */
+  provider: z
+    .object({
+      id: idSchema,
+      displayName: z.string(),
+      slug: z.string(),
+      status: providerStatusSchema,
+    })
+    .optional(),
+  /** Les avis laissés (client) ou reçus (prestataire), visibles ou masqués. */
+  reviewCount: z.number().int().nonnegative(),
+  activity: adminUserActivitySchema,
+  reports: z.object({
+    /** Ceux qu'il a faits. */
+    filed: z.array(adminUserReportSchema),
+    /** Ceux qui visent son compte, sa fiche, ses avis, ses messages ou ses photos. */
+    against: z.array(adminUserReportSchema),
+  }),
+  /** Le journal : son compte et sa fiche, du plus récent au plus ancien. */
+  history: z.array(moderationActionSchema.extend({ adminName: z.string() })),
 });
 
 /** A3 : un signalement, avec qui l'a fait et un aperçu de ce qui est signalé. */

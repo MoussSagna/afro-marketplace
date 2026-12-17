@@ -10,6 +10,7 @@ import {
   adminOverviewSchema,
   adminProviderDetailsSchema,
   adminProviderListSchema,
+  adminUserDetailsSchema,
   adminUserListSchema,
   adminReportSchema,
   apiErrorBodySchema,
@@ -275,6 +276,7 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     resolveReport: (reportId, input) =>
       request('POST', `/admin/reports/${id(reportId)}/resolve`, reportSchema, input),
     listUsers: (query) => get(`/admin/users${toQueryString(query)}`, adminUserListSchema),
+    getAdminUser: (userId) => get(`/admin/users/${id(userId)}`, adminUserDetailsSchema),
     setUserStatus: (userId, input) =>
       request('POST', `/admin/users/${id(userId)}/status`, userSchema, input),
   };

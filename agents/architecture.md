@@ -203,7 +203,7 @@ comptes séparés, V2-1a).
   `AdminNotifications` et le même `AdminSidebar inDrawer` dans le tiroir ☰ (17/12/2026). Vue d'ensemble : `AdminPageHeader`,
   `AdminStatsGrid`, `AdminPriorityTasks`, `AdminRecentActivity` (`useAdminActivity`), `AdminQuickActions`,
   `AdminPanel` ; fonctions pures dans `lib/` (`priorityTasks`, `activityDisplay`, `initials`). Page « Prestataires » : `ProvidersPage`
-  (`useAdminProviders`, calcul partagé `searchAdminProviders`), menu ⋮ `ProviderActionsMenu` (`useUpdateAdminProvider`, fonction SQL `admin_update_provider`). Page « Utilisateurs » : `UsersPage` (`useAdminUsers`, calcul partagé `searchAdminUsers`), onglets `AdminTabs` (partagés). Tableaux :
+  (`useAdminProviders`, calcul partagé `searchAdminProviders`), menu ⋮ `ProviderActionsMenu` (`useUpdateAdminProvider`, fonction SQL `admin_update_provider`). Page « Utilisateurs » : `UsersPage` (`useAdminUsers`, calcul partagé `searchAdminUsers`), onglets `AdminTabs` (partagés) ; fiche `UserDetailsPage` (`useAdminUser`, `buildAdminUserDetails`, fonction SQL `admin_user_activity`). Tableaux :
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`
   pour les décisions à motif.
 - `src/features/events/` (planificateur, page « Événements ») : `EventsPage`, `EventFormPage` (création ET

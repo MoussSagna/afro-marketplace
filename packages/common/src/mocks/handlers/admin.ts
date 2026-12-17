@@ -25,6 +25,8 @@ import {
   describeReportTarget,
   HIDDEN_MESSAGE,
   searchAdminProviders,
+  buildAdminUserActivity,
+  buildAdminUserDetails,
   searchAdminUsers,
 } from '../../utils/adminViews';
 import type { MockDb } from '../db';
@@ -376,6 +378,21 @@ export function adminHandlers(db: MockDb) {
           },
         ),
       );
+    }),
+
+    // A4 bis : la fiche d'un compte.
+    http.get('*/api/admin/users/:userId', async ({ params, request }) => {
+      await delay();
+      const admin = requireAdmin(request);
+      if (admin instanceof Response) return admin;
+      const userId = String(params.userId);
+      const details = buildAdminUserDetails(
+        db.data,
+        userId,
+        buildAdminUserActivity(db.data, userId),
+      );
+      if (!details) return apiError(404, 'user_not_found', 'Utilisateur introuvable.');
+      return HttpResponse.json(details);
     }),
 
     // A4 : suspendre, bannir ou réactiver un compte (avec motif).

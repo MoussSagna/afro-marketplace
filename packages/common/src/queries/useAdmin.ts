@@ -115,6 +115,15 @@ export function useAdminUsers(query: AdminUserQuery) {
   });
 }
 
+/** A4 bis : la fiche d'un compte. */
+export function useAdminUser(userId: string) {
+  const api = useApiClient();
+  return useQuery({
+    queryKey: queryKeys.admin.user(userId),
+    queryFn: () => api.getAdminUser(userId),
+  });
+}
+
 export function useSetUserStatus(userId: string) {
   const api = useApiClient();
   const invalidate = useInvalidateAdmin();

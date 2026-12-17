@@ -476,19 +476,27 @@ describe('Signalements (A3)', () => {
 });
 
 describe('Utilisateurs (A4)', () => {
-  it('recherche un compte puis le suspend avec un motif', async () => {
-    renderRoute('/admin/utilisateurs', { as: 'user-admin' });
+  it('recherche un compte, ouvre sa fiche et le suspend avec un motif', async () => {
+    const { router } = renderRoute('/admin/utilisateurs', { as: 'user-admin' });
     await userEvent.type(await screen.findByLabelText('Rechercher un compte'), 'aissatou');
     expect(await screen.findByText('1 compte')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /^Suspendre Aïssatou/ }));
+    await userEvent.click(screen.getByRole('link', { name: 'Voir la fiche de Aïssatou Ndiaye' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/admin/utilisateurs/user-aissatou'),
+    );
+    expect(await screen.findByRole('heading', { level: 1, name: 'Aïssatou Ndiaye' })).toBeVisible();
+    // Sur ordinateur et dans la barre du bas (téléphone) : le premier suffit.
+    await userEvent.click(screen.getAllByRole('button', { name: 'Suspendre le compte…' })[0]!);
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText(/Motif/), 'Comportement abusif');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Suspendre le compte' }));
 
-    expect(await screen.findByText('Suspendu')).toBeInTheDocument();
+    expect(await screen.findByText('Compte de Aïssatou Ndiaye suspendu.')).toBeVisible();
     expect(mockDb.data.users.find((u) => u.id === 'user-aissatou')!.status).toBe('suspended');
-    expect(screen.getByText('Compte de Aïssatou Ndiaye suspendu.')).toBeVisible();
+    expect(await screen.findByRole('list', { name: 'Historique de modération' })).toHaveTextContent(
+      /Compte suspendu.*Comportement abusif/,
+    );
   });
 
   const userTabs = () => screen.getByRole('group', { name: 'Filtrer par type de compte' });
@@ -550,6 +558,34 @@ describe('Utilisateurs (A4)', () => {
         .map((u) => `${u.firstName} ${u.lastName}`);
       lastNames.forEach((n, i) => expect(names[i]).toContain(n));
     });
+  });
+
+  it('fiche d’un client : chiffres, demandes envoyées, événements, signalements', async () => {
+    renderRoute('/admin/utilisateurs/user-aissatou', { as: 'user-admin' });
+    const stats = await screen.findByRole('list', { name: 'En chiffres' });
+    const sent = mockDb.data.quoteRequests.filter((r) => r.clientId === 'user-aissatou').length;
+    expect(within(stats).getByText('demandes envoyées').previousSibling).toHaveTextContent(
+      String(sent),
+    );
+    expect(screen.getByRole('heading', { name: 'Demandes envoyées' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Événements' })).toBeVisible();
+    expect(screen.getByText('aissatou.ndiaye@example.com')).toBeVisible();
+  });
+
+  it('fiche d’un prestataire : lien vers son dossier', async () => {
+    const provider = mockDb.data.providers.find((p) => p.slug === 'saveurs-de-dakar')!;
+    renderRoute(`/admin/utilisateurs/${provider.userId}`, { as: 'user-admin' });
+    expect(await screen.findByRole('heading', { name: 'Demandes reçues' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Événements' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Voir le dossier' })).toHaveAttribute(
+      'href',
+      `/admin/prestataires/${provider.id}`,
+    );
+  });
+
+  it('fiche d’un compte inconnu', async () => {
+    renderRoute('/admin/utilisateurs/inconnu', { as: 'user-admin' });
+    expect(await screen.findByText('Ce compte n’existe pas.')).toBeVisible();
   });
 
   it('aucun compte trouvé', async () => {
