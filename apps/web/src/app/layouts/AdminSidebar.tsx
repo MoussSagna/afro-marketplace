@@ -41,7 +41,7 @@ export function AdminSidebar({
     { to: '/admin', label: 'Vue d’ensemble', icon: LayoutGrid, end: true },
     {
       to: '/admin/prestataires',
-      label: 'Profils à valider',
+      label: 'Prestataires',
       icon: UserCheck,
       badge: toReview,
       badgeHint: 'à valider',

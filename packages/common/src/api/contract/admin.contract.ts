@@ -71,6 +71,7 @@ export function adminContract(h: ContractHarness) {
         () => api.getAdminOverview(),
         () => api.getAdminActivity(),
         () => api.listProvidersToReview(),
+        () => api.listAdminProviders({}),
         () => api.listReports(),
         () => api.listUsers({}),
         () => api.setUserStatus(h.id('user-aissatou'), { status: 'banned', note: 'Pirate !' }),
@@ -150,10 +151,65 @@ export function adminContract(h: ContractHarness) {
       expect(history.map((a) => a.action)).toEqual(['validate_profile', 'request_changes']);
       expect(history[1]).toMatchObject({ note: 'Ajoute une photo de tes plats, merci.' });
 
+      // Page « Prestataires » : le profil passe de « À valider » à « En ligne ».
+      const online = await api.listAdminProviders({ tab: 'published', q: owner.email });
+      expect(online.items.map((i) => i.profile.id)).toEqual([owner.profile.id]);
+      expect(online.counts).toMatchObject({ to_review: 0, published: 1, all: 1 });
+
       // On remet le profil hors de la recherche (les données de démo ne bougent pas).
       await owner.api.setMyProviderProfilePaused(true);
       const unknown = await errorOf(api.getAdminProvider(h.unknownUserId()));
       expect(unknown).toMatchObject({ status: 404, code: 'provider_not_found' });
+    });
+  });
+
+  describe('page « Prestataires » (A2 bis)', () => {
+    it('onglets, recherche par e-mail du compte, filtre par catégorie (groupe), tri et pagination', async () => {
+      const owner = await submittedProvider();
+      const api = await admin();
+
+      const toReview = await api.listAdminProviders({ q: owner.email });
+      expect(toReview.items).toEqual([
+        {
+          profile: expect.objectContaining({ id: owner.profile.id, status: 'pending_review' }),
+          owner: { firstName: 'Fatou', lastName: 'Test', email: owner.email },
+        },
+      ]);
+      expect(toReview.counts).toMatchObject({ to_review: 1, published: 0, all: 1 });
+
+      // Un groupe garde ses sous-catégories ; un autre groupe ne le trouve pas.
+      const categories = await api.listCategories();
+      const sub = categories.find((c) => owner.profile.categoryIds.includes(c.id))!;
+      const other = categories.find((c) => !c.parentId && c.id !== sub.parentId)!;
+      const inGroup = await api.listAdminProviders({ q: owner.email, categoryId: sub.parentId });
+      expect(inGroup.total).toBe(1);
+      const elsewhere = await api.listAdminProviders({ q: owner.email, categoryId: other.id });
+      expect(elsewhere.counts.all).toBe(0);
+
+      // Tous les onglets : les nombres collent à la vue d'ensemble, le tri par nom est respecté.
+      const [overview, all] = await Promise.all([
+        api.getAdminOverview(),
+        api.listAdminProviders({ tab: 'all', sort: 'name' }),
+      ]);
+      expect(all.counts.to_review).toBe(overview.providersToReview);
+      expect(all.counts.published).toBe(overview.publishedProviders);
+      const { counts } = all;
+      expect(counts.all).toBeGreaterThanOrEqual(
+        counts.to_review +
+          counts.published +
+          counts.paused +
+          counts.changes_requested +
+          counts.closed,
+      );
+      const names = all.items.map((i) => i.profile.displayName);
+      expect([...names].sort((a, b) => a.localeCompare(b, 'fr'))).toEqual(names);
+      expect(all.items.length).toBeLessThanOrEqual(all.pageSize);
+
+      // On retire le profil de la file (les données de démo ne bougent pas).
+      await api.moderateProvider(owner.profile.id, {
+        decision: 'reject',
+        reason: 'Profil de test.',
+      });
     });
   });
 

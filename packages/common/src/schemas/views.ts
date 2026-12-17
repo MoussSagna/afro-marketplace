@@ -146,6 +146,33 @@ export const adminProviderDetailsSchema = myProviderDetailsSchema.extend({
   history: z.array(moderationActionSchema),
 });
 
+/**
+ * A2 bis (17/12/2026) : la page « Prestataires » du back-office. Les onglets regroupent les statuts :
+ * « closed » = refusés et suspendus, « all » = tous (brouillons compris).
+ */
+export const adminProviderTabSchema = z.enum([
+  'to_review',
+  'published',
+  'paused',
+  'changes_requested',
+  'closed',
+  'all',
+]);
+
+/** Le tri de la liste : plus récents (dernière mise à jour), nom (A → Z), meilleure note. */
+export const adminProviderSortSchema = z.enum(['recent', 'name', 'rating']);
+
+/** Une ligne de la liste : le profil et le compte qui le porte (nom, e-mail). */
+export const adminProviderListItemSchema = z.object({
+  profile: providerProfileSchema,
+  owner: z.object({ firstName: z.string(), lastName: z.string(), email: z.email() }),
+});
+
+/** La liste, paginée, avec le nombre de prestataires de chaque onglet (recherche et filtre appliqués). */
+export const adminProviderListSchema = paginated(adminProviderListItemSchema).extend({
+  counts: z.record(adminProviderTabSchema, z.number().int().nonnegative()),
+});
+
 /** A3 : un signalement, avec qui l'a fait et un aperçu de ce qui est signalé. */
 export const adminReportSchema = reportSchema.extend({
   reporter: publicUserSchema,

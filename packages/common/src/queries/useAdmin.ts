@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  AdminProviderQuery,
   ModerateProviderInput,
   ReportStatus,
   ResolveReportInput,
@@ -43,6 +44,16 @@ export function useProvidersToReview() {
   return useQuery({
     queryKey: queryKeys.admin.providersToReview(),
     queryFn: () => api.listProvidersToReview(),
+  });
+}
+
+/** A2 bis : la page « Prestataires ». La page précédente reste affichée pendant le chargement. */
+export function useAdminProviders(query: AdminProviderQuery) {
+  const api = useApiClient();
+  return useQuery({
+    queryKey: queryKeys.admin.providers(query),
+    queryFn: () => api.listAdminProviders(query),
+    placeholderData: keepPreviousData,
   });
 }
 

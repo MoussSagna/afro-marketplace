@@ -10,6 +10,8 @@ import type {
   AdminActivityItem,
   AdminOverview,
   AdminProviderDetails,
+  AdminProviderList,
+  AdminProviderQuery,
   AdminReport,
   Booking,
   BookingSummary,
@@ -231,6 +233,8 @@ export interface ApiClient {
   getAdminActivity(query?: { limit?: number }): Promise<AdminActivityItem[]>;
   /** A2 : les profils en attente de validation, les plus anciens d'abord. */
   listProvidersToReview(): Promise<ProviderProfile[]>;
+  /** A2 bis : tous les prestataires, par onglet de statut, avec recherche, filtre, tri et pagination. */
+  listAdminProviders(query: AdminProviderQuery): Promise<AdminProviderList>;
   getAdminProvider(providerId: string): Promise<AdminProviderDetails>;
   moderateProvider(providerId: string, input: ModerateProviderInput): Promise<ProviderProfile>;
   listReports(status?: ReportStatus): Promise<AdminReport[]>;
