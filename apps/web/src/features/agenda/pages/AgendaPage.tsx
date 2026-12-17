@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import {
   cursorFromIsoDate,
@@ -37,6 +38,7 @@ import {
   weeks,
 } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
+import { AgendaPhone } from '../components/AgendaPhone';
 
 /** Le réglage « réservations maximum par jour » (règle n° 3). */
 function MaxPerDaySetting() {
@@ -128,9 +130,11 @@ const HATCH = {
  * (pastille jaune, pour ne pas promettre deux fois la même date) et les jours bloqués (hachures).
  * Un clic sur un jour libre le bloque ; sur un jour bloqué, le débloque. Une réservation ou une demande ouvre la
  * demande. Le réglage « réservations max. par jour » est dans le bouton du haut.
+ * Téléphone : `AgendaPhone` (sprint T5, 17/12/2026).
  */
 export function AgendaPage({ today = toIsoDate(new Date()) }: { today?: string }) {
   usePageMeta('Agenda');
+  const isPhone = useIsPhone();
   const [cursor, setCursor] = useState(() => cursorFromIsoDate(today));
   const days = useMemo(() => monthGrid(cursor), [cursor]);
   const range = { from: days.find(Boolean)!, to: days.at(-1)! };
@@ -165,6 +169,39 @@ export function AgendaPage({ today = toIsoDate(new Date()) }: { today?: string }
     last.setUTCDate(last.getUTCDate() + 1);
     grid.push({ day: toIsoDate(last), outside: true });
   }
+
+  // Téléphone (sprint T5) : calendrier compact, toucher un jour le sélectionne (`AgendaPhone`).
+  if (isPhone)
+    return (
+      <section aria-labelledby="agenda-title" className="flex flex-col gap-3">
+        <h1 id="agenda-title" className="sr-only">
+          Agenda
+        </h1>
+        <AgendaPhone
+          label={label}
+          today={today}
+          isCurrentMonth={isCurrentMonth}
+          grid={grid}
+          agenda={agenda}
+          manualByDay={manualByDay}
+          bookings={bookings.data ?? []}
+          requests={requests.data ?? []}
+          onPrevious={() => setCursor((c) => moveMonth(c, -1))}
+          onNext={() => setCursor((c) => moveMonth(c, 1))}
+          onToday={() => setCursor(cursorFromIsoDate(today))}
+          onBlock={(day) => block.mutate(day)}
+          onUnblock={(id) => unblock.mutate(id)}
+          isPending={isPending}
+          error={
+            error
+              ? error instanceof ApiError
+                ? error.message
+                : 'La modification a échoué.'
+              : undefined
+          }
+        />
+      </section>
+    );
 
   const cell =
     'flex h-16 w-full flex-col items-start justify-between gap-1 overflow-hidden rounded-[12px] border p-1.5 text-left text-xs sm:h-[88px] sm:p-2';
