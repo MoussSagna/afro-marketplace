@@ -114,3 +114,26 @@ export function useCreateReport() {
   const api = useApiClient();
   return useMutation({ mutationFn: (input: CreateReportInput) => api.createReport(input) });
 }
+
+/**
+ * A3 bis : les avertissements de l'équipe pas encore lus. `enabled` : seulement une fois connecté
+ * (sans session, le serveur répondrait 401).
+ */
+export function useMyWarnings(enabled: boolean) {
+  const api = useApiClient();
+  return useQuery({
+    queryKey: queryKeys.auth.warnings,
+    queryFn: () => api.listMyWarnings(),
+    enabled,
+  });
+}
+
+/** « J'ai compris » : l'avertissement disparaît. */
+export function useAcknowledgeWarning() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (warningId: string) => api.acknowledgeWarning(warningId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.auth.warnings }),
+  });
+}

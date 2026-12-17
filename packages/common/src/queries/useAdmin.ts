@@ -1,5 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  AdminProviderActionInput,
+  AdminProviderQuery,
+  AdminUserQuery,
   ModerateProviderInput,
   ReportStatus,
   ResolveReportInput,
@@ -46,12 +49,32 @@ export function useProvidersToReview() {
   });
 }
 
+/** A2 bis : la page « Prestataires ». La page précédente reste affichée pendant le chargement. */
+export function useAdminProviders(query: AdminProviderQuery) {
+  const api = useApiClient();
+  return useQuery({
+    queryKey: queryKeys.admin.providers(query),
+    queryFn: () => api.listAdminProviders(query),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useAdminProvider(providerId: string) {
   const api = useApiClient();
   return useQuery({
     queryKey: queryKeys.admin.provider(providerId),
     queryFn: () => api.getAdminProvider(providerId),
     enabled: !!providerId,
+  });
+}
+
+/** A2 bis : dépublier, remettre en ligne, badge « Pro vérifié ». */
+export function useUpdateAdminProvider(providerId: string) {
+  const api = useApiClient();
+  const invalidate = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: (input: AdminProviderActionInput) => api.updateAdminProvider(providerId, input),
+    onSuccess: invalidate,
   });
 }
 
@@ -83,12 +106,21 @@ export function useResolveReport(reportId: string) {
 }
 
 /** A4 : recherche d'utilisateurs, paginée. La page précédente reste affichée pendant le chargement. */
-export function useAdminUsers(query: { q?: string; page?: number }) {
+export function useAdminUsers(query: AdminUserQuery) {
   const api = useApiClient();
   return useQuery({
     queryKey: queryKeys.admin.users(query),
     queryFn: () => api.listUsers(query),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** A4 bis : la fiche d'un compte. */
+export function useAdminUser(userId: string) {
+  const api = useApiClient();
+  return useQuery({
+    queryKey: queryKeys.admin.user(userId),
+    queryFn: () => api.getAdminUser(userId),
   });
 }
 

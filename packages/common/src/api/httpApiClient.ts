@@ -9,6 +9,9 @@ import {
   adminActivityItemSchema,
   adminOverviewSchema,
   adminProviderDetailsSchema,
+  adminProviderListSchema,
+  adminUserDetailsSchema,
+  adminUserListSchema,
   adminReportSchema,
   apiErrorBodySchema,
   bookingSchema,
@@ -23,7 +26,6 @@ import {
   messageSchema,
   myProviderDetailsSchema,
   offeringSchema,
-  paginated,
   providerCardSchema,
   providerDashboardSchema,
   providerDetailsSchema,
@@ -35,6 +37,7 @@ import {
   quoteRequestSummarySchema,
   quoteSchema,
   reportSchema,
+  userWarningSchema,
   reviewSchema,
   reviewWithAuthorSchema,
   sessionSchema,
@@ -222,6 +225,9 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
 
     // Signalements
     createReport: (input) => request('POST', '/reports', reportSchema, input),
+    listMyWarnings: () => get('/me/warnings', z.array(userWarningSchema)),
+    acknowledgeWarning: (warningId) =>
+      request('POST', `/me/warnings/${id(warningId)}/acknowledge`, noContent),
 
     // Favoris
     listFavorites: () => request('GET', '/me/favorites', z.array(idSchema)),
@@ -261,6 +267,10 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     getAdminActivity: (query = {}) =>
       get(`/admin/activity${toQueryString(query)}`, z.array(adminActivityItemSchema)),
     listProvidersToReview: () => get('/admin/providers/to-review', z.array(providerProfileSchema)),
+    listAdminProviders: (query) =>
+      get(`/admin/providers${toQueryString(query)}`, adminProviderListSchema),
+    updateAdminProvider: (providerId, input) =>
+      request('POST', `/admin/providers/${id(providerId)}/actions`, providerProfileSchema, input),
     getAdminProvider: (providerId) =>
       get(`/admin/providers/${id(providerId)}`, adminProviderDetailsSchema),
     moderateProvider: (providerId, input) =>
@@ -269,7 +279,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       get(`/admin/reports${toQueryString({ status })}`, z.array(adminReportSchema)),
     resolveReport: (reportId, input) =>
       request('POST', `/admin/reports/${id(reportId)}/resolve`, reportSchema, input),
-    listUsers: (query) => get(`/admin/users${toQueryString(query)}`, paginated(userSchema)),
+    listUsers: (query) => get(`/admin/users${toQueryString(query)}`, adminUserListSchema),
+    getAdminUser: (userId) => get(`/admin/users/${id(userId)}`, adminUserDetailsSchema),
     setUserStatus: (userId, input) =>
       request('POST', `/admin/users/${id(userId)}/status`, userSchema, input),
   };

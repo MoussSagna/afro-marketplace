@@ -1,5 +1,10 @@
 import type { Side } from '../api';
-import type { ProviderSearchFilters, ReportStatus } from '../types';
+import type {
+  AdminProviderQuery,
+  AdminUserQuery,
+  ProviderSearchFilters,
+  ReportStatus,
+} from '../types';
 
 /**
  * Les « clés de cache » de TanStack Query, rangées au même endroit.
@@ -10,6 +15,8 @@ export const queryKeys = {
   auth: {
     demoAccounts: ['auth', 'demo-accounts'] as const,
     me: ['auth', 'me'] as const,
+    /** Les avertissements de l'équipe pas encore lus (A3 bis). */
+    warnings: ['auth', 'warnings'] as const,
   },
   categories: ['categories'] as const,
   /** Autocomplétion des villes (API Géo). */
@@ -64,10 +71,11 @@ export const queryKeys = {
     overview: () => [...queryKeys.admin.all, 'overview'] as const,
     activity: (limit: number) => [...queryKeys.admin.all, 'activity', limit] as const,
     providersToReview: () => [...queryKeys.admin.all, 'providers-to-review'] as const,
+    providers: (query: AdminProviderQuery) => [...queryKeys.admin.all, 'providers', query] as const,
     provider: (id: string) => [...queryKeys.admin.all, 'provider', id] as const,
     reports: (status?: ReportStatus) =>
       [...queryKeys.admin.all, 'reports', status ?? 'all'] as const,
-    users: (query: { q?: string; page?: number }) =>
-      [...queryKeys.admin.all, 'users', query] as const,
+    users: (query: AdminUserQuery) => [...queryKeys.admin.all, 'users', query] as const,
+    user: (id: string) => [...queryKeys.admin.all, 'user', id] as const,
   },
 };

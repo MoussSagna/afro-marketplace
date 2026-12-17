@@ -99,6 +99,11 @@ export const MODERATION_ACTION_LABELS: Record<ModerationActionType, string> = {
   suspend_user: 'Compte suspendu',
   ban_user: 'Compte banni',
   reactivate_user: 'Compte réactivé',
+  unpublish_profile: 'Profil dépublié',
+  republish_profile: 'Profil remis en ligne',
+  verify_pro: 'Badge « Pro vérifié » donné',
+  unverify_pro: 'Badge « Pro vérifié » retiré',
+  warn_user: 'Avertissement envoyé',
 };
 
 // ------------------------------------------------ Événements (planificateur)

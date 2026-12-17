@@ -74,6 +74,8 @@ interface NavbarProps {
    * liens). Sur téléphone, rien ne change : barre d'onglets du bas et en-tête de secours.
    */
   hideFromTablet?: boolean;
+  /** Masque la barre du haut à partir de 1024 px (back-office : le menu latéral `AdminSidebar` la remplace). */
+  hideFromDesktop?: boolean;
 }
 
 /**
@@ -106,6 +108,7 @@ export function Navbar({
   accountLabel,
   tabBar = true,
   hideFromTablet = false,
+  hideFromDesktop = false,
 }: NavbarProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const scrollState = useScrollHeader({ canHide: !reduceMotion && !appShell });
@@ -155,6 +158,7 @@ export function Navbar({
           overlay ? 'fixed' : 'sticky',
           (clientSide || pageHeaderOnPhone) && 'max-md:hidden',
           hideFromTablet && 'md:hidden',
+          hideFromDesktop && 'lg:hidden',
           appShell
             ? 'bg-foreground/95 text-white shadow-pop backdrop-blur-md backdrop-saturate-150'
             : [

@@ -1,11 +1,191 @@
 # Avancement
 
-Dernière mise à jour : 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Mise en production, version 0.4.0 (17/12/2026)
+
+Demande de Mouss : mettre en prod la refonte du back-office admin (étapes 1 à 4 : gabarit #192, « Voir le site »
+retiré #194, Prestataires #195 et #196, Utilisateurs #198, fiche d'un compte #199, signalements #200 et #201), avec
+la feuille de route V2 (#197, docs seulement) et Expo 58.1.4 (#193).
+
+- Même méthode que pour 0.3.0 : une branche = `dev` + `git merge -s ours origin/main` (aucun fichier modifié) +
+  `pnpm release:version`. Les 9 changesets étaient tous des correctifs (`patch`) : un changeset `minor` a été ajouté
+  pour la refonte de l'admin, d'où **0.4.0** partout.
+- Deux PR jumelles : une vers `main` (mise en prod, tag `v0.4.0` par le workflow « Release ») et une vers `dev`.
+  L'ordre de fusion n'importe pas.
+- Prod toujours en démo (MSW), comptes de démo toujours cachés en production (#168).
+
+## Back-office admin : « Avertir l'auteur » d'un signalement (17/12/2026)
+
+Étape 4 du topo admin, PR 2 sur 2 (maquette `/mnt/project-files/topo-admin/maquette-signalements/`).
+
+- Page « Signalements » : bouton « Avertir l'auteur… » → fenêtre « Avertir {nom} » (message de 10 caractères
+  minimum, case « Masquer aussi l'avis / le message / … » ; pas de case pour un compte signalé, puisque le
+  masquer revient à le suspendre). Le signalement passe à « Traité ». Le lien « Auteur » affiche
+  « · N avertissement(s) ». `ReasonDialog` accepte `fieldLabel` et `afterField`.
+- Côté personne avertie : `TeamWarningDialog` (monté dans `RootRoute`, donc sur toutes les pages) affiche
+  « Un message de l'équipe Wenzee » à sa prochaine visite, jusqu'au clic sur « J'ai compris » (pas de croix,
+  ni Échap ni clic à côté). Plusieurs avertissements : l'un après l'autre, le plus ancien d'abord.
+- Données : `resolveReport` accepte l'issue `warn_user` (+ `hideContent`) ; nouvelle action de journal
+  `warn_user` (« Avertissement envoyé », visible sur la fiche du compte) ; `listMyWarnings`,
+  `acknowledgeWarning` (`GET /me/warnings`, `POST /me/warnings/:id/acknowledge`) ; `target.ownerWarnings`.
+- Supabase : migration `20261217300000_admin_avertissements.sql` (table `user_warnings` lue par la personne
+  et les admins, fonction `acknowledge_warning`, `admin_resolve_report` à 4 paramètres, masquage sorti dans
+  `hide_report_target`). Faux serveur : table `userWarnings` (anciennes sauvegardes lisibles).
+- Choix par défaut : question n° 112. Pas encore dans l'app mobile (à reporter avec le reste).
+- Tests : pgTAP `18_admin_avertissements.test.sql`, contrat `admin.contract.ts` (mock + Supabase),
+  `AdminPages.test.tsx` (2), `TeamWarningDialog.test.tsx` (3), Playwright `admin-dashboard.spec.ts`.
+
+## Back-office admin : signalements, liens, compteurs et confirmation (17/12/2026)
+
+Étape 4 du topo admin, PR 1 sur 2 (maquette `/mnt/project-files/topo-admin/maquette-signalements/`, validée
+avec une demande de Mouss : les onglets sur une seule ligne).
+
+- Onglets `AdminTabs` avec leur nombre (À traiter, Traités, Classés sans suite, Tous), sur une ligne qui défile
+  sur téléphone (avant : 2 × 2).
+- Chaque carte : la personne qui a signalé mène à sa fiche ; « Contenu » mène au dossier du prestataire (profil,
+  photo), à sa fiche publique (avis) ou à la fiche du compte ; « Auteur » mène à la fiche de l'auteur.
+- « Masquer le contenu » passe en bouton à contour ; « Suspendre le compte… » à contour rouge, à droite, ouvre
+  une confirmation (conséquences + motif de 10 caractères minimum). `ReasonDialog` accepte un contenu
+  (`children`) entre la description et le motif.
+- Données : `target.href` et `target.ownerName` ajoutés par `describeReportTarget` (pas de migration).
+- Choix par défaut : question n° 111. PR 2 à venir : « Avertir l'auteur ».
+- Tests : contrat `admin.contract.ts`, `AdminPages.test.tsx` (3 nouveaux), Playwright `admin-dashboard.spec.ts`.
+
+## Back-office admin : fiche d'un compte (17/12/2026)
+
+Seconde PR de l'étape 3 du topo admin (maquette `/mnt/project-files/topo-admin/maquette-utilisateurs/`).
+
+- `/admin/utilisateurs/:id` (`UserDetailsPage`) : 4 chiffres (demandes envoyées ou reçues, réservations,
+  événements ou signalements reçus, avis laissés ou reçus), les 5 dernières demandes (avec l'autre partie et le
+  statut), les 5 derniers événements (clients), les signalements faits par le compte et contre lui (son compte,
+  sa fiche, ses avis, messages, photos), ses informations, sa fiche prestataire (lien vers le dossier) et le
+  journal de modération (avec le nom de l'admin). Écrire par e-mail, suspendre ou réactiver (motif). Téléphone :
+  les deux boutons dans une barre collée en bas.
+- Liste : le nom et « Voir la fiche » mènent à la fiche (Suspendre / Réactiver y sont passés).
+- API : `getAdminUser(userId)` → `GET /api/admin/users/:id` (404 `user_not_found`), hook `useAdminUser`.
+  Calcul partagé `buildAdminUserDetails` ; l'activité vient de `buildAdminUserActivity` (faux serveur) ou de la
+  fonction SQL `admin_user_activity` (migration `20261217200000_admin_fiche_utilisateur`) : les admins ne
+  lisent toujours pas les demandes, réservations et événements, seulement ces nombres et lignes résumées
+  (sans message ni adresse).
+- Choix par défaut : question n° 110.
+- Tests : pgTAP `17_admin_fiche_utilisateur`, contrat `admin.contract.ts` (faux serveur + Supabase),
+  `AdminPages.test.tsx`, Playwright `admin-dashboard.spec.ts`.
+
+## Back-office admin : page « Utilisateurs », onglets, statut et tri (17/12/2026)
+
+D'après la maquette validée `/mnt/project-files/topo-admin/maquette-utilisateurs/` (étape 3 du topo admin).
+Première des deux PR (la seconde : la fiche utilisateur `/admin/utilisateurs/:id`).
+
+- `/admin/utilisateurs` : onglets avec leur nombre (Tous, Clients, Prestataires, Admins ; dans l'adresse :
+  `?type=prestataires`), recherche (nom, e-mail, ville, nom de la fiche prestataire), filtre de statut (actifs,
+  suspendus = suspendus et bannis), tri (plus récents par défaut, ou nom). Ligne : avatar, nom et e-mail, type
+  (et nom de la fiche pour un prestataire), ville, inscription, statut, Suspendre / Réactiver.
+- Composant `AdminTabs` partagé avec la page « Prestataires ».
+- API : `listUsers(query)` renvoie maintenant `AdminUserList` (lignes `providerDisplayName` + `counts` par
+  onglet). Calcul dans `searchAdminUsers({ users, providers }, query)`, partagé par le faux serveur et Supabase
+  (pas de migration).
+- Choix par défaut : question n° 109.
+- Tests : contrat `admin.contract.ts` (faux serveur + Supabase), `AdminPages.test.tsx` (4), Playwright
+  `admin-dashboard.spec.ts`.
+
+## Feuille de route V2 (17/12/2026)
+
+Documentation seulement, rien de codé (aucune table, migration ni écran). Demande de Mouss : un document de cadrage
+produit et technique pour faire de Wenzee un assistant d'organisation d'événements de A à Z, l'espace client en
+priorité. Nouveau fichier [`docs/V2/ROADMAP-V2.md`](../docs/V2/ROADMAP-V2.md) (20 sections, 7 diagrammes Mermaid
+vérifiés avec mermaid-cli) :
+
+- état des lieux vérifié dans le code (déjà fait / partiel / à améliorer / à faire / à étudier) ;
+- six piliers (cockpit, budget et devis, invités, organisation, collaboration et inspiration, assistant) et six
+  phases (P0 : cockpit, budget ; P1 : invités, organisation ; P2 : collaboration, assistant), précédées de
+  prérequis (prod sur Supabase, app mobile à niveau, refonte admin, maquette) ;
+- user stories et critères d'acceptation testables, scénarios chiffrés du budget (reçu ≠ accepté ≠ engagé ≠ payé) ;
+- modèle cible autour de `Event` (droits par une fonction `event_role`, journal `event_activity`, bucket privé
+  `event-files`, `Notification`), même architecture Supabase + MSW ;
+- KPIs avec méthode de calcul, risques, plan de livraison et jalons V2-α à V2-ε.
+
+Les décisions à valider (D1 à D20) sont au § 18 et renvoyées par la question n° 108. Elle complète
+[`v2-organisation-evenements.md`](v2-organisation-evenements.md), qui reste valable.
+
+## Back-office admin : page « Prestataires », les actions du menu ⋮ (17/12/2026)
+
+Seconde PR de la page « Prestataires » (maquette `/mnt/project-files/topo-admin/maquette-prestataires/`).
+
+- Chaque ligne a un bouton ⋮ (`ProviderActionsMenu`) : menu déroulant sur ordinateur, panneau du bas sur
+  téléphone. Entrées : voir la fiche publique (si en ligne), voir le dossier, écrire par e-mail (`mailto:`),
+  donner ou retirer le badge « Pro vérifié » (il faut un SIRET pour le donner), dépublier (motif de 10 caractères
+  minimum, le profil passe en « suspendu » et le prestataire voit le motif) ou remettre en ligne (profil
+  suspendu), suspendre le compte (motif, même action que « Utilisateurs »). Message de confirmation en haut de
+  la liste, erreurs sous le bouton.
+- API : `updateAdminProvider(providerId, input)` → `POST /api/admin/providers/:id/actions` (`action` :
+  `unpublish`, `republish`, `set_pro_verified`). Supabase : fonction `admin_update_provider` (migration
+  `20261217100000_admin_prestataires`, réservée aux admins), 4 nouvelles entrées du journal
+  (`unpublish_profile`, `republish_profile`, `verify_pro`, `unverify_pro`). La liste renvoie aussi l'état du
+  compte (`owner.status`). Hook `useUpdateAdminProvider`. `ReasonDialog` peut s'ouvrir sans bouton (`open`).
+- Choix par défaut : question n° 107.
+- Tests : pgTAP `16_admin_prestataires`, contrat `admin.contract.ts` (faux serveur + Supabase),
+  `AdminPages.test.tsx` (4), Playwright `admin-dashboard.spec.ts` (ordinateur et téléphone).
+
+## Back-office admin : page « Prestataires », la liste (17/12/2026)
+
+D'après la maquette validée `/mnt/project-files/topo-admin/maquette-prestataires/`. Première des deux PR (la
+seconde : les actions du menu ⋮).
+
+- `/admin/prestataires` (`ProvidersPage`, remplace `ProvidersToReviewPage`) : tous les prestataires, en onglets
+  avec leur nombre (À valider par défaut, En ligne, En pause, Corrections, Refusés · suspendus, Tous ; onglet dans
+  l'adresse : `?onglet=en-ligne`), recherche (nom, ville, nom ou e-mail du compte, sans accents), filtre par groupe
+  de catégories, tri (récents, nom, note), 20 par page. Ligne : vignette, badge « Pro vérifié », catégorie et
+  titulaire, ville, avis, mise à jour, statut ; « Examiner » (à valider) ou « Dossier » (la même fiche).
+  Téléphone : cartes (`AdminTable`) et onglets en pastilles qui défilent.
+- API : `listAdminProviders(query)` → `GET /api/admin/providers` (liste paginée + `counts` par onglet). Le calcul
+  est dans `searchAdminProviders` (`utils/adminViews.ts`), partagé par le faux serveur et Supabase (pas de
+  migration : les admins lisent déjà `provider_profiles`, `profiles` et `categories`). Hook `useAdminProviders`.
+- Menu : « Profils à valider » devient « Prestataires » ; le chiffre « prestataires en ligne » de la vue
+  d'ensemble mène à l'onglet « En ligne » (avant : la recherche publique).
+- Choix par défaut : question n° 106.
+- Tests : contrat `admin.contract.ts` (onglets, recherche par e-mail, filtre de groupe, tri, accès),
+  `AdminPages.test.tsx` (4), Playwright `admin-dashboard.spec.ts`.
+
+## Back-office admin : « Voir le site » retiré du menu (17/12/2026)
+
+Demande de Mouss après #192 : le lien « Voir le site » du menu brun de l'admin (`AdminSidebar`) est retiré. L'espace
+pro n'avait pas ce lien. Test : `AdminPages.test.tsx` vérifie qu'il n'y est plus.
+
+## Back-office admin : gabarit comme l'espace pro (17/12/2026)
+
+Suite du topo de l'admin (`/mnt/project-files/topo-admin/topo-admin.md`) : Mouss a choisi de commencer par le cadre.
+
+- Menu latéral brun partagé : `components/layout/SpaceSidebar.tsx` (logo, badge, groupes de liens ou d'actions,
+  pastilles, réduit 76 px / ouvert 280 px, infobulles). `ProSidebar` l'utilise (rendu inchangé) ; nouveau
+  `AdminSidebar` (4 pages avec pastilles « à valider » / « à traiter », puis en bas le compte,
+  « Réinitialiser la démo » si mocks, « Se déconnecter »). État réduit gardé dans `stores/adminSidebar.ts`.
+- `AdminLayout` : dès 1024 px, menu brun sur toute la hauteur et plus de barre en haut (`Navbar` prop
+  `hideFromDesktop`) ; en dessous, la barre brune reste et le tiroir ☰ montre `AdminSidebar inDrawer` (toujours
+  ouvert). La variante `sidebar` de `SpaceNav`, devenue inutile, est retirée.
+- Signalements : filtres en 2 × 2 sur téléphone (« Tous » n'est plus coupé).
+- Fiche à valider : sous 1280 px, barre collée en bas « Prendre une décision » qui amène au bloc « Décision »
+  (et s'efface quand il est à l'écran) ; bloc collé à `top-10` sur ordinateur (plus de barre en haut).
+- Choix par défaut : question n° 105.
+- Tests : `AdminPages.test.tsx` (menu brun, mode démo, tiroir), Playwright `admin-dashboard.spec.ts` (pastilles,
+  menu réductible, filtres, barre « Décision »), `auth.spec.ts` (menu du compte testé en tablette).
+- Captures : `/mnt/project-files/topo-admin/gabarit/`.
+
+## App mobile : Expo 58.1.4 (17/12/2026)
+
+Mise à jour de correctifs du SDK 58, gardée par Mouss (Expo l'avait proposée en local). `expo` passe de 58.1.1 à
+58.1.4 ; `npx expo install --fix` aligne les paquets qu'il attend avec : `expo-router` 58.1.1, `react-native` 0.88.2,
+`react-native-screens` 4.31, `react-native-worklets` 0.13.3, `@expo/metro-runtime`, `expo-blur`, `expo-status-bar`,
+`jest-expo`. `app.json` gagne le plugin `expo-status-bar` (ajouté par Expo). Aucun code de l'app ne change.
+
+- Vérifié : `expo install --check` à jour, `expo-doctor` 20/20, types, lint et tests de l'app (484), types du site.
+- `react-native` change de version de correctif : un **nouveau build natif** (EAS / simulateur) est nécessaire, Expo
+  Go suffit pour essayer.
 
 ## Mise en production, version 0.3.0 (17/12/2026)
 

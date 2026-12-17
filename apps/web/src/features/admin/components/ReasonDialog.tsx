@@ -14,8 +14,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
 interface ReasonDialogProps {
-  /** Le bouton qui ouvre la fenêtre. */
-  trigger: ReactNode;
+  /** Le bouton qui ouvre la fenêtre. Sans lui, la fenêtre est pilotée par `open` / `onOpenChange` (menu ⋮). */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
   title: string;
   description: string;
   confirmLabel: string;
@@ -23,6 +25,12 @@ interface ReasonDialogProps {
   minLength: number;
   onConfirm: (reason: string) => Promise<unknown>;
   destructive?: boolean;
+  /** Ce qui s'affiche entre la description et le motif (les conséquences d'une suspension…). */
+  children?: ReactNode;
+  /** Le nom du champ (« Motif » par défaut ; « Message » pour un avertissement). */
+  fieldLabel?: string;
+  /** Ce qui s'affiche sous le champ (la case « Masquer aussi le contenu »…). */
+  afterField?: ReactNode;
 }
 
 /**
@@ -37,8 +45,18 @@ export function ReasonDialog({
   minLength,
   onConfirm,
   destructive,
+  children,
+  fieldLabel = 'Motif',
+  afterField,
+  open: controlledOpen,
+  onOpenChange,
 }: ReasonDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = (next: boolean) => {
+    setLocalOpen(next);
+    onOpenChange?.(next);
+  };
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -61,15 +79,17 @@ export function ReasonDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {children}
         <div className="flex flex-col gap-2">
           <Label htmlFor={fieldId}>
-            Motif{minLength === 0 ? ' (facultatif)' : ` (${minLength} caractères minimum)`}
+            {fieldLabel}
+            {minLength === 0 ? ' (facultatif)' : ` (${minLength} caractères minimum)`}
           </Label>
           <Textarea
             id={fieldId}
@@ -79,6 +99,7 @@ export function ReasonDialog({
             onChange={(event) => setReason(event.target.value)}
           />
         </div>
+        {afterField}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}

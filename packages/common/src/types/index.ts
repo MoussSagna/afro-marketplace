@@ -80,6 +80,7 @@ export type ReportStatus = z.infer<typeof s.reportStatusSchema>;
 export type Report = z.infer<typeof s.reportSchema>;
 export type ModerationActionType = z.infer<typeof s.moderationActionTypeSchema>;
 export type ModerationAction = z.infer<typeof s.moderationActionSchema>;
+export type UserWarning = z.infer<typeof s.userWarningSchema>;
 
 // Formulaires (données saisies, avant validation)
 export type UpdateMeInput = z.input<typeof s.updateMeInputSchema>;
@@ -114,6 +115,35 @@ export type EventDetails = z.infer<typeof s.eventDetailsSchema>;
 export type AdminActivityItem = z.infer<typeof s.adminActivityItemSchema>;
 export type AdminProviderDetails = z.infer<typeof s.adminProviderDetailsSchema>;
 export type AdminReport = z.infer<typeof s.adminReportSchema>;
+export type AdminProviderActionInput = z.infer<typeof s.adminProviderActionInputSchema>;
+export type AdminProviderTab = z.infer<typeof s.adminProviderTabSchema>;
+export type AdminProviderSort = z.infer<typeof s.adminProviderSortSchema>;
+export type AdminProviderListItem = z.infer<typeof s.adminProviderListItemSchema>;
+export type AdminProviderList = z.infer<typeof s.adminProviderListSchema>;
+/** Les critères de la page « Prestataires » (A2 bis). */
+export type AdminProviderQuery = {
+  tab?: AdminProviderTab;
+  q?: string;
+  /** Une catégorie (groupe ou sous-catégorie) : un groupe garde aussi ses sous-catégories. */
+  categoryId?: string;
+  sort?: AdminProviderSort;
+  page?: number;
+};
+export type AdminUserActivity = z.infer<typeof s.adminUserActivitySchema>;
+export type AdminUserDetails = z.infer<typeof s.adminUserDetailsSchema>;
+export type AdminUserType = z.infer<typeof s.adminUserTypeSchema>;
+export type AdminUserStatusFilter = z.infer<typeof s.adminUserStatusFilterSchema>;
+export type AdminUserSort = z.infer<typeof s.adminUserSortSchema>;
+export type AdminUserListItem = z.infer<typeof s.adminUserListItemSchema>;
+export type AdminUserList = z.infer<typeof s.adminUserListSchema>;
+/** Les critères de la page « Utilisateurs » (A4 bis). */
+export type AdminUserQuery = {
+  type?: AdminUserType;
+  status?: AdminUserStatusFilter;
+  q?: string;
+  sort?: AdminUserSort;
+  page?: number;
+};
 export type ReviewWithAuthor = z.infer<typeof s.reviewWithAuthorSchema>;
 export type QuoteRequestSummary = z.infer<typeof s.quoteRequestSummarySchema>;
 export type QuoteRequestDetails = z.infer<typeof s.quoteRequestDetailsSchema>;

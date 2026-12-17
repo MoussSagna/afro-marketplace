@@ -6,10 +6,13 @@ import {
 } from '@afro/common';
 import {
   BadgeCheck,
+  BadgeX,
+  Ban,
   EyeOff,
   Flag,
   FlagOff,
   PencilLine,
+  RotateCcw,
   Send,
   UserCheck,
   UserPlus,
@@ -17,6 +20,7 @@ import {
   UserX,
   XCircle,
   type LucideIcon,
+  TriangleAlert,
 } from 'lucide-react';
 
 interface ActivityDisplay {
@@ -34,6 +38,11 @@ const MODERATION_ICONS: Record<ModerationActionType, LucideIcon> = {
   suspend_user: UserX,
   ban_user: UserX,
   reactivate_user: UserCheck,
+  unpublish_profile: Ban,
+  republish_profile: RotateCcw,
+  verify_pro: BadgeCheck,
+  unverify_pro: BadgeX,
+  warn_user: TriangleAlert,
 };
 
 /** Le titre, la phrase et l'icône d'un événement de l'activité récente (A1). */

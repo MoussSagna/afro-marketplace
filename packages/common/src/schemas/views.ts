@@ -3,9 +3,14 @@ import { bookingSchema } from './booking';
 import { mediaSchema, offeringSchema } from './catalogue';
 import { amountInCentsSchema, idSchema, isoDateTimeSchema, paginated } from './common';
 import { conversationSchema, messageSchema } from './messaging';
-import { providerCardSchema, providerProfileSchema, publicProviderProfileSchema } from './provider';
+import {
+  providerCardSchema,
+  providerProfileSchema,
+  providerStatusSchema,
+  publicProviderProfileSchema,
+} from './provider';
 import { quoteSchema, quoteStatusSchema } from './quote';
-import { quoteRequestSchema } from './quoteRequest';
+import { eventTypeSchema, quoteRequestSchema, quoteRequestStatusSchema } from './quoteRequest';
 import { reviewSchema } from './review';
 import {
   eventCountsSchema,
@@ -19,8 +24,9 @@ import {
   moderationActionTypeSchema,
   reportReasonSchema,
   reportSchema,
+  reportStatusSchema,
 } from './moderation';
-import { publicUserSchema, userSchema } from './user';
+import { publicUserSchema, userSchema, userStatusSchema } from './user';
 
 /*
  * Les « vues » : des réponses de l'API qui assemblent plusieurs entités pour
@@ -146,6 +152,129 @@ export const adminProviderDetailsSchema = myProviderDetailsSchema.extend({
   history: z.array(moderationActionSchema),
 });
 
+/**
+ * A2 bis (17/12/2026) : la page « Prestataires » du back-office. Les onglets regroupent les statuts :
+ * « closed » = refusés et suspendus, « all » = tous (brouillons compris).
+ */
+export const adminProviderTabSchema = z.enum([
+  'to_review',
+  'published',
+  'paused',
+  'changes_requested',
+  'closed',
+  'all',
+]);
+
+/** Le tri de la liste : plus récents (dernière mise à jour), nom (A → Z), meilleure note. */
+export const adminProviderSortSchema = z.enum(['recent', 'name', 'rating']);
+
+/** Une ligne de la liste : le profil et le compte qui le porte (nom, e-mail). */
+export const adminProviderListItemSchema = z.object({
+  profile: providerProfileSchema,
+  owner: z.object({
+    firstName: z.string(),
+    lastName: z.string(),
+    email: z.email(),
+    status: userStatusSchema,
+  }),
+});
+
+/** La liste, paginée, avec le nombre de prestataires de chaque onglet (recherche et filtre appliqués). */
+export const adminProviderListSchema = paginated(adminProviderListItemSchema).extend({
+  counts: z.record(adminProviderTabSchema, z.number().int().nonnegative()),
+});
+
+/**
+ * A4 bis (17/12/2026) : la page « Utilisateurs ». Les onglets : tous, clients, prestataires, admins (un admin
+ * n'est compté que dans « Admins »).
+ */
+export const adminUserTypeSchema = z.enum(['all', 'client', 'provider', 'admin']);
+
+/** Le filtre de statut : actifs, ou suspendus (suspendus et bannis). */
+export const adminUserStatusFilterSchema = z.enum(['active', 'suspended']);
+
+/** Le tri de la liste : plus récents (date d'inscription) ou nom (A → Z). */
+export const adminUserSortSchema = z.enum(['recent', 'name']);
+
+/** Une ligne de la liste : le compte, et le nom de sa fiche si c'est un prestataire. */
+export const adminUserListItemSchema = userSchema.extend({
+  providerDisplayName: z.string().optional(),
+});
+
+/** La liste, paginée, avec le nombre de comptes de chaque onglet (recherche et statut appliqués). */
+export const adminUserListSchema = paginated(adminUserListItemSchema).extend({
+  counts: z.record(adminUserTypeSchema, z.number().int().nonnegative()),
+});
+
+/**
+ * A4 bis : l'activité d'un compte, lue par une fonction réservée aux admins (les admins ne lisent pas les
+ * demandes, réservations et événements eux-mêmes) : des nombres et les 5 dernières lignes, sans message ni
+ * adresse. Pour un prestataire, ce sont les demandes reçues et les réservations de sa fiche.
+ */
+export const adminUserActivitySchema = z.object({
+  quoteRequestCount: z.number().int().nonnegative(),
+  bookingCount: z.number().int().nonnegative(),
+  eventCount: z.number().int().nonnegative(),
+  /** Les 5 dernières demandes ; `counterpart` : le prestataire (client) ou le client (prestataire). */
+  quoteRequests: z.array(
+    z.object({
+      id: idSchema,
+      counterpart: z.string(),
+      eventType: eventTypeSchema,
+      eventDate: z.string(),
+      eventCity: z.string(),
+      guestCount: z.number().int().positive().optional(),
+      status: quoteRequestStatusSchema,
+      createdAt: isoDateTimeSchema,
+    }),
+  ),
+  /** Les 5 derniers événements (clients), hors événements supprimés. */
+  events: z.array(
+    z.object({
+      id: idSchema,
+      name: z.string(),
+      date: z.string(),
+      city: z.string(),
+      providerCount: z.number().int().nonnegative(),
+    }),
+  ),
+});
+
+/** Un signalement vu depuis la fiche d'un compte. */
+const adminUserReportSchema = z.object({
+  id: idSchema,
+  reason: reportReasonSchema,
+  status: reportStatusSchema,
+  /** « Avis de Grace M. », « Profil Saveurs de Dakar »… */
+  label: z.string(),
+  createdAt: isoDateTimeSchema,
+});
+
+/** A4 bis : la fiche d'un compte (`/admin/utilisateurs/:id`). */
+export const adminUserDetailsSchema = z.object({
+  user: userSchema,
+  /** Sa fiche, si c'est un prestataire. */
+  provider: z
+    .object({
+      id: idSchema,
+      displayName: z.string(),
+      slug: z.string(),
+      status: providerStatusSchema,
+    })
+    .optional(),
+  /** Les avis laissés (client) ou reçus (prestataire), visibles ou masqués. */
+  reviewCount: z.number().int().nonnegative(),
+  activity: adminUserActivitySchema,
+  reports: z.object({
+    /** Ceux qu'il a faits. */
+    filed: z.array(adminUserReportSchema),
+    /** Ceux qui visent son compte, sa fiche, ses avis, ses messages ou ses photos. */
+    against: z.array(adminUserReportSchema),
+  }),
+  /** Le journal : son compte et sa fiche, du plus récent au plus ancien. */
+  history: z.array(moderationActionSchema.extend({ adminName: z.string() })),
+});
+
 /** A3 : un signalement, avec qui l'a fait et un aperçu de ce qui est signalé. */
 export const adminReportSchema = reportSchema.extend({
   reporter: publicUserSchema,
@@ -156,6 +285,15 @@ export const adminReportSchema = reportSchema.extend({
     excerpt: z.string().optional(),
     /** Le compte à suspendre si l'admin choisit « suspendre le compte ». */
     ownerId: idSchema.optional(),
+    /** Son nom complet (« Moussa Diop »), pour le lien vers sa fiche. */
+    ownerName: z.string().optional(),
+    /** Combien d'avertissements il a déjà reçus (A3 bis, 17/12/2026). */
+    ownerWarnings: z.number().int().nonnegative().optional(),
+    /**
+     * Où voir le contenu (A3, 17/12/2026) : le dossier du prestataire (profil, photo), sa fiche publique
+     * (avis) ou la fiche du compte. Rien pour un message (l'admin ne lit pas les conversations).
+     */
+    href: z.string().optional(),
     /** Le contenu a déjà été masqué ou supprimé. */
     hidden: z.boolean(),
   }),

@@ -427,8 +427,7 @@ export const routes: RouteObject[] = [
               {
                 path: 'prestataires',
                 lazy: async () => ({
-                  Component: (await import('@/features/admin/pages/ProvidersToReviewPage'))
-                    .ProvidersToReviewPage,
+                  Component: (await import('@/features/admin/pages/ProvidersPage')).ProvidersPage,
                 }),
               },
               {
@@ -448,6 +447,13 @@ export const routes: RouteObject[] = [
                 path: 'utilisateurs',
                 lazy: async () => ({
                   Component: (await import('@/features/admin/pages/UsersPage')).UsersPage,
+                }),
+              },
+              {
+                path: 'utilisateurs/:id',
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/pages/UserDetailsPage'))
+                    .UserDetailsPage,
                 }),
               },
             ],

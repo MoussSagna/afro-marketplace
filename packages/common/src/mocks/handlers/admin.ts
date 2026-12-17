@@ -2,6 +2,12 @@ import { delay, http, HttpResponse } from 'msw';
 import { canChangeProviderStatus, computeProviderRating } from '../../rules';
 import {
   moderateProviderInputSchema,
+  adminProviderActionInputSchema,
+  adminProviderSortSchema,
+  adminProviderTabSchema,
+  adminUserSortSchema,
+  adminUserStatusFilterSchema,
+  adminUserTypeSchema,
   reportStatusSchema,
   resolveReportInputSchema,
   setUserStatusInputSchema,
@@ -18,6 +24,9 @@ import {
   buildAdminActivity,
   describeReportTarget,
   HIDDEN_MESSAGE,
+  searchAdminProviders,
+  buildAdminUserActivity,
+  buildAdminUserDetails,
   searchAdminUsers,
 } from '../../utils/adminViews';
 import type { MockDb } from '../db';
@@ -155,6 +164,26 @@ export function adminHandlers(db: MockDb) {
       );
     }),
 
+    // A2 bis : la page « Prestataires ». Un onglet ou un tri inconnu revient à la valeur par défaut.
+    http.get('*/api/admin/providers', async ({ request }) => {
+      await delay();
+      const admin = requireAdmin(request);
+      if (admin instanceof Response) return admin;
+      const params = new URL(request.url).searchParams;
+      const tab = adminProviderTabSchema.safeParse(params.get('tab'));
+      const sort = adminProviderSortSchema.safeParse(params.get('sort'));
+      const page = Number(params.get('page') ?? 1);
+      return HttpResponse.json(
+        searchAdminProviders(db.data, {
+          ...(tab.success && { tab: tab.data }),
+          ...(sort.success && { sort: sort.data }),
+          q: params.get('q') ?? undefined,
+          categoryId: params.get('categoryId') ?? undefined,
+          page: Number.isFinite(page) ? page : 1,
+        }),
+      );
+    }),
+
     http.get('*/api/admin/providers/:providerId', async ({ params, request }) => {
       await delay();
       const admin = requireAdmin(request);
@@ -172,6 +201,61 @@ export function adminHandlers(db: MockDb) {
           .filter((a) => a.targetType === 'provider' && a.targetId === provider.id)
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       });
+    }),
+
+    // A2 bis : dépublier (avec motif), remettre en ligne, donner ou retirer le badge « Pro vérifié ».
+    http.post('*/api/admin/providers/:providerId/actions', async ({ params, request }) => {
+      await delay();
+      const admin = requireAdmin(request);
+      if (admin instanceof Response) return admin;
+      const provider = db.data.providers.find((p) => p.id === params.providerId);
+      if (!provider) return apiError(404, 'provider_not_found', 'Prestataire introuvable.');
+      const parsed = adminProviderActionInputSchema.safeParse(
+        await request.json().catch(() => null),
+      );
+      if (!parsed.success) return invalidInput(parsed.error);
+      const input = parsed.data;
+      const at = db.now().toISOString();
+
+      if (input.action === 'unpublish') {
+        if (provider.status !== 'published') {
+          return apiError(409, 'invalid_status', 'Ce prestataire n’est pas en ligne.');
+        }
+        db.update(() => {
+          Object.assign(provider, {
+            status: 'suspended',
+            rejectionReason: input.reason,
+            updatedAt: at,
+          });
+          log(admin, 'unpublish_profile', 'provider', provider.id, input.reason);
+        });
+      } else if (input.action === 'republish') {
+        if (provider.status !== 'suspended') {
+          return apiError(409, 'invalid_status', 'Ce prestataire n’est pas dépublié.');
+        }
+        const owner = db.data.users.find((u) => u.id === provider.userId);
+        if (owner?.status !== 'active') {
+          return apiError(
+            409,
+            'account_not_active',
+            'Le compte de ce prestataire est suspendu : réactive-le d’abord.',
+          );
+        }
+        db.update(() => {
+          Object.assign(provider, { status: 'published', updatedAt: at });
+          delete provider.rejectionReason;
+          log(admin, 'republish_profile', 'provider', provider.id);
+        });
+      } else {
+        if (input.isProVerified && !provider.siret) {
+          return apiError(422, 'siret_required', 'Pas de SIRET : impossible de donner le badge.');
+        }
+        db.update(() => {
+          Object.assign(provider, { isProVerified: input.isProVerified, updatedAt: at });
+          log(admin, input.isProVerified ? 'verify_pro' : 'unverify_pro', 'provider', provider.id);
+        });
+      }
+      return HttpResponse.json(provider);
     }),
 
     // A2 : valider, demander des corrections ou refuser (avec motif).
@@ -243,15 +327,21 @@ export function adminHandlers(db: MockDb) {
       }
       const parsed = resolveReportInputSchema.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return invalidInput(parsed.error);
-      const { outcome, note } = parsed.data;
+      const { outcome, note, hideContent: alsoHide } = parsed.data;
 
       const ownerId = describeTarget(report).ownerId;
       const owner = ownerId && db.data.users.find((u) => u.id === ownerId);
       if (outcome === 'suspend_user' && !owner) {
         return apiError(422, 'no_owner', 'Aucun compte à suspendre pour ce signalement.');
       }
+      if (outcome === 'warn_user' && !owner) {
+        return apiError(422, 'no_owner', 'Aucun compte à avertir pour ce signalement.');
+      }
       if (outcome === 'suspend_user' && owner && owner.isAdmin) {
         return apiError(422, 'cannot_suspend_admin', 'On ne suspend pas un compte admin.');
+      }
+      if (outcome === 'warn_user' && owner && owner.isAdmin) {
+        return apiError(422, 'cannot_warn_admin', 'On n’avertit pas un compte admin.');
       }
 
       db.update(() => {
@@ -260,6 +350,16 @@ export function adminHandlers(db: MockDb) {
           log(admin, 'dismiss_report', 'report', report.id, note);
         } else if (outcome === 'hide_content') {
           hideContent(admin, report);
+        } else if (outcome === 'warn_user' && owner) {
+          // A3 bis : le message est lu par la personne à sa prochaine visite, et inscrit au journal.
+          if (alsoHide) hideContent(admin, report);
+          db.data.userWarnings.push({
+            id: db.newId('warn'),
+            userId: owner.id,
+            message: note!,
+            createdAt: at,
+          });
+          log(admin, 'warn_user', 'user', owner.id, note);
         } else if (owner) {
           applyUserStatus(owner, 'suspended');
           log(admin, 'suspend_user', 'user', owner.id, note ?? report.details);
@@ -278,11 +378,37 @@ export function adminHandlers(db: MockDb) {
       if (admin instanceof Response) return admin;
       const url = new URL(request.url);
       return HttpResponse.json(
-        searchAdminUsers(db.data.users, {
-          q: url.searchParams.get('q') ?? undefined,
-          page: Number(url.searchParams.get('page')) || 1,
-        }),
+        searchAdminUsers(
+          { users: db.data.users, providers: db.data.providers },
+          {
+            type: adminUserTypeSchema.catch('all').parse(url.searchParams.get('type') ?? undefined),
+            status: adminUserStatusFilterSchema
+              .optional()
+              .catch(undefined)
+              .parse(url.searchParams.get('status') ?? undefined),
+            sort: adminUserSortSchema
+              .catch('recent')
+              .parse(url.searchParams.get('sort') ?? undefined),
+            q: url.searchParams.get('q') ?? undefined,
+            page: Number(url.searchParams.get('page')) || 1,
+          },
+        ),
       );
+    }),
+
+    // A4 bis : la fiche d'un compte.
+    http.get('*/api/admin/users/:userId', async ({ params, request }) => {
+      await delay();
+      const admin = requireAdmin(request);
+      if (admin instanceof Response) return admin;
+      const userId = String(params.userId);
+      const details = buildAdminUserDetails(
+        db.data,
+        userId,
+        buildAdminUserActivity(db.data, userId),
+      );
+      if (!details) return apiError(404, 'user_not_found', 'Utilisateur introuvable.');
+      return HttpResponse.json(details);
     }),
 
     // A4 : suspendre, bannir ou réactiver un compte (avec motif).

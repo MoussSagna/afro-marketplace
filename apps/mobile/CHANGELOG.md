@@ -1,5 +1,19 @@
 # @afro/mobile
 
+## 0.4.0
+
+### Patch Changes
+
+- 9a004c8: Expo 58.1.4 et les paquets liés (expo-router, react-native 0.88.2…) alignés sur les versions attendues par le SDK.
+- Updated dependencies [d3c1784]
+- Updated dependencies [62e57a6]
+- Updated dependencies [18912b6]
+- Updated dependencies [9d53733]
+- Updated dependencies [06d4256]
+- Updated dependencies [4fadf14]
+  - @afro/common@0.4.0
+  - @afro/config@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

@@ -9,7 +9,13 @@ import type {
   RequestEventQuotesResult,
   AdminActivityItem,
   AdminOverview,
+  AdminProviderActionInput,
   AdminProviderDetails,
+  AdminProviderList,
+  AdminProviderQuery,
+  AdminUserDetails,
+  AdminUserList,
+  AdminUserQuery,
   AdminReport,
   Booking,
   BookingSummary,
@@ -33,7 +39,6 @@ import type {
   ModerateProviderInput,
   Offering,
   OfferingInput,
-  Paginated,
   ProviderCard,
   ProviderDashboard,
   ProviderDetails,
@@ -66,6 +71,7 @@ import type {
   UpdateMeInput,
   UpdateProviderProfileInput,
   User,
+  UserWarning,
   VerifyOtpInput,
 } from '../types';
 
@@ -195,6 +201,10 @@ export interface ApiClient {
 
   // --- Signalements (lots 4 et 6)
   createReport(input: CreateReportInput): Promise<Report>;
+  /** A3 bis : les avertissements de l'équipe pas encore lus par le compte connecté (le plus ancien d'abord). */
+  listMyWarnings(): Promise<UserWarning[]>;
+  /** « J'ai compris » : l'avertissement ne s'affiche plus. */
+  acknowledgeWarning(warningId: string): Promise<void>;
 
   // --- Favoris du compte connecté (S10b ; avant : dans le navigateur ou le téléphone)
   /** Les prestataires mis en favori, du plus récent au plus ancien (leurs identifiants). */
@@ -231,11 +241,20 @@ export interface ApiClient {
   getAdminActivity(query?: { limit?: number }): Promise<AdminActivityItem[]>;
   /** A2 : les profils en attente de validation, les plus anciens d'abord. */
   listProvidersToReview(): Promise<ProviderProfile[]>;
+  /** A2 bis : tous les prestataires, par onglet de statut, avec recherche, filtre, tri et pagination. */
+  listAdminProviders(query: AdminProviderQuery): Promise<AdminProviderList>;
+  /** A2 bis : dépublier, remettre en ligne, donner ou retirer le badge (inscrit au journal). */
+  updateAdminProvider(
+    providerId: string,
+    input: AdminProviderActionInput,
+  ): Promise<ProviderProfile>;
   getAdminProvider(providerId: string): Promise<AdminProviderDetails>;
   moderateProvider(providerId: string, input: ModerateProviderInput): Promise<ProviderProfile>;
   listReports(status?: ReportStatus): Promise<AdminReport[]>;
   resolveReport(reportId: string, input: ResolveReportInput): Promise<Report>;
-  listUsers(query: { q?: string; page?: number }): Promise<Paginated<User>>;
+  listUsers(query: AdminUserQuery): Promise<AdminUserList>;
+  /** A4 bis : la fiche d'un compte (activité, signalements, journal). 404 `user_not_found`. */
+  getAdminUser(userId: string): Promise<AdminUserDetails>;
   setUserStatus(userId: string, input: SetUserStatusInput): Promise<User>;
 }
 

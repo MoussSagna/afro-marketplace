@@ -132,6 +132,19 @@ export const updateProviderProfileInputSchema = z
   })
   .partial();
 
+/**
+ * A2 bis (17/12/2026) : ce que l'admin peut faire d'un prestataire depuis la page « Prestataires ».
+ * Dépublier (en ligne → suspendu, avec motif), remettre en ligne, donner ou retirer le badge « Pro vérifié ».
+ */
+export const adminProviderActionInputSchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('unpublish'),
+    reason: text(10, 1000, 'Explique pourquoi (10 caractères minimum)'),
+  }),
+  z.object({ action: z.literal('republish') }),
+  z.object({ action: z.literal('set_pro_verified'), isProVerified: z.boolean() }),
+]);
+
 /** Décision de l'admin sur un profil en attente (A2). */
 export const moderateProviderInputSchema = z.discriminatedUnion('decision', [
   z.object({ decision: z.literal('validate'), isProVerified: z.boolean() }),

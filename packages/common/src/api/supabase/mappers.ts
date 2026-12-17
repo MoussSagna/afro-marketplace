@@ -13,6 +13,7 @@ import {
   eventSchema,
   mediaSchema,
   moderationActionSchema,
+  userWarningSchema,
   offeringSchema,
   providerCardSchema,
   providerProfileSchema,
@@ -660,6 +661,23 @@ export interface ModerationActionRow {
   note: string | null;
   created_at: string;
 }
+
+export interface UserWarningRow {
+  id: string;
+  user_id: string;
+  message: string;
+  created_at: string;
+  acknowledged_at: string | null;
+}
+
+export const toUserWarning = (row: UserWarningRow) =>
+  userWarningSchema.parse({
+    id: row.id,
+    userId: row.user_id,
+    message: row.message,
+    createdAt: toIso(row.created_at),
+    acknowledgedAt: row.acknowledged_at ? toIso(row.acknowledged_at) : undefined,
+  });
 
 export const toModerationAction = (row: ModerationActionRow) =>
   moderationActionSchema.parse({

@@ -54,7 +54,7 @@ export function AdminOverviewPage() {
                   icon: Store,
                   value: data?.publishedProviders,
                   label: 'prestataires en ligne',
-                  to: '/recherche',
+                  to: '/admin/prestataires?onglet=en-ligne',
                 },
                 { icon: Users, value: data?.users, label: 'comptes', to: '/admin/utilisateurs' },
               ]}

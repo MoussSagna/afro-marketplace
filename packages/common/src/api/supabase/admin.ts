@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { toPublicUser as publicUserOf } from '../../mocks/mappers';
 import {
   adminReportSchema,
+  adminUserActivitySchema,
+  adminProviderActionInputSchema,
   moderateProviderInputSchema,
   resolveReportInputSchema,
   setUserStatusInputSchema,
@@ -9,10 +11,13 @@ import {
 import {
   adminActivityLimit,
   buildAdminActivity,
+  buildAdminUserDetails,
   describeReportTarget,
+  searchAdminProviders,
   searchAdminUsers,
   type AdminTargetData,
 } from '../../utils/adminViews';
+import type { AdminUserActivity } from '../../types';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { fromDbError, parseInput, unauthenticated } from './errors';
 import {
@@ -40,11 +45,14 @@ type AdminApi = Pick<
   | 'getAdminOverview'
   | 'getAdminActivity'
   | 'listProvidersToReview'
+  | 'listAdminProviders'
   | 'getAdminProvider'
   | 'moderateProvider'
+  | 'updateAdminProvider'
   | 'listReports'
   | 'resolveReport'
   | 'listUsers'
+  | 'getAdminUser'
   | 'setUserStatus'
 >;
 
@@ -209,17 +217,41 @@ export function adminApi(supabase: SupabaseClient): AdminApi {
       return toProviderProfile(data);
     },
 
+    async updateAdminProvider(providerId, input) {
+      const { data: auth } = await supabase.auth.getSession();
+      if (!auth.session) throw unauthenticated();
+      if (!UUID.test(providerId)) throw providerNotFound();
+      const action = parseInput(adminProviderActionInputSchema, input);
+      const { data, error } = await supabase
+        .rpc('admin_update_provider', {
+          p_provider_id: providerId,
+          p_action: action.action,
+          p_reason: action.action === 'unpublish' ? action.reason : null,
+          p_is_pro_verified: action.action === 'set_pro_verified' ? action.isProVerified : null,
+        })
+        .single<ProviderProfileRow>();
+      if (error) throw fromDbError(error);
+      return toProviderProfile(data);
+    },
+
     async listReports(status) {
       await requireAdmin();
       let query = supabase.from('reports').select('*').order('created_at', { ascending: false });
       if (status) query = query.eq('status', status);
       const reports = (await rows<ReportRow>(query)).map(toReport);
-      const data = await targetData(reports.map((r) => r.targetId));
+      const [data, warnings] = await Promise.all([
+        targetData(reports.map((r) => r.targetId)),
+        // Pour « Auteur : … · 2 avertissements ».
+        rows<ModerationActionRow>(
+          supabase.from('moderation_actions').select('*').eq('action', 'warn_user'),
+        ),
+      ]);
+      const withWarnings = { ...data, moderationActions: warnings.map(toModerationAction) };
       return reports.map((report) =>
         adminReportSchema.parse({
           ...report,
           reporter: publicUserOf(data.users.find((u) => u.id === report.reporterId)!),
-          target: describeReportTarget(data, report),
+          target: describeReportTarget(withWarnings, report),
         }),
       );
     },
@@ -230,21 +262,95 @@ export function adminApi(supabase: SupabaseClient): AdminApi {
       if (!UUID.test(reportId)) {
         throw new ApiError(404, 'Signalement introuvable.', 'report_not_found');
       }
-      const { outcome, note } = parseInput(resolveReportInputSchema, input);
+      const { outcome, note, hideContent } = parseInput(resolveReportInputSchema, input);
       const { data, error } = await supabase
         .rpc('admin_resolve_report', {
           p_report_id: reportId,
           p_outcome: outcome,
           p_note: note || null,
+          p_hide_content: outcome === 'warn_user' && hideContent === true,
         })
         .single<ReportRow>();
       if (error) throw fromDbError(error);
       return toReport(data);
     },
 
+    async listAdminProviders(query) {
+      await requireAdmin();
+      const [providers, users, categories] = await Promise.all([
+        allProviders(),
+        allUsers(),
+        rows<{ id: string; parent_id: string | null }>(
+          supabase.from('categories').select('id, parent_id'),
+        ),
+      ]);
+      return searchAdminProviders(
+        {
+          providers,
+          users,
+          categories: categories.map((c) => ({ id: c.id, parentId: c.parent_id ?? undefined })),
+        },
+        query,
+      );
+    },
+
     async listUsers(query) {
       await requireAdmin();
-      return searchAdminUsers(await allUsers(), query);
+      const [users, providers] = await Promise.all([allUsers(), allProviders()]);
+      return searchAdminUsers({ users, providers }, query);
+    },
+
+    async getAdminUser(userId) {
+      await requireAdmin();
+      const notFound = () => new ApiError(404, 'Utilisateur introuvable.', 'user_not_found');
+      if (!UUID.test(userId)) throw notFound();
+      const [users, providers, reports, actions] = await Promise.all([
+        allUsers(),
+        allProviders(),
+        allReports(),
+        rows<ModerationActionRow>(supabase.from('moderation_actions').select('*')),
+      ]);
+      if (!users.some((u) => u.id === userId)) throw notFound();
+      const providerIds = providers.filter((p) => p.userId === userId).map((p) => p.id);
+      const ownReviews = rows<ReviewRow>(
+        supabase
+          .from('reviews')
+          .select('*')
+          .or(
+            [`author_id.eq.${userId}`, ...providerIds.map((id) => `provider_id.eq.${id}`)].join(
+              ',',
+            ),
+          ),
+      );
+      const [targets, mine, activity] = await Promise.all([
+        targetData(reports.map((r) => r.targetId)),
+        ownReviews,
+        supabase.rpc('admin_user_activity', { p_user_id: userId }),
+      ]);
+      if (activity.error) throw fromDbError(activity.error);
+      const raw = activity.data as AdminUserActivity;
+      const reviews = new Map(targets.reviews.map((r) => [r.id, r]));
+      for (const row of mine) reviews.set(row.id, toReview(row));
+      const details = buildAdminUserDetails(
+        {
+          ...targets,
+          users,
+          providers,
+          reviews: [...reviews.values()],
+          reports,
+          moderationActions: actions.map(toModerationAction),
+        },
+        userId,
+        adminUserActivitySchema.parse({
+          ...raw,
+          quoteRequests: raw.quoteRequests.map((r) => ({
+            ...r,
+            createdAt: new Date(r.createdAt).toISOString(),
+          })),
+        }),
+      );
+      if (!details) throw notFound();
+      return details;
     },
 
     async setUserStatus(userId, input) {
