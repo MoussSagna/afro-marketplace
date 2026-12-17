@@ -3,17 +3,20 @@ import type {
   AdminProviderList,
   AdminProviderQuery,
   AdminProviderTab,
+  AdminUserList,
+  AdminUserQuery,
+  AdminUserType,
   Category,
   AdminReport,
   Media,
   Message,
   ModerationAction,
-  Paginated,
   ProviderProfile,
   Report,
   Review,
   User,
 } from '../types';
+import { adminUserTypeSchema } from '../schemas/views';
 
 /*
  * Les écrans d'admin (A1, A3, A4) assemblés à partir des données brutes. Fonctions pures,
@@ -209,27 +212,72 @@ export function buildAdminActivity(data: AdminActivityData): AdminActivityItem[]
 
 const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-/** A4 : les comptes (hors supprimés), recherche sans accents sur nom et email, triés par nom. */
+const userType = (user: User): Exclude<AdminUserType, 'all'> =>
+  user.isAdmin ? 'admin' : user.accountType;
+
+/**
+ * A4 bis : la page « Utilisateurs » (hors comptes supprimés). Recherche sans accents (nom, e-mail, ville, nom de
+ * la fiche prestataire), filtre de statut (suspendus = suspendus et bannis), nombre par onglet (avec la
+ * recherche et le statut), tri (plus récents par défaut) puis pagination.
+ */
 export function searchAdminUsers(
-  users: readonly User[],
-  query: { q?: string; page?: number },
-): Paginated<User> {
+  data: {
+    users: readonly User[];
+    providers: readonly Pick<ProviderProfile, 'userId' | 'displayName'>[];
+  },
+  query: AdminUserQuery,
+): AdminUserList {
+  const type = query.type ?? 'all';
+  const sort = query.sort ?? 'recent';
   const page = Math.max(1, Math.floor(query.page ?? 1) || 1);
   const q = plain((query.q ?? '').trim());
-  const found = users
+  const providerNames = new Map(data.providers.map((p) => [p.userId, p.displayName]));
+
+  const matching = data.users
     .filter((u) => u.status !== 'deleted')
-    .filter((u) => !q || plain(`${u.firstName} ${u.lastName} ${u.email}`).includes(q))
-    .sort(
-      (a, b) =>
-        a.lastName.localeCompare(b.lastName, 'fr') ||
-        a.firstName.localeCompare(b.firstName, 'fr') ||
-        a.email.localeCompare(b.email),
+    .filter((u) =>
+      !query.status
+        ? true
+        : query.status === 'active'
+          ? u.status === 'active'
+          : u.status !== 'active',
+    )
+    .filter(
+      (u) =>
+        !q ||
+        plain(
+          `${u.firstName} ${u.lastName} ${u.email} ${u.city ?? ''} ${providerNames.get(u.id) ?? ''}`,
+        ).includes(q),
     );
+
+  const counts = Object.fromEntries(
+    adminUserTypeSchema.options.map((t) => [
+      t,
+      t === 'all' ? matching.length : matching.filter((u) => userType(u) === t).length,
+    ]),
+  ) as AdminUserList['counts'];
+
+  const byName = (a: User, b: User) =>
+    a.lastName.localeCompare(b.lastName, 'fr') ||
+    a.firstName.localeCompare(b.firstName, 'fr') ||
+    a.email.localeCompare(b.email);
+  const found = matching
+    .filter((u) => type === 'all' || userType(u) === type)
+    .sort((a, b) =>
+      sort === 'name' ? byName(a, b) : b.createdAt.localeCompare(a.createdAt) || byName(a, b),
+    );
+
   return {
-    items: found.slice((page - 1) * ADMIN_USERS_PAGE_SIZE, page * ADMIN_USERS_PAGE_SIZE),
+    items: found
+      .slice((page - 1) * ADMIN_USERS_PAGE_SIZE, page * ADMIN_USERS_PAGE_SIZE)
+      .map((user) => {
+        const providerDisplayName = providerNames.get(user.id);
+        return providerDisplayName ? { ...user, providerDisplayName } : user;
+      }),
     total: found.length,
     page,
     pageSize: ADMIN_USERS_PAGE_SIZE,
+    counts,
   };
 }
 

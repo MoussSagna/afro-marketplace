@@ -284,7 +284,8 @@ export function adminApi(supabase: SupabaseClient): AdminApi {
 
     async listUsers(query) {
       await requireAdmin();
-      return searchAdminUsers(await allUsers(), query);
+      const [users, providers] = await Promise.all([allUsers(), allProviders()]);
+      return searchAdminUsers({ users, providers }, query);
     },
 
     async setUserStatus(userId, input) {

@@ -1,5 +1,10 @@
 import type { Side } from '../api';
-import type { AdminProviderQuery, ProviderSearchFilters, ReportStatus } from '../types';
+import type {
+  AdminProviderQuery,
+  AdminUserQuery,
+  ProviderSearchFilters,
+  ReportStatus,
+} from '../types';
 
 /**
  * Les « clés de cache » de TanStack Query, rangées au même endroit.
@@ -68,7 +73,6 @@ export const queryKeys = {
     provider: (id: string) => [...queryKeys.admin.all, 'provider', id] as const,
     reports: (status?: ReportStatus) =>
       [...queryKeys.admin.all, 'reports', status ?? 'all'] as const,
-    users: (query: { q?: string; page?: number }) =>
-      [...queryKeys.admin.all, 'users', query] as const,
+    users: (query: AdminUserQuery) => [...queryKeys.admin.all, 'users', query] as const,
   },
 };

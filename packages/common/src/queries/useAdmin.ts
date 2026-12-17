@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   AdminProviderActionInput,
   AdminProviderQuery,
+  AdminUserQuery,
   ModerateProviderInput,
   ReportStatus,
   ResolveReportInput,
@@ -105,7 +106,7 @@ export function useResolveReport(reportId: string) {
 }
 
 /** A4 : recherche d'utilisateurs, paginée. La page précédente reste affichée pendant le chargement. */
-export function useAdminUsers(query: { q?: string; page?: number }) {
+export function useAdminUsers(query: AdminUserQuery) {
   const api = useApiClient();
   return useQuery({
     queryKey: queryKeys.admin.users(query),

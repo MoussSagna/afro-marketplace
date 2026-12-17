@@ -355,6 +355,43 @@ export function adminContract(h: ContractHarness) {
   });
 
   describe('comptes (A4)', () => {
+    it('onglets par type avec leur nombre, filtre de statut, tri par date ou par nom (A4 bis)', async () => {
+      const provider = await signedUp('Zélie', 'provider');
+      const client = await signedUp('Yanis');
+      const api = await admin();
+
+      const byEmail = await api.listUsers({ q: provider.email });
+      expect(byEmail.counts).toEqual({ all: 1, client: 0, provider: 1, admin: 0 });
+      expect((await api.listUsers({ q: provider.email, type: 'client' })).total).toBe(0);
+      expect((await api.listUsers({ q: provider.email, type: 'provider' })).items[0]).toMatchObject(
+        {
+          id: provider.me.id,
+          accountType: 'provider',
+        },
+      );
+
+      const admins = await api.listUsers({ type: 'admin' });
+      expect(admins.total).toBeGreaterThan(0);
+      expect(admins.items.every((u) => u.isAdmin)).toBe(true);
+
+      // Plus récents d'abord (par défaut) ; par nom sur demande.
+      const recent = await api.listUsers({ q: 'Test' });
+      const dates = recent.items.map((u) => u.createdAt);
+      expect([...dates].sort().reverse()).toEqual(dates);
+      // Par nom : la page est rangée par nom puis prénom (la base peut contenir d'autres comptes « Test »).
+      const byName = await api.listUsers({ sort: 'name' });
+      const keys = byName.items.map((u) => [u.lastName, u.firstName] as const);
+      const sorted = [...keys].sort(
+        (a, b) => a[0].localeCompare(b[0], 'fr') || a[1].localeCompare(b[1], 'fr'),
+      );
+      expect(keys).toEqual(sorted);
+
+      await api.setUserStatus(client.me.id, { status: 'suspended', note: 'Test des filtres.' });
+      expect((await api.listUsers({ q: client.email, status: 'suspended' })).total).toBe(1);
+      expect((await api.listUsers({ q: client.email, status: 'active' })).total).toBe(0);
+      expect((await api.listUsers({ q: provider.email, status: 'suspended' })).total).toBe(0);
+    });
+
     it('recherche sans accents ; bannir puis réactiver, avec le journal', async () => {
       const target = await signedUp('Éloïse');
       const api = await admin();

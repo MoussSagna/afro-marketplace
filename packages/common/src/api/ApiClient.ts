@@ -13,6 +13,8 @@ import type {
   AdminProviderDetails,
   AdminProviderList,
   AdminProviderQuery,
+  AdminUserList,
+  AdminUserQuery,
   AdminReport,
   Booking,
   BookingSummary,
@@ -36,7 +38,6 @@ import type {
   ModerateProviderInput,
   Offering,
   OfferingInput,
-  Paginated,
   ProviderCard,
   ProviderDashboard,
   ProviderDetails,
@@ -245,7 +246,7 @@ export interface ApiClient {
   moderateProvider(providerId: string, input: ModerateProviderInput): Promise<ProviderProfile>;
   listReports(status?: ReportStatus): Promise<AdminReport[]>;
   resolveReport(reportId: string, input: ResolveReportInput): Promise<Report>;
-  listUsers(query: { q?: string; page?: number }): Promise<Paginated<User>>;
+  listUsers(query: AdminUserQuery): Promise<AdminUserList>;
   setUserStatus(userId: string, input: SetUserStatusInput): Promise<User>;
 }
 
