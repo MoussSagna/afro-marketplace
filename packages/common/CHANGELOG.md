@@ -1,5 +1,16 @@
 # @afro/common
 
+## 0.4.0
+
+### Patch Changes
+
+- d3c1784: Back-office admin : nouvelle fiche d'un compte (ses demandes, événements, signalements, informations, fiche prestataire et historique de modération), avec écrire par e-mail et suspendre ou réactiver.
+- 62e57a6: Back-office admin, page « Prestataires » : un menu ⋮ sur chaque ligne pour voir la fiche publique ou le dossier, écrire par e-mail, donner ou retirer le badge « Pro vérifié », dépublier ou remettre en ligne, suspendre le compte.
+- 18912b6: Back-office admin : nouvelle page « Prestataires » (à la place de « Profils à valider ») avec tous les prestataires rangés par statut (à valider, en ligne, en pause, corrections, refusés ou suspendus), une recherche, un filtre par catégorie et un tri.
+- 9d53733: Back-office admin, page « Signalements » : « Avertir l'auteur… » envoie un message que la personne lit à sa prochaine visite (« J'ai compris »), avec l'option de masquer aussi le contenu ; le nombre d'avertissements s'affiche à côté de l'auteur.
+- 06d4256: Back-office admin, page « Signalements » : onglets avec leur nombre sur une seule ligne, liens vers le contenu signalé, son auteur et la personne qui a signalé, et confirmation avant de suspendre un compte.
+- 4fadf14: Back-office admin, page « Utilisateurs » : onglets par type de compte (clients, prestataires, admins) avec leur nombre, filtre de statut, tri, et recherche par ville ou nom de la fiche prestataire.
+
 ## 0.3.0
 
 ### Minor Changes
