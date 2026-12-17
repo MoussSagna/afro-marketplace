@@ -12,9 +12,11 @@ import {
 import { ExternalLink, Pause, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
+import { PhoneSectionHeader } from '@/components/layout/PhoneSectionHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { ProviderCard } from '@/features/search/components/ProviderCard';
@@ -54,16 +56,18 @@ export function MyProfilePage() {
 function ProfileEditor({ details }: { details: MyProviderDetails }) {
   const { profile } = details;
   const update = useUpdateMyProviderProfile();
+  const isPhone = useIsPhone();
   const pause = useSetMyProviderProfilePaused();
   const [savedTab, setSavedTab] = useState<string | null>(null);
   const isVisible = profile.status === 'published';
   const inOnboarding = profile.status === 'draft' || profile.status === 'changes_requested';
 
   return (
-    <section aria-labelledby="profile-title" className="flex flex-col gap-6">
+    <section aria-labelledby="profile-title" className="flex flex-col gap-6 max-md:gap-4">
+      {isPhone && <PhoneSectionHeader title="Mon profil" backTo="/pro/compte" />}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 id="profile-title" className="text-3xl font-semibold">
+          <h1 id="profile-title" className="text-3xl font-semibold max-md:sr-only">
             Mon profil
           </h1>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">

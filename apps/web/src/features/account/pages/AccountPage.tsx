@@ -1,8 +1,8 @@
 import type { User } from '@afro/common';
-import { ArrowLeft } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { SpaceBanner } from '@/components/layout/SpaceBanner';
 import { useIsPhone } from '@/hooks/useIsPhone';
+import { PhoneSectionHeader } from '@/components/layout/PhoneSectionHeader';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { accountUrlFor } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
@@ -103,21 +103,8 @@ function AccountSectionScreen({
       aria-labelledby="account-section-title"
       className="flex min-w-0 animate-in flex-col gap-4 duration-300 fade-in motion-reduce:animate-none"
     >
-      <header className="-mx-1 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2">
-        <Link
-          to={base}
-          aria-label="Retour à Mon compte"
-          className="flex size-11 items-center justify-center rounded-full text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
-        >
-          <ArrowLeft className="size-6" strokeWidth={2.2} aria-hidden />
-        </Link>
-        <h1
-          id="account-section-title"
-          className="truncate text-center font-sans text-lg font-extrabold"
-        >
-          {section.title}
-        </h1>
-        <span aria-hidden />
+      <header>
+        <PhoneSectionHeader title={section.title} backTo={base} headingId="account-section-title" />
       </header>
       <p className="px-1 text-[15px] text-muted-foreground">{section.description}</p>
       <SectionContent id={section.id} user={user} />

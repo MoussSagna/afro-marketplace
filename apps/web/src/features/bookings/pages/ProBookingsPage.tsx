@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { PhoneSectionHeader } from '@/components/layout/PhoneSectionHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -103,6 +104,10 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
         </p>
       </header>
 
+      {isPhone && !(bookings.isSuccess && bookings.data.length > 0) && (
+        <PhoneSectionHeader title="Réservations" backTo="/pro/compte" />
+      )}
+
       {bookings.isPending && (
         <div
           className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
@@ -143,29 +148,32 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
           {isPhone ? (
             <div
               data-testid="bookings-phone-header"
-              className="sticky top-0 z-20 -mx-4 -mt-6 overflow-x-auto bg-background px-4 pt-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="sticky top-0 z-20 -mx-4 -mt-6 bg-background px-4 pt-2 pb-3"
             >
-              <TabsList className="h-auto w-max gap-1.5 bg-transparent p-0">
-                {PROVIDER_BOOKING_TABS.map((tab) => (
-                  <TabsTrigger
-                    key={tab}
-                    value={tab}
-                    className="h-9 flex-none gap-1.5 rounded-full border-0 bg-card px-3.5 text-[13.5px] font-extrabold text-foreground shadow-[inset_0_0_0_1.5px_var(--color-border)] data-[state=active]:bg-sidebar data-[state=active]:text-sidebar-foreground data-[state=active]:shadow-none"
-                  >
-                    {TABS[tab].label}
-                    <span
-                      className={cn(
-                        'min-w-5 rounded-full px-1.5 text-[11px] leading-[18px] font-black',
-                        tab === 'upcoming' && byTab[tab].length > 0
-                          ? 'bg-accent text-accent-foreground'
-                          : 'bg-muted text-muted-foreground',
-                      )}
+              <PhoneSectionHeader title="Réservations" backTo="/pro/compte" className="mb-2" />
+              <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <TabsList className="h-auto w-max gap-1.5 bg-transparent p-0">
+                  {PROVIDER_BOOKING_TABS.map((tab) => (
+                    <TabsTrigger
+                      key={tab}
+                      value={tab}
+                      className="h-9 flex-none gap-1.5 rounded-full border-0 bg-card px-3.5 text-[13.5px] font-extrabold text-foreground shadow-[inset_0_0_0_1.5px_var(--color-border)] data-[state=active]:bg-sidebar data-[state=active]:text-sidebar-foreground data-[state=active]:shadow-none"
                     >
-                      {byTab[tab].length}
-                    </span>
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+                      {TABS[tab].label}
+                      <span
+                        className={cn(
+                          'min-w-5 rounded-full px-1.5 text-[11px] leading-[18px] font-black',
+                          tab === 'upcoming' && byTab[tab].length > 0
+                            ? 'bg-accent text-accent-foreground'
+                            : 'bg-muted text-muted-foreground',
+                        )}
+                      >
+                        {byTab[tab].length}
+                      </span>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
             </div>
           ) : (
             <TabsList className="h-auto w-full justify-start gap-1 rounded-none border-b bg-transparent p-0">
