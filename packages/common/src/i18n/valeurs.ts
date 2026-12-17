@@ -1,6 +1,7 @@
 import type {
   ClientType,
   EventBudget,
+  EventGuestStatus,
   EventProviderStatus,
   EventStatus,
   EventType,
@@ -78,6 +79,8 @@ interface Valeurs {
   eventStatuses: Record<EventStatus, string>;
   /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
   eventProviderStatuses: Record<EventProviderStatus, string>;
+  /** La réponse d'un invité (onglet « Invités »). */
+  eventGuestStatuses: Record<EventGuestStatus, string>;
 }
 
 export const valeursFr = {
@@ -187,6 +190,11 @@ export const valeursFr = {
     booked: 'Réservé',
     closed: 'Sans suite',
   },
+  eventGuestStatuses: {
+    pending: 'En attente',
+    confirmed: 'Confirmé',
+    declined: 'Décliné',
+  },
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
@@ -295,5 +303,10 @@ export const valeursEn: Valeurs = {
     retained: 'Shortlisted',
     booked: 'Booked',
     closed: 'Closed',
+  },
+  eventGuestStatuses: {
+    pending: 'Pending',
+    confirmed: 'Confirmed',
+    declined: 'Declined',
   },
 };

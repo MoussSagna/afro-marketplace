@@ -271,6 +271,11 @@ export function authHandlers(db: MockDb) {
         delete user.avatarUrl;
         // Ses favoris sont effacés (S10b).
         data.favorites = data.favorites.filter((f) => f.userId !== user.id);
+        // Les invités de ses événements aussi : des données de personnes sans compte Wenzee.
+        const myEvents = new Set(
+          data.events.filter((e) => e.clientId === user.id).map((e) => e.id),
+        );
+        data.eventGuests = data.eventGuests.filter((g) => !myEvents.has(g.eventId));
         // Les demandes encore ouvertes sont annulées.
         for (const request of data.quoteRequests) {
           const mine = request.clientId === user.id || request.providerId === provider?.id;

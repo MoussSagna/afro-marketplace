@@ -75,6 +75,11 @@ Pas dans cette V2.
 
 ## 4. La liste des invités
 
+> **17/12/2026 : avancée en V1.** La liste d'invités tenue par l'organisateur (sans lien d'invitation) est en cours :
+> modèle réel `schemas/eventGuest.ts` (prénom + nom, réponse `pending | confirmed | declined`, groupe,
+> accompagnants, enfants), table `event_guests`, voir `avancement.md` et la question n° 113. Le lien d'invitation et
+> la réponse par l'invité lui-même (§ 7) restent pour plus tard ; le modèle ci-dessous était la première idée.
+
 L'organisateur peut **ajouter des invités à la main** (un nom, et si besoin un téléphone ou un e-mail) ou les laisser
 **s'inscrire eux-mêmes** par le lien d'invitation (§ 7).
 

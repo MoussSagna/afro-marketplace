@@ -1,12 +1,15 @@
 import type {
   AcceptQuoteInput,
   EventDetails,
+  EventGuest,
+  EventGuestInput,
   EventInput,
   EventProvider,
   EventSummary,
   PlannedEvent,
   RequestEventQuotesInput,
   RequestEventQuotesResult,
+  SetEventGuestsStatusInput,
   AdminActivityItem,
   AdminOverview,
   AdminProviderActionInput,
@@ -234,6 +237,21 @@ export interface ApiClient {
     providerId: string,
     retained: boolean,
   ): Promise<EventProvider>;
+
+  // --- Invités d'un événement (onglet « Invités », 17/12/2026). Seul l'organisateur y a accès.
+  /** Les invités de l'événement, du premier ajouté au dernier. */
+  listEventGuests(eventId: string): Promise<EventGuest[]>;
+  /**
+   * Ajoute un invité. Un e-mail ou un téléphone déjà utilisé par un autre invité de l'événement est
+   * refusé (409 `guest_email_taken` / `guest_phone_taken`) ; un même nom est accepté (l'écran prévient).
+   */
+  addEventGuest(eventId: string, input: EventGuestInput): Promise<EventGuest>;
+  /** Remplace toutes les informations d'un invité (mêmes règles de doublons). */
+  updateEventGuest(eventId: string, guestId: string, input: EventGuestInput): Promise<EventGuest>;
+  /** Change la réponse d'un ou plusieurs invités ; renvoie les invités modifiés. */
+  setEventGuestsStatus(eventId: string, input: SetEventGuestsStatusInput): Promise<EventGuest[]>;
+  /** Supprime un ou plusieurs invités (ceux qui n'existent plus sont ignorés). */
+  deleteEventGuests(eventId: string, guestIds: string[]): Promise<void>;
 
   // --- Administration (lot 8)
   getAdminOverview(): Promise<AdminOverview>;

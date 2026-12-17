@@ -10,6 +10,7 @@ export * from './contactMasking';
 export * from './cancellation';
 export * from './acceptQuote';
 export * from './event';
+export * from './eventGuest';
 export * from './providerDashboard';
 export * from './providerRequests';
 export * from './providerRequestDetail';
