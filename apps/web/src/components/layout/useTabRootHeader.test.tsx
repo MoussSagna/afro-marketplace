@@ -133,10 +133,10 @@ describe('useTabRootHeader (pages racines des onglets, téléphone)', () => {
     expect(screen.queryByTestId('tab-root-header')).toBeNull();
   });
 
-  it('Messages d’un prestataire (/pro/messages) : la barre aussi (racine de son onglet)', async () => {
+  it('Messages d’un prestataire (/pro/messages) : pas de barre, la liste n’a pas de grand titre (sprint T6)', async () => {
     renderRoute('/pro/messages', { as: 'user-saveurs-de-dakar' });
-    await screen.findByTestId('phone-messages');
-    expect(screen.getByTestId('tab-root-header')).toBeInTheDocument();
+    await screen.findByTestId('pro-phone-messages');
+    expect(screen.queryByTestId('tab-root-header')).toBeNull();
   });
 
   it('« Mon compte » d’un prestataire : la barre aussi (racine de son onglet « Profil »)', async () => {

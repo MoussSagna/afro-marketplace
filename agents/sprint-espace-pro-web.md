@@ -34,7 +34,8 @@ d'abord »). L'ordinateur ne bouge pas.
 | T3     | Détail d'une demande (`/pro/demandes/:id`) | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-detail/`, question n° 100          |
 | T4     | Réservations (`/pro/reservations`)         | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-reservations/`, question n° 101    |
 | T5     | Agenda (`/pro/agenda`)                     | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-agenda/`, question n° 102          |
-| T6…    | Messages, ma page publique                 | À venir, une maquette d'abord. Puis report de tous les sprints T sur l'app mobile (plus tard) |
+| T6     | Messages (`/pro/messages`)                 | Fait (17/12/2026), maquette `maquette-espace-pro/telephone-messages/`, question n° 103        |
+| T7     | Ma page publique                           | À venir, une maquette d'abord. Puis report de tous les sprints T sur l'app mobile (plus tard) |
 
 ## Plus tard
 

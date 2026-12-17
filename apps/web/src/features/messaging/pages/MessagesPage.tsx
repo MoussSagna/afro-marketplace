@@ -50,7 +50,16 @@ export function MessagesPage({ side }: { side: Side }) {
     );
   }
 
-  if (isPhone && !conversationId) return <PhoneConversationList side={side} />;
+  if (isPhone && !conversationId)
+    return side === 'provider' ? (
+      // Espace pro (sprint T6) : la liste du prestataire, comme sur ordinateur (pastilles Demandes, étiquettes).
+      <>
+        <h1 className="sr-only">Messages</h1>
+        <ProConversationList phone />
+      </>
+    ) : (
+      <PhoneConversationList side={side} />
+    );
   if (isPhone && conversationId) {
     // Plein écran, comme un écran de l'app : par-dessus la page (la barre d'onglets est déjà masquée ici).
     return (

@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { useHideMobileTabBar } from '@/stores/mobileTabBar';
 import { SPACE_PATHS } from '@/features/quote-requests/lib/spacePaths';
 import {
   conversationName,
@@ -58,13 +59,21 @@ function PillCount({ value }: { value: number }) {
 }
 
 /**
- * La liste des conversations de l'espace pro sur ORDINATEUR (refonte, sprint 7, 16/12/2026, maquette
+ * La liste des conversations de l'espace pro (refonte, sprint 7, 16/12/2026, maquette
  * `maquette-espace-pro/messages/`) : une carte à gauche du fil. En haut, la recherche (par nom) et « ⋮ »
  * (« Choisir des discussions ») ; puis les pastilles Toutes, Non lus, Demandes (à traiter) et « ⋯ » pour les
  * autres filtres. Une ligne : initiales ou photo, nom, heure, dernier message, non-lus (pastille orange) et
  * l'état de la demande avec le type d'événement (« À traiter · Anniversaire »).
+ * Aussi sur téléphone (`phone`, sprint T6, maquette `telephone-messages/`) : pleine page, sans carte.
  */
-export function ProConversationList({ activeId }: { activeId?: string }) {
+export function ProConversationList({
+  activeId,
+  phone = false,
+}: {
+  activeId?: string;
+  /** Téléphone (sprint T6, 17/12/2026) : pleine page, en-tête collé en haut, la page défile. */
+  phone?: boolean;
+}) {
   const side = 'provider';
   const [query, setQuery] = useState('');
   const { conversations, filters, filter, pick, shown, eventTypeById, unread, pendingRequests } =
@@ -82,6 +91,8 @@ export function ProConversationList({ activeId }: { activeId?: string }) {
       }
     },
   );
+  // Téléphone : en mode sélection, la barre d'actions remplace la barre d'onglets.
+  useHideMobileTabBar(phone && selection.active);
   const pinned = filters.filter((f) => PINNED.includes(f.id));
   const more = filters.filter((f) => !PINNED.includes(f.id));
   const moreSelected = more.find((f) => f.id === filter);
@@ -89,99 +100,108 @@ export function ProConversationList({ activeId }: { activeId?: string }) {
     id === 'non-lus' ? unread : id === 'demandes' ? pendingRequests : 0;
 
   return (
-    <div data-testid="desktop-conversations" className="flex h-full min-h-0 flex-col">
-      {selection.active ? (
-        <SelectionHeader
-          headingLevel="h2"
-          compact
-          count={selection.selected.length}
-          allSelected={selection.allSelected}
-          canSelect={shown.length > 0}
-          onCancel={selection.stop}
-          onToggleAll={selection.toggleAll}
-          className="px-4 pt-4"
-        />
-      ) : (
-        <div className="flex items-center gap-2.5 px-4 pt-4">
-          <h2 className="sr-only">Conversations</h2>
-          <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-muted px-4 text-muted-foreground focus-within:ring-[3px] focus-within:ring-ring">
-            <Search className="size-[18px] shrink-0" strokeWidth={2.4} aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Rechercher une conversation…"
-              aria-label="Rechercher une conversation"
-              className="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
-            />
-          </label>
-          <MessagesOptionsMenu onChoose={selection.start} />
-        </div>
-      )}
-
-      <div className="flex items-center gap-1.5 border-b px-4 pt-3.5 pb-3">
-        <div
-          role="tablist"
-          aria-label="Filtrer les conversations"
-          className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none]"
-        >
-          {pinned.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={id === filter}
-              aria-controls="messages-list"
-              onClick={() => pick(id)}
-              className={cn(PILL, pillTone(id === filter))}
-            >
-              {label}
-              <PillCount value={count(id)} />
-              {count(id) > 0 && <span className="sr-only">{` (${count(id)})`}</span>}
-            </button>
-          ))}
-        </div>
-        {more.length > 0 && (
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger
-              aria-label={moreSelected ? `Filtre : ${moreSelected.label}` : 'Autres filtres'}
-              className={cn(
-                PILL,
-                pillTone(Boolean(moreSelected)),
-                !moreSelected && 'w-9 justify-center px-0',
-              )}
-            >
-              {moreSelected ? (
-                <>
-                  {moreSelected.label}
-                  <ChevronDown className="size-4" aria-hidden />
-                </>
-              ) : (
-                <Ellipsis className="size-4.5" strokeWidth={2.6} aria-hidden />
-              )}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-52 rounded-2xl border-0 p-1.5 shadow-[0_12px_32px_rgba(43,26,18,0.2)]"
-            >
-              {more.map(({ id, label }) => (
-                <DropdownMenuItem
-                  key={id}
-                  onSelect={() => pick(id)}
-                  className={cn(
-                    'h-11 rounded-xl px-3 text-[15px] font-bold',
-                    id === filter && 'bg-muted',
-                  )}
-                >
-                  {label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+    <div
+      data-testid={phone ? 'pro-phone-messages' : 'desktop-conversations'}
+      className={phone ? '-mx-4 -mt-6 flex flex-col pb-28' : 'flex h-full min-h-0 flex-col'}
+    >
+      <div className={phone ? 'sticky top-0 z-20 bg-background pt-2' : 'contents'}>
+        {selection.active ? (
+          <SelectionHeader
+            headingLevel="h2"
+            compact
+            count={selection.selected.length}
+            allSelected={selection.allSelected}
+            canSelect={shown.length > 0}
+            onCancel={selection.stop}
+            onToggleAll={selection.toggleAll}
+            className="px-4 pt-4"
+          />
+        ) : (
+          <div className="flex items-center gap-2.5 px-4 pt-4">
+            <h2 className="sr-only">Conversations</h2>
+            <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-muted px-4 text-muted-foreground focus-within:ring-[3px] focus-within:ring-ring">
+              <Search className="size-[18px] shrink-0" strokeWidth={2.4} aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Rechercher une conversation…"
+                aria-label="Rechercher une conversation"
+                className="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <MessagesOptionsMenu onChoose={selection.start} />
+          </div>
         )}
+
+        <div className="flex items-center gap-1.5 border-b px-4 pt-3.5 pb-3">
+          <div
+            role="tablist"
+            aria-label="Filtrer les conversations"
+            className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none]"
+          >
+            {pinned.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={id === filter}
+                aria-controls="messages-list"
+                onClick={() => pick(id)}
+                className={cn(PILL, pillTone(id === filter))}
+              >
+                {label}
+                <PillCount value={count(id)} />
+                {count(id) > 0 && <span className="sr-only">{` (${count(id)})`}</span>}
+              </button>
+            ))}
+          </div>
+          {more.length > 0 && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger
+                aria-label={moreSelected ? `Filtre : ${moreSelected.label}` : 'Autres filtres'}
+                className={cn(
+                  PILL,
+                  pillTone(Boolean(moreSelected)),
+                  !moreSelected && 'w-9 justify-center px-0',
+                )}
+              >
+                {moreSelected ? (
+                  <>
+                    {moreSelected.label}
+                    <ChevronDown className="size-4" aria-hidden />
+                  </>
+                ) : (
+                  <Ellipsis className="size-4.5" strokeWidth={2.6} aria-hidden />
+                )}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-52 rounded-2xl border-0 p-1.5 shadow-[0_12px_32px_rgba(43,26,18,0.2)]"
+              >
+                {more.map(({ id, label }) => (
+                  <DropdownMenuItem
+                    key={id}
+                    onSelect={() => pick(id)}
+                    className={cn(
+                      'h-11 rounded-xl px-3 text-[15px] font-bold',
+                      id === filter && 'bg-muted',
+                    )}
+                  >
+                    {label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
 
-      <div id="messages-list" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-2">
+      <div
+        id="messages-list"
+        role="tabpanel"
+        className={phone ? 'px-2 pt-1' : 'min-h-0 flex-1 overflow-y-auto p-2'}
+      >
         {conversations.isPending && (
           <div className="flex flex-col gap-2 p-2" role="status" aria-label="Chargement">
             {[1, 2, 3].map((i) => (
@@ -290,7 +310,11 @@ export function ProConversationList({ activeId }: { activeId?: string }) {
                     <Link
                       to={{ pathname: `${paths.messages}/${conversation.id}`, search }}
                       aria-current={isActive ? 'page' : undefined}
-                      className={cn(rowClasses, isActive && 'bg-[#fdf0e1] hover:bg-[#fdf0e1]')}
+                      className={cn(
+                        rowClasses,
+                        (isActive || (phone && unreadCount > 0)) &&
+                          'bg-[#fdf0e1] hover:bg-[#fdf0e1]',
+                      )}
                     >
                       {content}
                     </Link>
@@ -304,7 +328,7 @@ export function ProConversationList({ activeId }: { activeId?: string }) {
 
       {selection.active && (
         <SelectionActionBar
-          placement="desktop"
+          placement={phone ? 'phone' : 'desktop'}
           archivedView={archivedView}
           disabled={selection.selected.length === 0 || selection.pending}
           onAction={selection.onAction}
