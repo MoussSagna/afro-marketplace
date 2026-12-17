@@ -172,7 +172,7 @@ export function adminContract(h: ContractHarness) {
       expect(toReview.items).toEqual([
         {
           profile: expect.objectContaining({ id: owner.profile.id, status: 'pending_review' }),
-          owner: { firstName: 'Fatou', lastName: 'Test', email: owner.email },
+          owner: { firstName: 'Fatou', lastName: 'Test', email: owner.email, status: 'active' },
         },
       ]);
       expect(toReview.counts).toMatchObject({ to_review: 1, published: 0, all: 1 });
@@ -210,6 +210,65 @@ export function adminContract(h: ContractHarness) {
         decision: 'reject',
         reason: 'Profil de test.',
       });
+    });
+  });
+
+  describe('actions sur un prestataire (A2 bis)', () => {
+    it('dépublier avec motif, remettre en ligne ; badge seulement avec un SIRET ; tout au journal', async () => {
+      const owner = await submittedProvider();
+      const api = await admin();
+      const id = owner.profile.id;
+      await api.moderateProvider(id, { decision: 'validate', isProVerified: false });
+
+      const noSiret = await errorOf(
+        api.updateAdminProvider(id, { action: 'set_pro_verified', isProVerified: true }),
+      );
+      expect(noSiret).toMatchObject({ status: 422, code: 'siret_required' });
+      await owner.api.updateMyProviderProfile({ siret: '73282932000074' });
+      expect(
+        await api.updateAdminProvider(id, { action: 'set_pro_verified', isProVerified: true }),
+      ).toMatchObject({ isProVerified: true });
+      expect(
+        await api.updateAdminProvider(id, { action: 'set_pro_verified', isProVerified: false }),
+      ).toMatchObject({ isProVerified: false });
+
+      const unpublished = await api.updateAdminProvider(id, {
+        action: 'unpublish',
+        reason: 'Photos sans rapport avec le métier.',
+      });
+      expect(unpublished).toMatchObject({ status: 'suspended' });
+      const closed = await api.listAdminProviders({ tab: 'closed', q: owner.email });
+      expect(closed.items.map((i) => i.profile.id)).toEqual([id]);
+      const again = await errorOf(
+        api.updateAdminProvider(id, { action: 'unpublish', reason: 'Encore une fois, non.' }),
+      );
+      expect(again).toMatchObject({ status: 409, code: 'invalid_status' });
+
+      // Compte suspendu : on ne remet pas le profil en ligne sans réactiver le compte.
+      await api.setUserStatus(owner.me.id, { status: 'suspended', note: 'Vérification en cours.' });
+      const blocked = await errorOf(api.updateAdminProvider(id, { action: 'republish' }));
+      expect(blocked).toMatchObject({ status: 409, code: 'account_not_active' });
+      await api.setUserStatus(owner.me.id, { status: 'active', note: 'Vérification faite.' });
+      const profile = (await api.getAdminProvider(id)).profile;
+      if (profile.status === 'suspended') {
+        expect(await api.updateAdminProvider(id, { action: 'republish' })).toMatchObject({
+          status: 'published',
+        });
+      }
+
+      const { history } = await api.getAdminProvider(id);
+      expect(history.map((a) => a.action)).toEqual(
+        expect.arrayContaining(['verify_pro', 'unverify_pro', 'unpublish_profile']),
+      );
+      expect(history.find((a) => a.action === 'unpublish_profile')).toMatchObject({
+        note: 'Photos sans rapport avec le métier.',
+      });
+
+      const forbidden = await errorOf(owner.api.updateAdminProvider(id, { action: 'republish' }));
+      expect(forbidden).toMatchObject({ status: 403, code: 'forbidden' });
+
+      // On remet le profil hors de la recherche (les données de démo ne bougent pas).
+      await owner.api.setMyProviderProfilePaused(true);
     });
   });
 

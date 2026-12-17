@@ -186,3 +186,32 @@ test('page « Prestataires » : onglet « En ligne » depuis la vue d’ensemble
   await expect(page).toHaveURL(/\/admin\/prestataires\/.+/);
   await expectNoHorizontalOverflow(page);
 });
+
+test('page « Prestataires » : menu ⋮, dépublier puis remettre en ligne (panneau du bas sur téléphone)', async ({
+  page,
+  isMobile,
+}) => {
+  await signInAsAdmin(page, '/admin/prestataires?onglet=en-ligne');
+  await page.getByLabel('Rechercher un prestataire').fill('dakar');
+  await expect(page.getByText(/^1 prestataire$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Actions pour Saveurs de Dakar' }).click();
+  const item = (name: string) =>
+    isMobile
+      ? page.getByRole('dialog').getByRole('button', { name })
+      : page.getByRole('menuitem', { name });
+  await item('Dépublier…').click();
+  const dialog = page.getByRole('dialog', { name: 'Dépublier « Saveurs de Dakar »' });
+  await dialog.getByLabel(/Motif/).fill('Photos trompeuses signalées');
+  await dialog.getByRole('button', { name: 'Dépublier' }).click();
+  await expect(page.getByText('« Saveurs de Dakar » est dépublié.')).toBeVisible();
+  await expect(page.getByText('Aucun prestataire ne correspond à cette recherche.')).toBeVisible();
+
+  await page
+    .getByRole('group', { name: 'Filtrer par statut' })
+    .getByRole('button', { name: /^Refusés/ })
+    .click();
+  await page.getByRole('button', { name: 'Actions pour Saveurs de Dakar' }).click();
+  await item('Remettre en ligne').click();
+  await expect(page.getByText('« Saveurs de Dakar » est de nouveau en ligne.')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});

@@ -320,6 +320,78 @@ describe('Prestataires (A2 bis)', () => {
     });
   });
 
+  /** Ouvre la page filtrée sur un prestataire, puis son menu ⋮. */
+  const openMenu = async (onglet: string, name: string) => {
+    renderRoute(`/admin/prestataires?onglet=${onglet}`, { as: 'user-admin' });
+    await rows();
+    await userEvent.type(screen.getByLabelText('Rechercher un prestataire'), name);
+    await waitFor(async () => expect(await rows()).toHaveLength(1));
+    await userEvent.click(screen.getByRole('button', { name: `Actions pour ${name}` }));
+  };
+  const firstWith = (test: (p: (typeof mockDb.data.providers)[number]) => boolean) =>
+    mockDb.data.providers.find(test)!;
+
+  it('menu ⋮ : liens et badge « Pro vérifié » retiré puis redonné', async () => {
+    const target = firstWith((p) => p.status === 'published' && p.isProVerified);
+    await openMenu('en-ligne', target.displayName);
+    expect(await screen.findByRole('menuitem', { name: 'Voir la fiche publique' })).toHaveAttribute(
+      'href',
+      `/prestataires/${target.slug}`,
+    );
+    expect(screen.getByRole('menuitem', { name: 'Voir le dossier' })).toHaveAttribute(
+      'href',
+      `/admin/prestataires/${target.id}`,
+    );
+    await userEvent.click(
+      screen.getByRole('menuitem', { name: 'Retirer le badge « Pro vérifié »' }),
+    );
+    expect(
+      await screen.findByText(`Badge « Pro vérifié » retiré à « ${target.displayName} ».`),
+    ).toBeVisible();
+    expect(mockDb.data.providers.find((p) => p.id === target.id)!.isProVerified).toBe(false);
+    expect(mockDb.data.moderationActions.at(-1)?.action).toBe('unverify_pro');
+  });
+
+  it('menu ⋮ : dépublier demande un motif, puis remettre en ligne', async () => {
+    const target = firstWith((p) => p.status === 'published');
+    await openMenu('en-ligne', target.displayName);
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Dépublier…' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: `Dépublier « ${target.displayName} »`,
+    });
+    const confirm = within(dialog).getByRole('button', { name: 'Dépublier' });
+    expect(confirm).toBeDisabled();
+    await userEvent.type(within(dialog).getByLabelText(/Motif/), 'Photos trompeuses signalées');
+    await userEvent.click(confirm);
+    expect(await screen.findByText(`« ${target.displayName} » est dépublié.`)).toBeVisible();
+    const after = mockDb.data.providers.find((p) => p.id === target.id)!;
+    expect(after.status).toBe('suspended');
+    expect(after.rejectionReason).toBe('Photos trompeuses signalées');
+  });
+
+  it('menu ⋮ : remettre en ligne un profil dépublié', async () => {
+    const target = firstWith((p) => p.status === 'published');
+    target.status = 'suspended';
+    await openMenu('refuses', target.displayName);
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Remettre en ligne' }));
+    expect(
+      await screen.findByText(`« ${target.displayName} » est de nouveau en ligne.`),
+    ).toBeVisible();
+    expect(mockDb.data.providers.find((p) => p.id === target.id)!.status).toBe('published');
+  });
+
+  it('menu ⋮ : suspendre le compte du prestataire', async () => {
+    const target = firstWith((p) => p.status === 'published');
+    await openMenu('en-ligne', target.displayName);
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Suspendre le compte…' }));
+    const dialog = await screen.findByRole('dialog', { name: /Suspendre le compte de/ });
+    await userEvent.type(within(dialog).getByLabelText(/Motif/), 'Fraude avérée au paiement');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Suspendre le compte' }));
+    await waitFor(() =>
+      expect(mockDb.data.users.find((u) => u.id === target.userId)!.status).toBe('suspended'),
+    );
+  });
+
   it('erreur de chargement de la liste', async () => {
     server.use(http.get('*/api/admin/providers', serverError));
     renderRoute('/admin/prestataires', { as: 'user-admin' });
