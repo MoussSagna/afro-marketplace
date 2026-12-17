@@ -170,5 +170,33 @@ export function messagingHandlers(db: MockDb) {
       });
       return HttpResponse.json(report, { status: 201 });
     }),
+
+    // A3 bis : les avertissements de l'équipe pas encore lus.
+    http.get('*/api/me/warnings', async ({ request }) => {
+      await delay();
+      const user = currentUser(db, request);
+      if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      return HttpResponse.json(
+        db.data.userWarnings
+          .filter((w) => w.userId === user.id && !w.acknowledgedAt)
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+      );
+    }),
+
+    http.post('*/api/me/warnings/:warningId/acknowledge', async ({ params, request }) => {
+      await delay();
+      const user = currentUser(db, request);
+      if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      const warning = db.data.userWarnings.find(
+        (w) => w.id === params.warningId && w.userId === user.id,
+      );
+      if (!warning) return apiError(404, 'warning_not_found', 'Avertissement introuvable.');
+      if (!warning.acknowledgedAt) {
+        db.update(() => {
+          warning.acknowledgedAt = db.now().toISOString();
+        });
+      }
+      return new HttpResponse(null, { status: 204 });
+    }),
   ];
 }

@@ -37,6 +37,7 @@ import {
   quoteRequestSummarySchema,
   quoteSchema,
   reportSchema,
+  userWarningSchema,
   reviewSchema,
   reviewWithAuthorSchema,
   sessionSchema,
@@ -224,6 +225,9 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
 
     // Signalements
     createReport: (input) => request('POST', '/reports', reportSchema, input),
+    listMyWarnings: () => get('/me/warnings', z.array(userWarningSchema)),
+    acknowledgeWarning: (warningId) =>
+      request('POST', `/me/warnings/${id(warningId)}/acknowledge`, noContent),
 
     // Favoris
     listFavorites: () => request('GET', '/me/favorites', z.array(idSchema)),

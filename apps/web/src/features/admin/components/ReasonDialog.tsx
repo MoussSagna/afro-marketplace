@@ -27,6 +27,10 @@ interface ReasonDialogProps {
   destructive?: boolean;
   /** Ce qui s'affiche entre la description et le motif (les conséquences d'une suspension…). */
   children?: ReactNode;
+  /** Le nom du champ (« Motif » par défaut ; « Message » pour un avertissement). */
+  fieldLabel?: string;
+  /** Ce qui s'affiche sous le champ (la case « Masquer aussi le contenu »…). */
+  afterField?: ReactNode;
 }
 
 /**
@@ -42,6 +46,8 @@ export function ReasonDialog({
   onConfirm,
   destructive,
   children,
+  fieldLabel = 'Motif',
+  afterField,
   open: controlledOpen,
   onOpenChange,
 }: ReasonDialogProps) {
@@ -82,7 +88,8 @@ export function ReasonDialog({
         {children}
         <div className="flex flex-col gap-2">
           <Label htmlFor={fieldId}>
-            Motif{minLength === 0 ? ' (facultatif)' : ` (${minLength} caractères minimum)`}
+            {fieldLabel}
+            {minLength === 0 ? ' (facultatif)' : ` (${minLength} caractères minimum)`}
           </Label>
           <Textarea
             id={fieldId}
@@ -92,6 +99,7 @@ export function ReasonDialog({
             onChange={(event) => setReason(event.target.value)}
           />
         </div>
+        {afterField}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}

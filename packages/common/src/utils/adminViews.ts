@@ -43,11 +43,20 @@ export interface AdminTargetData {
   reviews: readonly Review[];
   messages: readonly Message[];
   media: readonly Media[];
+  /** Le journal : sert à compter les avertissements de l'auteur (facultatif). */
+  moderationActions?: readonly ModerationAction[];
 }
 
 export interface AdminActivityData extends AdminTargetData {
   reports: readonly Report[];
   moderationActions: readonly ModerationAction[];
+}
+
+/** Combien d'avertissements (`warn_user`) un compte a reçus. */
+export function countWarnings(actions: readonly ModerationAction[], userId: string): number {
+  return actions.filter(
+    (a) => a.action === 'warn_user' && a.targetType === 'user' && a.targetId === userId,
+  ).length;
 }
 
 /** Le nombre d'éléments d'activité à renvoyer (10 par défaut, 50 au plus). */
@@ -76,7 +85,13 @@ export function describeReportTarget(
   if (!owner) return target;
   const ownerName =
     owner.lastName === '-' ? owner.firstName : `${owner.firstName} ${owner.lastName}`;
-  return { ...target, ownerName };
+  return {
+    ...target,
+    ownerName,
+    ...(data.moderationActions && {
+      ownerWarnings: countWarnings(data.moderationActions, owner.id),
+    }),
+  };
 }
 
 function describeTarget(

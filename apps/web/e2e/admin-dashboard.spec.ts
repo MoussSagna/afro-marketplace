@@ -137,6 +137,27 @@ test('signalements : les 4 onglets sur une seule ligne (qui défile sur téléph
   await expect(page).toHaveURL(/\/admin\/prestataires\/.+/);
 });
 
+test('signalements : avertir l’auteur d’un avis, qui est masqué ; l’avertissement est au journal de sa fiche', async ({
+  page,
+}) => {
+  await signInAsAdmin(page, '/admin/signalements');
+  const card = page.getByRole('article', { name: /^Signalement : Avis/ });
+  const author = card.getByRole('link', { name: /^Mariam/ });
+  const authorHref = (await author.getAttribute('href'))!;
+  await card.getByRole('button', { name: 'Avertir l’auteur…' }).click();
+  const dialog = page.getByRole('dialog', { name: /^Avertir Mariam/ });
+  await dialog.getByLabel(/Message/).fill('Merci de ne parler que de la prestation reçue.');
+  await dialog.getByRole('checkbox', { name: 'Masquer aussi l’avis' }).check();
+  await expectNoHorizontalOverflow(page);
+  await dialog.getByRole('button', { name: 'Envoyer l’avertissement' }).click();
+  await expect(page.getByText('Avertissement envoyé : le signalement est traité.')).toBeVisible();
+
+  await page.goto(authorHref);
+  await expect(page.getByRole('list', { name: 'Historique de modération' })).toContainText(
+    'Avertissement envoyé',
+  );
+});
+
 test('fiche à valider sur téléphone : la barre du bas mène au bloc « Décision »', async ({
   page,
   isMobile,

@@ -71,6 +71,7 @@ import type {
   UpdateMeInput,
   UpdateProviderProfileInput,
   User,
+  UserWarning,
   VerifyOtpInput,
 } from '../types';
 
@@ -200,6 +201,10 @@ export interface ApiClient {
 
   // --- Signalements (lots 4 et 6)
   createReport(input: CreateReportInput): Promise<Report>;
+  /** A3 bis : les avertissements de l'équipe pas encore lus par le compte connecté (le plus ancien d'abord). */
+  listMyWarnings(): Promise<UserWarning[]>;
+  /** « J'ai compris » : l'avertissement ne s'affiche plus. */
+  acknowledgeWarning(warningId: string): Promise<void>;
 
   // --- Favoris du compte connecté (S10b ; avant : dans le navigateur ou le téléphone)
   /** Les prestataires mis en favori, du plus récent au plus ancien (leurs identifiants). */

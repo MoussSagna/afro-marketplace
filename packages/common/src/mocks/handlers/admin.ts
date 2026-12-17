@@ -327,15 +327,21 @@ export function adminHandlers(db: MockDb) {
       }
       const parsed = resolveReportInputSchema.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return invalidInput(parsed.error);
-      const { outcome, note } = parsed.data;
+      const { outcome, note, hideContent: alsoHide } = parsed.data;
 
       const ownerId = describeTarget(report).ownerId;
       const owner = ownerId && db.data.users.find((u) => u.id === ownerId);
       if (outcome === 'suspend_user' && !owner) {
         return apiError(422, 'no_owner', 'Aucun compte à suspendre pour ce signalement.');
       }
+      if (outcome === 'warn_user' && !owner) {
+        return apiError(422, 'no_owner', 'Aucun compte à avertir pour ce signalement.');
+      }
       if (outcome === 'suspend_user' && owner && owner.isAdmin) {
         return apiError(422, 'cannot_suspend_admin', 'On ne suspend pas un compte admin.');
+      }
+      if (outcome === 'warn_user' && owner && owner.isAdmin) {
+        return apiError(422, 'cannot_warn_admin', 'On n’avertit pas un compte admin.');
       }
 
       db.update(() => {
@@ -344,6 +350,16 @@ export function adminHandlers(db: MockDb) {
           log(admin, 'dismiss_report', 'report', report.id, note);
         } else if (outcome === 'hide_content') {
           hideContent(admin, report);
+        } else if (outcome === 'warn_user' && owner) {
+          // A3 bis : le message est lu par la personne à sa prochaine visite, et inscrit au journal.
+          if (alsoHide) hideContent(admin, report);
+          db.data.userWarnings.push({
+            id: db.newId('warn'),
+            userId: owner.id,
+            message: note!,
+            createdAt: at,
+          });
+          log(admin, 'warn_user', 'user', owner.id, note);
         } else if (owner) {
           applyUserStatus(owner, 'suspended');
           log(admin, 'suspend_user', 'user', owner.id, note ?? report.details);
