@@ -378,9 +378,13 @@ export function adminContract(h: ContractHarness) {
       const recent = await api.listUsers({ q: 'Test' });
       const dates = recent.items.map((u) => u.createdAt);
       expect([...dates].sort().reverse()).toEqual(dates);
-      const byName = await api.listUsers({ q: 'Test', sort: 'name' });
-      const names = byName.items.map((u) => u.firstName);
-      expect(names.indexOf('Yanis')).toBeLessThan(names.indexOf('Zélie'));
+      // Par nom : la page est rangée par nom puis prénom (la base peut contenir d'autres comptes « Test »).
+      const byName = await api.listUsers({ sort: 'name' });
+      const keys = byName.items.map((u) => [u.lastName, u.firstName] as const);
+      const sorted = [...keys].sort(
+        (a, b) => a[0].localeCompare(b[0], 'fr') || a[1].localeCompare(b[1], 'fr'),
+      );
+      expect(keys).toEqual(sorted);
 
       await api.setUserStatus(client.me.id, { status: 'suspended', note: 'Test des filtres.' });
       expect((await api.listUsers({ q: client.email, status: 'suspended' })).total).toBe(1);
