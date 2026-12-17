@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   eventDetailsSchema,
+  eventGuestSchema,
   idSchema,
   eventProviderSchema,
   eventSchema,
@@ -261,6 +262,17 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
           retained,
         },
       ),
+
+    // Invités d'un événement
+    listEventGuests: (eventId) => get(`/events/${id(eventId)}/guests`, z.array(eventGuestSchema)),
+    addEventGuest: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/guests`, eventGuestSchema, input),
+    updateEventGuest: (eventId, guestId, input) =>
+      request('PUT', `/events/${id(eventId)}/guests/${id(guestId)}`, eventGuestSchema, input),
+    setEventGuestsStatus: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/guests/status`, z.array(eventGuestSchema), input),
+    deleteEventGuests: (eventId, guestIds) =>
+      request('POST', `/events/${id(eventId)}/guests/delete`, noContent, { guestIds }),
 
     // Administration
     getAdminOverview: () => get('/admin/overview', adminOverviewSchema),

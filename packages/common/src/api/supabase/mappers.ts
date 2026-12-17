@@ -9,6 +9,7 @@ import {
   publicUserSchema,
   quoteRequestSchema,
   culturalOriginSchema,
+  eventGuestSchema,
   eventProviderSchema,
   eventSchema,
   mediaSchema,
@@ -22,7 +23,7 @@ import {
   unavailabilitySchema,
   userSchema,
 } from '../../schemas';
-import type { ProviderCard, User } from '../../types';
+import type { EventGuestStatus, ProviderCard, User } from '../../types';
 import { summarize } from '../../utils/summarize';
 
 /*
@@ -622,6 +623,40 @@ export function toEventProvider(row: EventProviderRow) {
     providerId: row.provider_id,
     quoteRequestId: optional(row.quote_request_id),
     retained: row.retained,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+}
+
+export interface EventGuestRow {
+  id: string;
+  event_id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  phone: string | null;
+  status: EventGuestStatus;
+  group_name: string | null;
+  companions: number;
+  children: number;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function toEventGuest(row: EventGuestRow) {
+  return eventGuestSchema.parse({
+    id: row.id,
+    eventId: row.event_id,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    email: optional(row.email),
+    phone: optional(row.phone),
+    status: row.status,
+    group: optional(row.group_name),
+    companions: row.companions,
+    children: row.children,
+    notes: optional(row.notes),
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   });

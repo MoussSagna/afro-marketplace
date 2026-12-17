@@ -2,6 +2,7 @@ import { valeursFr } from '../i18n/valeurs';
 import type {
   ClientType,
   EventBudget,
+  EventGuestStatus,
   EventProviderStatus,
   EventPeriod,
   EventStatus,
@@ -125,3 +126,7 @@ export const EVENT_PERIOD_LABELS: Record<EventPeriod, string> = {
 /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
 export const EVENT_PROVIDER_STATUS_LABELS: Record<EventProviderStatus, string> =
   valeursFr.eventProviderStatuses;
+
+/** La réponse d'un invité : « En attente », « Confirmé », « Décliné ». */
+export const EVENT_GUEST_STATUS_LABELS: Record<EventGuestStatus, string> =
+  valeursFr.eventGuestStatuses;

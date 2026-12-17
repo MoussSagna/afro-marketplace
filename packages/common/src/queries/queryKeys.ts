@@ -42,6 +42,8 @@ export const queryKeys = {
     all: ['events'] as const,
     list: () => [...queryKeys.events.all, 'list'] as const,
     detail: (id: string) => [...queryKeys.events.all, 'detail', id] as const,
+    /** Les invités d'un événement (onglet « Invités »). */
+    guests: (id: string) => [...queryKeys.events.all, 'guests', id] as const,
   },
   quoteRequests: {
     all: ['quote-requests'] as const,

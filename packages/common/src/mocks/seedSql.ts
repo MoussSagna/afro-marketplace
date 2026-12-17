@@ -1,4 +1,5 @@
 import type {
+  EventGuest,
   EventProvider,
   ModerationAction,
   PlannedEvent,
@@ -384,6 +385,24 @@ function eventProviderRow(l: EventProvider) {
   };
 }
 
+function eventGuestRow(g: EventGuest) {
+  return {
+    id: sqlId(g.id),
+    event_id: sqlId(g.eventId),
+    first_name: sqlText(g.firstName),
+    last_name: sqlText(g.lastName),
+    email: sqlNullableText(g.email),
+    phone: sqlNullableText(g.phone),
+    status: sqlText(g.status),
+    group_name: sqlNullableText(g.group),
+    companions: String(g.companions),
+    children: String(g.children),
+    notes: sqlNullableText(g.notes),
+    created_at: sqlTimestamp(g.createdAt),
+    updated_at: sqlTimestamp(g.updatedAt),
+  };
+}
+
 function userSql(user: User): string {
   const id = sqlText(seedUuid(user.id));
   const email = sqlText(user.email.toLowerCase());
@@ -472,6 +491,13 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     'alter table public.event_providers disable trigger event_providers_check;',
     insertRows('public.event_providers', data.eventProviders.map(eventProviderRow)),
     'alter table public.event_providers enable trigger event_providers_check;',
+    '-- ------------------------------------------------------------ Invités des événements',
+    // Mêmes raisons : les triggers vérifient le compte connecté, absent pendant le seed.
+    'alter table public.event_guests disable trigger event_guests_check;',
+    'alter table public.event_guests disable trigger event_guests_client_only;',
+    insertRows('public.event_guests', data.eventGuests.map(eventGuestRow)),
+    'alter table public.event_guests enable trigger event_guests_check;',
+    'alter table public.event_guests enable trigger event_guests_client_only;',
     'alter table public.profiles enable trigger profiles_set_updated_at;',
   ];
   return `${sections.join('\n\n')}\n`;
