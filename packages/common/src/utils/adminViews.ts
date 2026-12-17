@@ -70,7 +70,21 @@ export function describeReportTarget(
   data: AdminTargetData,
   report: Pick<Report, 'targetType' | 'targetId'>,
 ): AdminReport['target'] {
+  const target = describeTarget(data, report);
+  if (!target.ownerId) return target;
+  const owner = data.users.find((u) => u.id === target.ownerId);
+  if (!owner) return target;
+  const ownerName =
+    owner.lastName === '-' ? owner.firstName : `${owner.firstName} ${owner.lastName}`;
+  return { ...target, ownerName };
+}
+
+function describeTarget(
+  data: AdminTargetData,
+  report: Pick<Report, 'targetType' | 'targetId'>,
+): AdminReport['target'] {
   const name = (userId: string) => adminDisplayName(data.users, userId);
+  const dossier = (providerId: string) => `/admin/prestataires/${providerId}`;
   switch (report.targetType) {
     case 'review': {
       const review = data.reviews.find((r) => r.id === report.targetId);
@@ -81,6 +95,7 @@ export function describeReportTarget(
         excerpt: review.comment,
         ownerId: review.authorId,
         hidden: review.status === 'hidden',
+        ...(provider ? { href: `/prestataires/${provider.slug}` } : {}),
       };
     }
     case 'message': {
@@ -101,6 +116,7 @@ export function describeReportTarget(
         excerpt: provider.bio.slice(0, 280),
         ownerId: provider.userId,
         hidden: provider.status === 'suspended',
+        href: dossier(provider.id),
       };
     }
     case 'media': {
@@ -112,6 +128,7 @@ export function describeReportTarget(
         excerpt: media.caption,
         ownerId: provider?.userId,
         hidden: false,
+        href: dossier(media.providerId),
       };
     }
     case 'user': {
@@ -120,6 +137,7 @@ export function describeReportTarget(
         label: user ? `Compte de ${name(user.id)}` : 'Compte supprimé',
         ownerId: user?.id,
         hidden: user ? user.status !== 'active' : true,
+        ...(user ? { href: `/admin/utilisateurs/${user.id}` } : {}),
       };
     }
   }

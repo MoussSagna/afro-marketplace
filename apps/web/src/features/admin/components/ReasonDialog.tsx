@@ -25,6 +25,8 @@ interface ReasonDialogProps {
   minLength: number;
   onConfirm: (reason: string) => Promise<unknown>;
   destructive?: boolean;
+  /** Ce qui s'affiche entre la description et le motif (les conséquences d'une suspension…). */
+  children?: ReactNode;
 }
 
 /**
@@ -39,6 +41,7 @@ export function ReasonDialog({
   minLength,
   onConfirm,
   destructive,
+  children,
   open: controlledOpen,
   onOpenChange,
 }: ReasonDialogProps) {
@@ -76,6 +79,7 @@ export function ReasonDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {children}
         <div className="flex flex-col gap-2">
           <Label htmlFor={fieldId}>
             Motif{minLength === 0 ? ' (facultatif)' : ` (${minLength} caractères minimum)`}

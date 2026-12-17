@@ -3,7 +3,6 @@ import {
   REPORT_REASON_LABELS,
   REPORT_STATUS_LABELS,
   formatDateTime,
-  reportStatusSchema,
   useAdminReports,
   useResolveReport,
   type AdminReport,
@@ -20,7 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,6 +27,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { AdminFeedback, StatusPill } from '../components/AdminTable';
+import { AdminTabs } from '../components/AdminTabs';
 import { ReasonDialog } from '../components/ReasonDialog';
 
 const TARGET_LABELS: Record<AdminReport['targetType'], string> = {
@@ -46,6 +46,23 @@ const TARGET_ICONS: Record<AdminReport['targetType'], LucideIcon> = {
   user: UserRound,
 };
 
+/** Les onglets, dans l'ordre (`all` : tous). */
+const TABS: { value: ReportStatus | 'all'; label: string }[] = [
+  { value: 'open', label: 'À traiter' },
+  { value: 'resolved', label: 'Traités' },
+  { value: 'dismissed', label: 'Classés sans suite' },
+  { value: 'all', label: 'Tous' },
+];
+
+/** Le lien « Contenu » de chaque type de contenu. */
+const CONTENT_LINK_LABELS: Record<AdminReport['targetType'], string> = {
+  review: 'Voir l’avis sur la fiche',
+  message: '',
+  provider: 'Voir le dossier',
+  media: 'Voir le dossier',
+  user: 'Voir la fiche du compte',
+};
+
 /** A3 : les signalements. Classer sans suite, masquer le contenu ou suspendre son auteur. */
 export function ReportsPage() {
   const [status, setStatus] = useState<ReportStatus | undefined>('open');
@@ -53,10 +70,14 @@ export function ReportsPage() {
   const reports = useAdminReports(status);
   const { hash } = useLocation();
   usePageMeta('Signalements');
-  const filters: { value: ReportStatus | undefined; label: string }[] = [
-    ...reportStatusSchema.options.map((value) => ({ value, label: REPORT_STATUS_LABELS[value] })),
-    { value: undefined, label: 'Tous' },
-  ];
+  // Les nombres des onglets : la liste complète, comptée par statut.
+  const all = useAdminReports(undefined);
+  const counts = all.data && {
+    open: all.data.filter((r) => r.status === 'open').length,
+    resolved: all.data.filter((r) => r.status === 'resolved').length,
+    dismissed: all.data.filter((r) => r.status === 'dismissed').length,
+    all: all.data.length,
+  };
 
   // « Examiner » depuis la vue d'ensemble (`#rep-…`) : on amène la carte à l'écran et on lui
   // donne le focus (contour visible), une fois la liste chargée.
@@ -76,35 +97,16 @@ export function ReportsPage() {
         title="Signalements"
         description="Examinez les contenus signalés et décidez de la suite."
       />
-      <div
-        role="group"
-        aria-label="Filtrer par statut"
-        // Téléphone (17/12/2026) : 2 × 2, plus rien de coupé ; dès 640 px, une seule rangée.
-        className="grid w-full grid-cols-2 gap-1 rounded-xl border bg-card p-1 shadow-card sm:flex sm:w-fit"
-      >
-        {filters.map((filter) => {
-          const active = status === filter.value;
-          return (
-            <button
-              key={filter.label}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setStatus(filter.value);
-                setFeedback(null);
-              }}
-              className={cn(
-                'h-10 shrink-0 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
-                active
-                  ? 'bg-title-accent/12 font-semibold text-primary'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
-      </div>
+      <AdminTabs
+        label="Filtrer par statut"
+        tabs={TABS}
+        value={status ?? 'all'}
+        counts={counts}
+        onChange={(next) => {
+          setStatus(next === 'all' ? undefined : next);
+          setFeedback(null);
+        }}
+      />
       {feedback && (
         <AdminFeedback>
           <CircleCheck className="size-4 shrink-0" aria-hidden />
@@ -185,8 +187,14 @@ function ReportItem({
           </div>
           <h2 className="font-sans text-base font-semibold sm:text-[17px]">{target.label}</h2>
           <p className="text-sm text-muted-foreground">
-            {REPORT_REASON_LABELS[report.reason]}, signalé par {report.reporter.firstName}{' '}
-            {report.reporter.lastNameInitial} le {formatDateTime(report.createdAt)}
+            {REPORT_REASON_LABELS[report.reason]} · signalé par{' '}
+            <Link
+              to={`/admin/utilisateurs/${report.reporter.id}`}
+              className="font-semibold text-primary underline underline-offset-2"
+            >
+              {report.reporter.firstName} {report.reporter.lastNameInitial}
+            </Link>{' '}
+            le {formatDateTime(report.createdAt)}
           </p>
         </div>
       </div>
@@ -209,6 +217,32 @@ function ReportItem({
           )}
         </div>
       )}
+      {(target.href || target.ownerId) && (
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm sm:pl-16">
+          {target.href && (
+            <span>
+              <span className="text-muted-foreground">Contenu : </span>
+              <Link
+                to={target.href}
+                className="font-semibold text-primary underline underline-offset-2"
+              >
+                {CONTENT_LINK_LABELS[report.targetType]}
+              </Link>
+            </span>
+          )}
+          {target.ownerId && (
+            <span>
+              <span className="text-muted-foreground">Auteur : </span>
+              <Link
+                to={`/admin/utilisateurs/${target.ownerId}`}
+                className="font-semibold text-primary underline underline-offset-2"
+              >
+                {target.ownerName ?? 'Voir sa fiche'}
+              </Link>
+            </span>
+          )}
+        </p>
+      )}
       {resolve.isError && (
         <p role="alert" className="text-sm text-destructive sm:pl-16">
           {resolve.error instanceof ApiError ? resolve.error.message : 'L’action a échoué.'}
@@ -227,6 +261,7 @@ function ReportItem({
           </Button>
           <Button
             size="sm"
+            variant="outline"
             className="h-10"
             disabled={resolve.isPending || target.hidden}
             onClick={() =>
@@ -240,24 +275,30 @@ function ReportItem({
               trigger={
                 <Button
                   size="sm"
-                  variant="destructive"
-                  className="h-10"
+                  variant="outline"
+                  className="h-10 border-destructive/40 text-destructive hover:text-destructive sm:ml-auto"
                   disabled={resolve.isPending}
                 >
-                  Suspendre le compte
+                  Suspendre le compte…
                 </Button>
               }
-              title="Suspendre le compte"
-              description="La personne ne pourra plus se connecter et son profil prestataire sortira de la recherche."
-              confirmLabel="Suspendre"
-              minLength={0}
+              title={`Suspendre le compte de ${target.ownerName ?? 'cette personne'} ?`}
+              description="Ce qui va se passer :"
+              confirmLabel="Oui, suspendre le compte"
+              minLength={10}
               destructive
               onConfirm={(note) =>
                 resolve
-                  .mutateAsync({ outcome: 'suspend_user', ...(note && { note }) })
+                  .mutateAsync({ outcome: 'suspend_user', note })
                   .then(() => onDone('Compte suspendu : le signalement est traité.'))
               }
-            />
+            >
+              <ul className="list-disc space-y-1 pl-5 text-sm">
+                <li>la personne ne pourra plus se connecter ;</li>
+                <li>son profil prestataire, si elle en a un, sort de la recherche ;</li>
+                <li>vous pourrez la réactiver depuis sa fiche.</li>
+              </ul>
+            </ReasonDialog>
           )}
         </div>
       )}

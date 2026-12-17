@@ -120,16 +120,21 @@ test('menu brun réductible (ordinateur), gardé d’une page à l’autre', asy
   await expect(aside).toHaveAttribute('data-collapsed', 'false');
 });
 
-test('signalements sur téléphone : les 4 filtres tiennent dans l’écran', async ({ page }) => {
+test('signalements : les 4 onglets sur une seule ligne (qui défile sur téléphone), lien vers le dossier', async ({
+  page,
+}) => {
   await signInAsAdmin(page, '/admin/signalements');
   const group = page.getByRole('group', { name: 'Filtrer par statut' });
-  const box = (await group.boundingBox())!;
-  for (const name of ['À traiter', 'Traité', 'Classé sans suite', 'Tous']) {
-    const button = (await group.getByRole('button', { name }).boundingBox())!;
-    expect(button.x).toBeGreaterThanOrEqual(box.x);
-    expect(button.x + button.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  const tops = new Set<number>();
+  for (const name of [/^À traiter/, /^Traités/, /^Classés sans suite/, /^Tous/]) {
+    tops.add(Math.round((await group.getByRole('button', { name }).boundingBox())!.y));
   }
+  expect(tops.size).toBe(1);
   await expectNoHorizontalOverflow(page);
+
+  const card = page.getByRole('article', { name: /^Signalement : Profil/ });
+  await card.getByRole('link', { name: 'Voir le dossier' }).click();
+  await expect(page).toHaveURL(/\/admin\/prestataires\/.+/);
 });
 
 test('fiche à valider sur téléphone : la barre du bas mène au bloc « Décision »', async ({

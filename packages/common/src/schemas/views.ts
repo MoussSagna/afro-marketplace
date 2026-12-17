@@ -285,6 +285,13 @@ export const adminReportSchema = reportSchema.extend({
     excerpt: z.string().optional(),
     /** Le compte à suspendre si l'admin choisit « suspendre le compte ». */
     ownerId: idSchema.optional(),
+    /** Son nom complet (« Moussa Diop »), pour le lien vers sa fiche. */
+    ownerName: z.string().optional(),
+    /**
+     * Où voir le contenu (A3, 17/12/2026) : le dossier du prestataire (profil, photo), sa fiche publique
+     * (avis) ou la fiche du compte. Rien pour un message (l'admin ne lit pas les conversations).
+     */
+    href: z.string().optional(),
     /** Le contenu a déjà été masqué ou supprimé. */
     hidden: z.boolean(),
   }),

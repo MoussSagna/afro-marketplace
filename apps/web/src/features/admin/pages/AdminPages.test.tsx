@@ -463,15 +463,71 @@ describe('Signalements (A3)', () => {
     expect(await within(item!).findByText('Le serveur ne répond pas.')).toBeVisible();
   });
 
-  it('filtre par statut', async () => {
+  const statusTabs = () => screen.getByRole('group', { name: 'Filtrer par statut' });
+
+  it('filtre par statut, avec le nombre de chaque onglet', async () => {
     renderRoute('/admin/signalements', { as: 'user-admin' });
     await screen.findAllByRole('article');
-    await userEvent.click(screen.getByRole('button', { name: 'Classé sans suite' }));
+    const { reports } = mockDb.data;
+    const dismissed = reports.filter((r) => r.status === 'dismissed').length;
+    const open = reports.filter((r) => r.status === 'open').length;
+    expect(
+      await within(statusTabs()).findByRole('button', {
+        name: new RegExp(`^À traiter\\s*${open}$`),
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    const tab = within(statusTabs()).getByRole('button', {
+      name: new RegExp(`^Classés sans suite\\s*${dismissed}$`),
+    });
+    await userEvent.click(tab);
     expect(await screen.findByText(/^Compte de |^Profil /)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Classé sans suite' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    expect(tab).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('liens vers le contenu, l’auteur et la personne qui a signalé', async () => {
+    renderRoute('/admin/signalements', { as: 'user-admin' });
+    const item = (await screen.findAllByRole('article')).find((a) =>
+      a.getAttribute('aria-label')!.startsWith('Signalement : Profil'),
+    )!;
+    const report = mockDb.data.reports.find(
+      (r) => r.status === 'open' && r.targetType === 'provider',
+    )!;
+    const provider = mockDb.data.providers.find((p) => p.id === report.targetId)!;
+    const owner = mockDb.data.users.find((u) => u.id === provider.userId)!;
+    expect(within(item).getByRole('link', { name: 'Voir le dossier' })).toHaveAttribute(
+      'href',
+      `/admin/prestataires/${provider.id}`,
     );
+    expect(
+      within(item).getByRole('link', { name: `${owner.firstName} ${owner.lastName}` }),
+    ).toHaveAttribute('href', `/admin/utilisateurs/${owner.id}`);
+    const reporter = mockDb.data.users.find((u) => u.id === report.reporterId)!;
+    expect(
+      within(item).getByRole('link', { name: new RegExp(`^${reporter.firstName} `) }),
+    ).toHaveAttribute('href', `/admin/utilisateurs/${reporter.id}`);
+  });
+
+  it('suspendre demande une confirmation avec un motif', async () => {
+    renderRoute('/admin/signalements', { as: 'user-admin' });
+    const item = (await screen.findAllByRole('article')).find((a) =>
+      a.getAttribute('aria-label')!.startsWith('Signalement : Profil'),
+    )!;
+    const report = mockDb.data.reports.find(
+      (r) => r.status === 'open' && r.targetType === 'provider',
+    )!;
+    const ownerId = mockDb.data.providers.find((p) => p.id === report.targetId)!.userId;
+    await userEvent.click(within(item).getByRole('button', { name: 'Suspendre le compte…' }));
+    const dialog = await screen.findByRole('dialog', { name: /^Suspendre le compte de .+ \?$/ });
+    expect(within(dialog).getByText(/ne pourra plus se connecter/)).toBeVisible();
+    const confirm = within(dialog).getByRole('button', { name: 'Oui, suspendre le compte' });
+    await userEvent.type(within(dialog).getByLabelText(/Motif/), 'Trop court');
+    await userEvent.clear(within(dialog).getByLabelText(/Motif/));
+    await userEvent.type(within(dialog).getByLabelText(/Motif/), 'Court');
+    expect(confirm).toBeDisabled();
+    await userEvent.type(within(dialog).getByLabelText(/Motif/), ' : ne répond plus');
+    await userEvent.click(confirm);
+    expect(await screen.findByText('Compte suspendu : le signalement est traité.')).toBeVisible();
+    expect(mockDb.data.users.find((u) => u.id === ownerId)!.status).toBe('suspended');
   });
 });
 

@@ -290,7 +290,13 @@ export function adminContract(h: ContractHarness) {
       const listed = (await api.listReports('open')).find((r) => r.id === first.id);
       expect(listed).toMatchObject({
         reporter: { id: reporter.me.id, firstName: 'Grace' },
-        target: { label: 'Compte de Moussa T.', ownerId: target.me.id, hidden: false },
+        target: {
+          label: 'Compte de Moussa T.',
+          ownerId: target.me.id,
+          ownerName: 'Moussa Test',
+          href: `/admin/utilisateurs/${target.me.id}`,
+          hidden: false,
+        },
       });
 
       const dismissed = await api.resolveReport(first.id, { outcome: 'dismiss', note: 'RAS' });
