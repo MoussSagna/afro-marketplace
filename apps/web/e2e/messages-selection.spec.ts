@@ -112,7 +112,9 @@ async function scenario(page: Page, testInfo: TestInfo, phone: boolean) {
   await page.goto('/deconnexion');
   await signIn(page, 'Saveurs de Dakar, prestataire', '/pro/messages');
   await expect(list(page)).toContainText('Aïssatou');
-  await tab(page, 'Archivées').click();
+  // Espace pro (sprint 7 sur ordinateur, T6 sur téléphone) : « Archivées » est dans le menu « ⋯ » des filtres.
+  await page.getByRole('button', { name: 'Autres filtres' }).click();
+  await page.getByRole('menuitem', { name: 'Archivées' }).click();
   await expect(page.getByText('Aucune discussion archivée.')).toBeVisible();
 }
 

@@ -1,6 +1,6 @@
 import { ApiError, declineQuoteRequestInputSchema, useDeclineQuoteRequest } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,8 +29,25 @@ const SUGGESTED_REASONS = [
 ];
 
 /** S3 : décliner une demande, avec un motif (le client le verra dans la conversation). */
-export function DeclineDialog({ requestId }: { requestId: string }) {
-  const [open, setOpen] = useState(false);
+export function DeclineDialog({
+  requestId,
+  trigger,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  requestId: string;
+  /** Le bouton qui ouvre la fenêtre (par défaut : « Décliner », contour). `null` : pas de bouton (fenêtre pilotée). */
+  trigger?: ReactElement | null;
+  /** Fenêtre pilotée par la page (le menu « ⋯ » du téléphone l'ouvre). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  };
   const decline = useDeclineQuoteRequest(requestId);
   const form = useForm({
     resolver: zodResolver(declineQuoteRequestInputSchema),
@@ -50,9 +67,11 @@ export function DeclineDialog({ requestId }: { requestId: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline">Décliner</Button>
-      </DialogTrigger>
+      {trigger !== null && (
+        <DialogTrigger asChild>
+          {trigger ?? <Button variant="outline">Décliner</Button>}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Décliner la demande</DialogTitle>

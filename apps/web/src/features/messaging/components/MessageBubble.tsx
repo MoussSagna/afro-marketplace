@@ -11,10 +11,13 @@ export function MessageBubble({
   message,
   isMine,
   timeOnly = false,
+  pro = false,
 }: {
   message: Message;
   isMine: boolean;
   timeOnly?: boolean;
+  /** Espace pro (sprint T6) : sur téléphone aussi, étiquettes discrètes et bulles sable, comme sur ordinateur. */
+  pro?: boolean;
 }) {
   // « Aujourd'hui » vu depuis le jour du message : `formatMessageTime` renvoie alors l'heure.
   const time = formatMessageTime(
@@ -24,7 +27,13 @@ export function MessageBubble({
   if (message.kind === 'system') {
     return (
       // Téléphone (maquette) : un bandeau de la largeur du fil, sable doré, en gras.
-      <li className="my-2 self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground max-md:self-stretch max-md:rounded-[14px] max-md:bg-warning-muted max-md:px-3 max-md:py-2.5 max-md:text-sm max-md:font-bold max-md:text-warning">
+      <li
+        className={cn(
+          'my-2 self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground',
+          !pro &&
+            'max-md:self-stretch max-md:rounded-[14px] max-md:bg-warning-muted max-md:px-3 max-md:py-2.5 max-md:text-sm max-md:font-bold max-md:text-warning',
+        )}
+      >
         {message.body} · {time}
       </li>
     );
@@ -45,8 +54,12 @@ export function MessageBubble({
           'max-w-full rounded-2xl px-4 py-2.5 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:px-5 sm:py-3',
           isMine
             ? 'rounded-br-sm bg-primary text-primary-foreground'
-            : // Téléphone (maquette) : bulle blanche à légère ombre ; sable à partir de 768 px.
-              'rounded-bl-sm bg-secondary text-secondary-foreground max-md:bg-card max-md:text-card-foreground max-md:shadow-[0_2px_8px_rgba(43,26,18,0.06)]',
+            : // Téléphone (maquette) : bulle blanche à légère ombre ; sable à partir de 768 px (et toujours côté pro).
+              cn(
+                'rounded-bl-sm bg-secondary text-secondary-foreground',
+                !pro &&
+                  'max-md:bg-card max-md:text-card-foreground max-md:shadow-[0_2px_8px_rgba(43,26,18,0.06)]',
+              ),
         )}
       >
         {message.body}

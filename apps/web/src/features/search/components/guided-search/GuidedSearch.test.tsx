@@ -143,10 +143,13 @@ describe('Recherche plein écran (téléphone)', () => {
     expect(
       await within(dialog).findByRole('heading', { name: 'Où se passe l’événement ?' }),
     ).toBeInTheDocument();
-    // L'étape « Quoi » est repliée et résume le choix.
-    expect(
-      within(dialog).getByRole('button', { name: /Quoi\s*Traiteur & boissons/ }),
-    ).toBeVisible();
+    // L'étape « Quoi » est repliée et résume le choix. Son résumé apparaît en fondu (opacité 0 → 1) : on attend
+    // la fin du fondu, sinon une CI lente le voit encore à l'opacité 0.
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('button', { name: /Quoi\s*Traiteur & boissons/ }),
+      ).toBeVisible(),
+    );
 
     await user.type(within(dialog).getByLabelText('Ville de l’événement'), 'Mont');
     await user.click(within(dialog).getByRole('option', { name: /Montreuil/ }));

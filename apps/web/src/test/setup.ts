@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useResultsView } from '@/features/search/lib/resultsView';
+import { useProSidebarStore } from '@/stores/proSidebar';
 import { useSearchDraft } from '@/features/search/lib/searchDraft';
 import { useAuthModalStore } from '@/stores/authModal';
 import { useFavoritesStore } from '@/stores/favorites';
@@ -72,5 +73,6 @@ afterEach(() => {
   useFavoritesStore.getState().clear(); // aucun favori
   useAuthModalStore.setState({ open: false, tab: 'sign-in', returnFocusTo: null }); // modal de connexion fermée
   useResultsView.getState().setView('grid'); // résultats en grille (vue par défaut)
+  useProSidebarStore.setState({ collapsed: false }); // menu de l'espace pro ouvert
 });
 afterAll(() => server.close());

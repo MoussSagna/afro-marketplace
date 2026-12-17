@@ -1,11 +1,351 @@
 # Avancement
 
-Dernière mise à jour : 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Mise en production, version 0.3.0 (17/12/2026)
+
+Demande de Mouss : mettre en prod la refonte de l'espace pro (ordinateur : sprints 1 à 7, #172 à #181 ; téléphone :
+barre d'onglets #171, sprints T1 à T7 et flèche de retour du Profil, #182 à #189).
+
+- `main` avait encore été fusionnée en squash (#169) : même méthode que pour 0.2.1, une branche = `dev` +
+  `git merge -s ours origin/main` (aucun fichier modifié) + `pnpm release:version` (18 changesets, **0.3.0** partout).
+- Cette même branche part en deux PR jumelles : une vers `main` (mise en prod, tag `v0.3.0` par le workflow
+  « Release ») et une vers `dev` (pour que `dev` ait aussi 0.3.0 et le rattachement). L'ordre de fusion n'importe pas.
+- Prod toujours en démo (MSW), comptes de démo toujours cachés en production (#168).
+
+## Espace pro sur téléphone, sprint T7 : ma page publique (17/12/2026)
+
+D'après la maquette validée `/mnt/project-files/maquette-espace-pro/telephone-page-publique/`. Dernier sprint
+téléphone de l'espace pro.
+
+- `/pro/ma-page` sous 768 px : plus de bandeau brun ni de panneau « Demander un devis » désactivé. La fiche
+  (`ProviderProfilePage` `embedded`) s'affiche comme pour le client : en-tête à boutons ronds (`ProviderMobileHeader`
+  avec `previewBadge` : étiquette « Aperçu · vue client » au centre, via la nouvelle prop `center` de
+  `MobilePageHeader` ; pas de cœur), couverture haute, onglets collés, pied fixe avec le prix et **Modifier ma
+  fiche** (`ProviderMobileFooter` prop `action`). Barre d'onglets pro cachée (`useHideMobileTabBar`).
+- Partager : panneau du bas `PublicPageShareSheet` (lien public, « Copier le lien » → « Lien copié », « Partager
+  avec… » si `navigator.share` existe).
+- Conseil « Visible seulement par toi » (complétion) : sous les onglets avec une barre de progression (prop `notice`
+  de `ProfileTabs`).
+- Retour : page précédente, sinon `/pro/compte`. Accès : ligne « Ma page publique » en tête de « Mon espace pro »
+  dans Profil (`accountHomeGroups(…, { publishedPage })`, seulement si la fiche est publiée), en plus du bouton du
+  tableau de bord.
+- Ordinateur : inchangé.
+- Choix par défaut : question n° 104.
+- Tests : `MyPublicPagePhone.test.tsx` (3), `accountLib.test.ts` (+1), Playwright
+  `e2e/pro-public-page-mobile.spec.ts`.
+- Captures : `/mnt/project-files/maquette-espace-pro/telephone-T7/`.
+
+## Espace pro sur téléphone, sprint T6 : messages (17/12/2026)
+
+D'après la maquette validée `/mnt/project-files/maquette-espace-pro/telephone-messages/` (reprend le sprint 7).
+
+- Liste `/pro/messages` sous 768 px : `ProConversationList` avec `phone` (pleine page, recherche + « ⋮ » et
+  pastilles Toutes / Non lus / Demandes / « ⋯ » collées en haut, étiquette « À traiter · Mariage », fond crème si non
+  lue, barre d'actions de la sélection à la place des onglets). Plus de `PhoneConversationList` côté pro (ni de
+  barre de titre au défilement : la page n'a pas de grand titre, comme Demandes).
+- Fil : `ProPhoneThreadParts.tsx` : en-tête (retour, initiales en couleur, « Baptême · 27 déc. · 80 invités »,
+  « ⋮ » en panneau du bas : Voir la demande, Marquer comme non lue, Archiver / Désarchiver) et bandeau d'état
+  (« Demande à traiter » + **Faire un devis**, « Devis envoyé : montant », « Réservation confirmée »). Côté pro, sur
+  téléphone aussi : séparateurs en pastille, carte de la demande sous le 1er message (texte sur 2 lignes), messages
+  système en petite étiquette et bulles sable (`MessageBubble` prop `pro`), bouton d'envoi orange.
+- Client et ordinateur : inchangés.
+- Choix par défaut : question n° 103.
+- Tests : `ProMessagesPhone.test.tsx` (2), Playwright `e2e/pro-messages-mobile.spec.ts` ; adaptés :
+  `useTabRootHeader.test.tsx`, `messages-selection.spec.ts` (« Archivées » du prestataire dans « ⋯ » sur téléphone
+  aussi).
+- Captures : `/mnt/project-files/maquette-espace-pro/telephone-T6/`.
+
+## Espace pro sur téléphone, sprint T5 : agenda (17/12/2026)
+
+D'après la maquette validée `/mnt/project-files/maquette-espace-pro/telephone-agenda/`.
+
+- `/pro/agenda` sous 768 px : `features/agenda/components/AgendaPhone.tsx` (titre caché, mois avec ‹ ›,
+  « Aujourd'hui », « N max. par jour », légende sur une ligne, calendrier compact : un point brun = réservé, jaune =
+  demande ou devis en attente, hachures barrées = bloqué). Toucher un jour le **sélectionne** (`aria-pressed`) au
+  lieu de le bloquer : le détail du jour s'affiche dessous (cartes réservation / demande vers le détail de la
+  demande, ou « Bloquer ce jour » / « Débloquer ce jour »), puis une ligne résume le mois. Le réglage par jour
+  s'ouvre en panneau du bas (vaul) avec − / + (1 à 20).
+- Ordinateur : inchangé (`AgendaPage`).
+- Choix par défaut : question n° 102.
+- Tests : `AgendaPhone.test.tsx` (3), Playwright `e2e/pro-agenda-mobile.spec.ts` ; `booking.spec.ts` adapté (sur
+  téléphone, la case réservée est un bouton).
+- À reporter plus tard sur l'app mobile (comme tous les sprints téléphone, demande de Mouss du 17/12).
+- Captures : `/mnt/project-files/maquette-espace-pro/telephone-T5/`.
+
+## Profil prestataire sur téléphone : flèche de retour dans chaque rubrique (17/12/2026)
+
+Demande de Mouss : « Réservations », « Ma fiche prestataire » (`/pro/profil`) et « Avis reçus », ouvertes depuis
+l'onglet Profil, n'avaient pas de retour. Elles ont maintenant le même en-tête que « Informations personnelles »
+(flèche « Retour à Mon compte » vers `/pro/compte`, titre au centre), extrait dans
+`components/layout/PhoneSectionHeader.tsx` et réutilisé par `AccountPage`. Le h1 de ces pages reste pour les
+lecteurs d'écran (`max-md:sr-only`). Sur « Réservations », l'en-tête est dans la zone collée en haut avec les
+pastilles. Ordinateur inchangé. Test : `PhoneSectionHeader.test.tsx` (4 rubriques). Captures :
+`/mnt/project-files/maquette-espace-pro/telephone-retour-profil/`.
+
+## Espace pro sur téléphone, sprint T4 : réservations (17/12/2026)
+
+D'après la maquette validée `/mnt/project-files/maquette-espace-pro/telephone-reservations/`.
+
+- `/pro/reservations` sous 768 px : titre caché (lecteurs d'écran seulement), pastilles À venir / Passées / Annulées
+  collées en haut, ligne « N réservations · la plus proche (ou récente) d'abord », cartes compactes
+  (`ProBookingPhoneCard` : vignette, « Type · Client », date · ville · invités, état ou avis, montant ; À venir :
+  « Dans N jours », Message et Détails ; toute la carte ouvre le détail), encadré « Après l'événement » compact.
+  Couleurs des états partagées dans `features/bookings/lib/bookingStatusTones.ts`.
+- Accès sur téléphone (question n° 95 tranchée par la maquette) : ligne « Réservations » en tête de « Mon espace
+  pro » dans l'onglet Profil (`accountHome.ts`), l'onglet « Profil » reste actif sur la page (`PRO_MATCH`), et la
+  case « réservations à venir » du tableau de bord y mène (sur ordinateur, elle mène toujours à l'agenda).
+- Ordinateur : inchangé.
+- Choix par défaut : question n° 101.
+- Tests : `ProBookingsPhone.test.tsx` (3), `accountLib.test.ts` et `MobileTabBar.test.tsx` adaptés, Playwright
+  `e2e/pro-bookings-mobile.spec.ts`.
+- Captures : `/mnt/project-files/maquette-espace-pro/telephone-T4/`.
+
+## Espace pro sur téléphone, sprint T3 : détail d'une demande (17/12/2026)
+
+D'après la maquette validée `/mnt/project-files/maquette-espace-pro/telephone-detail/`.
+
+- `/pro/demandes/:id` sous 768 px : plus de barre d'onglets (`PRO_WITHOUT_TAB_BAR` couvre `demandes/:id`) ni de fil
+  d'Ariane ; `MobilePageHeader` (retour → page précédente ou la liste, « Plus d'actions »), photo collée en haut,
+  cases compactes, délai sous les cases ; `PhoneActionBar` fixe en bas (question + devis, ou « Ouvrir la
+  conversation ») ; `PhoneMenu` (panneau vaul) avec « Refuser la demande », qui ouvre `DeclineDialog` (désormais
+  pilotable : `open` / `onOpenChange`, `trigger={null}`).
+- Ordinateur : inchangé.
+- Choix par défaut : question n° 100.
+- Tests : `ProRequestDetailPhone.test.tsx` (2), Playwright `e2e/pro-request-detail-mobile.spec.ts` ;
+  `MobileTabBar.test.tsx` et `pro-tab-bar.spec.ts` adaptés (pas d'onglets sur le détail).
+- Captures : `/mnt/project-files/maquette-espace-pro/telephone-T3/`.
+
+## Espace pro sur téléphone, sprint T2 : Demandes reçues (16/12/2026)
+
+D'après la maquette validée `/mnt/project-files/maquette-espace-pro/telephone-demandes/`.
+
+- `/pro/demandes` sous 768 px : `components/ProRequestsPhone.tsx`. Pas de titre visible (h1 en `sr-only`).
+  En-tête collé en haut (recherche, bouton « Filtrer et trier », pastilles des 5 onglets) ; en descendant
+  (`useTabBarCollapse`), il remonte de la hauteur de la recherche, qui devient une icône (hauteur constante :
+  sinon la page change de longueur et le défilement boucle). Panneau du bas (vaul) : date + tri, « Voir N demandes ».
+- Cartes : photo, « type · client », « date · ville · invités », étiquette (Expire / Nouvelle / statut), budget ;
+  « Faire un devis » et « Message » (conversation) pour les demandes en attente.
+- Ordinateur : inchangé (l'astuce est partagée). `RequestCard` reste pour le client.
+- Choix par défaut : question n° 99.
+- Tests : `ProRequestsPhone.test.tsx` (3), Playwright `e2e/pro-requests-mobile.spec.ts` ; `booking.spec.ts` (tri dans
+  le panneau sur téléphone) et `pro-tab-bar.spec.ts` (1er lien de la carte) adaptés.
+- Captures : `/mnt/project-files/maquette-espace-pro/telephone-T2/`.
+
+## Espace pro sur téléphone, sprint T1 : tableau de bord (16/12/2026)
+
+1er sprint téléphone du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md), d'après la maquette
+`/mnt/project-files/maquette-espace-pro/telephone-tableau/` (adaptée d'une capture de Mouss).
+
+- `/pro` sous 768 px : en-tête avec le logo, « Espace prestataire » et l'avatar (→ `/pro/compte`) ; bonjour plus
+  petit ; « Voir ma page publique » en pleine largeur ; les 4 chiffres en 2 × 2 (icône + chiffre, libellé dessous) ;
+  titres des panneaux au-dessus des cartes (`Panel`, prop `badge`) ; demandes récentes « type · client » avec photo,
+  « date · ville · invités » et statut ; « Prochaines dates » avec flèches (blocs de 7 jours, toutes les réservations
+  via `useBookings`) ; anneau plus petit ; carte « Booste ta visibilité » (Bientôt disponible) en bas.
+- Ordinateur : inchangé (classes `max-md:` / `md:hidden`). Barre d'onglets du bas : inchangée.
+- Choix par défaut : question n° 98.
+- Tests : `DashboardPage.test.tsx` (+3), Playwright `e2e/pro-dashboard-mobile.spec.ts`.
+- Captures : `/mnt/project-files/maquette-espace-pro/telephone-T1/`.
+
+## Espace pro sur ordinateur, sprint 7 : Messages (16/12/2026)
+
+Sprint 7 du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md), d'après la maquette validée par Mouss
+(`/mnt/project-files/maquette-espace-pro/messages/`, inspirée de sa capture).
+
+- `/pro/messages` sur ordinateur : titre + « Échange avec tes clients et suis tes demandes. », puis deux cartes.
+- Liste (`ProConversationList`) : recherche par nom, « ⋮ » (mode sélection, inchangé), pastilles **Toutes, Non lus,
+  Demandes** (nouveau filtre `demandes` : à traiter) et « ⋯ » (Devis, Réservations, Archivées). Ligne : initiales
+  colorées (`lib/faces.ts`), nom, heure, aperçu, non-lus en pastille orange, étiquette « À traiter · Anniversaire ».
+- Fil : en-tête avec type, date, invités et ville de l'événement, « Voir la demande », menu « ⋮ » (Marquer comme non
+  lue, Archiver / Désarchiver, retour à la liste) ; séparateurs de jour ; carte de la demande sous le 1er message
+  (« Faire un devis » → `/pro/demandes/:id/devis`, « Devis envoyé : montant », « Réservation confirmée ») ; champ
+  sable et bouton d'envoi orange.
+- Côté client et téléphone : inchangés.
+- Choix par défaut : question n° 97.
+- Tests : `ProMessages.test.tsx` (3), Playwright `e2e/pro-messages.spec.ts` ; `messages-selection.spec.ts` adapté
+  (« Archivées » du prestataire dans « ⋯ »).
+- Captures : `/mnt/project-files/maquette-espace-pro/sprint-7/`.
+
+## Espace pro sur ordinateur, sprint 6 : Agenda (16/12/2026)
+
+Sprint 6 du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md) (écran 4 de la maquette).
+
+- `AgendaPage` refaite : titre + phrase d'aide, bouton **« N réservations max. par jour »** (le réglage s'ouvre dans
+  une fenêtre), mois en grand avec flèches rondes et **« Aujourd'hui »**, légende (Réservé, Demande ou devis en
+  attente, Bloqué), grille de cases arrondies avec les jours des mois voisins grisés.
+- Sur une case : réservation = pastille brune « Mariage · Mariam » sur fond ocre ; **nouveau** : demande à traiter
+  ou devis envoyé = pastille jaune « Demande · Kévin » / « Devis · Ibrahim » (pour ne pas promettre deux fois la même
+  date) ; jour bloqué = hachures + « Bloqué ». Aujourd'hui : bordure foncée.
+- Une case occupée ouvre la demande ; un jour libre se bloque au clic, un jour bloqué se débloque (comme avant).
+- Règle `@afro/common` `rules/providerAgenda.ts` (`providerAgendaByDay`) : toutes les réservations non annulées
+  occupent le jour (avant : seulement « confirmée »).
+- Choix par défaut : question n° 96.
+- Tests : `providerAgenda.test.ts` (2), `ProviderPages.test.tsx` (agenda : 3), Playwright `e2e/pro-agenda.spec.ts`.
+- Captures : `/mnt/project-files/maquette-espace-pro/sprint-6/`.
+
+## Plan de l'espace pro : sprint 7 « Messages » (16/12/2026)
+
+Demande de Mouss : « il faudra aussi refaire la partie message ». Ajouté au plan
+[`sprint-espace-pro-web.md`](sprint-espace-pro-web.md) après l'Agenda (sprint 6). Rien de codé : chaque sprint attend
+son feu vert.
+
+## Espace pro sur ordinateur : menu latéral rétractable (16/12/2026)
+
+User story de Mouss (captures validées avant le commit) : seul le menu latéral change.
+
+- `ProSidebar` a deux états : **ouvert** (280 px : logo, badge « Espace prestataire », icônes et libellés, pastilles,
+  carte « Booste ta visibilité ») et **réduit** (76 px : icônes seules centrées, symbole Wenzee en haut, pastilles
+  gardées en coin, carte du bas effacée et `inert`). Une seule navigation : les libellés restent dans le DOM
+  (`opacity-0`), donc les liens gardent leur nom pour les lecteurs d'écran.
+- Bouton en haut : chevron gauche « Réduire le menu » / chevron droit « Développer le menu » (`aria-expanded`).
+- Réduit : **infobulle** à droite (Radix Tooltip, `components/ui/tooltip.tsx`, fond brun, texte blanc, délai 250 ms),
+  au survol et au focus clavier, avec la pastille (« Demandes reçues · 2 à traiter »).
+- Animation 250 ms (largeur, libellés, carte, symbole), coupée si « réduire les animations ».
+- État gardé dans le navigateur : store zustand `stores/proSidebar.ts` (`afro-marketplace:pro-sidebar`).
+- La largeur est dans `ProSidebar` (plus dans `ProLayout`) ; la colonne de droite prend la place libérée, le contenu
+  reste limité à 1 240 px et centré. Téléphone inchangé (barre d'onglets du bas).
+- L'état actif des liens est calculé avec `useMatch` : `TooltipTrigger asChild` fusionne les classes en texte et
+  cassait la fonction `className` de `NavLink`.
+- Nouvelle dépendance : `@radix-ui/react-tooltip`.
+- Tests : `ProSidebar.test.tsx` (3), Playwright `e2e/pro-dashboard.spec.ts` (réduit, infobulle, navigation,
+  rechargement). Captures : `/mnt/project-files/maquette-espace-pro/sidebar-retractable/`.
+
+## Espace pro sur ordinateur, sprint 5 : « Ma page publique » (15/12/2026)
+
+Sprint 5 du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md) (écran 6 de la maquette ; demande de Mouss :
+« il faut aussi que le prestataire puisse voir sa propre page »).
+
+- Nouvelle page `/pro/ma-page` (`provider-profile/pages/MyPublicPage.tsx`) : la **vraie fiche publique**
+  (`ProviderProfilePage` en mode `embedded`) affichée **dans l'espace pro**, menu latéral compris. Bandeau brun
+  collant « Aperçu de ta page publique » avec **Copier le lien** (adresse publique `/prestataires/:slug`, « Lien
+  copié ») et **Modifier ma fiche** (`/pro/profil`). À droite, le prix « à partir de » et **« Demander un devis »
+  désactivé**. En bas, « Visible seulement par toi » : la complétude de la fiche et la prochaine étape.
+- Fiche pas encore publiée : message « Ta page n'est pas encore en ligne » et lien vers la fiche.
+- Le lien « Ma page publique » du menu et « Voir ma page » du tableau de bord mènent à `/pro/ma-page` (avant :
+  la fiche publique, hors de l'espace pro). La fiche `/prestataires/:slug` garde son aperçu à elle quand le
+  prestataire l'ouvre.
+- `ProfileCover` : prop `compact` (couverture moins haute, sans navbar transparente : `useOverlayNavbar(enabled)`).
+- Tests : `MyPublicPage.test.tsx` (4), `DashboardPage.test.tsx` mis à jour, Playwright `e2e/pro-dashboard.spec.ts`.
+- Capture : `/mnt/project-files/maquette-espace-pro/sprint-5/ma-page-publique.png`.
+
+## Espace pro sur ordinateur : zone de droite sur toute la hauteur (15/12/2026)
+
+Demande de Mouss : `min-height: 100vh` sur la partie droite de l'espace prestataire. Le `<main>` de `ProLayout` a
+`md:min-h-screen` : sur une page courte (une seule réservation, peu de demandes), le pied de page reste sous la
+ligne de flottaison au lieu de remonter à mi-écran. Téléphone inchangé. Vérifié dans `e2e/pro-bookings.spec.ts`.
+
+## Espace pro sur ordinateur, sprint 4 : « Réservations » (15/12/2026)
+
+Sprint 4 du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md) (écran 5 de la maquette). Le sprint 3 (#174) est
+fusionné.
+
+- Nouvelle page `/pro/reservations` (`ProBookingsPage`), dans le menu latéral entre « Demandes reçues » et
+  « Messages » : **3 onglets** (À venir, Passées, Annulées, `?onglet=a-venir|passees|annulees`), une **carte par
+  réservation** (photo d'ambiance, statut, « Dans N jours », client, date, ville, montant du devis, boutons
+  **Message** et **Détails**), encart **« Après l'événement »** (événements passés, avis reçus, lien vers Avis).
+- La demande d'origine (liste `useQuoteRequests('provider')`) donne le type d'événement, la ville et la
+  conversation : pas de changement d'API.
+- Règles dans `@afro/common` (`rules/providerBookings.ts` : onglet, statut court, « Dans N jours », tri).
+- Tests : `providerBookings.test.ts` (3), `ProBookingsPage.test.tsx` (3), Playwright `e2e/pro-bookings.spec.ts`.
+- Sur téléphone : la page s'affiche en une colonne, mais la barre d'onglets du bas n'y mène pas encore (sprint
+  téléphone), question n° 95.
+- Capture : `/mnt/project-files/maquette-espace-pro/sprint-4/reservations.png`.
+
+## Espace pro sur ordinateur, sprint 3 : détail d'une demande (15/12/2026)
+
+Sprint 3 du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md) (écran 3 de la maquette). Le sprint 2 (#173) est
+fusionné.
+
+- Nouvelle page `ProRequestDetailPage` (le client garde `RequestDetailPage`, désormais réservée au client) : fil
+  d'Ariane « Demandes reçues / Prénom N. », **en-tête photo** (« Mariage d’Aïssatou », statut ou « Expire dans … »,
+  date de réception, formule demandée), **6 cases** (date, lieu, invités, budget, organisé, **ce jour-là** : libre,
+  déjà N réservations, complet ou jour bloqué, lu dans l'agenda), « Son message », réservation et « Tes devis ».
+- À droite (collant) : **« Que faire ? »** (« Plus que N jours pour répondre », Envoyer un devis / Nouvelle version,
+  Poser une question / Ouvrir la conversation, **Refuser la demande**), **le client** (nombre de demandes et de
+  réservations avec ce prestataire) et **le suivi** (reçue → devis → réponse du client → réservation, ou arrêt).
+- Règles dans `@afro/common` (`rules/providerRequestDetail.ts` : `requestTitle`, `dayAvailability`,
+  `requestSteps`). Photos d'ambiance partagées avec le tableau de bord (`quote-requests/lib/eventPhotos.ts`).
+  `DeclineDialog` accepte un bouton personnalisé (`trigger`).
+- Tests : `providerRequestDetail.test.ts` (5), `ProRequestDetailPage.test.tsx` (2), Playwright
+  `e2e/pro-requests.spec.ts` (détail) ; `RequestsPages.test.tsx` clique « Refuser la demande ».
+- Écarts avec la maquette : « Membre depuis » du client absent (la fiche publique d'un client n'a pas de date
+  d'inscription), question n° 94. Sur téléphone, la page s'empile en une colonne (sprint téléphone plus tard).
+- Capture : `/mnt/project-files/maquette-espace-pro/sprint-3/detail-demande.png`.
+
+## Espace pro sur ordinateur, sprint 2 : « Demandes reçues » (15/12/2026)
+
+Sprint 2 du plan [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md) (écran 2 de la maquette). Le sprint 1 (#172) est
+fusionné.
+
+- Nouvelle page `ProRequestsPage` (le client garde `RequestsPage`, désormais réservée au client) : **5 onglets** (À
+  traiter, Devis envoyés, Acceptées, Terminées = réservation dont l'événement est passé, Refusées ou expirées), gardés
+  dans l'adresse (`?onglet=a-traiter`, `devis-envoyes`, `acceptees`, `terminees`, `refusees`).
+- **Recherche** (prénom, ville, type d'événement, sans accents), **filtre « Date de l'événement »** (30 jours, 3 mois,
+  plus tard) et **tri** (délai le plus court, plus récentes, événement le plus proche ; par défaut selon l'onglet).
+- **Tableau sur ordinateur** : client et événement, date, lieu, budget (caché sous 1280 px), reçue (« hier »),
+  statut (pastille « Expire dans N j/h » sous 48 h, « Nouvelle » reçue depuis moins de 48 h), bouton **« Faire un
+  devis »** qui ouvre directement le formulaire de devis. Carte « Astuce : réponds vite » (délai moyen du profil).
+- **Téléphone** : mêmes onglets (défilement horizontal), recherche et tri, mais toujours les cartes d'avant, en
+  attendant le sprint téléphone.
+- Règles dans `@afro/common` (`rules/providerRequests.ts`) ; `requestBudgetLabel` remplace la fonction locale du
+  détail d'une demande.
+- Tests : `providerRequests.test.ts` (7), `ProRequestsPage.test.tsx` (4), `ProRequestsPhone.test.tsx` (1), Playwright
+  `e2e/pro-requests.spec.ts` ; `booking.spec.ts` trie par « Plus récentes » pour viser la bonne demande.
+- Pas encore : la pastille « Question posée » / bouton « Répondre » de la maquette (il faudrait savoir qu'un client
+  attend une réponse dans la conversation), question n° 93.
+- Capture : `/mnt/project-files/maquette-espace-pro/sprint-2/demandes-recues.png`.
+
+## Espace pro sur ordinateur, sprint 1 : menu latéral et tableau de bord (15/12/2026)
+
+Demande de Mouss : refaire l'espace prestataire du site d'après la maquette
+(`/mnt/project-files/maquette-espace-pro/`), **page par page**, d'abord sur ordinateur, puis sur téléphone ; l'app
+mobile plus tard. Plan des sprints : [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md).
+
+- **Menu latéral brun** (`ProSidebar`) à partir de 768 px : Tableau de bord, Demandes reçues (pastille « à traiter »),
+  Messages (non lus), Agenda, Avis | Mon profil, Ma page publique (si la fiche est publiée, ouvre la fiche publique),
+  Mon compte ; carte « Booste ta visibilité » (bientôt disponible). La navbar est cachée dans `/pro` sur ordinateur
+  (`hideFromTablet`). Téléphone inchangé (barre d'onglets du 15/12).
+- **Tableau de bord** : « Bonjour Prénom 👋 », bouton « Voir ma page », 4 chiffres (demandes à traiter + expirent sous
+  48 h, réservations à venir + prochaine dans N j, note moyenne + avis sans réponse, devis acceptés ce mois),
+  « Demandes récentes » (4 dernières, cliquables), « Complète ta fiche : N % » avec conseils, « Prochaines dates »
+  (7 jours, réservations et jours bloqués), « Tes performances » (anneau du taux de réponse, 30 jours).
+- Règles dans `@afro/common` (`rules/providerDashboard.ts`), calculées côté client, sans changement d'API ni de
+  Supabase. Choix par défaut : question n° 92.
+- Tests : `providerDashboard.test.ts` (6), `DashboardPage.test.tsx` (4), Playwright `e2e/pro-dashboard.spec.ts`
+  (ordinateur).
+- Capture : `/mnt/project-files/maquette-espace-pro/sprint-1/tableau-de-bord.png`.
+
+## Espace pro sur téléphone : la barre d'onglets du mode pro (15/12/2026)
+
+Demande de Mouss : améliorer l'expérience prestataire. Topo fait dans le fil (existant, écarts avec le client) ; premier
+choix de Mouss : la barre d'onglets du bas pour l'espace pro sur téléphone, comme le client et l'app en mode pro.
+
+- `@afro/common` : `PRO_TABS` (`utils/tabBar.ts`, ordre et adresses), `valeurs.proTabs` (« Tableau », « Demandes »,
+  « Messages », « Agenda », « Profil » ; l'app les lit via `fr.tabs` / `en.tabs`, mêmes mots qu'avant),
+  `PRO_TAB_LABELS` (`utils/labels.ts`).
+- Site : `MobileTabBar side="provider"` (`mobileTabs.ts` : `MOBILE_PRO_TABS`, `mobileTabsFor`, `hasTabBar(pathname,
+side)`), verre brun `TAB_BAR_GLASS.pro` comme l'app, pastille des demandes à traiter (`useProviderDashboard`) et
+  des non-lus. `Navbar` : un prestataire dans `/pro` n'a plus de navbar sur téléphone (ailleurs il la garde) ;
+  `PhoneFallbackHeader home="/pro"`. `ProLayout` : plus de rangée de liens en haut sur téléphone. Messages et
+  « Mon compte » du prestataire ont la barre de titre des racines d'onglet (`useTabRootHeader`).
+- « Profil » mène à « Mon compte » (`/pro/compte`), avec un nouveau groupe « Mon espace pro » (Ma fiche prestataire,
+  Avis reçus) ; l'onglet reste actif sur `/pro/profil` et `/pro/avis`. Choix par défaut : question n° 91.
+- Pas d'onglets sur une conversation, le formulaire de devis et la création du profil.
+- Tests : `MobileTabBar.test.tsx` (onglets pro, verre, pastille, onglet actif, pages sans onglets), `Navbar.test.tsx`,
+  `PhoneFallbackHeader.test.tsx`, `useTabRootHeader.test.tsx`, `accountLib.test.ts` ; Playwright
+  `pro-tab-bar.spec.ts` (nouveau), `phone-no-navbar.spec.ts`.
+- Corrigés au passage (la CI de la PR les a vus) : Jest `bookings.test.tsx` « annule une réservation » (app), qui
+  cassait depuis que la date de démo de la réservation (figée au 23/11 + 20 jours) est passée : la réservation est
+  maintenant placée dans un mois ; Vitest `GuidedSearch.test.tsx` attend la fin du fondu (CI lente).
+- Déjà en échec en local sur `dev` avant cette PR (rien à voir, pas dans la CI) : Playwright `home.spec.ts`
+  « transition animée » (mobile).
+- Suite proposée : maquette de la refonte des pages pro, puis PR C (comptes séparés dans l'app), puis e-mails
+  prestataire avec Supabase.
 
 ## Mise en production, version 0.2.1 (12/12/2026)
 

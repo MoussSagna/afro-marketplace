@@ -164,7 +164,18 @@ describe('Navbar V2 : logo, Profil, Hamburger', () => {
       '/pro',
     );
     expect(within(header).getByRole('button', { name: 'Ouvrir le menu' })).toBeInTheDocument();
-    // Les onglets du bas sont ceux du client : pas dans l'espace pro.
+    // Les onglets du bas (téléphone) sont ceux du mode pro de l'app, et la navbar est cachée sur téléphone.
+    const tabs = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(tabs).toHaveAttribute('data-side', 'provider');
+    expect(header).toHaveClass('max-md:hidden');
+  });
+
+  it('un prestataire hors de son espace (page publique) garde la navbar, sans onglets', async () => {
+    renderRoute('/faq', { as: 'user-saveurs-de-dakar' });
+    await screen.findByRole('heading', { level: 1 });
+    expect(
+      screen.getAllByRole('link', { name: 'Wenzee, accueil' })[0]!.closest('header'),
+    ).not.toHaveClass('max-md:hidden');
     expect(screen.queryByRole('navigation', { name: 'Onglets' })).not.toBeInTheDocument();
   });
 

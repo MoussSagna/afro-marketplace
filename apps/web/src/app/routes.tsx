@@ -17,16 +17,27 @@ const spacePages = (side: Side): RouteObject[] => [
   {
     path: 'demandes',
     lazy: async () => {
+      // Le prestataire a sa propre liste (onglets, recherche, tableau : refonte du 15/12/2026).
+      if (side === 'provider') {
+        const { ProRequestsPage } = await import('@/features/quote-requests/pages/ProRequestsPage');
+        return { element: <ProRequestsPage /> };
+      }
       const { RequestsPage } = await import('@/features/quote-requests/pages/RequestsPage');
-      return { element: <RequestsPage side={side} /> };
+      return { element: <RequestsPage /> };
     },
   },
   {
     path: 'demandes/:id',
     lazy: async () => {
+      // Le prestataire a son propre détail (refonte du 15/12/2026).
+      if (side === 'provider') {
+        const { ProRequestDetailPage } =
+          await import('@/features/quote-requests/pages/ProRequestDetailPage');
+        return { element: <ProRequestDetailPage /> };
+      }
       const { RequestDetailPage } =
         await import('@/features/quote-requests/pages/RequestDetailPage');
-      return { element: <RequestDetailPage side={side} /> };
+      return { element: <RequestDetailPage /> };
     },
   },
   ...['messages', 'messages/:conversationId'].map((path) => ({
@@ -342,6 +353,22 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import('@/features/quotes/pages/CreateQuotePage'))
                     .CreateQuotePage,
+                }),
+              },
+              {
+                // Sprint 5 : sa fiche vue comme un client, sans quitter l'espace pro.
+                path: 'ma-page',
+                lazy: async () => ({
+                  Component: (await import('@/features/provider-profile/pages/MyPublicPage'))
+                    .MyPublicPage,
+                }),
+              },
+              {
+                // Sprint 4 de la refonte de l'espace pro (15/12/2026) : les devis acceptés.
+                path: 'reservations',
+                lazy: async () => ({
+                  Component: (await import('@/features/bookings/pages/ProBookingsPage'))
+                    .ProBookingsPage,
                 }),
               },
               {

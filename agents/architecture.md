@@ -237,10 +237,43 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   `overlay` sur l'accueil et la fiche prestataire (fixe, posée sur la photo ; recherche compacte avec `withSearch`, accueil
   seulement) ; ailleurs collée en haut. `spaceLabel` (badge d'espace) et `children` (bascule client ↔ prestataire) dans les
   espaces. `appShell` (back-office) : l'ancienne barre brune, sans hamburger ni animation au défilement, avec `leading`
-  (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` (espace pro) retire la barre d'onglets du bas.
+  (bouton du tiroir) et `accountLabel` (« Admin »). `tabBar={false}` retire la barre d'onglets du bas (plus utilisé
+  depuis que l'espace pro a la sienne, 15/12/2026).
 - Téléphone, côté client et visiteur (10/12/2026) : `Navbar` est toujours masquée sous 768 px ; sans onglets ni
   en-tête de page, elle pose `PhoneFallbackHeader` (« Retour »). `usePhonePageHeader` : l'en-tête d'une page
-  simple (Ajouter un prestataire, Demander les devis, Demander un devis). Espace pro et admin : navbar inchangée.
+  simple (Ajouter un prestataire, Demander les devis, Demander un devis). Admin : navbar inchangée.
+- Espace pro sur téléphone (15/12/2026) : même règle, avec `MobileTabBar side="provider"` (onglets `PRO_TABS` de
+  `@afro/common` : Tableau, Demandes, Messages, Agenda, Profil → `/pro/compte` ; verre `TAB_BAR_GLASS.pro` ; pastilles
+  « à traiter » et « non lus »). `hasTabBar(pathname, side)` : pas d'onglets sur `/pro/messages/:id`,
+  `/pro/demandes/:id/devis`, `/pro/onboarding`. Un prestataire hors de `/pro` garde la navbar. `ProLayout` n'a plus la
+  rangée de liens du haut ; « Mon compte » d'un prestataire ajoute le groupe « Mon espace pro » (fiche, avis).
+- Espace pro sur ordinateur (15/12/2026, sprint 1 de [`sprint-espace-pro-web.md`](sprint-espace-pro-web.md)) :
+  `ProLayout` pose à partir de 768 px le **menu latéral brun** `ProSidebar` (`app/layouts/ProSidebar.tsx`, collant,
+  pleine hauteur : logo, liens avec pastilles « à traiter » / « non lus », « Ma page publique » si la fiche est
+  publiée, carte « Booste ta visibilité » bientôt disponible ; rétractable depuis le 16/12/2026 : 280 px ou 76 px aux icônes avec
+  infobulles, état dans `stores/proSidebar.ts`) et cache la navbar (`<Navbar hideFromTablet />`). Le
+  tableau de bord (`features/dashboard/`) lit ses chiffres dans les règles `@afro/common` `rules/providerDashboard.ts`
+  (expirent sous 48 h, avis sans réponse, devis acceptés ce mois, performances sur 30 jours, complétude de la fiche),
+  calculées côté client : pas de changement d'API.
+- « Demandes reçues » du prestataire (15/12/2026, sprint 2) : `features/quote-requests/pages/ProRequestsPage.tsx`
+  (5 onglets, recherche, filtre de date, tri, tableau sur ordinateur, cartes `RequestCard` sur téléphone via
+  `useIsPhone`) ; règles `@afro/common` `rules/providerRequests.ts`. `RequestsPage` ne sert plus qu'au client.
+- Détail d'une demande du prestataire (15/12/2026, sprint 3) : `ProRequestDetailPage.tsx` (en-tête photo, 6 cases,
+  actions, client, suivi) ; règles `rules/providerRequestDetail.ts`. `RequestDetailPage` ne sert plus qu'au client.
+- « Réservations » du prestataire (15/12/2026, sprint 4) : `/pro/reservations`, `features/bookings/pages/ProBookingsPage.tsx`
+  (3 onglets, cartes) ; règles `rules/providerBookings.ts`. La page du client reste `BookingsPage`.
+- « Ma page publique » (15/12/2026, sprint 5) : `/pro/ma-page`, `provider-profile/pages/MyPublicPage.tsx` rend
+  `ProviderProfilePage` avec `embedded` (couverture `compact`, panneau « Demander un devis » désactivé, pas d'en-tête
+  de téléphone) sous un bandeau d'aperçu.
+- Agenda du prestataire (16/12/2026, sprint 6) : `/pro/agenda`, `features/agenda/pages/AgendaPage.tsx` ; la règle
+  `rules/providerAgenda.ts` (`providerAgendaByDay`) range par jour les réservations (non annulées) et les demandes en
+  attente (à traiter ou devis envoyé), à partir de `useBookings` et `useQuoteRequests`. Jours bloqués :
+  `useMyUnavailabilities`. Le réglage par jour s'ouvre dans un `Dialog`.
+- Messagerie de l'espace pro sur ordinateur (16/12/2026, sprint 7) : `MessagesPage side="provider"` pose deux cartes,
+  `messaging/components/ProConversationList.tsx` (recherche, pastilles Toutes / Non lus / Demandes + « ⋯ ») et
+  `ConversationThread` (en-tête `ProThreadHeader`, carte `ProRequestCard`, séparateurs de jour, menu « ⋮ »).
+  Filtre `demandes` (`REQUESTS_FILTER`, demandes à traiter) ajouté seulement là (`useConversationRows`
+  `withRequestsFilter`). Le côté client et le téléphone gardent `ConversationList` / `PhoneConversationList`.
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).

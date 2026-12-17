@@ -24,6 +24,32 @@ export const CLIENT_TABS: readonly ClientTab[] = [
   { route: 'compte', labelKey: 'profile', webPath: '/espace/compte' },
 ];
 
+/** Un onglet du mode prestataire (app : fichiers de `app/pro/(tabs)/` ; site : l'espace `/pro`). */
+export interface ProTab {
+  /** Le nom de l'écran Expo Router (fichier de `app/pro/(tabs)/`) : sert aussi de clé pour les icônes. */
+  route: 'index' | 'demandes' | 'messages' | 'agenda' | 'profil';
+  /** La clé du libellé dans les traductions (`tabs.<labelKey>`). */
+  labelKey: 'dashboard' | 'requests' | 'messages' | 'agenda' | 'profile';
+  /**
+   * L'adresse de la page correspondante sur le site. « Profil » mène à « Mon compte » (`/pro/compte`), qui
+   * donne aussi accès à la fiche prestataire et aux avis (le site n'a pas de bascule de mode, voir
+   * `questions-ouvertes.md`, n° 91).
+   */
+  webPath: string;
+}
+
+/** Les 5 onglets du mode prestataire, dans l'ordre de l'app : Tableau, Demandes, Messages, Agenda, Profil. */
+export const PRO_TABS: readonly ProTab[] = [
+  { route: 'index', labelKey: 'dashboard', webPath: '/pro' },
+  { route: 'demandes', labelKey: 'requests', webPath: '/pro/demandes' },
+  { route: 'messages', labelKey: 'messages', webPath: '/pro/messages' },
+  { route: 'agenda', labelKey: 'agenda', webPath: '/pro/agenda' },
+  { route: 'profil', labelKey: 'profile', webPath: '/pro/compte' },
+];
+
+/** La clé du libellé d'un onglet pro. */
+export type ProTabLabelKey = ProTab['labelKey'];
+
 /** La clé du libellé d'un onglet (`tabs.<clé>`), qui peut dépendre de la connexion. */
 export type ClientTabLabelKey = ClientTab['labelKey'] | 'signIn';
 

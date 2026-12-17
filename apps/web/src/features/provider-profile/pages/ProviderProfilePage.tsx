@@ -4,6 +4,7 @@ import {
   ApiError,
   describeCancellationPolicy,
   CANCELLATION_POLICIES,
+  formatPrice,
   LEGAL_TYPE_LABELS,
   languageLabel,
   useCategories,
@@ -14,6 +15,7 @@ import {
 import {
   Clock,
   Eye,
+  Pencil,
   Globe2,
   Languages,
   MapPin,
@@ -27,7 +29,9 @@ import { NotFoundPage } from '@/app/NotFoundPage';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useHideMobileTabBar } from '@/stores/mobileTabBar';
 import { buildProviderJsonLd } from '@/lib/seo';
 import { PRO_HOME } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
@@ -43,6 +47,7 @@ import { ProfileTabs } from '../components/ProfileTabs';
 import { ProviderIdentity } from '../components/ProviderIdentity';
 import { ProviderMobileFooter } from '../components/ProviderMobileFooter';
 import { ProviderMobileHeader } from '../components/ProviderMobileHeader';
+import { PublicPageShareSheet } from '../components/PublicPageShareSheet';
 import { ReviewList } from '../components/ReviewList';
 import { categoryIcon } from '../lib/categoryIcon';
 import { formatResponseTime, maxGuestsOf } from '../lib/profileDisplay';
@@ -64,8 +69,23 @@ import { shareProvider } from '../lib/shareProvider';
  * Comptes séparés (V2-1a) : un prestataire connecté ne voit que SA page, en aperçu (ni favoris, ni demande de
  * devis, ni « Ajouter à un événement ») ; la page d'un autre prestataire le renvoie à son tableau de bord.
  */
-export function ProviderProfilePage() {
-  const { slug = '' } = useParams();
+export function ProviderProfilePage({
+  slug: slugProp,
+  embedded = false,
+  notice,
+}: {
+  /** La fiche à montrer (par défaut, celle de l'adresse `/prestataires/:slug`). */
+  slug?: string;
+  /**
+   * Dans l'espace pro (« Ma page publique », `/pro/ma-page`, 15/12/2026) : couverture moins haute, pas d'en-tête
+   * de téléphone (la barre d'onglets pro est là), et à droite le bouton « Demander un devis » désactivé.
+   */
+  embedded?: boolean;
+  /** Sous les onglets, sur téléphone en mode `embedded` : le conseil « Visible seulement par toi » (sprint T7). */
+  notice?: ReactNode;
+} = {}) {
+  const params = useParams();
+  const slug = slugProp ?? params.slug ?? '';
   const isProvider = useSessionStore((state) => state.user?.accountType === 'provider');
   const mine = useMyProviderProfile({ enabled: isProvider });
   const provider = useProvider(slug);
@@ -77,18 +97,28 @@ export function ProviderProfilePage() {
   const [tab, setTab] = useState<ProfileTab>(reviewPublished ? 'avis' : 'presentation');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const navigate = useNavigate();
+  const isPhone = useIsPhone();
+  // « Ma page publique » sur téléphone (sprint T7, 17/12/2026) : la page exactement comme le client la voit (en-tête
+  // à boutons ronds, couverture haute, pied avec le prix), avec « Aperçu · vue client », Partager en panneau du bas
+  // et « Modifier ma fiche » à la place de « Demander un devis » ; la barre d'onglets pro est cachée.
+  const phonePreview = embedded && isPhone;
+  useHideMobileTabBar(phonePreview);
+  const [shareOpen, setShareOpen] = useState(false);
   // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran.
   const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
     `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
   );
   const profile = provider.data?.profile;
 
-  usePageMeta(profile && `${profile.displayName}, ${profile.city}`, profile?.bio.slice(0, 160));
+  usePageMeta(
+    embedded ? 'Ma page publique' : profile && `${profile.displayName}, ${profile.city}`,
+    profile?.bio.slice(0, 160),
+  );
 
-  if (isProvider && !mine.isPending && mine.data?.profile.slug !== slug) {
+  if (!embedded && isProvider && !mine.isPending && mine.data?.profile.slug !== slug) {
     return <Navigate to={PRO_HOME} replace />;
   }
-  const preview = isProvider;
+  const preview = isProvider || embedded;
 
   if (provider.isPending || (isProvider && mine.isPending)) {
     return (
@@ -197,20 +227,32 @@ export function ProviderProfilePage() {
   };
 
   // Retour : la page précédente ; arrivé directement sur la fiche (lien partagé, `key` « default »), l'accueil
-  // (en aperçu : « Mon profil »).
-  const goBack = () =>
-    void (location.key === 'default' ? navigate(preview ? '/pro/profil' : '/') : navigate(-1));
+  // (en aperçu : « Mon profil » ; « Ma page publique » : l'onglet Profil, `/pro/compte`).
+  const fallback = embedded ? '/pro/compte' : preview ? '/pro/profil' : '/';
+  const goBack = () => void (location.key === 'default' ? navigate(fallback) : navigate(-1));
+  const publicUrl = `${window.location.origin}/prestataires/${p.slug}`;
 
   return (
     <article className="pb-16 lg:pb-24">
-      <ProviderMobileHeader
-        providerId={p.id}
-        providerName={p.displayName}
-        showTitle={!titleInView}
-        onBack={goBack}
-        onShare={() => void shareProvider(p.displayName)}
-        preview={preview}
-      />
+      {(!embedded || phonePreview) && (
+        <ProviderMobileHeader
+          providerId={p.id}
+          providerName={p.displayName}
+          showTitle={!titleInView}
+          onBack={goBack}
+          onShare={() => (phonePreview ? setShareOpen(true) : void shareProvider(p.displayName))}
+          preview={preview}
+          previewBadge={phonePreview}
+        />
+      )}
+      {phonePreview && (
+        <PublicPageShareSheet
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          url={publicUrl}
+          providerName={p.displayName}
+        />
+      )}
 
       {/* Données structurées pour Google (note, ville, prix). « < » échappé : pas d'injection. */}
       <script
@@ -223,6 +265,7 @@ export function ProviderProfilePage() {
         providerName={p.displayName}
         photoCount={images.length}
         onOpenGallery={() => setLightboxIndex(0)}
+        compact={embedded && !isPhone}
       >
         <ProviderIdentity
           profile={p}
@@ -234,13 +277,22 @@ export function ProviderProfilePage() {
         />
       </ProfileCover>
 
-      <div className="mx-auto mt-6 max-w-[1200px] px-4 sm:mt-8 lg:mt-10 lg:px-6">
+      <div
+        className={
+          embedded
+            ? 'mt-6 px-4 md:px-8 lg:px-10'
+            : 'mx-auto mt-6 max-w-[1200px] px-4 sm:mt-8 lg:mt-10 lg:px-6'
+        }
+      >
         <ProfileTabs
           value={tab}
           onValueChange={setTab}
           panels={panels}
+          notice={phonePreview ? notice : undefined}
           aside={
-            preview ? (
+            phonePreview ? null : embedded ? (
+              <PreviewQuotePanel priceFrom={p.priceFrom} />
+            ) : preview ? (
               <aside
                 aria-label="Aperçu de ta page"
                 className="flex flex-col gap-3 rounded-2xl border bg-card p-5"
@@ -274,7 +326,26 @@ export function ProviderProfilePage() {
         />
       </div>
 
-      {!preview && <ProviderMobileFooter priceFrom={p.priceFrom} requestUrl={requestUrl} />}
+      {(!preview || phonePreview) && (
+        <ProviderMobileFooter
+          priceFrom={p.priceFrom}
+          requestUrl={requestUrl}
+          action={
+            phonePreview ? (
+              <Button
+                asChild
+                size="lg"
+                className="h-12 shrink-0 rounded-full bg-accent px-5 text-base font-extrabold text-accent-foreground hover:bg-accent/90"
+              >
+                <Link to="/pro/profil">
+                  <Pencil aria-hidden />
+                  Modifier ma fiche
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
 
       <PhotoLightbox
         images={images}
@@ -283,5 +354,30 @@ export function ProviderProfilePage() {
         onIndexChange={setLightboxIndex}
       />
     </article>
+  );
+}
+
+/**
+ * « Ma page publique » (espace pro) : à la place du panneau de contact, le prix « à partir de » et le bouton
+ * « Demander un devis », désactivé, comme le client le verrait.
+ */
+function PreviewQuotePanel({ priceFrom }: { priceFrom?: number }) {
+  return (
+    <aside
+      aria-label="Ce que voit le client"
+      className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-card"
+    >
+      <p className="font-display text-2xl font-bold">
+        {priceFrom === undefined ? 'Sur devis' : `À partir de ${formatPrice(priceFrom)}`}
+      </p>
+      <Button
+        disabled
+        size="lg"
+        className="h-12 w-full rounded-xl bg-cta font-bold text-foreground"
+      >
+        Demander un devis
+      </Button>
+      <p className="text-center text-sm text-muted-foreground">Désactivé dans l’aperçu</p>
+    </aside>
   );
 }

@@ -1,5 +1,38 @@
 # @afro/web
 
+## 0.3.0
+
+### Minor Changes
+
+- 1270ed0: Espace prestataire sur téléphone : la barre d'onglets du bas de l'app en mode pro (Tableau, Demandes, Messages, Agenda, Profil) remplace la navbar et la rangée de liens du haut. « Ma fiche prestataire » et « Avis reçus » s'ouvrent depuis « Profil ».
+- 710447d: Espace prestataire sur ordinateur : « Demandes reçues » en tableau, avec 5 onglets, une recherche, un filtre par date d'événement, un tri et le bouton « Faire un devis ».
+- 8fbb8ff: Espace prestataire sur ordinateur : nouveau détail d'une demande (en-tête photo, disponibilité ce jour-là, actions, client et suivi de la demande).
+- 47d020f: Espace prestataire sur ordinateur : « Ma page publique » montre sa fiche telle que les clients la voient, sans quitter l'espace pro, avec « Copier le lien » et « Modifier ma fiche ».
+- a704442: Espace prestataire sur ordinateur : nouvelle page « Réservations » (à venir, passées, annulées), dans le menu latéral.
+- 4193ab9: Espace prestataire sur ordinateur : menu latéral brun et nouveau tableau de bord (chiffres clés, demandes récentes, prochaines dates, performances, complétude de la fiche).
+
+### Patch Changes
+
+- 7cd525b: Espace prestataire sur ordinateur : nouvel agenda (réservations, demandes et devis en attente, jours bloqués, réglage par jour dans une fenêtre).
+- af63850: Espace prestataire sur ordinateur : la zone de contenu fait au moins la hauteur de l'écran, le pied de page reste en dessous.
+- d87d430: Espace prestataire sur ordinateur : le menu latéral se réduit aux icônes (76 px) avec des infobulles, et garde son état.
+- 8f45340: Espace prestataire sur ordinateur : messagerie refaite (deux cartes, recherche, filtre « Demandes », état de la demande sur chaque ligne, événement en en-tête, carte « Faire un devis » dans le fil, menu de la conversation).
+- 59ab7f1: Espace prestataire sur téléphone : agenda refait (calendrier compact, toucher un jour le sélectionne et affiche son détail, réglage par jour en panneau du bas).
+- ad40d27: Espace prestataire sur téléphone : « Demandes reçues » refaite (sans titre, en-tête qui se réduit en défilant, pastilles, cartes avec « Faire un devis » et « Message », panneau « Filtrer et trier »).
+- b8fe7b0: Espace prestataire sur téléphone : détail d'une demande refait (photo en haut sous l'en-tête, barre d'action collée en bas à la place des onglets, « Refuser la demande » dans le menu « ⋯ »).
+- db3b777: Espace prestataire sur téléphone : messagerie refaite comme sur ordinateur (pastilles Demandes, étiquettes d'état, bandeau « Faire un devis », menu ⋮ en panneau du bas).
+- 4245dec: Espace prestataire sur téléphone : « Ma page publique » s'affiche comme la voit le client (étiquette « Aperçu · vue client », panneau Partager, bouton « Modifier ma fiche » en bas), et s'ouvre depuis Profil.
+- d30f8ca: Espace prestataire sur téléphone : « Réservations » refaite (pastilles en haut, cartes compactes) et accessible depuis l'onglet Profil et la case du tableau de bord.
+- df3836b: Espace prestataire sur téléphone : tableau de bord refait (en-tête avec logo et avatar, chiffres en 2 × 2, demandes récentes compactes, prochaines dates avec flèches, carte « Booste ta visibilité »).
+- 0883cc9: Profil prestataire sur téléphone : « Réservations », « Ma fiche » et « Avis reçus » ont une flèche de retour vers Mon compte, comme « Informations personnelles ».
+- Updated dependencies [1270ed0]
+- Updated dependencies [7cd525b]
+- Updated dependencies [710447d]
+- Updated dependencies [8fbb8ff]
+- Updated dependencies [a704442]
+- Updated dependencies [4193ab9]
+  - @afro/common@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

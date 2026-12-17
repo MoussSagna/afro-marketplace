@@ -21,7 +21,7 @@ export function useTabRootHeader({
 }: {
   title: string;
   actions?: ReactNode;
-  /** Faux : pas de barre (ex. « Mon compte » d'un prestataire, qui garde la navbar du haut). */
+  /** Faux : pas de barre (ex. Messages en mode sélection, qui a son propre en-tête). */
   enabled?: boolean;
 }) {
   const isPhone = useIsPhone();
@@ -39,8 +39,7 @@ export function useTabRootHeader({
         actions={actions}
         revealOnScroll
         // Ne compte pas comme un en-tête de page : sur ces pages, la navbar est déjà absente (barre d'onglets) et
-        // l'en-tête de secours ne s'affiche pas (il y a des onglets). S'enregistrer masquerait en revanche la
-        // navbar d'un prestataire, s'il en avait une sur la même page.
+        // l'en-tête de secours ne s'affiche pas (il y a des onglets).
         registers={false}
         testId="tab-root-header"
       />

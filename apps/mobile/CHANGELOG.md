@@ -1,5 +1,18 @@
 # @afro/mobile
 
+## 0.3.0
+
+### Patch Changes
+
+- Updated dependencies [1270ed0]
+- Updated dependencies [7cd525b]
+- Updated dependencies [710447d]
+- Updated dependencies [8fbb8ff]
+- Updated dependencies [a704442]
+- Updated dependencies [4193ab9]
+  - @afro/common@0.3.0
+  - @afro/config@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

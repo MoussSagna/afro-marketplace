@@ -33,13 +33,11 @@ export const en: Translations = {
   },
   tabs: {
     ...valeursEn.clientTabs,
-    requests: 'Requests',
+    ...valeursEn.proTabs,
     account: 'Account',
     unread_one: 'Messages, {{count}} unread',
     unread_other: 'Messages, {{count}} unread',
     showTabs: 'Show tabs, {{tab}} selected',
-    dashboard: 'Dashboard',
-    agenda: 'Calendar',
   },
   pro: {
     signIn: 'Sign in with your provider account.',

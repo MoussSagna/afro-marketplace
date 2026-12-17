@@ -116,15 +116,16 @@
   la barre d'onglets du bas, ou l'en-tête de la page. Une page sans onglets doit avoir son en-tête :
   `MobilePageHeader` (visuel sous l'en-tête) ou `usePhonePageHeader` (page simple : en-tête + place réservée +
   titre au centre ; retirer alors le lien « Retour » de la page sur téléphone). Sinon, `Navbar` pose l'en-tête de
-  secours `PhoneFallbackHeader` (« Retour » seul : chargement, erreur, « introuvable »). L'espace pro et l'admin
-  gardent leur navbar (leur seul menu).
+  secours `PhoneFallbackHeader` (« Retour » seul : chargement, erreur, « introuvable »). **Espace pro (`/pro`)
+  aussi** depuis le 15/12/2026, avec les onglets du mode pro (`MobileTabBar side="provider"`, `PRO_TABS`) ; un
+  prestataire hors de `/pro` et l'admin gardent leur navbar.
 - **Page racine d'un onglet = `useTabRootHeader`** (`components/layout/useTabRootHeader.tsx`, 11/12/2026 : Favoris,
   Mes événements, Messages, Profil) ; **page de détail = `usePhonePageHeader` ou `MobilePageHeader`**. `useTabRootHeader({ title,
 actions? })` renvoie `{ header, titleRef }` : `titleRef` sur le grand titre, rien de réservé en haut. La barre
   (`MobilePageHeader` sans `onBack`, `revealOnScroll`) est invisible, `aria-hidden`, `inert` et sans clic en haut de
   la page ; elle apparaît en fondu, fond plein, quand le titre passe sous elle **et** que la page a défilé, sans
   Retour (la barre d'onglets sert à naviguer). `registers={false}` : elle ne masque pas de navbar (ces pages n'en ont
-  pas sur téléphone, et l'espace pro garde la sienne) ; l'en-tête de secours n'apparaît pas (il y a des onglets).
+  pas sur téléphone, espace pro compris) ; l'en-tête de secours n'apparaît pas (il y a des onglets).
   Actions à droite : `MobileHeaderButton`, ou un `Link` avec `MOBILE_HEADER_BUTTON_CLASS` pour une navigation.
 - **Carte cliquable avec des actions** (« Mes événements », 11/12/2026) : un lien « étiré » sur le titre (`after:absolute
 after:inset-0`) couvre toute la carte ; les boutons (⋮) et autres liens passent au-dessus (`relative z-10`). Jamais

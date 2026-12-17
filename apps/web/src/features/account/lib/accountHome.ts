@@ -1,5 +1,14 @@
 import type { AccountType } from '@afro/common';
-import { CircleHelp, FileText, MessageSquareText, type LucideIcon } from 'lucide-react';
+import {
+  CalendarCheck,
+  CircleHelp,
+  Eye,
+  FileText,
+  MessageSquareText,
+  Star,
+  Store,
+  type LucideIcon,
+} from 'lucide-react';
 import { accountSectionsFor, type AccountSectionId } from './accountSections';
 
 /** Une ligne de l'accueil du compte (téléphone) : icône, titre, phrase, et la page qu'elle ouvre. */
@@ -12,7 +21,7 @@ interface AccountHomeRow {
 }
 
 interface AccountHomeGroup {
-  id: 'compte' | 'activite' | 'aide';
+  id: 'compte' | 'activite' | 'pro' | 'aide';
   title: string;
   rows: readonly AccountHomeRow[];
 }
@@ -36,12 +45,19 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
 
 /**
  * Les cartes de l'accueil « Mon compte » sur téléphone, selon le type de compte :
+ * - « Mon espace pro » (prestataire seulement, 15/12/2026) : sa page publique (sprint T7, seulement si sa fiche est
+ *   publiée : `publishedPage`), ses réservations (sprint T4), sa fiche et ses avis, qui n'ont pas d'onglet dans la
+ *   barre du bas (Tableau, Demandes, Messages, Agenda, Profil) ;
  * - « Mon compte » : les rubriques du compte (sans « Préférences » pour un prestataire) ;
  * - « Aide » : les pages d'aide du site.
  * Pas de raccourcis chiffrés (Favoris, Événements…) : ils sont déjà dans la barre d'onglets du bas. Plus de carte
  * « Mon activité » (Mes réservations, Mes avis) depuis le 11/12/2026, à la demande de Mouss.
  */
-export function accountHomeGroups(accountType: AccountType, base: string): AccountHomeGroup[] {
+export function accountHomeGroups(
+  accountType: AccountType,
+  base: string,
+  { publishedPage = false }: { publishedPage?: boolean } = {},
+): AccountHomeGroup[] {
   const account: AccountHomeGroup = {
     id: 'compte',
     title: 'Mon compte',
@@ -80,7 +96,46 @@ export function accountHomeGroups(accountType: AccountType, base: string): Accou
       },
     ],
   };
-  return [account, help];
+  if (accountType !== 'provider') return [account, help];
+  const pro: AccountHomeGroup = {
+    id: 'pro',
+    title: 'Mon espace pro',
+    rows: [
+      ...(publishedPage
+        ? [
+            {
+              id: 'ma-page',
+              label: 'Ma page publique',
+              description: 'Ta fiche telle que la voient les clients',
+              href: '/pro/ma-page',
+              icon: Eye,
+            },
+          ]
+        : []),
+      {
+        id: 'reservations',
+        label: 'Réservations',
+        description: 'Les devis acceptés : à venir, passées',
+        href: '/pro/reservations',
+        icon: CalendarCheck,
+      },
+      {
+        id: 'fiche',
+        label: 'Ma fiche prestataire',
+        description: 'Présentation, formules, photos, aperçu',
+        href: '/pro/profil',
+        icon: Store,
+      },
+      {
+        id: 'avis',
+        label: 'Avis reçus',
+        description: 'Lire et répondre aux avis',
+        href: '/pro/avis',
+        icon: Star,
+      },
+    ],
+  };
+  return [pro, account, help];
 }
 
 /** « Particulier » ou « Prestataire » : le badge sous le nom. */

@@ -22,6 +22,8 @@ interface ProfileTabsProps {
   panels: Record<ProfileTab, ReactNode>;
   /** Placé entre la barre d'onglets et le contenu (le panneau de contact, à droite sur ordinateur). */
   aside: ReactNode;
+  /** Juste sous la barre d'onglets, avant le contenu (le conseil « Visible seulement par toi », sprint T7). */
+  notice?: ReactNode;
 }
 
 /**
@@ -38,7 +40,7 @@ interface ProfileTabsProps {
  * collée, elle s'étire sur toute la largeur de l'écran (bords droits, fond flouté), en 250 ms ;
  * rien d'animé avec « réduire les animations ». Ordinateur et tablette : inchangés.
  */
-export function ProfileTabs({ value, onValueChange, panels, aside }: ProfileTabsProps) {
+export function ProfileTabs({ value, onValueChange, panels, aside, notice }: ProfileTabsProps) {
   const [stuckRef, stuck] = useStuck(MOBILE_PAGE_HEADER_HEIGHT);
 
   return (
@@ -80,6 +82,7 @@ export function ProfileTabs({ value, onValueChange, panels, aside }: ProfileTabs
         </TabsList>
       </div>
 
+      {notice && <div className="mt-4">{notice}</div>}
       <div className="mt-6 grid gap-8 max-md:mt-4 lg:grid-cols-[minmax(0,1fr)_344px]">
         <div className="min-w-0 rounded-2xl border bg-card p-5 shadow-card sm:p-7 lg:p-8">
           {PROFILE_TABS.map((tab) => (

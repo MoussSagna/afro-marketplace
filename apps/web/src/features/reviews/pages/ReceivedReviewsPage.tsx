@@ -1,9 +1,11 @@
 import { computeProviderRating, useMyReviews, type ReviewWithAuthor } from '@afro/common';
 import { MessageSquareQuote } from 'lucide-react';
+import { PhoneSectionHeader } from '@/components/layout/PhoneSectionHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { Rating } from '@/components/Rating';
 import { ReportDialog } from '@/components/ReportDialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { ReplyForm } from '../components/ReplyForm';
 
@@ -23,6 +25,7 @@ const SUB_RATING_LABELS = {
 /** S8 : les avis reçus par le prestataire, avec réponse publique et signalement. */
 export function ReceivedReviewsPage() {
   const reviews = useMyReviews();
+  const isPhone = useIsPhone();
   usePageMeta('Avis reçus');
 
   if (reviews.isPending)
@@ -40,10 +43,11 @@ export function ReceivedReviewsPage() {
   const toAnswer = reviews.data.filter((r) => !r.providerReply).length;
 
   return (
-    <section aria-labelledby="reviews-page-title" className="flex flex-col gap-6">
+    <section aria-labelledby="reviews-page-title" className="flex flex-col gap-6 max-md:gap-4">
+      {isPhone && <PhoneSectionHeader title="Avis reçus" backTo="/pro/compte" />}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 id="reviews-page-title" className="text-3xl font-semibold">
+          <h1 id="reviews-page-title" className="text-3xl font-semibold max-md:sr-only">
             Avis reçus
           </h1>
           {reviews.data.length > 0 && (

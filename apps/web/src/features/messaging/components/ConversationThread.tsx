@@ -9,19 +9,43 @@ import {
   useQuoteRequest,
   type Side,
 } from '@afro/common';
-import { ArrowLeft, BadgeCheck, CheckCircle2, FileText, Store } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  CalendarCheck,
+  CalendarDays,
+  CheckCircle2,
+  EllipsisVertical,
+  FileText,
+  MapPin,
+  PartyPopper,
+  ReceiptText,
+  Store,
+  UsersRound,
+} from 'lucide-react';
 import { Fragment, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { RequestStatusBadge } from '@/features/quote-requests/components/RequestStatusBadge';
 import { requestStatusDisplay } from '@/features/quote-requests/lib/requestStatus';
 import { SPACE_PATHS } from '@/features/quote-requests/lib/spacePaths';
+import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
 import { MessageBubble } from './MessageBubble';
 import { MessageComposer } from './MessageComposer';
+import { ProPhoneStatusStrip, ProPhoneThreadHeader } from './ProPhoneThreadParts';
 import { messageDayLabel } from '../lib/conversationFilters';
+import { faceColor, initialsOf } from '../lib/faces';
+import { useConversationActions } from '../lib/useConversationSelection';
 
 /** « mer. 10 févr. 2027 » : la date de l'événement, courte pour tenir dans l'en-tête sur téléphone. */
 const shortDate = new Intl.DateTimeFormat('fr-FR', {
@@ -56,6 +80,12 @@ export function ConversationThread({
   const listRef = useRef<HTMLDivElement>(null);
   const paths = SPACE_PATHS[side];
   const isPhone = useIsPhone();
+  // Espace pro sur ordinateur (sprint 7, 16/12/2026) : en-tête avec l'événement, carte de la demande dans le
+  // fil, séparateurs de jour, menu « ⋮ » de la conversation.
+  const pro = side === 'provider' && !isPhone;
+  // Prestataire, ordinateur ET téléphone (sprint T6, 17/12/2026) : séparateurs de jour en pastille, carte de la
+  // demande sous le 1er message, bouton d'envoi orange.
+  const proThread = side === 'provider';
   const categories = useCategories();
 
   // À l'ouverture, et dès qu'un nouveau message arrive : la conversation est lue.
@@ -119,7 +149,16 @@ export function ConversationThread({
       aria-label={name ? `Conversation avec ${name}` : 'Conversation'}
       className="flex h-full min-h-0 flex-col"
     >
-      {isPhone ? (
+      {isPhone && side === 'provider' && summary ? (
+        <ProPhoneThreadHeader
+          name={name}
+          personId={summary.otherParticipant.id}
+          avatarUrl={avatarUrl}
+          request={quoteRequest}
+          conversationId={conversationId}
+          archived={summary.archived}
+        />
+      ) : isPhone ? (
         <PhoneThreadHeader
           name={name}
           avatarUrl={avatarUrl}
@@ -131,6 +170,16 @@ export function ConversationThread({
               ? `/prestataires/${request.data.provider.slug}`
               : undefined
           }
+        />
+      ) : pro && summary ? (
+        <ProThreadHeader
+          name={name ?? ''}
+          personId={summary.otherParticipant.id}
+          avatarUrl={avatarUrl}
+          request={quoteRequest}
+          requestTo={quoteRequest && `${paths.requests}/${quoteRequest.id}`}
+          conversationId={conversationId}
+          archived={summary.archived}
         />
       ) : (
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-3 sm:flex-nowrap sm:px-5">
@@ -181,7 +230,11 @@ export function ConversationThread({
         </header>
       )}
 
-      {isPhone && quoteRequest && (
+      {isPhone && side === 'provider' && quoteRequest && (
+        <ProPhoneStatusStrip request={quoteRequest} quoteAmount={latestQuote?.totalAmount} />
+      )}
+
+      {isPhone && side === 'client' && quoteRequest && (
         <Link
           to={`${paths.requests}/${quoteRequest.id}`}
           className="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3 text-foreground shadow-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -242,13 +295,17 @@ export function ConversationThread({
             {messages.data.map((message, index) => {
               const day = messageDayLabel(message.createdAt);
               const previous = messages.data[index - 1];
-              const newDay = isPhone && (!previous || messageDayLabel(previous.createdAt) !== day);
+              const newDay =
+                (isPhone || pro) && (!previous || messageDayLabel(previous.createdAt) !== day);
               return (
                 <Fragment key={message.id}>
                   {newDay && (
                     <li
                       data-day-separator
-                      className="my-1 self-center text-xs font-bold text-muted-foreground"
+                      className={cn(
+                        'my-1 self-center text-xs font-bold text-muted-foreground',
+                        proThread && 'rounded-full bg-muted px-3.5 py-1 text-[13px] font-extrabold',
+                      )}
                     >
                       {day}
                     </li>
@@ -256,8 +313,16 @@ export function ConversationThread({
                   <MessageBubble
                     message={message}
                     isMine={message.senderId === userId}
-                    timeOnly={isPhone}
+                    timeOnly={isPhone || pro}
+                    pro={proThread}
                   />
+                  {proThread && index === 0 && quoteRequest && (
+                    <ProRequestCard
+                      request={quoteRequest}
+                      to={`${paths.requests}/${quoteRequest.id}`}
+                      quoteAmount={latestQuote?.totalAmount}
+                    />
+                  )}
                 </Fragment>
               );
             })}
@@ -270,7 +335,7 @@ export function ConversationThread({
           Cette demande est close : la conversation est fermée.
         </p>
       ) : (
-        <MessageComposer conversationId={conversationId} />
+        <MessageComposer conversationId={conversationId} accent={proThread} />
       )}
     </section>
   );
@@ -333,5 +398,196 @@ function PhoneThreadHeader({
         </Link>
       )}
     </header>
+  );
+}
+
+/** « lun. 12 janv. 2027 » sans le jour : « 12 janv. 2027 ». */
+const eventDate = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+type ThreadRequest = NonNullable<ReturnType<typeof useQuoteRequest>['data']>['request'];
+
+/**
+ * L'en-tête du fil, espace pro sur ordinateur (sprint 7) : le client, puis l'événement (type, date, invités,
+ * ville) à la place d'un statut « En ligne » ; « Voir la demande » et le menu « ⋮ » (non lue, archiver).
+ */
+function ProThreadHeader({
+  name,
+  personId,
+  avatarUrl,
+  request,
+  requestTo,
+  conversationId,
+  archived,
+}: {
+  name: string;
+  personId: string;
+  avatarUrl: string | undefined;
+  request: ThreadRequest | undefined;
+  requestTo: string | undefined;
+  conversationId: string;
+  archived: boolean;
+}) {
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  // Après « Non lue » ou « Archiver », on revient à la liste (sinon le fil la remarquerait aussitôt comme lue).
+  const actions = useConversationActions(() =>
+    navigate({ pathname: SPACE_PATHS.provider.messages, search }),
+  );
+  return (
+    <header className="flex items-center gap-3.5 border-b px-5 py-4">
+      <Avatar className="size-14 shrink-0">
+        {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="object-cover" />}
+        <AvatarFallback className={cn('text-lg font-black text-white', faceColor(personId))}>
+          {initialsOf(name)}
+        </AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate font-sans text-xl font-black">{name}</h2>
+        {request && (
+          <p className="mt-0.5 flex flex-wrap gap-x-3.5 gap-y-0.5 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <PartyPopper className="size-4" aria-hidden />
+              {EVENT_TYPE_LABELS[request.eventType]}
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <CalendarDays className="size-4" aria-hidden />
+              {eventDate.format(new Date(`${request.eventDate}T00:00:00Z`))}
+            </span>
+            {request.guestCount && (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <UsersRound className="size-4" aria-hidden />
+                {request.guestCount} invités
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <MapPin className="size-4" aria-hidden />
+              {request.eventCity}
+            </span>
+          </p>
+        )}
+      </div>
+      {requestTo && (
+        <Link
+          to={requestTo}
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#fdeee0] px-4 text-sm font-extrabold whitespace-nowrap text-[#a24d12] transition-colors outline-none hover:bg-[#fbe2cc] focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <FileText className="size-4" aria-hidden />
+          Voir la demande
+        </Link>
+      )}
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger
+          aria-label="Options de la conversation"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <EllipsisVertical className="size-5" strokeWidth={2.4} aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="w-56 rounded-2xl border-0 p-1.5 shadow-[0_12px_32px_rgba(43,26,18,0.2)]"
+        >
+          <DropdownMenuItem
+            disabled={actions.pending}
+            onSelect={() => actions.run('unread', [conversationId])}
+            className="h-11 rounded-xl px-3 text-[15px] font-bold"
+          >
+            Marquer comme non lue
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={actions.pending}
+            onSelect={() => actions.run(archived ? 'unarchive' : 'archive', [conversationId])}
+            className="h-11 rounded-xl px-3 text-[15px] font-bold"
+          >
+            {archived ? 'Désarchiver' : 'Archiver'}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </header>
+  );
+}
+
+/**
+ * La carte de la demande, sous le premier message du fil (espace pro sur ordinateur) : ce que le client
+ * demande, et l'action utile selon l'état (faire le devis, voir le devis envoyé, voir la réservation).
+ */
+function ProRequestCard({
+  request,
+  to,
+  quoteAmount,
+}: {
+  request: ThreadRequest;
+  to: string;
+  quoteAmount: number | undefined;
+}) {
+  const budget =
+    request.budgetMin !== undefined && request.budgetMax !== undefined
+      ? `budget ${formatPrice(request.budgetMin)} à ${formatPrice(request.budgetMax)}`
+      : request.budgetMax !== undefined
+        ? `budget jusqu’à ${formatPrice(request.budgetMax)}`
+        : undefined;
+  const details = [
+    EVENT_TYPE_LABELS[request.eventType],
+    request.guestCount && `${request.guestCount} invités`,
+    budget,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const card =
+    request.status === 'pending'
+      ? {
+          title: 'Demande de devis reçue',
+          action: 'Faire un devis',
+          to: `${to}/devis`,
+          icon: FileText,
+          tone: 'bg-[#fde3dc] text-primary',
+        }
+      : request.status === 'quoted'
+        ? {
+            title: quoteAmount ? `Devis envoyé : ${formatPrice(quoteAmount)}` : 'Devis envoyé',
+            action: 'Voir la demande',
+            to,
+            icon: ReceiptText,
+            tone: 'bg-warning-muted text-warning',
+          }
+        : request.status === 'accepted'
+          ? {
+              title: 'Réservation confirmée',
+              action: 'Voir la demande',
+              to,
+              icon: CalendarCheck,
+              tone: 'bg-success-muted text-success',
+            }
+          : null;
+  if (!card) return null;
+  return (
+    <li className="my-1 self-center max-md:self-stretch" data-request-card>
+      <Link
+        to={card.to}
+        className="flex w-[min(34rem,100%)] items-center gap-3.5 rounded-2xl max-md:w-full max-md:gap-3 max-md:px-3 border-[1.5px] bg-card px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
+      >
+        <span
+          className={cn('flex size-11 shrink-0 items-center justify-center rounded-xl', card.tone)}
+        >
+          <card.icon className="size-5" aria-hidden />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-black max-md:whitespace-normal">
+            {card.title}
+          </span>
+          <span className="truncate text-[13px] text-muted-foreground max-md:whitespace-normal">
+            {details}
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-extrabold text-primary">
+          {card.action}
+          <ArrowRight className="size-4" aria-hidden />
+        </span>
+      </Link>
+    </li>
   );
 }

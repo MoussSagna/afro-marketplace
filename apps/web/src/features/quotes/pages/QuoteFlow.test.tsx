@@ -7,8 +7,9 @@ import { renderRoute } from '@/test/renderRoute';
 async function openPendingRequestAsPro() {
   const result = renderRoute('/pro/demandes', { as: 'user-saveurs-de-dakar' });
   const panel = await screen.findByRole('tabpanel');
-  const pending = within(panel).getAllByText('À traiter')[0]!.closest('article')!;
-  await userEvent.click(within(pending).getByRole('link'));
+  // L'onglet « À traiter » ne liste que des demandes à traiter : la première ligne du tableau.
+  const firstRow = within(panel).getAllByRole('row')[1]!;
+  await userEvent.click(within(firstRow).getAllByRole('link')[0]!);
   return result;
 }
 
