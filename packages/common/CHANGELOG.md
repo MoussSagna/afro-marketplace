@@ -1,5 +1,19 @@
 # @afro/common
 
+## 0.3.0
+
+### Minor Changes
+
+- 1270ed0: Espace prestataire sur téléphone : la barre d'onglets du bas de l'app en mode pro (Tableau, Demandes, Messages, Agenda, Profil) remplace la navbar et la rangée de liens du haut. « Ma fiche prestataire » et « Avis reçus » s'ouvrent depuis « Profil ».
+- 710447d: Espace prestataire sur ordinateur : « Demandes reçues » en tableau, avec 5 onglets, une recherche, un filtre par date d'événement, un tri et le bouton « Faire un devis ».
+- 8fbb8ff: Espace prestataire sur ordinateur : nouveau détail d'une demande (en-tête photo, disponibilité ce jour-là, actions, client et suivi de la demande).
+- a704442: Espace prestataire sur ordinateur : nouvelle page « Réservations » (à venir, passées, annulées), dans le menu latéral.
+- 4193ab9: Espace prestataire sur ordinateur : menu latéral brun et nouveau tableau de bord (chiffres clés, demandes récentes, prochaines dates, performances, complétude de la fiche).
+
+### Patch Changes
+
+- 7cd525b: Espace prestataire sur ordinateur : nouvel agenda (réservations, demandes et devis en attente, jours bloqués, réglage par jour dans une fenêtre).
+
 ## 0.2.1
 
 No changes in this release.
