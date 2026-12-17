@@ -1,4 +1,5 @@
 import { formatPrice } from '@afro/common';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
@@ -7,6 +8,10 @@ interface ProviderMobileFooterProps {
   priceFrom?: number;
   /** Le formulaire de demande de devis existant (Q1). */
   requestUrl: string;
+  /**
+   * À la place de « Demander un devis » : « Ma page publique » (sprint T7) y met « Modifier ma fiche ».
+   */
+  action?: ReactNode;
 }
 
 /**
@@ -15,7 +20,7 @@ interface ProviderMobileFooterProps {
  * Il respecte la zone de sécurité du bas ; `data-provider-footer` réserve sa place sous la page (index.css),
  * pour qu'il ne cache jamais la fin du contenu.
  */
-export function ProviderMobileFooter({ priceFrom, requestUrl }: ProviderMobileFooterProps) {
+export function ProviderMobileFooter({ priceFrom, requestUrl, action }: ProviderMobileFooterProps) {
   return (
     <div
       data-provider-footer
@@ -31,14 +36,16 @@ export function ProviderMobileFooter({ priceFrom, requestUrl }: ProviderMobileFo
             {priceFrom === undefined ? 'Sur devis' : formatPrice(priceFrom)}
           </span>
         </p>
-        <Button
-          asChild
-          variant="cta"
-          size="lg"
-          className="h-12 shrink-0 rounded-full px-6 text-base"
-        >
-          <Link to={requestUrl}>Demander un devis</Link>
-        </Button>
+        {action ?? (
+          <Button
+            asChild
+            variant="cta"
+            size="lg"
+            className="h-12 shrink-0 rounded-full px-6 text-base"
+          >
+            <Link to={requestUrl}>Demander un devis</Link>
+          </Button>
+        )}
       </div>
     </div>
   );

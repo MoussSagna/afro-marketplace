@@ -75,6 +75,15 @@ describe('accueil de « Mon compte » (téléphone)', () => {
     ]);
   });
 
+  it('prestataire dont la fiche est en ligne : « Ma page publique » en tête de « Mon espace pro » (sprint T7)', () => {
+    const [pro] = accountHomeGroups('provider', '/pro/compte', { publishedPage: true });
+    expect(pro!.rows.map((r) => [r.label, r.href])[0]).toEqual([
+      'Ma page publique',
+      '/pro/ma-page',
+    ]);
+    expect(pro!.rows).toHaveLength(4);
+  });
+
   it('les rubriques ont toujours `?rubrique=`, même « Informations personnelles »', () => {
     const [pro, account] = accountHomeGroups('provider', '/pro/compte');
     expect(pro!.rows.map((r) => r.href)).toEqual(['/pro/reservations', '/pro/profil', '/pro/avis']);

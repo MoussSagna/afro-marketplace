@@ -37,6 +37,11 @@ interface MobilePageHeaderProps {
   backLabel?: string;
   /** Les boutons de droite (des `MobileHeaderButton`). */
   actions?: ReactNode;
+  /**
+   * Un contenu posé au centre, sous le titre (ex. l'étiquette « Aperçu · vue client » de « Ma page publique »,
+   * sprint T7) : à lui de se placer (`absolute`) et de disparaître quand le titre apparaît.
+   */
+  center?: ReactNode;
   /** Le fond apparaît après ce nombre de pixels de défilement. */
   solidAfter?: number;
   /** Pour les tests (la fiche prestataire garde ses identifiants). */
@@ -72,6 +77,7 @@ export function MobilePageHeader({
   onBack,
   backLabel = 'Retour',
   actions,
+  center,
   solidAfter = 40,
   testId = 'mobile-page-header',
   titleTestId,
@@ -122,6 +128,7 @@ export function MobilePageHeader({
             className="size-11 shrink-0"
           />
         )}
+        {center}
         <StickyTitle title={title} visible={showTitle} testId={titleTestId} />
         <div className="flex items-center gap-2">{actions}</div>
       </div>
