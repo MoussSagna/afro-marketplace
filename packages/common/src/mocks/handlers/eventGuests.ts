@@ -13,7 +13,7 @@ import type { MockDb } from '../db';
 import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 
 /** Les erreurs des invités, mêmes codes et messages que la base (migration des invités). */
-export const EVENT_GUEST_ERRORS = {
+const EVENT_GUEST_ERRORS = {
   eventNotFound: [404, 'event_not_found', 'Événement introuvable.'],
   guestNotFound: [404, 'guest_not_found', 'Invité introuvable.'],
   emailTaken: [409, 'guest_email_taken', 'Un autre invité a déjà cette adresse e-mail.'],
