@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { cn } from '@/lib/utils';
 import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
 import { RequestStatusBadge } from '@/features/quote-requests/components/RequestStatusBadge';
@@ -147,6 +148,8 @@ export function DashboardStats({
   const requests = useQuoteRequests('provider').data ?? [];
   const bookings = useBookings('provider').data ?? [];
   const reviews = useMyReviews().data ?? [];
+  // Sur téléphone, « Réservations » n'a pas de lien dans le menu (sprint T4) : la case y mène.
+  const isPhone = useIsPhone();
   const expiring = expiringSoonCount(
     requests.map((s) => s.request),
     now,
@@ -187,7 +190,7 @@ export function DashboardStats({
         tone="sun"
         value={String(upcoming)}
         label="réservations à venir"
-        to="/pro/agenda"
+        to={isPhone ? '/pro/reservations' : '/pro/agenda'}
         hint={
           daysToNext !== null
             ? {

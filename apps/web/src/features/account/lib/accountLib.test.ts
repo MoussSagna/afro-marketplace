@@ -67,9 +67,9 @@ describe('accueil de « Mon compte » (téléphone)', () => {
     ]);
   });
 
-  it('prestataire : « Mon espace pro » (fiche, avis), sans « Préférences » ni « Mon activité »', () => {
+  it('prestataire : « Mon espace pro » (réservations, fiche, avis), sans « Préférences » ni « Mon activité »', () => {
     expect(rows('provider', '/pro/compte')).toEqual([
-      ['Mon espace pro', ['Ma fiche prestataire', 'Avis reçus']],
+      ['Mon espace pro', ['Réservations', 'Ma fiche prestataire', 'Avis reçus']],
       ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité']],
       ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
     ]);
@@ -77,7 +77,7 @@ describe('accueil de « Mon compte » (téléphone)', () => {
 
   it('les rubriques ont toujours `?rubrique=`, même « Informations personnelles »', () => {
     const [pro, account] = accountHomeGroups('provider', '/pro/compte');
-    expect(pro!.rows.map((r) => r.href)).toEqual(['/pro/profil', '/pro/avis']);
+    expect(pro!.rows.map((r) => r.href)).toEqual(['/pro/reservations', '/pro/profil', '/pro/avis']);
     expect(account!.rows.map((r) => r.href)).toEqual([
       '/pro/compte?rubrique=informations',
       '/pro/compte?rubrique=notifications',

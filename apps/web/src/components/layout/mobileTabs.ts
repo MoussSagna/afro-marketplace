@@ -95,13 +95,13 @@ const PRO_ICONS: Record<ProTab['route'], LucideIcon> = {
   profil: UserRound,
 };
 
-/** Les pages de l'espace pro où chaque onglet est actif. « Profil » couvre aussi la fiche et les avis. */
+/** Les pages de l'espace pro où chaque onglet est actif. « Profil » couvre aussi la fiche, les avis et les réservations. */
 const PRO_MATCH: Record<ProTab['route'], RegExp> = {
   index: /^\/pro\/?$/,
   demandes: /^\/pro\/demandes(\/|$)/,
   messages: /^\/pro\/messages$/,
   agenda: /^\/pro\/agenda(\/|$)/,
-  profil: /^\/pro\/(compte|profil|avis)(\/|$)/,
+  profil: /^\/pro\/(compte|profil|avis|reservations)(\/|$)/,
 };
 
 /** Les 5 onglets du mode pro de l'app : ordre et adresses lus dans `PRO_TABS` (@afro/common). */

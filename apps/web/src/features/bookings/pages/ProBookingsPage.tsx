@@ -30,9 +30,12 @@ import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
+import { ProBookingPhoneCard } from '../components/ProBookingPhoneCard';
+import { BOOKING_STATUS_TONES } from '../lib/bookingStatusTones';
 
 const TABS: Record<ProviderBookingTab, { slug: string; label: string; empty: string }> = {
   upcoming: { slug: 'a-venir', label: 'À venir', empty: 'Aucune réservation à venir.' },
@@ -66,6 +69,8 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
   const requests = useQuoteRequests('provider');
   const [searchParams, setSearchParams] = useSearchParams();
   const current = tabFromSlug(searchParams.get('onglet'));
+  // Téléphone (sprint T4) : pas de titre, pastilles collées en haut, cartes compactes.
+  const isPhone = useIsPhone();
 
   const requestById = useMemo(
     () => new Map((requests.data ?? []).map((s) => [s.request.id, s])),
@@ -86,7 +91,7 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
 
   return (
     <section aria-labelledby="bookings-title" className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
+      <header className={cn('flex flex-col gap-1', isPhone && 'sr-only')}>
         <h1
           id="bookings-title"
           className="font-display text-[28px] font-bold tracking-tight sm:text-[32px]"
@@ -135,37 +140,84 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
           }
           className="gap-5"
         >
-          <TabsList className="h-auto w-full justify-start gap-1 rounded-none border-b bg-transparent p-0">
-            {PROVIDER_BOOKING_TABS.map((tab) => (
-              <TabsTrigger
-                key={tab}
-                value={tab}
-                className="relative h-11 flex-none rounded-none border-0 px-3.5 text-[15px] font-semibold text-muted-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full hover:text-foreground data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:after:bg-primary"
-              >
-                {TABS[tab].label}
-                <span
-                  className={cn(
-                    'min-w-6 rounded-full px-1.5 text-xs leading-5 font-bold',
-                    tab === 'upcoming' && byTab[tab].length > 0
-                      ? 'bg-accent text-accent-foreground'
-                      : 'bg-secondary text-muted-foreground',
-                  )}
+          {isPhone ? (
+            <div
+              data-testid="bookings-phone-header"
+              className="sticky top-0 z-20 -mx-4 -mt-6 overflow-x-auto bg-background px-4 pt-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <TabsList className="h-auto w-max gap-1.5 bg-transparent p-0">
+                {PROVIDER_BOOKING_TABS.map((tab) => (
+                  <TabsTrigger
+                    key={tab}
+                    value={tab}
+                    className="h-9 flex-none gap-1.5 rounded-full border-0 bg-card px-3.5 text-[13.5px] font-extrabold text-foreground shadow-[inset_0_0_0_1.5px_var(--color-border)] data-[state=active]:bg-sidebar data-[state=active]:text-sidebar-foreground data-[state=active]:shadow-none"
+                  >
+                    {TABS[tab].label}
+                    <span
+                      className={cn(
+                        'min-w-5 rounded-full px-1.5 text-[11px] leading-[18px] font-black',
+                        tab === 'upcoming' && byTab[tab].length > 0
+                          ? 'bg-accent text-accent-foreground'
+                          : 'bg-muted text-muted-foreground',
+                      )}
+                    >
+                      {byTab[tab].length}
+                    </span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+          ) : (
+            <TabsList className="h-auto w-full justify-start gap-1 rounded-none border-b bg-transparent p-0">
+              {PROVIDER_BOOKING_TABS.map((tab) => (
+                <TabsTrigger
+                  key={tab}
+                  value={tab}
+                  className="relative h-11 flex-none rounded-none border-0 px-3.5 text-[15px] font-semibold text-muted-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full hover:text-foreground data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:after:bg-primary"
                 >
-                  {byTab[tab].length}
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
+                  {TABS[tab].label}
+                  <span
+                    className={cn(
+                      'min-w-6 rounded-full px-1.5 text-xs leading-5 font-bold',
+                      tab === 'upcoming' && byTab[tab].length > 0
+                        ? 'bg-accent text-accent-foreground'
+                        : 'bg-secondary text-muted-foreground',
+                    )}
+                  >
+                    {byTab[tab].length}
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          )}
 
           {PROVIDER_BOOKING_TABS.map((tab) => {
             const items = sortBookingsForTab(byTab[tab], tab);
             return (
-              <TabsContent key={tab} value={tab} className="flex flex-col gap-5">
+              <TabsContent key={tab} value={tab} className="flex flex-col gap-5 max-md:gap-3">
+                {isPhone && items.length > 0 && (
+                  <p className="px-0.5 text-[13px] font-bold text-muted-foreground">
+                    {items.length} réservation{items.length > 1 ? 's' : ''} ·{' '}
+                    {tab === 'upcoming' ? 'la plus proche d’abord' : 'la plus récente d’abord'}
+                  </p>
+                )}
                 {items.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card/60 px-6 py-12 text-center">
                     <SearchX className="size-8 text-muted-foreground" aria-hidden />
                     <p className="text-muted-foreground">{TABS[tab].empty}</p>
                   </div>
+                ) : isPhone ? (
+                  <ul className="flex flex-col gap-2.5">
+                    {items.map((summary) => (
+                      <li key={summary.booking.id}>
+                        <ProBookingPhoneCard
+                          summary={summary}
+                          request={requestById.get(summary.booking.quoteRequestId)}
+                          today={today}
+                        />
+                      </li>
+                    ))}
+                  </ul>
                 ) : (
                   <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {items.map((summary) => (
@@ -182,9 +234,9 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
 
                 <aside
                   aria-label="Après l’événement"
-                  className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card sm:flex-row sm:items-center"
+                  className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card sm:flex-row sm:items-center max-md:relative max-md:gap-1.5 max-md:p-4 max-md:pl-[68px]"
                 >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-muted text-success">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-muted text-success max-md:absolute max-md:top-4 max-md:left-4 max-md:size-10">
                     <Star aria-hidden className="size-5" />
                   </span>
                   <div className="flex-1">
@@ -211,15 +263,6 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
     </section>
   );
 }
-
-const STATUS_TONES: Record<BookingSummary['booking']['status'], string> = {
-  confirmed: 'bg-success-muted text-success',
-  deposit_paid: 'bg-success-muted text-success',
-  fully_paid: 'bg-success-muted text-success',
-  completed: 'bg-secondary text-foreground',
-  cancelled: 'bg-red-50 text-destructive',
-  disputed: 'bg-warning-muted text-warning',
-};
 
 /** Une réservation : photo d'ambiance, statut, compte à rebours, infos et 2 boutons. */
 function BookingTile({
@@ -250,7 +293,7 @@ function BookingTile({
         <span
           className={cn(
             'absolute top-3 left-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold',
-            STATUS_TONES[booking.status],
+            BOOKING_STATUS_TONES[booking.status],
           )}
         >
           {booking.status !== 'cancelled' && <Check aria-hidden className="size-3.5" />}
