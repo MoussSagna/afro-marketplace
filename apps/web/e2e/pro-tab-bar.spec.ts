@@ -71,7 +71,9 @@ test('prestataire : pas d’onglets sur le détail ni sur le formulaire de devis
   await page
     .getByRole('main')
     .getByRole('article')
-    .filter({ hasText: 'À traiter' })
+    // Une demande à traiter (son étiquette dépend de la date du jour : « Nouvelle », « À traiter », « Expire… ») :
+    // c'est celle qui propose « Faire un devis ».
+    .filter({ has: page.getByRole('link', { name: /^Faire un devis à / }) })
     .first()
     .getByRole('link')
     .first()
