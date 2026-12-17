@@ -2,6 +2,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { canChangeProviderStatus, computeProviderRating } from '../../rules';
 import {
   moderateProviderInputSchema,
+  adminProviderActionInputSchema,
   adminProviderSortSchema,
   adminProviderTabSchema,
   reportStatusSchema,
@@ -195,6 +196,61 @@ export function adminHandlers(db: MockDb) {
           .filter((a) => a.targetType === 'provider' && a.targetId === provider.id)
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       });
+    }),
+
+    // A2 bis : dépublier (avec motif), remettre en ligne, donner ou retirer le badge « Pro vérifié ».
+    http.post('*/api/admin/providers/:providerId/actions', async ({ params, request }) => {
+      await delay();
+      const admin = requireAdmin(request);
+      if (admin instanceof Response) return admin;
+      const provider = db.data.providers.find((p) => p.id === params.providerId);
+      if (!provider) return apiError(404, 'provider_not_found', 'Prestataire introuvable.');
+      const parsed = adminProviderActionInputSchema.safeParse(
+        await request.json().catch(() => null),
+      );
+      if (!parsed.success) return invalidInput(parsed.error);
+      const input = parsed.data;
+      const at = db.now().toISOString();
+
+      if (input.action === 'unpublish') {
+        if (provider.status !== 'published') {
+          return apiError(409, 'invalid_status', 'Ce prestataire n’est pas en ligne.');
+        }
+        db.update(() => {
+          Object.assign(provider, {
+            status: 'suspended',
+            rejectionReason: input.reason,
+            updatedAt: at,
+          });
+          log(admin, 'unpublish_profile', 'provider', provider.id, input.reason);
+        });
+      } else if (input.action === 'republish') {
+        if (provider.status !== 'suspended') {
+          return apiError(409, 'invalid_status', 'Ce prestataire n’est pas dépublié.');
+        }
+        const owner = db.data.users.find((u) => u.id === provider.userId);
+        if (owner?.status !== 'active') {
+          return apiError(
+            409,
+            'account_not_active',
+            'Le compte de ce prestataire est suspendu : réactive-le d’abord.',
+          );
+        }
+        db.update(() => {
+          Object.assign(provider, { status: 'published', updatedAt: at });
+          delete provider.rejectionReason;
+          log(admin, 'republish_profile', 'provider', provider.id);
+        });
+      } else {
+        if (input.isProVerified && !provider.siret) {
+          return apiError(422, 'siret_required', 'Pas de SIRET : impossible de donner le badge.');
+        }
+        db.update(() => {
+          Object.assign(provider, { isProVerified: input.isProVerified, updatedAt: at });
+          log(admin, input.isProVerified ? 'verify_pro' : 'unverify_pro', 'provider', provider.id);
+        });
+      }
+      return HttpResponse.json(provider);
     }),
 
     // A2 : valider, demander des corrections ou refuser (avec motif).

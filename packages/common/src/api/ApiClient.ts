@@ -9,6 +9,7 @@ import type {
   RequestEventQuotesResult,
   AdminActivityItem,
   AdminOverview,
+  AdminProviderActionInput,
   AdminProviderDetails,
   AdminProviderList,
   AdminProviderQuery,
@@ -235,6 +236,11 @@ export interface ApiClient {
   listProvidersToReview(): Promise<ProviderProfile[]>;
   /** A2 bis : tous les prestataires, par onglet de statut, avec recherche, filtre, tri et pagination. */
   listAdminProviders(query: AdminProviderQuery): Promise<AdminProviderList>;
+  /** A2 bis : dépublier, remettre en ligne, donner ou retirer le badge (inscrit au journal). */
+  updateAdminProvider(
+    providerId: string,
+    input: AdminProviderActionInput,
+  ): Promise<ProviderProfile>;
   getAdminProvider(providerId: string): Promise<AdminProviderDetails>;
   moderateProvider(providerId: string, input: ModerateProviderInput): Promise<ProviderProfile>;
   listReports(status?: ReportStatus): Promise<AdminReport[]>;

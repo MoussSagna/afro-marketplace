@@ -55,6 +55,11 @@ export const moderationActionTypeSchema = z.enum([
   'suspend_user',
   'ban_user',
   'reactivate_user',
+  // A2 bis (17/12/2026) : depuis la page « Prestataires ».
+  'unpublish_profile',
+  'republish_profile',
+  'verify_pro',
+  'unverify_pro',
 ]);
 
 /**

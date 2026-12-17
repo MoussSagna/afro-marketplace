@@ -20,7 +20,7 @@ import {
   reportReasonSchema,
   reportSchema,
 } from './moderation';
-import { publicUserSchema, userSchema } from './user';
+import { publicUserSchema, userSchema, userStatusSchema } from './user';
 
 /*
  * Les « vues » : des réponses de l'API qui assemblent plusieurs entités pour
@@ -165,7 +165,12 @@ export const adminProviderSortSchema = z.enum(['recent', 'name', 'rating']);
 /** Une ligne de la liste : le profil et le compte qui le porte (nom, e-mail). */
 export const adminProviderListItemSchema = z.object({
   profile: providerProfileSchema,
-  owner: z.object({ firstName: z.string(), lastName: z.string(), email: z.email() }),
+  owner: z.object({
+    firstName: z.string(),
+    lastName: z.string(),
+    email: z.email(),
+    status: userStatusSchema,
+  }),
 });
 
 /** La liste, paginée, avec le nombre de prestataires de chaque onglet (recherche et filtre appliqués). */

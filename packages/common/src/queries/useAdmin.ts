@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  AdminProviderActionInput,
   AdminProviderQuery,
   ModerateProviderInput,
   ReportStatus,
@@ -63,6 +64,16 @@ export function useAdminProvider(providerId: string) {
     queryKey: queryKeys.admin.provider(providerId),
     queryFn: () => api.getAdminProvider(providerId),
     enabled: !!providerId,
+  });
+}
+
+/** A2 bis : dépublier, remettre en ligne, badge « Pro vérifié ». */
+export function useUpdateAdminProvider(providerId: string) {
+  const api = useApiClient();
+  const invalidate = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: (input: AdminProviderActionInput) => api.updateAdminProvider(providerId, input),
+    onSuccess: invalidate,
   });
 }
 

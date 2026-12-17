@@ -312,6 +312,7 @@ export function searchAdminProviders(
           firstName: user?.firstName ?? '',
           lastName: user?.lastName ?? '',
           email: user?.email ?? '',
+          status: user?.status ?? 'active',
         },
       })),
     total: found.length,

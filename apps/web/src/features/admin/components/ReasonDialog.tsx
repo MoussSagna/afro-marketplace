@@ -14,8 +14,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
 interface ReasonDialogProps {
-  /** Le bouton qui ouvre la fenêtre. */
-  trigger: ReactNode;
+  /** Le bouton qui ouvre la fenêtre. Sans lui, la fenêtre est pilotée par `open` / `onOpenChange` (menu ⋮). */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
   title: string;
   description: string;
   confirmLabel: string;
@@ -37,8 +39,15 @@ export function ReasonDialog({
   minLength,
   onConfirm,
   destructive,
+  open: controlledOpen,
+  onOpenChange,
 }: ReasonDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = (next: boolean) => {
+    setLocalOpen(next);
+    onOpenChange?.(next);
+  };
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -61,7 +70,7 @@ export function ReasonDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
