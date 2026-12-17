@@ -9,6 +9,7 @@ import {
   adminActivityItemSchema,
   adminOverviewSchema,
   adminProviderDetailsSchema,
+  adminProviderListSchema,
   adminReportSchema,
   apiErrorBodySchema,
   bookingSchema,
@@ -261,6 +262,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     getAdminActivity: (query = {}) =>
       get(`/admin/activity${toQueryString(query)}`, z.array(adminActivityItemSchema)),
     listProvidersToReview: () => get('/admin/providers/to-review', z.array(providerProfileSchema)),
+    listAdminProviders: (query) =>
+      get(`/admin/providers${toQueryString(query)}`, adminProviderListSchema),
     getAdminProvider: (providerId) =>
       get(`/admin/providers/${id(providerId)}`, adminProviderDetailsSchema),
     moderateProvider: (providerId, input) =>

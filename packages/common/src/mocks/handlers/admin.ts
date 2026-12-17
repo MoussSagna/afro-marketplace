@@ -2,6 +2,8 @@ import { delay, http, HttpResponse } from 'msw';
 import { canChangeProviderStatus, computeProviderRating } from '../../rules';
 import {
   moderateProviderInputSchema,
+  adminProviderSortSchema,
+  adminProviderTabSchema,
   reportStatusSchema,
   resolveReportInputSchema,
   setUserStatusInputSchema,
@@ -18,6 +20,7 @@ import {
   buildAdminActivity,
   describeReportTarget,
   HIDDEN_MESSAGE,
+  searchAdminProviders,
   searchAdminUsers,
 } from '../../utils/adminViews';
 import type { MockDb } from '../db';
@@ -152,6 +155,26 @@ export function adminHandlers(db: MockDb) {
         db.data.providers
           .filter((p) => p.status === 'pending_review')
           .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)),
+      );
+    }),
+
+    // A2 bis : la page « Prestataires ». Un onglet ou un tri inconnu revient à la valeur par défaut.
+    http.get('*/api/admin/providers', async ({ request }) => {
+      await delay();
+      const admin = requireAdmin(request);
+      if (admin instanceof Response) return admin;
+      const params = new URL(request.url).searchParams;
+      const tab = adminProviderTabSchema.safeParse(params.get('tab'));
+      const sort = adminProviderSortSchema.safeParse(params.get('sort'));
+      const page = Number(params.get('page') ?? 1);
+      return HttpResponse.json(
+        searchAdminProviders(db.data, {
+          ...(tab.success && { tab: tab.data }),
+          ...(sort.success && { sort: sort.data }),
+          q: params.get('q') ?? undefined,
+          categoryId: params.get('categoryId') ?? undefined,
+          page: Number.isFinite(page) ? page : 1,
+        }),
       );
     }),
 

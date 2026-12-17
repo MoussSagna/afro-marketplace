@@ -114,6 +114,19 @@ export type EventDetails = z.infer<typeof s.eventDetailsSchema>;
 export type AdminActivityItem = z.infer<typeof s.adminActivityItemSchema>;
 export type AdminProviderDetails = z.infer<typeof s.adminProviderDetailsSchema>;
 export type AdminReport = z.infer<typeof s.adminReportSchema>;
+export type AdminProviderTab = z.infer<typeof s.adminProviderTabSchema>;
+export type AdminProviderSort = z.infer<typeof s.adminProviderSortSchema>;
+export type AdminProviderListItem = z.infer<typeof s.adminProviderListItemSchema>;
+export type AdminProviderList = z.infer<typeof s.adminProviderListSchema>;
+/** Les critères de la page « Prestataires » (A2 bis). */
+export type AdminProviderQuery = {
+  tab?: AdminProviderTab;
+  q?: string;
+  /** Une catégorie (groupe ou sous-catégorie) : un groupe garde aussi ses sous-catégories. */
+  categoryId?: string;
+  sort?: AdminProviderSort;
+  page?: number;
+};
 export type ReviewWithAuthor = z.infer<typeof s.reviewWithAuthorSchema>;
 export type QuoteRequestSummary = z.infer<typeof s.quoteRequestSummarySchema>;
 export type QuoteRequestDetails = z.infer<typeof s.quoteRequestDetailsSchema>;

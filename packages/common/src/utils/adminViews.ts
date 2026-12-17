@@ -1,5 +1,9 @@
 import type {
   AdminActivityItem,
+  AdminProviderList,
+  AdminProviderQuery,
+  AdminProviderTab,
+  Category,
   AdminReport,
   Media,
   Message,
@@ -20,6 +24,7 @@ import type {
 /** Le texte qui remplace un message masqué par la modération. */
 export const HIDDEN_MESSAGE = 'Message masqué par la modération.';
 export const ADMIN_USERS_PAGE_SIZE = 20;
+export const ADMIN_PROVIDERS_PAGE_SIZE = 20;
 const ACTIVITY_LIMIT = { default: 10, max: 50 };
 
 /** Ce qu'il faut connaître pour décrire un contenu signalé. */
@@ -225,5 +230,93 @@ export function searchAdminUsers(
     total: found.length,
     page,
     pageSize: ADMIN_USERS_PAGE_SIZE,
+  };
+}
+
+/** Les statuts de chaque onglet de la page « Prestataires » (`all` : tous). */
+const PROVIDER_TAB_STATUSES: Record<
+  Exclude<AdminProviderTab, 'all'>,
+  ProviderProfile['status'][]
+> = {
+  to_review: ['pending_review'],
+  published: ['published'],
+  paused: ['paused'],
+  changes_requested: ['changes_requested'],
+  closed: ['rejected', 'suspended'],
+};
+
+const inTab = (tab: AdminProviderTab, status: ProviderProfile['status']) =>
+  tab === 'all' || PROVIDER_TAB_STATUSES[tab].includes(status);
+
+/**
+ * A2 bis : la page « Prestataires ». Recherche (nom commercial, ville, nom ou e-mail du compte, sans
+ * accents), filtre par catégorie (un groupe garde ses sous-catégories), nombre par onglet (avec la recherche
+ * et le filtre), tri puis pagination. À valider : les plus anciens d'abord (premier arrivé, premier servi).
+ */
+export function searchAdminProviders(
+  data: {
+    providers: readonly ProviderProfile[];
+    users: readonly User[];
+    categories: readonly Pick<Category, 'id' | 'parentId'>[];
+  },
+  query: AdminProviderQuery,
+): AdminProviderList {
+  const tab = query.tab ?? 'to_review';
+  const sort = query.sort ?? 'recent';
+  const page = Math.max(1, Math.floor(query.page ?? 1) || 1);
+  const q = plain((query.q ?? '').trim());
+  const usersById = new Map(data.users.map((u) => [u.id, u]));
+  const wanted = query.categoryId
+    ? new Set([
+        query.categoryId,
+        ...data.categories.filter((c) => c.parentId === query.categoryId).map((c) => c.id),
+      ])
+    : null;
+
+  const matching = data.providers
+    .map((profile) => ({ profile, user: usersById.get(profile.userId) }))
+    .filter(({ profile, user }) => {
+      if (wanted && !profile.categoryIds.some((id) => wanted.has(id))) return false;
+      if (!q) return true;
+      const owner = user ? `${user.firstName} ${user.lastName} ${user.email}` : '';
+      return plain(
+        `${profile.displayName} ${profile.city} ${profile.postalCode} ${owner}`,
+      ).includes(q);
+    });
+
+  const counts = Object.fromEntries(
+    (['to_review', 'published', 'paused', 'changes_requested', 'closed', 'all'] as const).map(
+      (t) => [t, matching.filter(({ profile }) => inTab(t, profile.status)).length],
+    ),
+  ) as AdminProviderList['counts'];
+
+  const byName = (a: ProviderProfile, b: ProviderProfile) =>
+    a.displayName.localeCompare(b.displayName, 'fr');
+  const found = matching
+    .filter(({ profile }) => inTab(tab, profile.status))
+    .sort(({ profile: a }, { profile: b }) => {
+      if (sort === 'name') return byName(a, b);
+      if (sort === 'rating')
+        return b.ratingAverage - a.ratingAverage || b.ratingCount - a.ratingCount || byName(a, b);
+      // « Plus récents » ; dans « À valider », les plus anciens d'abord.
+      const order = tab === 'to_review' ? 1 : -1;
+      return order * a.updatedAt.localeCompare(b.updatedAt) || byName(a, b);
+    });
+
+  return {
+    items: found
+      .slice((page - 1) * ADMIN_PROVIDERS_PAGE_SIZE, page * ADMIN_PROVIDERS_PAGE_SIZE)
+      .map(({ profile, user }) => ({
+        profile,
+        owner: {
+          firstName: user?.firstName ?? '',
+          lastName: user?.lastName ?? '',
+          email: user?.email ?? '',
+        },
+      })),
+    total: found.length,
+    page,
+    pageSize: ADMIN_PROVIDERS_PAGE_SIZE,
+    counts,
   };
 }

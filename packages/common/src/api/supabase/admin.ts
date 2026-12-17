@@ -10,6 +10,7 @@ import {
   adminActivityLimit,
   buildAdminActivity,
   describeReportTarget,
+  searchAdminProviders,
   searchAdminUsers,
   type AdminTargetData,
 } from '../../utils/adminViews';
@@ -40,6 +41,7 @@ type AdminApi = Pick<
   | 'getAdminOverview'
   | 'getAdminActivity'
   | 'listProvidersToReview'
+  | 'listAdminProviders'
   | 'getAdminProvider'
   | 'moderateProvider'
   | 'listReports'
@@ -240,6 +242,25 @@ export function adminApi(supabase: SupabaseClient): AdminApi {
         .single<ReportRow>();
       if (error) throw fromDbError(error);
       return toReport(data);
+    },
+
+    async listAdminProviders(query) {
+      await requireAdmin();
+      const [providers, users, categories] = await Promise.all([
+        allProviders(),
+        allUsers(),
+        rows<{ id: string; parent_id: string | null }>(
+          supabase.from('categories').select('id, parent_id'),
+        ),
+      ]);
+      return searchAdminProviders(
+        {
+          providers,
+          users,
+          categories: categories.map((c) => ({ id: c.id, parentId: c.parent_id ?? undefined })),
+        },
+        query,
+      );
     },
 
     async listUsers(query) {

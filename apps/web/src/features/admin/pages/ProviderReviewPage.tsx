@@ -38,7 +38,7 @@ import { cn } from '@/lib/utils';
 import { StatusPill } from '../components/AdminTable';
 import { ProviderThumbnail } from '../components/ProviderThumbnail';
 import { ReasonDialog } from '../components/ReasonDialog';
-import type { AdminFlashState } from './ProvidersToReviewPage';
+import type { AdminFlashState } from './ProvidersPage';
 
 /** A2 : la fiche d'un profil à valider, et les trois décisions possibles. */
 export function ProviderReviewPage() {
@@ -119,7 +119,7 @@ function ProviderSheet({ details }: { details: AdminProviderDetails }) {
         className="flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Profils à valider
+        Prestataires
       </Link>
 
       <header className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card sm:flex-row sm:items-center sm:p-6">

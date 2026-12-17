@@ -50,7 +50,7 @@ test('vue d’ensemble : chiffres, tâches, activité, accès rapides, sans déb
 test('menu : chaque entrée ouvre sa page (tiroir sur téléphone)', async ({ page, isMobile }) => {
   await signInAsAdmin(page);
   for (const [label, url, title] of [
-    ['Profils à valider', '/admin/prestataires', 'Profils à valider'],
+    ['Prestataires', '/admin/prestataires', 'Prestataires'],
     ['Signalements', '/admin/signalements', 'Signalements'],
     ['Utilisateurs', '/admin/utilisateurs', 'Utilisateurs'],
     ['Vue d’ensemble', '/admin', 'Vue d’ensemble'],
@@ -97,7 +97,7 @@ test('ce qui reste à traiter : pastilles du menu brun (ordinateur), cloche (té
     // Ordinateur (17/12/2026) : plus de barre en haut, le menu brun porte les pastilles et le compte.
     await expect(page.getByRole('banner')).toBeHidden();
     const nav = page.getByRole('navigation', { name: 'Administration' });
-    await expect(nav.getByRole('link', { name: /^Profils à valider\s*1/ })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /^Prestataires\s*1/ })).toBeVisible();
     await expect(page.getByTestId('admin-account').getByText('admin@example.com')).toBeVisible();
     await nav.getByRole('link', { name: /^Signalements\s*2/ }).click();
   }
@@ -165,4 +165,24 @@ test('validation d’un profil : message, liste et chiffres à jour', async ({ p
   await expect(
     page.getByRole('list', { name: 'Derniers événements' }).getByRole('listitem').first(),
   ).toContainText('Profil validé');
+});
+
+test('page « Prestataires » : onglet « En ligne » depuis la vue d’ensemble, recherche, sans débordement', async ({
+  page,
+}) => {
+  await signInAsAdmin(page);
+  await page.getByTestId('admin-stat').filter({ hasText: 'prestataires en ligne' }).click();
+  await expect(page).toHaveURL('/admin/prestataires?onglet=en-ligne');
+  await expect(page.getByRole('heading', { level: 1, name: 'Prestataires' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('group', { name: 'Filtrer par statut' })
+      .getByRole('button', { name: /^En ligne/ }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Rechercher un prestataire').fill('dakar');
+  await expect(page.getByRole('link', { name: 'Saveurs de Dakar' })).toBeVisible();
+  await expect(page.getByText(/^1 prestataire$/)).toBeVisible();
+  await page.getByRole('link', { name: 'Dossier' }).first().click();
+  await expect(page).toHaveURL(/\/admin\/prestataires\/.+/);
+  await expectNoHorizontalOverflow(page);
 });

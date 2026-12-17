@@ -33,7 +33,7 @@ describe('Vue d’ensemble (A1)', () => {
       ],
       'prestataires en ligne': [
         providers.filter((p) => p.status === 'published').length,
-        '/recherche',
+        '/admin/prestataires?onglet=en-ligne',
       ],
       comptes: [users.length, '/admin/utilisateurs'],
     } as const;
@@ -164,7 +164,7 @@ describe('Gabarit du back-office', () => {
     expect(within(aside).getByText('Back office admin')).toBeInTheDocument();
     // Les pastilles remplacent la cloche sur ordinateur : 1 profil à valider, 2 signalements à traiter.
     expect(
-      await within(nav).findByRole('link', { name: /^Profils à valider\s*1\s*à valider$/ }),
+      await within(nav).findByRole('link', { name: /^Prestataires\s*1\s*à valider$/ }),
     ).toHaveAttribute('href', '/admin/prestataires');
     expect(
       within(nav).getByRole('link', { name: /^Signalements\s*2\s*à traiter$/ }),
@@ -256,24 +256,74 @@ describe('Gabarit du back-office', () => {
   });
 });
 
-describe('Profils à valider (A2)', () => {
-  it('liste : catégorie, localisation, statut et « Examiner »', async () => {
+describe('Prestataires (A2 bis)', () => {
+  const tabs = () => screen.getByRole('group', { name: 'Filtrer par statut' });
+  const rows = async () =>
+    within(await screen.findByRole('table', { name: 'Prestataires' }))
+      .getAllByRole('row')
+      .slice(1);
+
+  it('« À valider » par défaut : catégorie, ville, statut et « Examiner »', async () => {
     renderRoute('/admin/prestataires', { as: 'user-admin' });
-    const table = await screen.findByRole('table', { name: 'Profils en attente de validation' });
-    const [, row] = within(table).getAllByRole('row');
+    const [row, ...others] = await rows();
+    expect(others).toHaveLength(0);
     expect(row).toHaveTextContent('Musique live, son & groupes');
-    expect(row).toHaveTextContent('Sarcelles 95200');
+    expect(row).toHaveTextContent('Sarcelles');
     expect(row).toHaveTextContent('À valider');
     expect(within(row!).getByRole('link', { name: 'Examiner' })).toHaveAttribute(
       'href',
       `/admin/prestataires/${kompa().id}`,
     );
+    expect(within(tabs()).getByRole('button', { name: /^À valider/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('onglets avec leur nombre, gardés dans l’adresse ; « Dossier » hors validation', async () => {
+    const { router } = renderRoute('/admin/prestataires', { as: 'user-admin' });
+    const published = mockDb.data.providers.filter((p) => p.status === 'published').length;
+    const online = await within(tabs()).findByRole('button', {
+      name: new RegExp(`^En ligne\\s*${published}$`),
+    });
+    await userEvent.click(online);
+    await waitFor(() => expect(router.state.location.search).toBe('?onglet=en-ligne'));
+    await waitFor(async () => expect(await rows()).toHaveLength(Math.min(published, 20)));
+    const list = await rows();
+    expect(list[0]).toHaveTextContent('En ligne');
+    expect(within(list[0]!).getByRole('link', { name: 'Dossier' })).toBeInTheDocument();
+    expect(screen.getByText(`${published} prestataires`)).toBeInTheDocument();
+  });
+
+  it('recherche par ville, filtre par catégorie, tri par nom', async () => {
+    renderRoute('/admin/prestataires?onglet=tous', { as: 'user-admin' });
+    await rows();
+    await userEvent.type(screen.getByLabelText('Rechercher un prestataire'), 'sarcelles');
+    const inSarcelles = mockDb.data.providers.filter((p) => p.city === 'Sarcelles').length;
+    await waitFor(async () => expect(await rows()).toHaveLength(inSarcelles));
+    for (const row of await rows()) expect(row).toHaveTextContent('Sarcelles');
+
+    await userEvent.clear(screen.getByLabelText('Rechercher un prestataire'));
+    const group = mockDb.data.categories.find(
+      (c) =>
+        !c.parentId &&
+        kompa().categoryIds.some(
+          (id) => id === c.id || mockDb.data.categories.find((x) => x.id === id)?.parentId === c.id,
+        ),
+    )!;
+    await userEvent.selectOptions(screen.getByLabelText('Catégorie'), group.id);
+    await userEvent.selectOptions(screen.getByLabelText('Trier'), 'name');
+    await waitFor(async () => {
+      const names = (await rows()).map((r) => within(r).getAllByRole('link')[0]!.textContent ?? '');
+      expect(names).toContain('Kompa Vibes Haïti');
+      expect([...names].sort((a, b) => a.localeCompare(b, 'fr'))).toEqual(names);
+    });
   });
 
   it('erreur de chargement de la liste', async () => {
-    server.use(http.get('*/api/admin/providers/to-review', serverError));
+    server.use(http.get('*/api/admin/providers', serverError));
     renderRoute('/admin/prestataires', { as: 'user-admin' });
-    expect(await screen.findByText('Impossible de charger les profils.')).toBeVisible();
+    expect(await screen.findByText('Impossible de charger les prestataires.')).toBeVisible();
   });
 
   it('ouvre la fiche et valide le profil', async () => {

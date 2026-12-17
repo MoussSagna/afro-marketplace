@@ -202,7 +202,8 @@ comptes séparés, V2-1a).
   `SpaceSidebar`, partagé avec `ProSidebar`) dès 1024 px ; en dessous, `Navbar appShell hideFromDesktop` +
   `AdminNotifications` et le même `AdminSidebar inDrawer` dans le tiroir ☰ (17/12/2026). Vue d'ensemble : `AdminPageHeader`,
   `AdminStatsGrid`, `AdminPriorityTasks`, `AdminRecentActivity` (`useAdminActivity`), `AdminQuickActions`,
-  `AdminPanel` ; fonctions pures dans `lib/` (`priorityTasks`, `activityDisplay`, `initials`). Tableaux :
+  `AdminPanel` ; fonctions pures dans `lib/` (`priorityTasks`, `activityDisplay`, `initials`). Page « Prestataires » : `ProvidersPage`
+  (`useAdminProviders`, calcul partagé `searchAdminProviders`). Tableaux :
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`
   pour les décisions à motif.
 - `src/features/events/` (planificateur, page « Événements ») : `EventsPage`, `EventFormPage` (création ET
