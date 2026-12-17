@@ -25,6 +25,7 @@ Suite du topo de l'admin (`/mnt/project-files/topo-admin/topo-admin.md`) : Mouss
 - Tests : `AdminPages.test.tsx` (menu brun, mode démo, tiroir), Playwright `admin-dashboard.spec.ts` (pastilles,
   menu réductible, filtres, barre « Décision »), `auth.spec.ts` (menu du compte testé en tablette).
 - Captures : `/mnt/project-files/topo-admin/gabarit/`.
+
 ## App mobile : Expo 58.1.4 (17/12/2026)
 
 Mise à jour de correctifs du SDK 58, gardée par Mouss (Expo l'avait proposée en local). `expo` passe de 58.1.1 à
