@@ -2,7 +2,7 @@ import { mockDb } from '@afro/common/mocks';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
 import { server } from '@/test/server';
 
@@ -149,17 +149,57 @@ describe('Gabarit du back-office', () => {
       'aria-current',
       'page',
     );
-    await userEvent.click(within(nav).getByRole('link', { name: 'Signalements' }));
+    await userEvent.click(within(nav).getByRole('link', { name: /^Signalements/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/signalements'));
-    expect(within(nav).getByRole('link', { name: 'Signalements' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: /^Signalements/ })).toHaveAttribute(
       'aria-current',
       'page',
     );
   });
 
-  it('en-tête : badge, compte « Admin », pas de liens du site ni de pied de page', async () => {
+  it('menu brun (17/12/2026) : badge, pastilles, « Voir le site », compte, déconnexion, réductible', async () => {
     renderRoute('/admin', { as: 'user-admin' });
-    expect(screen.getByText('Back office admin')).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Administration' });
+    const aside = nav.closest('aside')!;
+    expect(within(aside).getByText('Back office admin')).toBeInTheDocument();
+    // Les pastilles remplacent la cloche sur ordinateur : 1 profil à valider, 2 signalements à traiter.
+    expect(
+      await within(nav).findByRole('link', { name: /^Profils à valider\s*1\s*à valider$/ }),
+    ).toHaveAttribute('href', '/admin/prestataires');
+    expect(
+      within(nav).getByRole('link', { name: /^Signalements\s*2\s*à traiter$/ }),
+    ).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Voir le site' })).toHaveAttribute('href', '/');
+    const account = within(aside).getByTestId('admin-account');
+    expect(within(account).getByText('admin@example.com')).toBeInTheDocument();
+    expect(within(account).getByRole('link', { name: 'Se déconnecter' })).toHaveAttribute(
+      'href',
+      '/deconnexion',
+    );
+    // Sans mocks (Supabase), pas de « Réinitialiser la démo » (test suivant pour le mode démo).
+    expect(within(account).queryByRole('button', { name: 'Réinitialiser la démo' })).toBeNull();
+
+    await userEvent.click(within(aside).getByRole('button', { name: 'Réduire le menu' }));
+    expect(aside).toHaveAttribute('data-collapsed', 'true');
+    expect(within(aside).getByRole('button', { name: 'Développer le menu' })).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem('afro-marketplace:admin-sidebar') ?? '{}');
+    expect(saved.state.collapsed).toBe(true);
+  });
+
+  it('mode démo (mocks) : « Réinitialiser la démo » en bas du menu brun', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', 'true');
+    renderRoute('/admin', { as: 'user-admin' });
+    const account = screen.getAllByTestId('admin-account')[0]!;
+    expect(
+      within(account).getByRole('button', { name: 'Réinitialiser la démo' }),
+    ).toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
+
+  it('barre du haut (téléphone, tablette) : badge, compte « Admin », pas de liens du site ni de pied de page', async () => {
+    renderRoute('/admin', { as: 'user-admin' });
+    // Le badge est deux fois dans la page : la barre du haut (téléphone) et le menu brun (ordinateur).
+    expect(screen.getAllByText('Back office admin')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Menu de Nadia' })).toHaveTextContent('Admin');
     expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).toBeNull();
     expect(screen.queryByRole('contentinfo')).toBeNull();
@@ -202,6 +242,8 @@ describe('Gabarit du back-office', () => {
     const { router } = renderRoute('/admin', { as: 'user-admin' });
     await userEvent.click(screen.getByRole('button', { name: 'Ouvrir le menu d’administration' }));
     const drawer = await screen.findByRole('dialog', { name: 'Menu d’administration' });
+    // Le tiroir montre le même menu brun, toujours ouvert (pas de bouton « Réduire »).
+    expect(within(drawer).queryByRole('button', { name: 'Réduire le menu' })).toBeNull();
     await userEvent.click(within(drawer).getByRole('link', { name: 'Utilisateurs' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/utilisateurs'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
