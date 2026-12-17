@@ -85,11 +85,71 @@ test('« Examiner » un signalement amène sa carte à l’écran', async ({ pag
   await expect(card).toBeInViewport();
 });
 
-test('notifications : la cloche liste ce qui reste à traiter', async ({ page }) => {
+test('ce qui reste à traiter : pastilles du menu brun (ordinateur), cloche (téléphone)', async ({
+  page,
+  isMobile,
+}) => {
   await signInAsAdmin(page);
-  await page.getByRole('button', { name: 'Notifications : 3 à traiter' }).click();
-  await page.getByRole('menuitem', { name: '2 signalements à traiter' }).click();
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Notifications : 3 à traiter' }).click();
+    await page.getByRole('menuitem', { name: '2 signalements à traiter' }).click();
+  } else {
+    // Ordinateur (17/12/2026) : plus de barre en haut, le menu brun porte les pastilles et le compte.
+    await expect(page.getByRole('banner')).toBeHidden();
+    const nav = page.getByRole('navigation', { name: 'Administration' });
+    await expect(nav.getByRole('link', { name: /^Profils à valider\s*1/ })).toBeVisible();
+    await expect(page.getByTestId('admin-account').getByText('admin@example.com')).toBeVisible();
+    await nav.getByRole('link', { name: /^Signalements\s*2/ }).click();
+  }
   await expect(page).toHaveURL('/admin/signalements');
+});
+
+test('menu brun réductible (ordinateur), gardé d’une page à l’autre', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Sur téléphone, le menu est dans le tiroir, toujours ouvert.');
+  await signInAsAdmin(page);
+  const aside = page.locator('aside[data-collapsed]');
+  await page.getByRole('button', { name: 'Réduire le menu' }).click();
+  await expect(aside).toHaveAttribute('data-collapsed', 'true');
+  await expect.poll(() => aside.evaluate((el) => el.getBoundingClientRect().width)).toBe(76);
+  await page.reload();
+  await expect(aside).toHaveAttribute('data-collapsed', 'true');
+  await page.getByRole('button', { name: 'Développer le menu' }).click();
+  await expect(aside).toHaveAttribute('data-collapsed', 'false');
+});
+
+test('signalements sur téléphone : les 4 filtres tiennent dans l’écran', async ({ page }) => {
+  await signInAsAdmin(page, '/admin/signalements');
+  const group = page.getByRole('group', { name: 'Filtrer par statut' });
+  const box = (await group.boundingBox())!;
+  for (const name of ['À traiter', 'Traité', 'Classé sans suite', 'Tous']) {
+    const button = (await group.getByRole('button', { name }).boundingBox())!;
+    expect(button.x).toBeGreaterThanOrEqual(box.x);
+    expect(button.x + button.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  }
+  await expectNoHorizontalOverflow(page);
+});
+
+test('fiche à valider sur téléphone : la barre du bas mène au bloc « Décision »', async ({
+  page,
+  isMobile,
+}) => {
+  await signInAsAdmin(page, '/admin/prestataires');
+  await page.getByRole('link', { name: 'Examiner' }).first().click();
+  const bar = page.getByTestId('decision-bar');
+  if (!isMobile) {
+    // Ordinateur : le bloc est à droite, collé en haut ; pas de barre.
+    await expect(page.getByRole('heading', { name: 'Décision' })).toBeInViewport();
+    await expect(bar).toHaveCount(0);
+    return;
+  }
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Prendre une décision' }).click();
+  await expect(page.getByRole('button', { name: 'Valider et publier' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Décision' })).toBeFocused();
+  await expect(bar).toHaveCount(0);
 });
 
 test('validation d’un profil : message, liste et chiffres à jour', async ({ page }) => {

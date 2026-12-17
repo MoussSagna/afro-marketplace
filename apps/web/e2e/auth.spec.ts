@@ -171,8 +171,10 @@ test('le menu du compte s’ouvre sans bloquer le défilement ni décaler la pag
   isMobile,
 }) => {
   test.skip(isMobile, 'pas de barre en haut sur téléphone (navbar V2, comme l’app)');
+  // Le menu du compte (avatar qui ouvre un menu) ne reste que dans le back-office, et seulement sous 1024 px
+  // depuis le 17/12/2026 (au-delà, le menu brun porte le compte) : on se place en tablette.
+  await page.setViewportSize({ width: 900, height: 800 });
   await page.goto('/connexion');
-  // Le menu du compte (avatar qui ouvre un menu) ne reste que dans le back-office.
   await page.getByRole('button', { name: 'Se connecter : Admin' }).click();
   await expect(page).toHaveURL('/admin');
   const avatar = page.getByRole('button', { name: 'Menu de Nadia' });

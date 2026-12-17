@@ -139,7 +139,7 @@ Dans les tests web, `apps/web/src/test/setup.ts` appelle `mockDb.reset()` après
 | Client           | `/espace/…` (demandes, reservations, messages, avis, compte), `/prestataires/:slug/demande`     | `<RequireAuth area="client" />` : prestataire → `/pro`           | `ClientLayout` (onglets)                  |
 | Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, devis ; `ajouter` redirige)  | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
 | Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, compte, onboarding) | `<RequireAuth area="provider" />` : client → `/espace/demandes`  | `ProLayout` (menu latéral)                |
-| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                           | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu latéral, sans pied)   |
+| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                           | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu brun, sans pied)      |
 
 Comptes séparés (V2-1a) : les gardes et les menus s'appuient sur les fonctions pures de
 `src/features/auth/lib/areaAccess.ts` (`areaRedirect`, `clientSideRedirect`, `visitorOnlyRedirect`, `homeFor`,
@@ -198,8 +198,9 @@ comptes séparés, V2-1a).
   Les onglets de l'espace client : `SpaceNav` variante `tabs` (icônes seules sur téléphone si un libellé ne
   tient pas sur une ligne : `useLabelsFit`). Défilement entre les pages : `app/RootRoute.tsx`
   (en haut à chaque nouveau chemin ; pas au chargement, pas sur « retour »).
-- `src/features/admin/` (back-office, A1 à A4) : `AdminLayout` (dans `app/layouts/`) = `Navbar appShell` +
-  `SpaceNav` variante `sidebar` (tiroir sous 1024 px) + `AdminNotifications`. Vue d'ensemble : `AdminPageHeader`,
+- `src/features/admin/` (back-office, A1 à A4) : `AdminLayout` (dans `app/layouts/`) = `AdminSidebar` (menu brun
+  `SpaceSidebar`, partagé avec `ProSidebar`) dès 1024 px ; en dessous, `Navbar appShell hideFromDesktop` +
+  `AdminNotifications` et le même `AdminSidebar inDrawer` dans le tiroir ☰ (17/12/2026). Vue d'ensemble : `AdminPageHeader`,
   `AdminStatsGrid`, `AdminPriorityTasks`, `AdminRecentActivity` (`useAdminActivity`), `AdminQuickActions`,
   `AdminPanel` ; fonctions pures dans `lib/` (`priorityTasks`, `activityDisplay`, `initials`). Tableaux :
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`

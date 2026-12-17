@@ -26,13 +26,15 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useInView } from 'motion/react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PhotoLightbox } from '@/features/provider-profile/components/PhotoLightbox';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { cn } from '@/lib/utils';
 import { StatusPill } from '../components/AdminTable';
 import { ProviderThumbnail } from '../components/ProviderThumbnail';
 import { ReasonDialog } from '../components/ReasonDialog';
@@ -94,13 +96,24 @@ function ProviderSheet({ details }: { details: AdminProviderDetails }) {
   const verifiedId = useId();
   const missing = getMissingProfileRequirements(profile, media, offerings);
   const canDecide = profile.status === 'pending_review';
+  const decisionRef = useRef<HTMLElement>(null);
+  const decisionInView = useInView(decisionRef, { amount: 0.3 });
+  const goToDecision = () => {
+    decisionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    decisionRef.current
+      ?.querySelector<HTMLElement>('#sheet-decision')
+      ?.focus({ preventScroll: true });
+  };
   // Retour à la liste avec un message de confirmation (affiché en haut de la liste).
   const backToList = (flash: string) =>
     navigate('/admin/prestataires', { state: { flash } satisfies AdminFlashState });
   const name = profile.displayName;
 
   return (
-    <section aria-labelledby="sheet-title" className="flex flex-col gap-6">
+    <section
+      aria-labelledby="sheet-title"
+      className={cn('flex flex-col gap-6', canDecide && 'max-xl:pb-20')}
+    >
       <Link
         to="/admin/prestataires"
         className="flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
@@ -226,14 +239,16 @@ function ProviderSheet({ details }: { details: AdminProviderDetails }) {
           </SheetCard>
         </div>
 
-        <aside className="flex flex-col gap-6 xl:sticky xl:top-[96px]">
+        <aside className="flex flex-col gap-6 xl:sticky xl:top-10">
           {canDecide ? (
             <section
+              ref={decisionRef}
               aria-labelledby="sheet-decision"
-              className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card sm:p-6"
+              className="flex scroll-mt-6 flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card sm:p-6"
             >
               <h2
                 id="sheet-decision"
+                tabIndex={-1}
                 className="flex items-center gap-2.5 text-xl font-bold sm:text-[22px]"
               >
                 <ShieldCheck className="size-5 text-primary" strokeWidth={1.8} aria-hidden />
@@ -337,6 +352,20 @@ function ProviderSheet({ details }: { details: AdminProviderDetails }) {
           )}
         </aside>
       </div>
+
+      {/* Téléphone et tablette (17/12/2026) : le bloc « Décision » arrive après toute la fiche. Une barre collée en
+          bas y mène d'un geste ; elle s'efface dès que le bloc est à l'écran. */}
+      {canDecide && !decisionInView && (
+        <div
+          data-testid="decision-bar"
+          className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-pop backdrop-blur-md xl:hidden"
+        >
+          <Button variant="cta" className="h-12 w-full" onClick={goToDecision}>
+            <ShieldCheck aria-hidden />
+            Prendre une décision
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

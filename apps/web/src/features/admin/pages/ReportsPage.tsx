@@ -79,7 +79,8 @@ export function ReportsPage() {
       <div
         role="group"
         aria-label="Filtrer par statut"
-        className="flex w-full gap-1 overflow-x-auto rounded-xl border bg-card p-1 shadow-card sm:w-fit"
+        // Téléphone (17/12/2026) : 2 × 2, plus rien de coupé ; dès 640 px, une seule rangée.
+        className="grid w-full grid-cols-2 gap-1 rounded-xl border bg-card p-1 shadow-card sm:flex sm:w-fit"
       >
         {filters.map((filter) => {
           const active = status === filter.value;
