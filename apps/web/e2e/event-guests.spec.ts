@@ -93,3 +93,42 @@ test('sélection : réponse groupée, export CSV de la sélection, suppression g
   await expect(page.getByTestId('guest-row')).toHaveCount(11);
   await expect(bar).toBeHidden();
 });
+
+test('importer un fichier CSV : colonnes devinées, doublon ignoré, ligne rejetée', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'La version téléphone de l’onglet viendra dans une PR à part.');
+  await openGuests(page);
+  await page.getByRole('button', { name: 'Importer un fichier CSV' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Importer des invités' });
+
+  const csv = [
+    'Prénom;Nom;E-mail;Téléphone;Groupe',
+    'Ndèye;Fall;ndeye.fall@gmail.com;06 40 50 60 70;Amis',
+    'Aminata;Diop;aminata.diop@gmail.com;;Famille',
+    ';Mbaye;mbaye@gmail.com;;Amis',
+  ].join('\n');
+  await dialog.getByLabel('Choisir un fichier CSV').setInputFiles({
+    name: 'invites.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv, 'utf8'),
+  });
+
+  // Étape 2 : les colonnes sont reconnues toutes seules.
+  await expect(
+    dialog.getByRole('combobox', { name: 'Champ pour la colonne « E-mail »' }),
+  ).toHaveValue('email');
+  await dialog.getByRole('button', { name: 'Vérifier les lignes' }).click();
+
+  // Étape 3 : 1 prête, 1 doublon (Aminata est déjà invitée), 1 erreur (prénom manquant).
+  await expect(dialog.getByTestId('import-line')).toHaveCount(3);
+  await dialog.getByRole('button', { name: 'Importer 1 invité' }).click();
+
+  await expect(dialog.getByRole('status')).toContainText('1 invité a été ajouté');
+  await dialog.getByRole('button', { name: 'Voir ma liste' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('guest-row')).toHaveCount(15);
+  await page.reload();
+  await expect(page.getByTestId('guest-row')).toHaveCount(15);
+});

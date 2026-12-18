@@ -139,6 +139,22 @@ test('accessibilité : onglet « Invités » (liste, formulaire, suppression, s�
   await expect(page.getByTestId('guest-row')).toHaveCount(14);
   await expectNoSeriousViolations(page);
 
+  // Fenêtre d'import CSV : étape « Fichier » puis « Vérification ».
+  await page.getByRole('button', { name: 'Importer un fichier CSV' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Importer des invités' });
+  await expect(dialog).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await dialog.getByLabel('Choisir un fichier CSV').setInputFiles({
+    name: 'invites.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Prénom;Nom;E-mail\nNdèye;Fall;ndeye.fall@gmail.com\n;Mbaye;\n', 'utf8'),
+  });
+  await dialog.getByRole('button', { name: 'Vérifier les lignes' }).click();
+  await expect(dialog.getByTestId('import-line')).toHaveCount(2);
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
   await page.getByRole('button', { name: 'Modifier Mariama Bah' }).click();
   await expect(page.getByRole('heading', { name: 'Modifier l’invité' })).toBeVisible();
   await expectNoSeriousViolations(page);

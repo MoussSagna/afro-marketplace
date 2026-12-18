@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CloudOff,
+  FileUp,
   Info,
   Pencil,
   RefreshCw,
@@ -49,6 +50,7 @@ import {
 } from '../../lib/guestList';
 import { GuestBulkBar } from './GuestBulkBar';
 import { GuestForm } from './GuestForm';
+import { GuestImportDialog } from './GuestImportDialog';
 import { GuestStats } from './GuestStats';
 import { GuestTable } from './GuestTable';
 import { GuestToolbar } from './GuestToolbar';
@@ -97,6 +99,13 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
   // À part : les textes restent ceux des invités choisis pendant la fermeture de la fenêtre.
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selection, setSelection] = useState<ReadonlySet<string>>(() => new Set());
+  const [importOpen, setImportOpen] = useState(false);
+  // Une fenêtre d'import neuve à chaque ouverture (étape 1, aucun fichier).
+  const [importKey, setImportKey] = useState(0);
+  function openImport() {
+    setImportKey((k) => k + 1);
+    setImportOpen(true);
+  }
   const panelRef = useRef<HTMLElement>(null);
   const add = useAddEventGuest(event.id);
   const update = useUpdateEventGuest(event.id);
@@ -294,9 +303,17 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
             <UserPlus className="size-[18px]" aria-hidden />
             Ajouter un invité
           </h2>
-          <p className="mt-0.5 mb-4 text-sm text-muted-foreground">
-            Les champs facultatifs peuvent rester vides.
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Un par un ici, ou toute une liste d’un coup.
           </p>
+          <Button
+            variant="outline"
+            className="mt-3 mb-4 h-11 w-full rounded-full font-bold"
+            onClick={openImport}
+          >
+            <FileUp aria-hidden />
+            Importer un fichier CSV
+          </Button>
           <GuestForm
             key="add"
             guests={guests}
@@ -330,9 +347,17 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
             </span>
             <h2 className="font-sans text-xl font-black">Ta liste d’invités est vide</h2>
             <p className="max-w-md text-muted-foreground">
-              Ajoute tes invités avec le formulaire : tu suivras ici qui vient et combien de
-              personnes attendre.
+              Ajoute tes invités avec le formulaire ou importe une liste (Excel, Google Sheets) : tu
+              suivras ici qui vient et combien de personnes attendre.
             </p>
+            <Button
+              variant="outline"
+              className="h-11 rounded-full px-5 font-bold"
+              onClick={openImport}
+            >
+              <FileUp aria-hidden />
+              Importer un fichier CSV
+            </Button>
             <p className="text-sm text-muted-foreground">
               {plural(event.guestCount, 'invité')} prévus à la création de l’événement
             </p>
@@ -434,6 +459,14 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
         )}
       </div>
       {panel}
+
+      <GuestImportDialog
+        key={importKey}
+        event={event}
+        guests={guests}
+        open={importOpen}
+        onOpenChange={setImportOpen}
+      />
 
       <ConfirmDialog
         open={deleteOpen}
