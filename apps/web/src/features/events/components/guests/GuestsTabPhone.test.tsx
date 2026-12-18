@@ -1,12 +1,12 @@
 import { mockDb } from '@afro/common/mocks';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { simulatePhoneViewport } from '@/test/phoneViewport';
 import { renderRoute } from '@/test/renderRoute';
 
 /**
- * Onglet « Invités » sur téléphone (PR 5a) : des cartes, la fiche d'un invité et le formulaire dans des
+ * Onglet « Invités » sur téléphone (PR 5a, 5b) : des cartes, la fiche d'un invité et le formulaire dans des
  * panneaux du bas, « Importer » et « Ajouter un invité » en bas de l'écran. Démo : les 14 invités du mariage
  * d'Aïssatou.
  */
@@ -133,5 +133,75 @@ describe('Invités sur téléphone', () => {
     await user.click(screen.getByRole('button', { name: 'Voir 24 de plus (24 restants)' }));
     expect(cards()).toHaveLength(54);
     expect(screen.queryByRole('button', { name: /de plus/ })).not.toBeInTheDocument();
+  });
+
+  it('sélection : cocher, « Tout », réponse groupée puis suppression groupée', async () => {
+    const user = await showGuests();
+    await user.click(screen.getByRole('button', { name: 'Sélectionner' }));
+    expect(screen.getByText('Touche les invités à sélectionner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ajouter un invité' })).not.toBeInTheDocument();
+    const bar = screen.getByRole('toolbar', { name: 'Actions sur les invités sélectionnés' });
+    expect(within(bar).getByRole('button', { name: 'Supprimer' })).toBeDisabled();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Sélectionner Fatou Sow' }));
+    expect(screen.getByText('2 sélectionnés')).toBeInTheDocument();
+    await user.click(within(bar).getByRole('button', { name: /Réponse/ }));
+    await user.click(await screen.findByRole('menuitem', { name: /Confirmé/ }));
+    await waitFor(() =>
+      expect(
+        guestsInDb()
+          .filter((g) => ['Awa', 'Fatou'].includes(g.firstName))
+          .map((g) => g.status),
+      ).toEqual(['confirmed', 'confirmed']),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Tout' }));
+    expect(screen.getByText('14 sélectionnés')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Aucun' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Sélectionner Fatou Sow' }));
+    await user.click(within(bar).getByRole('button', { name: 'Supprimer' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Supprimer 2 invités ?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Supprimer les 2' }));
+    await waitFor(() => expect(cards()).toHaveLength(12));
+    // Après une suppression groupée, la liste sort du mode sélection.
+    expect(screen.getByRole('button', { name: 'Ajouter un invité' })).toBeInTheDocument();
+  });
+
+  it('« Annuler la sélection » décoche tout et rend les boutons du bas', async () => {
+    const user = await showGuests();
+    await user.click(screen.getByRole('button', { name: 'Sélectionner' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }));
+    await user.click(screen.getByRole('button', { name: 'Annuler la sélection' }));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Importer' })).toBeInTheDocument();
+  });
+
+  it('« Importer » : un panneau avec le fichier CSV et le modèle', async () => {
+    const files: string[] = [];
+    URL.createObjectURL = vi.fn(() => 'blob:test') as typeof URL.createObjectURL;
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      files.push(this.download);
+    });
+    const user = await showGuests();
+    await user.click(screen.getByRole('button', { name: 'Importer' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Importer des invités' });
+    expect(sheet).not.toHaveTextContent('contacts du téléphone');
+    await user.click(within(sheet).getByRole('button', { name: /Télécharger le modèle CSV/ }));
+    expect(files).toEqual(['modele-invites-wenzee.csv']);
+
+    await user.click(screen.getByRole('button', { name: 'Importer', hidden: true }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Importer des invités' })).getByRole(
+        'button',
+        { name: /Un fichier CSV/ },
+      ),
+    );
+    expect(await screen.findByText('Étape 1 sur 4 · Fichier')).toBeInTheDocument();
+    vi.restoreAllMocks();
   });
 });

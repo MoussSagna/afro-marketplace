@@ -173,7 +173,7 @@ test('accessibilité : onglet « Invités » (liste, formulaire, suppression, s�
   await expectNoSeriousViolations(page);
 });
 
-test('accessibilité : onglet « Invités » sur téléphone (cartes, fiche, formulaire)', async ({
+test('accessibilité : onglet « Invités » sur téléphone (cartes, fiche, formulaire, sélection, import)', async ({
   page,
   isMobile,
 }) => {
@@ -195,5 +195,27 @@ test('accessibilité : onglet « Invités » sur téléphone (cartes, fiche, for
 
   await page.getByRole('button', { name: 'Trier et filtrer' }).click();
   await expect(page.getByRole('dialog', { name: 'Trier et filtrer' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+
+  // Mode sélection, puis l'import en plein écran (étape « Vérification », lignes en cartes).
+  await page.getByRole('button', { name: 'Sélectionner', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }).check();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: 'Annuler la sélection' }).click();
+
+  await page.getByRole('button', { name: 'Importer', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Importer des invités' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: /Un fichier CSV/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Importer des invités' });
+  await dialog.getByLabel('Choisir un fichier CSV').setInputFiles({
+    name: 'invites.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Prénom;Nom;E-mail\nNdèye;Fall;ndeye.fall@gmail.com\n;Mbaye;\n', 'utf8'),
+  });
+  await expectNoSeriousViolations(page);
+  await dialog.getByRole('button', { name: 'Vérifier les lignes' }).click();
+  await expect(dialog.getByTestId('import-line')).toHaveCount(2);
   await expectNoSeriousViolations(page);
 });

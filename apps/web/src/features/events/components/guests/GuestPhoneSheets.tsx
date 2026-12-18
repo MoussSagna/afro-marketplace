@@ -6,7 +6,17 @@ import {
   type EventGuestInput,
   type EventGuestStatus,
 } from '@afro/common';
-import { Mail, Pencil, Phone, Trash2, Utensils, X } from 'lucide-react';
+import {
+  ChevronRight,
+  Download,
+  FileSpreadsheet,
+  Mail,
+  Pencil,
+  Phone,
+  Trash2,
+  Utensils,
+  X,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,7 +41,8 @@ import { GuestForm } from './GuestForm';
 
 /*
  * Les panneaux du bas de l'onglet « Invités » sur téléphone (maquette `m-actions`, `m-ajout`) : la fiche
- * d'un invité (réponse, modifier, supprimer), le formulaire d'ajout ou de modification, le tri et le groupe.
+ * d'un invité (réponse, modifier, supprimer), le formulaire d'ajout ou de modification, le tri et le groupe,
+ * « Importer » (maquette `m-importer`, sans « Depuis mes contacts » : choix de Mouss du 18/12/2026).
  */
 
 const ROW =
@@ -291,6 +302,68 @@ export function GuestFiltersSheet({
           <DrawerClose asChild>
             <Button className="h-12 rounded-full font-bold">Voir la liste</Button>
           </DrawerClose>
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+/** « Importer des invités » : un fichier CSV (la fenêtre d'import) ou le modèle à remplir. */
+export function GuestImportSheet({
+  open,
+  onOpenChange,
+  onChooseFile,
+  onDownloadTemplate,
+}: {
+  open: boolean;
+  onOpenChange(open: boolean): void;
+  onChooseFile(): void;
+  onDownloadTemplate(): void;
+}) {
+  const choice = (
+    icon: ReactNode,
+    title: string,
+    hint: string,
+    onClick: () => void,
+    tone: string,
+  ) => (
+    <button type="button" onClick={onClick} className={cn(ROW, 'py-2')}>
+      <span
+        className={cn('flex size-12 shrink-0 items-center justify-center rounded-[14px]', tone)}
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block">{title}</span>
+        <span className="block text-sm font-normal text-muted-foreground">{hint}</span>
+      </span>
+      <ChevronRight className="size-5 shrink-0 text-primary" aria-hidden />
+    </button>
+  );
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="h-auto">
+        <div className="flex flex-col gap-2 px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <DrawerTitle className="text-[22px] font-black">Importer des invités</DrawerTitle>
+          <DrawerDescription className="sr-only">
+            Depuis un fichier CSV, ou en remplissant notre modèle.
+          </DrawerDescription>
+          <div className="flex flex-col divide-y">
+            {choice(
+              <FileSpreadsheet className="size-5" aria-hidden />,
+              'Un fichier CSV',
+              'Excel, Google Sheets, export de contacts',
+              onChooseFile,
+              'bg-muted text-primary',
+            )}
+            {choice(
+              <Download className="size-5" aria-hidden />,
+              'Télécharger le modèle CSV',
+              'À remplir puis à importer',
+              onDownloadTemplate,
+              'bg-secondary text-[#5a2410]',
+            )}
+          </div>
         </div>
       </DrawerContent>
     </Drawer>

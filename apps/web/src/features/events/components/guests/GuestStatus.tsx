@@ -84,16 +84,19 @@ export function GuestBulkStatusMenu({
   onChange,
   disabled,
   triggerClassName,
+  label = 'Changer la réponse',
 }: {
   onChange(status: EventGuestStatus): void;
   disabled?: boolean;
   triggerClassName?: string;
+  /** Le texte du bouton (« Réponse » sur téléphone, plus court). */
+  label?: string;
 }) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger disabled={disabled} className={triggerClassName}>
         <CircleCheck aria-hidden />
-        Changer la réponse
+        {label}
         <ChevronDown className="opacity-70" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-52 rounded-xl p-1.5">
