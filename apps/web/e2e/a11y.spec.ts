@@ -133,7 +133,9 @@ test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Optio
 
 test('accessibilité : onglet « Invités » (liste, formulaire, suppression, sélection)', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'Version ordinateur (le téléphone a son propre test, plus bas).');
   await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou%3Fonglet%3Dinvites');
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page.getByTestId('guest-row')).toHaveCount(14);
@@ -168,5 +170,30 @@ test('accessibilité : onglet « Invités » (liste, formulaire, suppression, s�
   await expect(
     page.getByRole('toolbar', { name: 'Actions sur les invités sélectionnés' }),
   ).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
+
+test('accessibilité : onglet « Invités » sur téléphone (cartes, fiche, formulaire)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Version téléphone.');
+  await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou%3Fonglet%3Dinvites');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByTestId('guest-card')).toHaveCount(14);
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: 'Fiche de Aminata Diop' }).click();
+  await expect(page.getByRole('dialog', { name: 'Aminata Diop' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Ajouter un invité' }).click();
+  await expect(page.getByRole('dialog', { name: 'Ajouter un invité' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Trier et filtrer' }).click();
+  await expect(page.getByRole('dialog', { name: 'Trier et filtrer' })).toBeVisible();
   await expectNoSeriousViolations(page);
 });

@@ -5,8 +5,21 @@ import { plural } from '../../lib/eventDisplay';
 
 type Filter = EventGuestStatus | 'all';
 
-const TILES: { id: Filter; label: string; icon: LucideIcon; iconClass: string }[] = [
-  { id: 'all', label: 'Invités enregistrés', icon: Users, iconClass: 'bg-muted text-primary' },
+const TILES: {
+  id: Filter;
+  label: string;
+  /** Le texte court des cases du téléphone (4 sur une ligne). */
+  short?: string;
+  icon: LucideIcon;
+  iconClass: string;
+}[] = [
+  {
+    id: 'all',
+    label: 'Invités enregistrés',
+    short: 'Invités',
+    icon: Users,
+    iconClass: 'bg-muted text-primary',
+  },
   {
     id: 'confirmed',
     label: 'Confirmés',
@@ -27,7 +40,8 @@ const TILES: { id: Filter; label: string; icon: LucideIcon; iconClass: string }[
  * - les invités enregistrés (une ligne chacun), par réponse ;
  * - les personnes attendues : celles des invités confirmés (accompagnants et enfants compris) ;
  * - les invités prévus à la création de l'événement (`guestCount`), qui ne bougent pas.
- * Chaque carte filtre la liste (même effet que les filtres de la barre d'outils).
+ * Chaque carte filtre la liste (même effet que les filtres de la barre d'outils). Sur téléphone, les quatre
+ * cases tiennent sur une ligne : le nombre et un texte court.
  */
 export function GuestStats({
   summary,
@@ -47,32 +61,33 @@ export function GuestStats({
 
   return (
     <section aria-label="Indicateurs des invités" className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {TILES.map(({ id, label, icon: Icon, iconClass }) => (
+      <div className="grid grid-cols-4 gap-2 md:grid-cols-2 md:gap-3 xl:grid-cols-4">
+        {TILES.map(({ id, label, short, icon: Icon, iconClass }) => (
           <button
             key={id}
             type="button"
             aria-pressed={active === id}
             onClick={() => onSelect(active === id && id !== 'all' ? 'all' : id)}
             className={cn(
-              'flex items-center gap-3.5 rounded-[20px] border-[1.5px] border-transparent bg-card p-4 text-left shadow-card transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              'flex items-center gap-3.5 rounded-[20px] border-[1.5px] border-transparent bg-card p-4 text-left shadow-card transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:justify-center max-md:rounded-[16px] max-md:px-1 max-md:py-3 max-md:text-center',
               active === id && 'border-[#5a2410]',
             )}
           >
             <span
               className={cn(
-                'flex size-11 shrink-0 items-center justify-center rounded-[14px]',
+                'flex size-11 shrink-0 items-center justify-center rounded-[14px] max-md:hidden',
                 iconClass,
               )}
             >
               <Icon className="size-5" aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-[26px] leading-none font-black tabular-nums">
+              <span className="block text-[26px] leading-none font-black tabular-nums max-md:text-[24px]">
                 {count(id)}
               </span>
-              <span className="mt-1 block text-sm font-bold">{label}</span>
-              <span className="block text-[12.5px] text-muted-foreground">
+              <span className="mt-1 block text-sm font-bold max-md:hidden">{label}</span>
+              <span className="mt-1 block text-[12.5px] font-bold md:hidden">{short ?? label}</span>
+              <span className="block text-[12.5px] text-muted-foreground max-md:hidden">
                 {id === 'all'
                   ? `${plural(people(id), 'personne')} au total`
                   : plural(people(id), 'personne')}

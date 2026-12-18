@@ -11,7 +11,6 @@ async function openGuests(page: Page) {
   await page.goto(`/connexion?retour=${encodeURIComponent(GUESTS)}`);
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL(GUESTS);
-  await expect(page.getByTestId('guest-row')).toHaveCount(14);
 }
 
 const tile = (page: Page, label: RegExp) =>
@@ -20,8 +19,9 @@ const tile = (page: Page, label: RegExp) =>
     .getByRole('button', { name: label });
 
 test('ajouter, chercher, changer la réponse et supprimer un invité', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'La version téléphone de l’onglet viendra dans une PR à part.');
+  test.skip(isMobile, 'Version ordinateur (le téléphone a son propre test, plus bas).');
   await openGuests(page);
+  await expect(page.getByTestId('guest-row')).toHaveCount(14);
   await expect(page.getByTestId('expected-people')).toContainText('17 personnes attendues');
 
   const panel = page.getByRole('complementary', { name: 'Ajouter un invité' });
@@ -65,8 +65,9 @@ test('sélection : réponse groupée, export CSV de la sélection, suppression g
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'La version téléphone de l’onglet viendra dans une PR à part.');
+  test.skip(isMobile, 'Version ordinateur (le téléphone a son propre test, plus bas).');
   await openGuests(page);
+  await expect(page.getByTestId('guest-row')).toHaveCount(14);
   for (const name of ['Awa Coulibaly', 'Fatou Sow', 'Ibrahim Traoré']) {
     await page.getByRole('checkbox', { name: `Sélectionner ${name}` }).check();
   }
@@ -98,8 +99,9 @@ test('importer un fichier CSV : colonnes devinées, doublon ignoré, ligne rejet
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'La version téléphone de l’onglet viendra dans une PR à part.');
+  test.skip(isMobile, 'Version ordinateur (le téléphone a son propre test, plus bas).');
   await openGuests(page);
+  await expect(page.getByTestId('guest-row')).toHaveCount(14);
   await page.getByRole('button', { name: 'Importer un fichier CSV' }).click();
   const dialog = page.getByRole('dialog', { name: 'Importer des invités' });
 
@@ -131,4 +133,39 @@ test('importer un fichier CSV : colonnes devinées, doublon ignoré, ligne rejet
   await expect(page.getByTestId('guest-row')).toHaveCount(15);
   await page.reload();
   await expect(page.getByTestId('guest-row')).toHaveCount(15);
+});
+
+test('téléphone : cartes, fiche d’un invité, ajout depuis le bas de l’écran', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Version téléphone.');
+  await openGuests(page);
+  await expect(page.getByTestId('guest-card')).toHaveCount(14);
+  await expect(page.getByRole('tab', { name: /^Invités/ })).toBeInViewport();
+
+  // La fiche : la réponse change en un geste.
+  await page.getByRole('button', { name: 'Fiche de Awa Coulibaly' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Awa Coulibaly' });
+  await sheet.getByRole('button', { name: /Confirmé/ }).click();
+  await expect(sheet.getByRole('button', { name: /Confirmé/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId('expected-people')).toContainText('18 personnes attendues');
+
+  // Ajouter : le formulaire dans un panneau du bas.
+  await page.getByRole('button', { name: 'Ajouter un invité' }).click();
+  const form = page.getByRole('dialog', { name: 'Ajouter un invité' });
+  await form.getByRole('textbox', { name: /^Prénom/ }).fill('Binta');
+  await form.getByRole('textbox', { name: /^Nom/ }).fill('Sall');
+  await form.getByRole('button', { name: /Ajouter l’invité/ }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByTestId('guest-card')).toHaveCount(15);
+
+  await page.getByRole('searchbox', { name: 'Rechercher un invité' }).fill('binta');
+  await expect(page.getByTestId('guest-card')).toHaveCount(1);
+  await expect(page.getByTestId('guest-card')).toContainText('Binta Sall');
 });
