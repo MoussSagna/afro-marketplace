@@ -110,6 +110,44 @@ export const setEventGuestsStatusInputSchema = z.object({
 /** Supprimer un ou plusieurs invités. */
 export const deleteEventGuestsInputSchema = z.object({ guestIds: guestIdsSchema });
 
+/** Le nombre maximal de lignes d'un import CSV (fichier de 1 000 lignes au plus). */
+export const EVENT_GUEST_IMPORT_MAX = 1000;
+
+/**
+ * Une ligne d'import : comme le formulaire, mais la réponse, les accompagnants et les enfants peuvent
+ * manquer (colonne absente du fichier). À l'ajout, ils prennent leur valeur par défaut ; à la mise à
+ * jour d'un invité existant, ils gardent la sienne.
+ */
+export const eventGuestImportRowSchema = eventGuestInputSchema.extend({
+  companions: partyCountSchema.optional(),
+  children: partyCountSchema.optional(),
+  status: eventGuestStatusSchema.optional(),
+});
+
+/**
+ * Ce que l'on fait d'une ligne dont l'e-mail ou le téléphone est déjà celui d'un invité : l'ignorer
+ * (par défaut) ou mettre à jour cet invité avec les colonnes remplies de la ligne.
+ */
+export const eventGuestImportDuplicatesSchema = z.enum(['skip', 'update']);
+
+/** Importer des invités en une fois (tout ou rien). */
+export const importEventGuestsInputSchema = z.object({
+  guests: z.array(eventGuestImportRowSchema).min(1).max(EVENT_GUEST_IMPORT_MAX),
+  duplicates: eventGuestImportDuplicatesSchema.default('skip'),
+});
+
+/** Pourquoi une ligne n'a pas été importée : doublon d'un invité, d'une ligne précédente, ou les deux. */
+export const eventGuestImportSkipReasonSchema = z.enum(['existing', 'file', 'conflict']);
+
+/** Le bilan d'un import : invités ajoutés, mis à jour, et lignes ignorées (numérotées à partir de 0). */
+export const eventGuestImportResultSchema = z.object({
+  added: z.array(eventGuestSchema),
+  updated: z.array(eventGuestSchema),
+  skipped: z.array(
+    z.object({ row: z.number().int().nonnegative(), reason: eventGuestImportSkipReasonSchema }),
+  ),
+});
+
 /** Les chiffres de l'onglet « Invités », calculés (jamais stockés). */
 export const eventGuestSummarySchema = z.object({
   /** Invités enregistrés (lignes), par réponse. */

@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EventGuest, EventGuestInput, SetEventGuestsStatusInput } from '../types';
+import type {
+  EventGuest,
+  EventGuestInput,
+  ImportEventGuestsInput,
+  SetEventGuestsStatusInput,
+} from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
 
@@ -74,5 +79,16 @@ export function useDeleteEventGuests(eventId: string) {
       const removed = new Set(guestIds);
       update((guests) => guests.filter((g) => !removed.has(g.id)));
     },
+  });
+}
+
+/** Importer des invités (fichier CSV) : les ajoutés et les mis à jour entrent dans la liste. */
+export function useImportEventGuests(eventId: string) {
+  const api = useApiClient();
+  const update = useGuestsCache(eventId);
+  return useMutation({
+    mutationFn: (input: ImportEventGuestsInput) => api.importEventGuests(eventId, input),
+    onSuccess: ({ added, updated }) =>
+      update((guests) => [...replaceGuests(guests, updated), ...added]),
   });
 }

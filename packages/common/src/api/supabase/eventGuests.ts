@@ -1,10 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { planEventGuestImport } from '../../rules/eventGuestImport';
 import {
+  EVENT_GUESTS_MAX,
   deleteEventGuestsInputSchema,
   eventGuestInputSchema,
+  importEventGuestsInputSchema,
   setEventGuestsStatusInputSchema,
 } from '../../schemas';
-import type { EventGuestInput } from '../../types';
+import type { EventGuest, EventGuestImportResult, EventGuestInput } from '../../types';
 import { ApiError, type ApiClient } from '../ApiClient';
 import { fromDbError, parseInput, unauthenticated } from './errors';
 import { toEventGuest, type EventGuestRow } from './mappers';
@@ -16,6 +19,7 @@ type EventGuestsApi = Pick<
   | 'updateEventGuest'
   | 'setEventGuestsStatus'
   | 'deleteEventGuests'
+  | 'importEventGuests'
 >;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -70,17 +74,68 @@ export function eventGuestsApi(supabase: SupabaseClient): EventGuestsApi {
     if (!data) throw eventNotFound();
   }
 
+  async function listGuests(eventId: string): Promise<EventGuest[]> {
+    const { data, error } = await supabase
+      .from('event_guests')
+      .select(COLUMNS)
+      .eq('event_id', eventId)
+      .order('created_at')
+      .order('id');
+    if (error) throw fromDbError(error);
+    return (data as EventGuestRow[]).map(toEventGuest);
+  }
+
   return {
     async listEventGuests(eventId) {
       await requireMyEvent(eventId);
-      const { data, error } = await supabase
-        .from('event_guests')
-        .select(COLUMNS)
-        .eq('event_id', eventId)
-        .order('created_at')
-        .order('id');
+      return listGuests(eventId);
+    },
+
+    /**
+     * Le plan est calculé ici avec la règle partagée, puis écrit en une transaction par la fonction
+     * `import_event_guests` : la base revérifie tout (RLS, doublons, maximum) et annule l'import entier
+     * au moindre refus.
+     */
+    async importEventGuests(eventId, input) {
+      await requireMyEvent(eventId);
+      const { guests: rows, duplicates } = parseInput(importEventGuestsInputSchema, input);
+      const existing = await listGuests(eventId);
+      const plan = planEventGuestImport(existing, rows, duplicates);
+      const writes = plan.flatMap((item) =>
+        item.action === 'skip'
+          ? []
+          : [
+              {
+                ...(item.action === 'update' && { id: item.guestId }),
+                ...guestColumns(item.values),
+              },
+            ],
+      );
+      if (existing.length + writes.filter((w) => !('id' in w)).length > EVENT_GUESTS_MAX) {
+        throw new ApiError(
+          422,
+          `${EVENT_GUESTS_MAX} invités maximum par événement.`,
+          'too_many_guests',
+        );
+      }
+      const skipped: EventGuestImportResult['skipped'] = plan.flatMap((item, row) =>
+        item.action === 'skip' ? [{ row, reason: item.reason }] : [],
+      );
+      if (writes.length === 0) return { added: [], updated: [], skipped };
+      const { data, error } = await supabase.rpc('import_event_guests', {
+        p_event_id: eventId,
+        p_rows: writes,
+      });
       if (error) throw fromDbError(error);
-      return (data as EventGuestRow[]).map(toEventGuest);
+      const written = (data as EventGuestRow[]).map(toEventGuest);
+      const updatedIds = new Set(
+        plan.flatMap((item) => (item.action === 'update' ? [item.guestId] : [])),
+      );
+      return {
+        added: written.filter((g) => !updatedIds.has(g.id)),
+        updated: written.filter((g) => updatedIds.has(g.id)),
+        skipped,
+      };
     },
 
     async addEventGuest(eventId, input) {

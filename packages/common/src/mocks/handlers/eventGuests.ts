@@ -2,13 +2,15 @@ import { delay, http, HttpResponse } from 'msw';
 import type { z } from 'zod';
 import { canAccessClientArea } from '../../rules/accountType';
 import { findGuestDuplicates } from '../../rules/eventGuest';
+import { planEventGuestImport } from '../../rules/eventGuestImport';
 import {
   EVENT_GUESTS_MAX,
   deleteEventGuestsInputSchema,
   eventGuestInputSchema,
+  importEventGuestsInputSchema,
   setEventGuestsStatusInputSchema,
 } from '../../schemas';
-import type { EventGuest, User } from '../../types';
+import type { EventGuest, EventGuestImportResult, User } from '../../types';
 import type { MockDb } from '../db';
 import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 
@@ -145,6 +147,45 @@ export function eventGuestHandlers(db: MockDb) {
         );
       });
       return new HttpResponse(null, { status: 204 });
+    }),
+
+    // Import (CSV) : le plan partagé, tout ou rien. Le maximum est vérifié avant d'écrire.
+    http.post('*/api/events/:eventId/guests/import', async ({ params, request }) => {
+      await delay();
+      const { event, error } = access(request, params.eventId, true);
+      if (error) return error;
+      const body = await parseBody(request, importEventGuestsInputSchema);
+      if (body.error) return body.error;
+      const plan = planEventGuestImport(guestsOf(event.id), body.data.guests, body.data.duplicates);
+      const adding = plan.filter((item) => item.action === 'add').length;
+      if (guestsOf(event.id).length + adding > EVENT_GUESTS_MAX) {
+        return fail(EVENT_GUEST_ERRORS.tooMany);
+      }
+      const result = db.update((data) => {
+        const added: EventGuest[] = [];
+        const updated: EventGuest[] = [];
+        const skipped: EventGuestImportResult['skipped'] = [];
+        plan.forEach((item, row) => {
+          if (item.action === 'skip') {
+            skipped.push({ row, reason: item.reason });
+          } else if (item.action === 'add') {
+            const created = withInput(
+              { id: db.newId('gst'), eventId: event.id, createdAt: db.now().toISOString() },
+              item.values,
+            );
+            data.eventGuests.push(created);
+            added.push(created);
+          } else {
+            const index = data.eventGuests.findIndex((g) => g.id === item.guestId);
+            const { id, eventId, createdAt } = data.eventGuests[index]!;
+            const next = withInput({ id, eventId, createdAt }, item.values);
+            data.eventGuests[index] = next;
+            updated.push(next);
+          }
+        });
+        return { added, updated, skipped };
+      });
+      return HttpResponse.json(result);
     }),
 
     http.put('*/api/events/:eventId/guests/:guestId', async ({ params, request }) => {
