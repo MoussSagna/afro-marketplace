@@ -2,6 +2,7 @@ import type {
   AcceptQuoteInput,
   EventDetails,
   EventGuest,
+  EventGuestImportResult,
   EventGuestInput,
   EventInput,
   EventProvider,
@@ -10,6 +11,7 @@ import type {
   RequestEventQuotesInput,
   RequestEventQuotesResult,
   SetEventGuestsStatusInput,
+  ImportEventGuestsInput,
   AdminActivityItem,
   AdminOverview,
   AdminProviderActionInput,
@@ -252,6 +254,15 @@ export interface ApiClient {
   setEventGuestsStatus(eventId: string, input: SetEventGuestsStatusInput): Promise<EventGuest[]>;
   /** Supprime un ou plusieurs invités (ceux qui n'existent plus sont ignorés). */
   deleteEventGuests(eventId: string, guestIds: string[]): Promise<void>;
+  /**
+   * Importe des invités en une fois (fichier CSV), TOUT OU RIEN : chaque ligne suit
+   * `planEventGuestImport` (doublons ignorés, ou invités existants mis à jour avec `update`).
+   * Au-delà de 5 000 invités, rien n'est importé (422 `too_many_guests`).
+   */
+  importEventGuests(
+    eventId: string,
+    input: ImportEventGuestsInput,
+  ): Promise<EventGuestImportResult>;
 
   // --- Administration (lot 8)
   getAdminOverview(): Promise<AdminOverview>;

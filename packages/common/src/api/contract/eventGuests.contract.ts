@@ -212,6 +212,10 @@ export function eventGuestsContract(h: ContractHarness) {
             status: 'declined',
           }),
         () => stranger.client.deleteEventGuests(event.id, [guest.id]),
+        () =>
+          stranger.client.importEventGuests(event.id, {
+            guests: [{ firstName: 'Pirate', lastName: 'X' }],
+          }),
       ]) {
         expect(await errorOf(attempt())).toMatchObject({ status: 404, code: 'event_not_found' });
       }
@@ -230,6 +234,101 @@ export function eventGuestsContract(h: ContractHarness) {
       await client.deleteEvent(event.id);
       const deleted = await errorOf(client.listEventGuests(event.id));
       expect(deleted).toMatchObject({ status: 404, code: 'event_not_found' });
+    });
+
+    it('import : ajouts, doublons ignorés (invités et fichier), valeurs par défaut', async () => {
+      const { client, event } = await clientWithEvent();
+      const existing = await client.addEventGuest(event.id, aminata);
+
+      const result = await client.importEventGuests(event.id, {
+        guests: [
+          { firstName: 'Awa', lastName: 'Coulibaly', email: 'awa@example.fr', group: 'Amis' },
+          { firstName: 'Aminata', lastName: 'Diop', email: 'AMINATA.DIOP@gmail.com' },
+          {
+            firstName: 'Sékou',
+            lastName: 'Camara',
+            phone: '+33 6 55 66 77 88',
+            status: 'confirmed',
+            companions: 1,
+          },
+          { firstName: 'Awa', lastName: 'C.', email: 'Awa@Example.fr' },
+          { firstName: 'Fatou', lastName: 'Sow', phone: '06 55 66 77 88' },
+        ],
+      });
+      expect(result.added.map((g) => [g.firstName, g.status, g.companions, g.children])).toEqual([
+        ['Awa', 'pending', 0, 0],
+        ['Sékou', 'confirmed', 1, 0],
+      ]);
+      expect(result.added[0]).toMatchObject({
+        eventId: event.id,
+        email: 'awa@example.fr',
+        group: 'Amis',
+      });
+      expect(result.updated).toEqual([]);
+      expect(result.skipped).toEqual([
+        { row: 1, reason: 'existing' },
+        { row: 3, reason: 'file' },
+        { row: 4, reason: 'file' },
+      ]);
+
+      const guests = await client.listEventGuests(event.id);
+      expect(guests).toHaveLength(3);
+      expect(guests.find((g) => g.id === existing.id)).toEqual(existing);
+    });
+
+    it('import avec mise à jour : colonnes remplies remplacées, le reste gardé', async () => {
+      const { client, event } = await clientWithEvent();
+      const existing = await client.addEventGuest(event.id, aminata);
+      const result = await client.importEventGuests(event.id, {
+        guests: [
+          {
+            firstName: 'Aminata',
+            lastName: 'Diop Ba',
+            phone: '06.12.34.56.78',
+            status: 'declined',
+          },
+          { firstName: 'Binta', lastName: 'Sall' },
+        ],
+        duplicates: 'update',
+      });
+      expect(result.skipped).toEqual([]);
+      expect(result.added).toHaveLength(1);
+      expect(result.updated).toEqual([
+        {
+          ...existing,
+          lastName: 'Diop Ba',
+          phone: '06.12.34.56.78',
+          status: 'declined',
+          updatedAt: expect.any(String),
+        },
+      ]);
+      expect(await client.listEventGuests(event.id)).toHaveLength(2);
+    });
+
+    it('import refusé en entier : ligne invalide ou liste vide ; tout ignoré : rien d’écrit', async () => {
+      const { client, event } = await clientWithEvent();
+      for (const guests of [
+        [
+          { firstName: 'Awa', lastName: 'Diop' },
+          { firstName: 'Bad', lastName: 'Mail', email: 'x@' },
+        ],
+        [],
+      ]) {
+        const error = await errorOf(client.importEventGuests(event.id, { guests }));
+        expect(error).toMatchObject({ status: 400, code: 'invalid_input' });
+      }
+      expect(await client.listEventGuests(event.id)).toEqual([]);
+
+      // Tout ignoré : rien n'est écrit, le bilan le dit.
+      await client.addEventGuest(event.id, aminata);
+      const nothing = await client.importEventGuests(event.id, {
+        guests: [{ firstName: 'A', lastName: 'D', email: aminata.email }],
+      });
+      expect(nothing).toEqual({
+        added: [],
+        updated: [],
+        skipped: [{ row: 0, reason: 'existing' }],
+      });
     });
 
     it('la liste de démo du « Mariage de Aïssatou »', async () => {
