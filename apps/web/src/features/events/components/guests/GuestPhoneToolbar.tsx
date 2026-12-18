@@ -24,6 +24,7 @@ export function GuestPhoneToolbar({
   total,
   shown,
   onOpenFilters,
+  onStartSelection,
 }: {
   filters: GuestFilters;
   onFiltersChange(filters: GuestFilters): void;
@@ -34,6 +35,8 @@ export function GuestPhoneToolbar({
   /** Les invités qui correspondent à la recherche et aux filtres. */
   shown: number;
   onOpenFilters(): void;
+  /** « Sélectionner » : passe la liste en mode sélection (absent : déjà en mode sélection). */
+  onStartSelection?(): void;
 }) {
   const set = (patch: Partial<GuestFilters>) => onFiltersChange({ ...filters, ...patch });
   const count = (id: (typeof GUEST_STATUS_FILTERS)[number]['id']) =>
@@ -102,12 +105,23 @@ export function GuestPhoneToolbar({
         ))}
       </div>
 
-      <p aria-live="polite" className="text-[15px] font-bold text-muted-foreground">
-        {hasGuestFilters(filters)
-          ? `${plural(shown, 'invité')} sur ${total}`
-          : plural(total, 'invité')}
-        {filters.group && ` · ${filters.group}`} · {sortLabel}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p aria-live="polite" className="text-[15px] font-bold text-muted-foreground">
+          {hasGuestFilters(filters)
+            ? `${plural(shown, 'invité')} sur ${total}`
+            : plural(total, 'invité')}
+          {filters.group && ` · ${filters.group}`} · {sortLabel}
+        </p>
+        {onStartSelection && shown > 0 && (
+          <button
+            type="button"
+            onClick={onStartSelection}
+            className="shrink-0 rounded-md text-[15px] font-extrabold text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Sélectionner
+          </button>
+        )}
+      </div>
     </div>
   );
 }

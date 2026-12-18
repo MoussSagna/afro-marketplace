@@ -43,6 +43,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { cn } from '@/lib/utils';
 import { plural } from '../../lib/eventDisplay';
@@ -133,13 +134,20 @@ export function GuestImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-[24px] p-0 sm:max-w-[960px]">
-        <DialogHeader className="gap-1 border-b px-6 pt-6 pb-4 text-left sm:text-left">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-[24px] p-0 sm:max-w-[960px] max-md:top-0 max-md:left-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none">
+        <DialogHeader className="gap-1 border-b px-6 pt-6 pb-4 text-left max-md:px-4 max-md:pt-4 max-md:pr-14 sm:text-left">
           <DialogTitle className="font-sans text-2xl font-black">Importer des invités</DialogTitle>
           <DialogDescription>
             Depuis un fichier CSV (Excel, Google Sheets, Numbers, export de contacts).
           </DialogDescription>
           <Steps current={step} />
+          {/* Téléphone : l'étape en une ligne, la frise des 4 étapes prendrait la moitié de l'écran. */}
+          <p className="text-sm font-extrabold md:hidden">
+            Étape {step + 1} sur {STEPS.length} · {STEPS[step]}
+            {file && step > 0 && (
+              <span className="font-bold text-muted-foreground"> · {file.name}</span>
+            )}
+          </p>
         </DialogHeader>
         {step === 0 && <FileStep onFile={takeFile} />}
         {step === 1 && file && (
@@ -198,7 +206,7 @@ function Steps({ current }: { current: Step }) {
   return (
     <ol
       aria-label="Étapes de l’import"
-      className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2"
+      className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 max-md:hidden"
     >
       {STEPS.map((label, index) => {
         const done = index < current;
@@ -231,9 +239,9 @@ function Steps({ current }: { current: Step }) {
   );
 }
 
-const body = 'flex-1 overflow-y-auto px-6 py-5';
+const body = 'flex-1 overflow-y-auto px-6 py-5 max-md:px-4';
 const footer =
-  'flex flex-wrap items-center justify-between gap-3 border-t bg-[#fcf6ef] px-6 py-4 text-sm text-muted-foreground';
+  'flex flex-wrap items-center justify-between gap-3 border-t bg-[#fcf6ef] px-6 py-4 text-sm text-muted-foreground max-md:flex-col-reverse max-md:items-stretch max-md:px-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:text-center';
 
 // ------------------------------------------------------------------ 1. Fichier
 
@@ -357,6 +365,7 @@ function ColumnsStep({
 }) {
   const missing = (['firstName', 'lastName'] as const).filter((f) => !mapping.includes(f));
 
+  const isPhone = useIsPhone();
   function choose(column: number, field: EventGuestCsvField | null) {
     // Un champ ne vient que d'une colonne : celle qui l'avait le perd.
     onMappingChange(
@@ -388,55 +397,86 @@ function ColumnsStep({
             : on a deviné ce qu’on a pu, vérifie et corrige.
           </span>
         </p>
-        <div className="overflow-x-auto rounded-[16px] border">
-          <table className="w-full min-w-[560px] border-collapse text-[14.5px]">
-            <thead>
-              <tr className="border-b bg-[#fcf6ef] text-left text-[12.5px] font-extrabold tracking-wide text-muted-foreground uppercase">
-                <th scope="col" className="px-3.5 py-2.5">
-                  Colonne du fichier
-                </th>
-                <th scope="col" className="px-3.5 py-2.5">
-                  Champ Wenzee
-                </th>
-                <th scope="col" className="px-3.5 py-2.5">
-                  Exemple (ligne 2)
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {file.headers.map((header, column) => (
-                <tr key={column} className="border-b last:border-b-0">
-                  <th scope="row" className="px-3.5 py-2 text-left font-extrabold">
-                    <span className="flex items-center justify-between gap-2">
-                      {header}
-                      <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
-                    </span>
+        {isPhone ? (
+          // Téléphone : une carte par colonne du fichier (son titre, un exemple, le champ choisi).
+          <ul aria-label="Colonnes du fichier" className="flex flex-col gap-2.5">
+            {file.headers.map((header, column) => (
+              <li key={column} className="rounded-[16px] border p-3.5">
+                <p className="flex items-baseline justify-between gap-3">
+                  <b className="font-extrabold">{header}</b>
+                  <span className="min-w-0 truncate text-sm text-muted-foreground">
+                    ex. {file.rows[0]?.[column]?.trim() || '—'}
+                  </span>
+                </p>
+                <NativeSelect
+                  aria-label={`Champ pour la colonne « ${header} »`}
+                  value={mapping[column] ?? ''}
+                  onChange={(e) =>
+                    choose(column, (e.target.value || null) as EventGuestCsvField | null)
+                  }
+                  className="mt-2 h-11 w-full rounded-[10px] text-base font-bold"
+                >
+                  <option value="">Ne pas importer</option>
+                  {EVENT_GUEST_CSV_FIELDS.map((field) => (
+                    <option key={field} value={field}>
+                      {EVENT_GUEST_CSV_FIELD_LABELS[field]}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="overflow-x-auto rounded-[16px] border">
+            <table className="w-full min-w-[560px] border-collapse text-[14.5px]">
+              <thead>
+                <tr className="border-b bg-[#fcf6ef] text-left text-[12.5px] font-extrabold tracking-wide text-muted-foreground uppercase">
+                  <th scope="col" className="px-3.5 py-2.5">
+                    Colonne du fichier
                   </th>
-                  <td className="px-3.5 py-2">
-                    <NativeSelect
-                      aria-label={`Champ pour la colonne « ${header} »`}
-                      value={mapping[column] ?? ''}
-                      onChange={(e) =>
-                        choose(column, (e.target.value || null) as EventGuestCsvField | null)
-                      }
-                      className="h-10 min-w-56 rounded-[10px] text-sm font-bold"
-                    >
-                      <option value="">Ne pas importer</option>
-                      {EVENT_GUEST_CSV_FIELDS.map((field) => (
-                        <option key={field} value={field}>
-                          {EVENT_GUEST_CSV_FIELD_LABELS[field]}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </td>
-                  <td className="max-w-56 truncate px-3.5 py-2 text-muted-foreground">
-                    {file.rows[0]?.[column]?.trim() || '—'}
-                  </td>
+                  <th scope="col" className="px-3.5 py-2.5">
+                    Champ Wenzee
+                  </th>
+                  <th scope="col" className="px-3.5 py-2.5">
+                    Exemple (ligne 2)
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {file.headers.map((header, column) => (
+                  <tr key={column} className="border-b last:border-b-0">
+                    <th scope="row" className="px-3.5 py-2 text-left font-extrabold">
+                      <span className="flex items-center justify-between gap-2">
+                        {header}
+                        <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
+                      </span>
+                    </th>
+                    <td className="px-3.5 py-2">
+                      <NativeSelect
+                        aria-label={`Champ pour la colonne « ${header} »`}
+                        value={mapping[column] ?? ''}
+                        onChange={(e) =>
+                          choose(column, (e.target.value || null) as EventGuestCsvField | null)
+                        }
+                        className="h-10 min-w-56 rounded-[10px] text-sm font-bold"
+                      >
+                        <option value="">Ne pas importer</option>
+                        {EVENT_GUEST_CSV_FIELDS.map((field) => (
+                          <option key={field} value={field}>
+                            {EVENT_GUEST_CSV_FIELD_LABELS[field]}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    </td>
+                    <td className="max-w-56 truncate px-3.5 py-2 text-muted-foreground">
+                      {file.rows[0]?.[column]?.trim() || '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
       <div className={footer}>
         <span role={missing.length > 0 ? 'alert' : undefined}>
@@ -444,7 +484,7 @@ function ColumnsStep({
             ? `Choisis la colonne ${missing.map((f) => `« ${EVENT_GUEST_CSV_FIELD_LABELS[f]} »`).join(' et la colonne ')} : ${missing.length > 1 ? 'ils sont obligatoires' : 'il est obligatoire'}.`
             : 'Prénom et Nom sont obligatoires.'}
         </span>
-        <div className="flex gap-2.5">
+        <div className="flex gap-2.5 max-md:[&>*]:flex-1">
           <Button
             variant="outline"
             className="h-11 rounded-full px-4 font-bold"
@@ -504,6 +544,7 @@ function CheckStep({
   pending: boolean;
   error: string | null;
 }) {
+  const isPhone = useIsPhone();
   const [filter, setFilter] = useState<LineFilter>('all');
   const lines = useMemo(() => readGuestCsvLines(file.rows, mapping), [file, mapping]);
   const { states, rows } = useMemo(
@@ -569,70 +610,138 @@ function CheckStep({
           )}
         </div>
 
-        {/* Sur téléphone le tableau défile de côté : la zone doit pouvoir prendre le focus (clavier). */}
-        <div
-          role="region"
-          aria-label="Lignes du fichier, défilement horizontal"
-          tabIndex={0}
-          className="mt-3 overflow-x-auto rounded-[16px] border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <table
-            aria-label="Lignes du fichier"
-            className="w-full min-w-[760px] border-collapse text-sm"
-          >
-            <thead>
-              <tr className="border-b bg-[#fcf6ef] text-left text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
-                {['Ligne', 'État', 'Prénom', 'Nom', 'E-mail', 'Téléphone', 'Groupe', 'Détail'].map(
-                  (h) => (
-                    <th key={h} scope="col" className="px-3 py-2.5">
-                      {h}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.slice(0, PREVIEW_LINES).map(({ line, state }) => (
-                <tr key={line.line} data-testid="import-line" className="border-b last:border-b-0">
-                  <td className="px-3 py-2.5 tabular-nums">{line.line}</td>
-                  <td className="px-3 py-2.5">
-                    <LineBadge state={state} />
-                  </td>
-                  {(['firstName', 'lastName', 'email', 'phone', 'group'] as const).map((field) => (
-                    <td
-                      key={field}
-                      className={cn(
-                        'px-3 py-2.5',
-                        field === 'email' || field === 'group'
-                          ? '[overflow-wrap:anywhere]'
-                          : 'whitespace-nowrap',
-                      )}
-                    >
-                      {cell(line, field) ?? <span className="text-[#c9b29b]">—</span>}
-                    </td>
-                  ))}
-                  <td
-                    className={cn(
-                      'px-3 py-2.5',
-                      state.kind === 'error' || state.kind === 'duplicate'
-                        ? 'font-bold text-[#9a3412]'
-                        : 'text-muted-foreground',
+        {isPhone ? (
+          // Téléphone : une carte par ligne (état, nom, numéro de ligne, détail), maquette `m-csv`.
+          <ul aria-label="Lignes du fichier" className="mt-3 flex flex-col gap-2">
+            {shown.slice(0, PREVIEW_LINES).map(({ line, state }) => {
+              const name = [cell(line, 'firstName'), cell(line, 'lastName')]
+                .filter(Boolean)
+                .join(' ');
+              const detail =
+                state.kind === 'add'
+                  ? [cell(line, 'group'), lineDetail(line, state, byId), cell(line, 'email')]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : lineDetail(line, state, byId);
+              return (
+                <li
+                  key={line.line}
+                  data-testid="import-line"
+                  className="flex items-start gap-3 rounded-[16px] border bg-card p-3"
+                >
+                  <LineBadge state={state} compact />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-baseline justify-between gap-2">
+                      <b className="min-w-0 font-extrabold [overflow-wrap:anywhere]">
+                        {name || 'Sans nom'}
+                      </b>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        Ligne {line.line}
+                      </span>
+                    </p>
+                    {detail && (
+                      <p
+                        className={cn(
+                          'text-sm [overflow-wrap:anywhere]',
+                          state.kind === 'error'
+                            ? 'font-bold text-destructive'
+                            : state.kind === 'duplicate'
+                              ? 'font-bold text-warning'
+                              : 'text-muted-foreground',
+                        )}
+                      >
+                        {detail}
+                      </p>
                     )}
-                  >
-                    {lineDetail(line, state, byId)}
-                  </td>
-                </tr>
-              ))}
-              {shown.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-muted-foreground">
-                    Aucune ligne ici.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </li>
+              );
+            })}
+            {shown.length === 0 && (
+              <li className="py-6 text-center text-muted-foreground">Aucune ligne ici.</li>
+            )}
+          </ul>
+        ) : (
+          <>
+            {/* Trop étroit, le tableau défile de côté : la zone doit pouvoir prendre le focus (clavier). */}
+            <div
+              role="region"
+              aria-label="Lignes du fichier, défilement horizontal"
+              tabIndex={0}
+              className="mt-3 overflow-x-auto rounded-[16px] border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <table
+                aria-label="Lignes du fichier"
+                className="w-full min-w-[760px] border-collapse text-sm"
+              >
+                <thead>
+                  <tr className="border-b bg-[#fcf6ef] text-left text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
+                    {[
+                      'Ligne',
+                      'État',
+                      'Prénom',
+                      'Nom',
+                      'E-mail',
+                      'Téléphone',
+                      'Groupe',
+                      'Détail',
+                    ].map((h) => (
+                      <th key={h} scope="col" className="px-3 py-2.5">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.slice(0, PREVIEW_LINES).map(({ line, state }) => (
+                    <tr
+                      key={line.line}
+                      data-testid="import-line"
+                      className="border-b last:border-b-0"
+                    >
+                      <td className="px-3 py-2.5 tabular-nums">{line.line}</td>
+                      <td className="px-3 py-2.5">
+                        <LineBadge state={state} />
+                      </td>
+                      {(['firstName', 'lastName', 'email', 'phone', 'group'] as const).map(
+                        (field) => (
+                          <td
+                            key={field}
+                            className={cn(
+                              'px-3 py-2.5',
+                              field === 'email' || field === 'group'
+                                ? '[overflow-wrap:anywhere]'
+                                : 'whitespace-nowrap',
+                            )}
+                          >
+                            {cell(line, field) ?? <span className="text-[#c9b29b]">—</span>}
+                          </td>
+                        ),
+                      )}
+                      <td
+                        className={cn(
+                          'px-3 py-2.5',
+                          state.kind === 'error' || state.kind === 'duplicate'
+                            ? 'font-bold text-[#9a3412]'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {lineDetail(line, state, byId)}
+                      </td>
+                    </tr>
+                  ))}
+                  {shown.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="px-3 py-6 text-center text-muted-foreground">
+                        Aucune ligne ici.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
 
         {hasExisting && (
           <fieldset className="mt-4 grid gap-2.5 sm:grid-cols-2">
@@ -680,7 +789,7 @@ function CheckStep({
               ? `${counts.error > 1 ? `Les ${counts.error} lignes en erreur ne seront pas importées` : 'La ligne en erreur ne sera pas importée'}.`
               : 'Aucune erreur dans le fichier.')}
         </span>
-        <div className="flex gap-2.5">
+        <div className="flex gap-2.5 max-md:[&>*]:flex-1">
           <Button variant="outline" className="h-11 rounded-full px-4 font-bold" onClick={onBack}>
             <ArrowLeft aria-hidden />
             Retour
@@ -700,36 +809,45 @@ function CheckStep({
   );
 }
 
-const badge = 'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-extrabold';
+const badgeBase = 'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-extrabold';
 
-function LineBadge({ state }: { state: EventGuestCsvLineState }) {
+/** L'état d'une ligne ; `compact` (téléphone) : l'icône seule, le texte reste pour les lecteurs d'écran. */
+function LineBadge({
+  state,
+  compact = false,
+}: {
+  state: EventGuestCsvLineState;
+  compact?: boolean;
+}) {
+  const text = (label: string) => (compact ? <span className="sr-only">{label}</span> : label);
+  const badge = cn(badgeBase, compact && 'w-9 shrink-0 justify-center px-0');
   switch (state.kind) {
     case 'add':
       return (
         <span className={cn(badge, 'bg-success-muted text-success')}>
           <Check className="size-3.5" aria-hidden />
-          Prêt
+          {text('Prêt')}
         </span>
       );
     case 'update':
       return (
         <span className={cn(badge, 'bg-success-muted text-success')}>
           <RefreshCw className="size-3.5" aria-hidden />
-          Mise à jour
+          {text('Mise à jour')}
         </span>
       );
     case 'duplicate':
       return (
         <span className={cn(badge, 'bg-warning-muted text-warning')}>
           <Copy className="size-3.5" aria-hidden />
-          Doublon
+          {text('Doublon')}
         </span>
       );
     case 'error':
       return (
         <span className={cn(badge, 'bg-red-50 text-destructive')}>
           <CircleAlert className="size-3.5" aria-hidden />
-          Erreur
+          {text('Erreur')}
         </span>
       );
   }

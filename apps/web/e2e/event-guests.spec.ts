@@ -169,3 +169,44 @@ test('téléphone : cartes, fiche d’un invité, ajout depuis le bas de l’éc
   await expect(page.getByTestId('guest-card')).toHaveCount(1);
   await expect(page.getByTestId('guest-card')).toContainText('Binta Sall');
 });
+
+test('téléphone : sélection groupée, puis import d’un fichier CSV en plein écran', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Version téléphone.');
+  await openGuests(page);
+  await expect(page.getByTestId('guest-card')).toHaveCount(14);
+
+  await page.getByRole('button', { name: 'Sélectionner', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }).check();
+  await page.getByRole('checkbox', { name: 'Sélectionner Fatou Sow' }).check();
+  const bar = page.getByRole('toolbar', { name: 'Actions sur les invités sélectionnés' });
+  await bar.getByRole('button', { name: 'Supprimer' }).click();
+  await page
+    .getByRole('dialog', { name: 'Supprimer 2 invités ?' })
+    .getByRole('button', { name: 'Supprimer les 2' })
+    .click();
+  await expect(page.getByTestId('guest-card')).toHaveCount(12);
+  await expect(bar).toBeHidden();
+
+  await page.getByRole('button', { name: 'Importer', exact: true }).click();
+  await page.getByRole('button', { name: /Un fichier CSV/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Importer des invités' });
+  await expect(dialog).toBeVisible();
+  // Plein écran sur téléphone (une fois l'animation d'ouverture finie).
+  await expect
+    .poll(async () => (await dialog.boundingBox())?.width)
+    .toBe(page.viewportSize()?.width);
+  await dialog.getByLabel('Choisir un fichier CSV').setInputFiles({
+    name: 'invites.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Prénom;Nom\nNdèye;Fall\n;Mbaye\n', 'utf8'),
+  });
+  await dialog.getByRole('button', { name: 'Vérifier les lignes' }).click();
+  await expect(dialog.getByTestId('import-line')).toHaveCount(2);
+  await dialog.getByRole('button', { name: 'Importer 1 invité' }).click();
+  await expect(dialog.getByRole('status')).toContainText('1 invité a été ajouté');
+  await dialog.getByRole('button', { name: 'Voir ma liste' }).click();
+  await expect(page.getByTestId('guest-card')).toHaveCount(13);
+});
