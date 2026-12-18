@@ -3,39 +3,9 @@ import { Pencil, Trash2, UserPlus, Utensils } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import {
-  formatGuestDay,
-  guestInitials,
-  guestPartyLabel,
-  pageSelectionState,
-} from '../../lib/guestList';
+import { formatGuestDay, guestPartyLabel, pageSelectionState } from '../../lib/guestList';
+import { GuestAvatar } from './GuestAvatar';
 import { GuestStatusMenu } from './GuestStatus';
-
-/** Les couleurs des initiales, tirées de la palette (une par invité, stable). */
-const AVATAR_TONES = [
-  'bg-muted text-primary',
-  'bg-warning-muted text-warning',
-  'bg-success-muted text-success',
-  'bg-secondary text-[#5a2410]',
-  'bg-[#f9e0d4] text-[#9a3412]',
-];
-const toneOf = (id: string) =>
-  AVATAR_TONES[[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % AVATAR_TONES.length];
-
-function GuestAvatar({ guest, className }: { guest: EventGuest; className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-black',
-        toneOf(guest.id),
-        className,
-      )}
-    >
-      {guestInitials(guest)}
-    </span>
-  );
-}
 
 const empty = (
   <span className="text-[#c9b29b]" aria-label="Non renseigné">
@@ -76,7 +46,7 @@ export function GuestTable({
   );
   return (
     <div className="overflow-x-auto">
-      {/* En attendant la version téléphone (cartes), le tableau garde sa largeur et défile de côté. */}
+      {/* Ordinateur et tablette (sur téléphone : `GuestCards`). Trop étroit, le tableau défile de côté. */}
       <table className="w-full min-w-[820px] border-collapse text-[14.5px]">
         <thead>
           <tr className="border-b bg-[#fcf6ef] text-left text-[12.5px] font-extrabold tracking-wide text-muted-foreground uppercase">

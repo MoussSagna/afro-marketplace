@@ -33,7 +33,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
@@ -151,6 +151,21 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   // « Ajouter un prestataire » et « Trouver » : la recherche du site « pour cet événement ».
   const addUrl = eventSearchUrl(event);
   const editUrl = `/evenements/${event.id}/modifier`;
+
+  // Téléphone : les onglets défilent de côté ; celui choisi est ramené au milieu (« Invités », le dernier, sortait
+  // de l'écran en arrivant par un lien). Seule la rangée défile, jamais la page.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = tabsRef.current;
+    const active = list?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+    const box = list.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    list.scrollTo?.({
+      left: list.scrollLeft + item.left - box.left - (box.width - item.width) / 2,
+    });
+    // Le nombre d'invités arrive après coup et élargit l'onglet : on recentre alors.
+  }, [tab, guestTotal]);
 
   function showTab(id: TabId) {
     setParams(
@@ -451,6 +466,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
 
       <Tabs value={tab} onValueChange={(v) => isTab(v) && showTab(v)} className="gap-0">
         <TabsList
+          ref={tabsRef}
           aria-label="Sections de l’événement"
           data-testid="event-tabs"
           // Téléphone : collés sous l'en-tête fixe au défilement, avec un fond (toujours à portée de pouce).
@@ -513,12 +529,12 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           (`EventsLayout`, un `transform` sur <main>) déplacerait sinon une barre `fixed` avec la page. Leur place
           est réservée en bas de la page (`data-phone-action-bar`, `index.css`) : le dernier prestataire et le pied
           de page ne passent pas dessous. */}
-      {/* Sur l'onglet « Invités », pas d'actions de prestataires (la version téléphone des invités viendra). */}
+      {/* Sur l'onglet « Invités », ses propres actions (« Importer », « Ajouter un invité », `GuestsTab`). */}
       {tab !== 'invites' &&
         createPortal(
           <div
             data-phone-action-bar
-            className="fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden"
           >
             <Button
               asChild

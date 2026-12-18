@@ -34,6 +34,15 @@ export const NO_GUEST_FILTERS: GuestFilters = { query: '', status: 'all', group:
 export const hasGuestFilters = (filters: GuestFilters) =>
   filters.query.trim() !== '' || filters.status !== 'all' || filters.group !== '';
 
+/** Les pastilles « Tous », « En attente »… sous la recherche (ordinateur et téléphone). */
+export const GUEST_STATUS_FILTERS = [
+  { id: 'all', label: 'Tous' },
+  ...EVENT_GUEST_STATUS_ORDER.map((id) => ({
+    id,
+    label: { pending: 'En attente', confirmed: 'Confirmés', declined: 'Déclinés' }[id],
+  })),
+] as const;
+
 /** Les tris proposés, dans l'ordre du menu. */
 export const GUEST_SORTS = [
   { id: 'name', label: 'Nom (A → Z)' },

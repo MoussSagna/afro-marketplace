@@ -1,18 +1,15 @@
-import { EVENT_GUEST_STATUS_ORDER, type EventGuestSummary } from '@afro/common';
+import type { EventGuestSummary } from '@afro/common';
 import { Download, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
-import { GUEST_SORTS, type GuestFilters, type GuestSort } from '../../lib/guestList';
-
-const STATUS_FILTERS = [
-  { id: 'all', label: 'Tous' },
-  ...EVENT_GUEST_STATUS_ORDER.map((id) => ({
-    id,
-    label: { pending: 'En attente', confirmed: 'Confirmés', declined: 'Déclinés' }[id],
-  })),
-] as const;
+import {
+  GUEST_SORTS,
+  GUEST_STATUS_FILTERS,
+  type GuestFilters,
+  type GuestSort,
+} from '../../lib/guestList';
 
 /** Recherche, filtre par réponse et par groupe, tri, export CSV de la liste affichée. */
 export function GuestToolbar({
@@ -36,7 +33,7 @@ export function GuestToolbar({
   onExport(): void;
 }) {
   const set = (patch: Partial<GuestFilters>) => onFiltersChange({ ...filters, ...patch });
-  const count = (id: (typeof STATUS_FILTERS)[number]['id']) =>
+  const count = (id: (typeof GUEST_STATUS_FILTERS)[number]['id']) =>
     id === 'all' ? summary.guests.total : summary.guests[id];
 
   return (
@@ -103,7 +100,7 @@ export function GuestToolbar({
         Exporter CSV
       </Button>
       <div role="group" aria-label="Filtrer par réponse" className="flex w-full flex-wrap gap-1.5">
-        {STATUS_FILTERS.map(({ id, label }) => (
+        {GUEST_STATUS_FILTERS.map(({ id, label }) => (
           <button
             key={id}
             type="button"

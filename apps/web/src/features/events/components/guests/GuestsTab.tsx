@@ -11,6 +11,7 @@ import {
   useSetEventGuestsStatus,
   useUpdateEventGuest,
   type EventGuest,
+  type EventGuestInput,
   type EventGuestStatus,
   type PlannedEvent,
 } from '@afro/common';
@@ -18,8 +19,10 @@ import {
   ChevronLeft,
   ChevronRight,
   CloudOff,
+  Download,
   FileUp,
   Info,
+  Plus,
   Pencil,
   RefreshCw,
   SearchX,
@@ -29,9 +32,11 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { toast } from '@/stores/toasts';
 import { plural } from '../../lib/eventDisplay';
@@ -49,8 +54,11 @@ import {
   type GuestSort,
 } from '../../lib/guestList';
 import { GuestBulkBar } from './GuestBulkBar';
+import { GuestCards } from './GuestCards';
 import { GuestForm } from './GuestForm';
 import { GuestImportDialog } from './GuestImportDialog';
+import { GuestFiltersSheet, GuestFormSheet, GuestSheet } from './GuestPhoneSheets';
+import { GuestPhoneToolbar } from './GuestPhoneToolbar';
 import { GuestStats } from './GuestStats';
 import { GuestTable } from './GuestTable';
 import { GuestToolbar } from './GuestToolbar';
@@ -60,6 +68,8 @@ import { GuestToolbar } from './GuestToolbar';
  * à droite, le panneau pour ajouter un invité ou modifier celui qu'on a choisi. Tout se met à jour
  * tout de suite après chaque action (le cache de la liste est mis à jour par les hooks). Cocher des
  * invités fait apparaître la barre d'actions groupées (réponse, export CSV, suppression).
+ * Sur téléphone (PR 5a) : des cartes, la fiche d'un invité et le formulaire dans des panneaux du bas,
+ * « Importer » et « Ajouter un invité » fixés en bas de l'écran.
  */
 export function GuestsTab({ event }: { event: PlannedEvent }) {
   const guestsQuery = useEventGuests(event.id);
@@ -89,6 +99,9 @@ export function GuestsTab({ event }: { event: PlannedEvent }) {
   return <GuestsView event={event} guests={guestsQuery.data} />;
 }
 
+/** Sur téléphone, les cartes arrivent par paquets de 30 (« Voir plus »). */
+const PHONE_PAGE_SIZE = 30;
+
 function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest[] }) {
   const [filters, setFilters] = useState<GuestFilters>(NO_GUEST_FILTERS);
   const [sort, setSort] = useState<GuestSort>('name');
@@ -107,6 +120,12 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
     setImportOpen(true);
   }
   const panelRef = useRef<HTMLElement>(null);
+  const isPhone = useIsPhone();
+  // Téléphone : la fiche ouverte (par son id, pour la garder à jour), le formulaire, le tri et le groupe.
+  const [sheetId, setSheetId] = useState<string | null>(null);
+  const [form, setForm] = useState<{ open: boolean; guest?: EventGuest }>({ open: false });
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [phoneLimit, setPhoneLimit] = useState(PHONE_PAGE_SIZE);
   const add = useAddEventGuest(event.id);
   const update = useUpdateEventGuest(event.id);
   const setStatus = useSetEventGuestsStatus(event.id);
@@ -125,11 +144,13 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
   const editingGuest = editing && guests.find((g) => g.id === editing.id);
   // Les invités cochés, toujours présents dans la liste et dans l'ordre affiché.
   const selected = visible.filter((g) => selection.has(g.id));
+  const sheetGuest = (sheetId && guests.find((g) => g.id === sheetId)) || null;
 
   // Changer la recherche ou les filtres décoche tout : on n'agit jamais sur des invités qu'on ne voit pas.
   function changeFilters(next: GuestFilters) {
     setFilters(next);
     setPage(1);
+    setPhoneLimit(PHONE_PAGE_SIZE);
     setSelection(new Set());
   }
 
@@ -201,6 +222,22 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
     );
   }
 
+  async function addGuest(input: EventGuestInput) {
+    await add.mutateAsync(input);
+    toast({
+      title: 'Invité ajouté',
+      description: `${input.firstName} ${input.lastName} est dans ta liste.`,
+    });
+  }
+
+  async function updateGuest(guest: EventGuest, input: EventGuestInput) {
+    await update.mutateAsync({ guestId: guest.id, input });
+    toast({
+      title: 'Invité modifié',
+      description: `${input.firstName} ${input.lastName} est à jour.`,
+    });
+  }
+
   function askDelete(list: EventGuest[]) {
     setDeleting(list);
     setDeleteOpen(true);
@@ -212,6 +249,7 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
     remove.mutate([...ids], {
       onSuccess: () => {
         if (editing && ids.has(editing.id)) setEditing(null);
+        if (sheetId && ids.has(sheetId)) setSheetId(null);
         setSelection(new Set([...selection].filter((id) => !ids.has(id))));
         setDeleteOpen(false);
         toast(
@@ -225,6 +263,72 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
       },
     });
   }
+
+  const infoNote = (
+    <p className="flex gap-2 rounded-xl bg-muted p-3 text-[13px] leading-snug text-muted-foreground">
+      <Info className="mt-px size-4 shrink-0" aria-hidden />
+      Pour l’instant, c’est toi qui notes les réponses. L’envoi d’invitations avec un lien de
+      réponse arrivera plus tard.
+    </p>
+  );
+
+  const emptyState = (
+    <section className="flex flex-col items-center gap-3 rounded-[20px] bg-card px-6 py-14 text-center shadow-card">
+      <span className="flex size-[72px] items-center justify-center rounded-[22px] bg-muted text-primary">
+        <UserRoundPlus className="size-8" aria-hidden />
+      </span>
+      <h2 className="font-sans text-xl font-black">Ta liste d’invités est vide</h2>
+      <p className="max-w-md text-muted-foreground">
+        Ajoute tes invités {isPhone ? 'un par un' : 'avec le formulaire'} ou importe une liste
+        (Excel, Google Sheets) : tu suivras ici qui vient et combien de personnes attendre.
+      </p>
+      <Button variant="outline" className="h-11 rounded-full px-5 font-bold" onClick={openImport}>
+        <FileUp aria-hidden />
+        Importer un fichier CSV
+      </Button>
+      <p className="text-sm text-muted-foreground">
+        {plural(event.guestCount, 'invité')} prévus à la création de l’événement
+      </p>
+    </section>
+  );
+
+  const noMatch = (
+    <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
+      <SearchX className="size-8 text-primary" aria-hidden />
+      <h3 className="text-lg font-black">Aucun invité ne correspond</h3>
+      <Button variant="link" className="font-bold" onClick={() => changeFilters(NO_GUEST_FILTERS)}>
+        Effacer la recherche et les filtres
+      </Button>
+    </div>
+  );
+
+  const dialogs = (
+    <>
+      <GuestImportDialog
+        key={importKey}
+        event={event}
+        guests={guests}
+        open={importOpen}
+        onOpenChange={setImportOpen}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        icon={Trash2}
+        {...deleteTexts(deleting)}
+        onConfirm={confirmDelete}
+        pending={remove.isPending}
+        error={
+          remove.error instanceof ApiError
+            ? remove.error.message
+            : remove.isError
+              ? 'La suppression a échoué. Réessaie dans un instant.'
+              : null
+        }
+      />
+    </>
+  );
 
   const panel = (
     <aside
@@ -264,12 +368,8 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
             groups={groups}
             submitLabel="Enregistrer"
             onSubmit={async (input) => {
-              await update.mutateAsync({ guestId: editingGuest.id, input });
+              await updateGuest(editingGuest, input);
               setEditing(null);
-              toast({
-                title: 'Invité modifié',
-                description: `${input.firstName} ${input.lastName} est à jour.`,
-              });
             }}
             footer={
               <div className="grid grid-cols-2 gap-2.5">
@@ -319,49 +419,148 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
             guests={guests}
             groups={groups}
             submitLabel="Ajouter l’invité"
-            onSubmit={async (input) => {
-              await add.mutateAsync(input);
-              toast({
-                title: 'Invité ajouté',
-                description: `${input.firstName} ${input.lastName} est dans ta liste.`,
-              });
-            }}
+            onSubmit={addGuest}
           />
         </>
       )}
-      <p className="mt-4 flex gap-2 rounded-xl bg-muted p-3 text-[13px] leading-snug text-muted-foreground">
-        <Info className="mt-px size-4 shrink-0" aria-hidden />
-        Pour l’instant, c’est toi qui notes les réponses. L’envoi d’invitations avec un lien de
-        réponse arrivera plus tard.
-      </p>
+      <div className="mt-4">{infoNote}</div>
     </aside>
   );
+
+  if (isPhone) {
+    const cards = visible.slice(0, phoneLimit);
+    return (
+      <div className="flex flex-col gap-4">
+        {guests.length === 0 ? (
+          emptyState
+        ) : (
+          <>
+            <GuestStats
+              summary={summary}
+              planned={event.guestCount}
+              active={filters.status}
+              onSelect={(status) => changeFilters({ ...filters, status })}
+            />
+            <section aria-label="Liste des invités" className="flex flex-col gap-3">
+              <GuestPhoneToolbar
+                filters={filters}
+                onFiltersChange={changeFilters}
+                sort={sort}
+                summary={summary}
+                total={guests.length}
+                shown={visible.length}
+                onOpenFilters={() => setFiltersOpen(true)}
+              />
+              {visible.length === 0 ? (
+                <div className="rounded-[20px] bg-card shadow-card">{noMatch}</div>
+              ) : (
+                <GuestCards
+                  guests={cards}
+                  onOpen={(guest) => setSheetId(guest.id)}
+                  onStatusChange={changeStatus}
+                  statusPending={setStatus.isPending}
+                />
+              )}
+              {visible.length > cards.length && (
+                <Button
+                  variant="outline"
+                  className="h-12 rounded-full font-bold"
+                  onClick={() => setPhoneLimit(phoneLimit + PHONE_PAGE_SIZE)}
+                >
+                  Voir {Math.min(PHONE_PAGE_SIZE, visible.length - cards.length)} de plus (
+                  {visible.length - cards.length} restants)
+                </Button>
+              )}
+            </section>
+          </>
+        )}
+        {infoNote}
+
+        {/* Les deux actions restent sous le pouce, fixées en bas de l'écran (comme sur les autres onglets) :
+            posées dans <body> par un portail, leur place est réservée en bas de la page (`data-phone-action-bar`). */}
+        {createPortal(
+          <div
+            data-phone-action-bar
+            className="fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+          >
+            <Button
+              variant="outline"
+              size="lg"
+              className="h-12 rounded-full px-5 font-bold"
+              onClick={openImport}
+            >
+              <FileUp aria-hidden />
+              Importer
+            </Button>
+            <Button
+              variant="cta"
+              size="lg"
+              className="h-12 flex-1 rounded-full font-bold"
+              onClick={() => setForm({ open: true })}
+            >
+              <Plus aria-hidden />
+              Ajouter un invité
+            </Button>
+          </div>,
+          document.body,
+        )}
+
+        <GuestSheet
+          guest={sheetGuest}
+          onOpenChange={(open) => !open && setSheetId(null)}
+          onStatusChange={changeStatus}
+          statusPending={setStatus.isPending}
+          onEdit={(guest) => {
+            setSheetId(null);
+            setForm({ open: true, guest });
+          }}
+          onDelete={(guest) => {
+            setSheetId(null);
+            askDelete([guest]);
+          }}
+        />
+        <GuestFormSheet
+          open={form.open}
+          onOpenChange={(open) => setForm({ ...form, open })}
+          guest={form.guest}
+          guests={guests}
+          groups={groups}
+          onSubmit={async (input) => {
+            if (form.guest) await updateGuest(form.guest, input);
+            else await addGuest(input);
+            setForm({ ...form, open: false });
+          }}
+        />
+        <GuestFiltersSheet
+          open={filtersOpen}
+          onOpenChange={setFiltersOpen}
+          groups={groups}
+          group={filters.group}
+          onGroupChange={(group) => changeFilters({ ...filters, group })}
+          sort={sort}
+          onSortChange={setSort}
+          footer={
+            <Button
+              variant="outline"
+              className="h-12 rounded-full font-bold"
+              disabled={visible.length === 0}
+              onClick={() => exportCsv(visible)}
+            >
+              <Download aria-hidden />
+              Exporter {visible.length > 1 ? `les ${visible.length} invités` : 'l’invité'} en CSV
+            </Button>
+          }
+        />
+        {dialogs}
+      </div>
+    );
+  }
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
       <div className="flex min-w-0 flex-col gap-4">
         {guests.length === 0 ? (
-          <section className="flex flex-col items-center gap-3 rounded-[20px] bg-card px-6 py-14 text-center shadow-card">
-            <span className="flex size-[72px] items-center justify-center rounded-[22px] bg-muted text-primary">
-              <UserRoundPlus className="size-8" aria-hidden />
-            </span>
-            <h2 className="font-sans text-xl font-black">Ta liste d’invités est vide</h2>
-            <p className="max-w-md text-muted-foreground">
-              Ajoute tes invités avec le formulaire ou importe une liste (Excel, Google Sheets) : tu
-              suivras ici qui vient et combien de personnes attendre.
-            </p>
-            <Button
-              variant="outline"
-              className="h-11 rounded-full px-5 font-bold"
-              onClick={openImport}
-            >
-              <FileUp aria-hidden />
-              Importer un fichier CSV
-            </Button>
-            <p className="text-sm text-muted-foreground">
-              {plural(event.guestCount, 'invité')} prévus à la création de l’événement
-            </p>
-          </section>
+          emptyState
         ) : (
           <>
             <GuestStats
@@ -398,17 +597,7 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
                 />
               )}
               {visible.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-                  <SearchX className="size-8 text-primary" aria-hidden />
-                  <h3 className="text-lg font-black">Aucun invité ne correspond</h3>
-                  <Button
-                    variant="link"
-                    className="font-bold"
-                    onClick={() => changeFilters(NO_GUEST_FILTERS)}
-                  >
-                    Effacer la recherche et les filtres
-                  </Button>
-                </div>
+                noMatch
               ) : (
                 <GuestTable
                   guests={shown}
@@ -460,29 +649,7 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
       </div>
       {panel}
 
-      <GuestImportDialog
-        key={importKey}
-        event={event}
-        guests={guests}
-        open={importOpen}
-        onOpenChange={setImportOpen}
-      />
-
-      <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        icon={Trash2}
-        {...deleteTexts(deleting)}
-        onConfirm={confirmDelete}
-        pending={remove.isPending}
-        error={
-          remove.error instanceof ApiError
-            ? remove.error.message
-            : remove.isError
-              ? 'La suppression a échoué. Réessaie dans un instant.'
-              : null
-        }
-      />
+      {dialogs}
     </div>
   );
 }
