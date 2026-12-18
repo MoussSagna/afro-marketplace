@@ -126,8 +126,8 @@ production »). Les réglages se font une fois, par Mouss, **dans cet ordre**, e
    et `SUPABASE_PROD_POOLER_HOST` (bouton **Connect** → _Session pooler_) ; secret `SUPABASE_PROD_DB_PASSWORD`.
    `SUPABASE_ACCESS_TOKEN` est déjà posé (staging).
 3. **Supabase** (wenzee-prod) → Authentication : _Site URL_ = l'adresse de production
-   (`https://afromarket-delta.vercel.app` tant qu'il n'y a pas de domaine). « Confirm email » : voir la question n° 90
-   (sans SMTP perso, Supabase n'envoie pas le code à 6 chiffres).
+   (`https://afromarket-delta.vercel.app` tant qu'il n'y a pas de domaine). Sign In / Providers → Email : **décocher « Confirm email »** (décision de Mouss du 18/12 : pas de code de
+   vérification pour l'instant ; sans SMTP perso, Supabase n'envoie pas le code à 6 chiffres). À recocher avec Brevo.
 4. **Vercel** (Settings → Environment Variables), environnement **Production** seulement : `VITE_USE_MOCKS` = `false`,
    `VITE_SUPABASE_URL` = `https://<ref de wenzee-prod>.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY` = sa clé
    **publique**. Les variables de _Preview_ (dev → staging) ne bougent pas.
