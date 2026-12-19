@@ -38,12 +38,15 @@ test.describe('téléphone', () => {
       'aria-current',
       'page',
     );
+    // Ni les grands onglets de l'espace client : la flèche « ← » ramène au Profil.
+    await expect(page.getByRole('navigation', { name: 'Espace client' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Retour à Mon compte' })).toBeVisible();
     await testInfo.attach('mes-demandes', {
       body: await page.screenshot(),
       contentType: 'image/png',
     });
 
-    await tabs.getByRole('link', { name: 'Profil' }).click();
+    await page.getByRole('link', { name: 'Retour à Mon compte' }).click();
     await expect(home(page)).toBeVisible();
     await home(page)
       .getByRole('link', { name: /^Mes réservations/ })
@@ -53,6 +56,9 @@ test.describe('téléphone', () => {
       'aria-current',
       'page',
     );
+    await expect(page.getByRole('heading', { level: 1, name: 'Mes réservations' })).toBeVisible();
+    await page.getByRole('link', { name: 'Retour à Mon compte' }).click();
+    await expect(page).toHaveURL('/espace/compte');
     await noHorizontalScroll(page);
   });
 

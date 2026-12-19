@@ -54,11 +54,15 @@ test('les chiffres et les onglets mènent aux bonnes pages', async ({ page, isMo
   await expect(page).toHaveURL('/espace/reservations');
   await expect(page.getByRole('heading', { level: 1, name: 'Mes réservations' })).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Espace client' })
-    .getByRole('link', { name: 'Mon compte' })
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeVisible();
+  // Sur téléphone, plus de grands onglets ici non plus : la flèche « ← » ramène au Profil (19/12/2026).
+  if (isMobile) await page.getByRole('link', { name: 'Retour à Mon compte' }).click();
+  else
+    await page
+      .getByRole('navigation', { name: 'Espace client' })
+      .getByRole('link', { name: 'Mon compte' })
+      .click();
+  await expect(page).toHaveURL('/espace/compte');
+  await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeAttached();
 });
 
 test('filtrer par statut puis ouvrir le détail d’une demande', async ({ page }) => {
