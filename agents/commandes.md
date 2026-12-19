@@ -121,6 +121,42 @@ démarrage). Sans ce fichier, l'app reste sur les données de démo du télépho
 Tests de bout en bout contre Supabase local : `pnpm test:e2e:supabase` (Supabase local démarré ; le site est
 construit en mode Supabase dans `apps/web/dist-supabase`).
 
+## Brancher les e-mails de notification avec Brevo (19/12/2026)
+
+Les e-mails « nouvelle demande », « devis reçu », « devis accepté » et « réservation confirmée » partent par l'Edge
+Function `envoyer-emails`, que la base appelle **chaque minute** (tâche `wenzee-envoyer-emails`) quand un e-mail
+attend. Tant que les réglages ci-dessous manquent, rien ne part et rien ne casse. Réglages à faire une fois par
+projet (staging d'abord), par Mouss. **Jamais** la clé Brevo ni le mot de passe dans le dépôt ou dans un message.
+
+1. **Brevo** → Senders, Domains & Dedicated IPs → _Senders_ → _Add a sender_ : nom `Wenzee`, l'adresse d'envoi
+   (Gmail en attendant un nom de domaine : les premiers e-mails peuvent arriver dans les spams). Confirmer avec le
+   code reçu. Compléter le profil Brevo s'il le demande pour activer l'envoi.
+2. **Brevo** → SMTP & API → _API Keys_ → _Generate a new API key_ (`wenzee-staging`). Elle n'est montrée qu'une fois.
+3. **Supabase** (wenzee-staging) → Edge Functions → _Secrets_ : `BREVO_API_KEY`, `EMAILS_EXPEDITEUR` (l'adresse de
+   l'étape 1), `EMAILS_EXPEDITEUR_NOM` = `Wenzee`, `SITE_URL` = `https://afromarket-git-dev-fatou3.vercel.app`,
+   `ENVOI_EMAILS_SECRET` = un long mot de passe inventé (gardé dans un gestionnaire de mots de passe).
+4. **GitHub** : la fonction est mise en ligne par le workflow « Base staging » (travail « Edge Functions ») à chaque
+   fusion dans `dev` qui touche `supabase/functions/`. Pour la mettre en ligne sans attendre : Actions → « Base
+   staging » → _Run workflow_ (sans cocher les données de démo). Vérifier qu'elle apparaît dans Supabase → Edge
+   Functions.
+5. **Supabase** (wenzee-staging) → _SQL Editor_, une seule fois (remplacer `<ref>` et le mot de passe de l'étape 3) :
+
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co/functions/v1/envoyer-emails', 'envoi_emails_url');
+   select vault.create_secret('<ENVOI_EMAILS_SECRET>', 'envoi_emails_secret');
+   ```
+
+   Pour changer une valeur plus tard : `select vault.update_secret(id, '<nouvelle valeur>') from vault.secrets
+where name = 'envoi_emails_secret';`.
+
+6. **Essayer** : les comptes de démo (`@example.com`) ne reçoivent **jamais** d'e-mail. Il faut deux comptes avec de
+   vraies adresses (un client, un prestataire publié) : une demande envoyée → e-mail au prestataire en moins d'une
+   minute. En cas de doute, Supabase → _Table Editor_ → `notifications` : `email_status` (`sent`, `pending`,
+   `failed` avec la raison dans `email_error`) ; journaux de la fonction dans Edge Functions → `envoyer-emails` → _Logs_.
+
+Production : les mêmes étapes sur `wenzee-prod` (avec `SITE_URL` = l'adresse de production) ; le workflow « Base
+production » met la fonction en ligne à la fusion dans `main`.
+
 ## Mettre la production sur Supabase (18/12/2026)
 
 La production (`main`) lit sa **propre** base, `wenzee-prod`, jamais celle de staging : aucune donnée de démo, aucun

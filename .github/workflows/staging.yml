@@ -17,6 +17,7 @@ on:
     branches: [dev]
     paths:
       - 'supabase/migrations/**'
+      - 'supabase/functions/**'
       - '.github/workflows/staging.yml'
   workflow_dispatch:
     inputs:
@@ -63,3 +64,25 @@ jobs:
         run: >-
           pnpm exec supabase db push --skip-vault --remote="$DB_URL"
           ${{ inputs.seed && '--include-seed' || '' }}
+
+  # Les Edge Functions (dossier supabase/functions) : envoyer-emails (e-mails de notification, 19/12/2026).
+  # Ses secrets (BREVO_API_KEY…) se posent dans Supabase → Edge Functions → Secrets, voir commandes.md.
+  functions:
+    name: Edge Functions sur wenzee-staging
+    if: vars.SUPABASE_STAGING_REF != ''
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      STAGING_REF: ${{ vars.SUPABASE_STAGING_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # --use-api : Supabase prépare la fonction lui-même (pas besoin de Docker). Pas de vérification JWT :
+      # la fonction a son propre mot de passe (voir config.jsonc).
+      - name: Déployer envoyer-emails
+        run: pnpm exec supabase functions deploy envoyer-emails --project-ref "$STAGING_REF" --use-api --no-verify-jwt
