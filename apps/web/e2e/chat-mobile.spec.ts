@@ -108,38 +108,31 @@ test('téléphone : changer de conversation par le bouton retour', async ({ page
   expect((await measure(page)).pageOverflow).toBe(0);
 });
 
-test('onglets : icônes seules sur téléphone si un libellé passerait sur 2 lignes', async ({
+test('onglets : cachés sur téléphone, remplacés par la flèche de retour au Profil', async ({
   page,
 }) => {
-  for (const [width, iconsOnly] of [
-    [375, true],
-    [600, false],
+  // Depuis le 19/12/2026, aucune page de l'espace client ne montre les grands onglets sous 768 px : « Mes demandes »
+  // et « Mes réservations » s'ouvrent depuis le Profil et ont leur en-tête « ← titre », comme « Mon compte ».
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/connexion?retour=%2Fespace%2Fdemandes');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page).toHaveURL('/espace/demandes');
+  for (const [width, path, title] of [
+    [375, '/espace/demandes', 'Mes demandes'],
+    [600, '/espace/demandes', 'Mes demandes'],
+    [375, '/espace/reservations', 'Mes réservations'],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
-    // Sur téléphone, « Messages » s'affiche façon app, sans ces onglets : on les regarde sur « Mes demandes ».
-    await page.goto('/connexion?retour=%2Fespace%2Fdemandes');
-    await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
-    await expect(page).toHaveURL('/espace/demandes');
-    const nav = page.getByRole('navigation', { name: 'Espace client' });
-    const state = await nav.evaluate((element) => ({
-      iconsOnly: element.querySelector('[data-icons-only]') !== null,
-      // Nombre de lignes de chaque libellé visible.
-      lines: [...element.querySelectorAll<HTMLElement>('[data-label]:not(.sr-only)')].map((label) =>
-        Math.round(
-          label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight),
-        ),
-      ),
-    }));
-    expect(state.iconsOnly).toBe(iconsOnly);
-    if (iconsOnly) expect(state.lines).toEqual([]);
-    else expect(state.lines.every((n) => n === 1)).toBe(true);
-    // Les libellés restent les noms accessibles des onglets.
-    await expect(nav.getByRole('link', { name: 'Mes demandes' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Mes demandes' })).toHaveAttribute(
-      'aria-current',
-      'page',
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Espace client' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Retour à Mon compte' })).toHaveAttribute(
+      'href',
+      '/espace/compte',
     );
-    await page.context().clearCookies();
-    await page.evaluate(() => localStorage.clear());
   }
+  // Sur ordinateur, les grands onglets reviennent, sans flèche.
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(page.getByRole('navigation', { name: 'Espace client' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Retour à Mon compte' })).toHaveCount(0);
 });

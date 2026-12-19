@@ -2,8 +2,10 @@ import { toIsoDate, useBookings } from '@afro/common';
 import { CalendarCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
+import { PhoneSectionHeader } from '@/components/layout/PhoneSectionHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { BookingCard } from '../components/BookingCard';
 import { upcomingBookings } from '../lib/upcomingBookings';
@@ -12,6 +14,8 @@ import { upcomingBookings } from '../lib/upcomingBookings';
 export function BookingsPage() {
   const bookings = useBookings('client');
   usePageMeta('Mes réservations');
+  // Téléphone : on arrive du Profil ; l'en-tête « ← Mes réservations » y ramène et porte le h1 (19/12/2026).
+  const isPhone = useIsPhone();
   const today = toIsoDate(new Date());
 
   if (bookings.isPending)
@@ -31,12 +35,21 @@ export function BookingsPage() {
 
   return (
     <section aria-labelledby="bookings-title" className="flex flex-col gap-8">
-      <h1
-        id="bookings-title"
-        className="font-display text-[28px] font-semibold sm:text-4xl lg:text-[40px]"
-      >
-        Mes réservations
-      </h1>
+      {isPhone ? (
+        <PhoneSectionHeader
+          title="Mes réservations"
+          backTo="/espace/compte"
+          headingId="bookings-title"
+          className="-mb-4"
+        />
+      ) : (
+        <h1
+          id="bookings-title"
+          className="font-display text-[28px] font-semibold sm:text-4xl lg:text-[40px]"
+        >
+          Mes réservations
+        </h1>
+      )}
       {bookings.data.length === 0 ? (
         <EmptyState
           icon={CalendarCheck}

@@ -71,6 +71,18 @@ describe('« Mon compte » sur téléphone : l’accueil', () => {
     );
   });
 
+  it.each([
+    ['/espace/demandes', 'Mes demandes'],
+    ['/espace/reservations', 'Mes réservations'],
+  ])('%s : en-tête « ← titre » vers le Profil, un seul h1 (19/12/2026)', async (path, title) => {
+    const { router } = renderRoute(path, { as: CLIENT });
+    const header = await screen.findByTestId('phone-section-header');
+    expect(within(header).getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    await userEvent.click(within(header).getByRole('link', { name: 'Retour à Mon compte' }));
+    expect(router.state.location.pathname).toBe('/espace/compte');
+  });
+
   it('ouvre une rubrique en plein écran, puis revient à l’accueil', async () => {
     const { router } = renderRoute('/espace/compte', { as: CLIENT });
     await userEvent.click(await screen.findByRole('link', { name: /^Notifications/ }));
