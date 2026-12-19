@@ -1,4 +1,5 @@
 import type {
+  EventGuest,
   EventProvider,
   ModerationAction,
   PlannedEvent,
@@ -384,6 +385,24 @@ function eventProviderRow(l: EventProvider) {
   };
 }
 
+function eventGuestRow(g: EventGuest) {
+  return {
+    id: sqlId(g.id),
+    event_id: sqlId(g.eventId),
+    first_name: sqlText(g.firstName),
+    last_name: sqlText(g.lastName),
+    email: sqlNullableText(g.email),
+    phone: sqlNullableText(g.phone),
+    status: sqlText(g.status),
+    group_name: sqlNullableText(g.group),
+    companions: String(g.companions),
+    children: String(g.children),
+    notes: sqlNullableText(g.notes),
+    created_at: sqlTimestamp(g.createdAt),
+    updated_at: sqlTimestamp(g.updatedAt),
+  };
+}
+
 function userSql(user: User): string {
   const id = sqlText(seedUuid(user.id));
   const email = sqlText(user.email.toLowerCase());
@@ -472,7 +491,38 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     'alter table public.event_providers disable trigger event_providers_check;',
     insertRows('public.event_providers', data.eventProviders.map(eventProviderRow)),
     'alter table public.event_providers enable trigger event_providers_check;',
+    '-- ------------------------------------------------------------ Invités des événements',
+    // Mêmes raisons : les triggers vérifient le compte connecté, absent pendant le seed.
+    'alter table public.event_guests disable trigger event_guests_check;',
+    'alter table public.event_guests disable trigger event_guests_client_only;',
+    insertRows('public.event_guests', data.eventGuests.map(eventGuestRow)),
+    'alter table public.event_guests enable trigger event_guests_check;',
+    'alter table public.event_guests enable trigger event_guests_client_only;',
     'alter table public.profiles enable trigger profiles_set_updated_at;',
+  ];
+  return `${sections.join('\n\n')}\n`;
+}
+
+/**
+ * Le contenu de supabase/reference.sql : les données de référence (catégories, origines culturelles),
+ * SANS aucun compte ni contenu de démo. C'est le seul remplissage de la base de production.
+ * Rejouable : une ligne déjà présente (même id) est laissée telle quelle.
+ */
+export function buildReferenceSql(): string {
+  const data = buildSeed(SEED_SQL_REFERENCE_DATE);
+  const upsert = (sql: string) => sql.replace(/;$/, '\non conflict (id) do nothing;');
+  const sections = [
+    `-- Données de référence de la base de PRODUCTION. FICHIER GÉNÉRÉ : ne pas modifier à la main.
+-- Source : packages/common/src/mocks/seed (catégories et origines seulement). Régénérer : pnpm db:seed-sql
+-- Aucun compte, aucun prestataire, aucun compte de démo. Appliqué par le workflow « Base production ».`,
+    // Les groupes avant leurs sous-catégories (clé étrangère parent_id).
+    upsert(
+      insertRows('public.categories', [
+        ...data.categories.filter((c) => !c.parentId).map(categoryRow),
+        ...data.categories.filter((c) => c.parentId).map(categoryRow),
+      ]),
+    ),
+    upsert(insertRows('public.cultural_origins', data.culturalOrigins.map(originRow))),
   ];
   return `${sections.join('\n\n')}\n`;
 }

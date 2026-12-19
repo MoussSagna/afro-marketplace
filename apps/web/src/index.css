@@ -33,10 +33,10 @@
 }
 
 /*
- * Téléphone (sous `sm`, comme la barre) : une barre d'actions fixée en bas de l'écran (« Mon événement ») ; on
+ * Téléphone (sous `md`, comme la barre) : une barre d'actions fixée en bas de l'écran (« Mon événement ») ; on
  * réserve sa hauteur en bas de la page : 12 + 48 + 12 px + la bordure (1 px), plus la zone de sécurité.
  */
-@media (width < 40rem) {
+@media (width < 48rem) {
   body:has([data-phone-action-bar]) {
     padding-bottom: calc(73px + env(safe-area-inset-bottom));
   }

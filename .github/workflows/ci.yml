@@ -85,6 +85,17 @@ jobs:
           name: playwright-report-supabase
           path: apps/web/playwright-report
           retention-days: 7
+      # La base de production : migrations + supabase/reference.sql seulement (aucun compte de démo).
+      # Rejoué deux fois, comme le fait le workflow « Base production » à chaque fusion dans main.
+      - name: Base de production (référence seule)
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          pnpm exec supabase db reset --sql-paths reference.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/reference.sql
+          psql "$DB_URL" -tAc "select (select count(*) from public.categories) > 0
+            and (select count(*) from auth.users) = 0
+            and (select count(*) from public.demo_accounts) = 0" | grep -qx t
       - name: Arrêter Supabase
         if: always()
         run: pnpm db:stop

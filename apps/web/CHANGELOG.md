@@ -1,5 +1,25 @@
 # @afro/web
 
+## 0.5.0
+
+### Minor Changes
+
+- Version 0.5.0 : liste d'invités des événements (ajout, import CSV, actions groupées, téléphone) et production sur sa propre base Supabase.
+
+### Patch Changes
+
+- 245d755: Invités d'un événement : importer une liste depuis un fichier CSV (Excel), en 4 étapes : le fichier, les colonnes devinées, la vérification ligne par ligne (doublons, erreurs), puis le bilan avec les lignes rejetées à corriger.
+- 5c34fd7: « Mon événement » : nouvel onglet « Invités » sur ordinateur. Liste des invités avec recherche, filtres, tri et pages, ajout et modification dans un panneau (doublons signalés), réponse modifiable en un clic, suppression confirmée, et chiffres à jour (invités, confirmés, en attente, déclinés, personnes attendues). Le bandeau parle désormais des invités « prévus ».
+- 58fa37a: Onglet « Invités » : sélection de plusieurs invités (case par ligne ou toute la page), barre d'actions groupées (changer la réponse, exporter la sélection, supprimer avec confirmation) et export CSV de la liste affichée, lisible par Excel.
+- 871cee3: Invités d'un événement sur téléphone : sélectionner plusieurs invités (réponse, export, suppression groupés) et importer une liste CSV dans une fenêtre en plein écran pensée pour le petit écran.
+- 280300e: Invités d'un événement sur téléphone : des cartes à la place du tableau, la fiche d'un invité (réponse en un geste, modifier, supprimer) et le formulaire dans des panneaux du bas, « Importer » et « Ajouter un invité » toujours sous le pouce.
+- 6a4c3bf: Production prête pour la vraie base : base Supabase de production sans données de démo (catégories seulement), plan du site sans prestataires de démo sur la vraie base.
+- Updated dependencies [7731d9a]
+- Updated dependencies [245d755]
+- Updated dependencies [d51a61a]
+- Updated dependencies [58fa37a]
+  - @afro/common@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

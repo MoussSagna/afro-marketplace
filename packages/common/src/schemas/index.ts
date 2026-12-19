@@ -12,6 +12,7 @@ export * from './messaging';
 export * from './review';
 export * from './moderation';
 export * from './event';
+export * from './eventGuest';
 export * from './views';
 export * from './auth';
 export * from './geo';

@@ -25,6 +25,15 @@ interface SitemapInput {
   providers: { slug: string; status: string; updatedAt: string }[];
 }
 
+/**
+ * Ce que le build met dans le plan du site. Avec les mocks, tout le jeu de démo. Sur Supabase (vraie
+ * base), les prestataires de démo n'existent pas : seulement les catégories (données de référence,
+ * les mêmes dans toutes les bases). Les vrais profils y entreront quand le plan sera tiré de la base.
+ */
+export function sitemapInputAtBuild(seed: SitemapInput, { usesMocks }: { usesMocks: boolean }) {
+  return usesMocks ? seed : { categories: seed.categories, providers: [] };
+}
+
 const escapeXml = (value: string) =>
   value
     .replaceAll('&', '&amp;')

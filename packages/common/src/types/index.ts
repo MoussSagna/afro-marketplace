@@ -164,5 +164,17 @@ export type EventInput = z.input<typeof s.eventInputSchema>;
 export type RequestEventQuotesInput = z.input<typeof s.requestEventQuotesInputSchema>;
 export type RequestEventQuotesResult = z.infer<typeof s.requestEventQuotesResultSchema>;
 
+// Invités d'un événement
+export type EventGuest = z.infer<typeof s.eventGuestSchema>;
+export type EventGuestStatus = z.infer<typeof s.eventGuestStatusSchema>;
+export type EventGuestInput = z.input<typeof s.eventGuestInputSchema>;
+export type SetEventGuestsStatusInput = z.input<typeof s.setEventGuestsStatusInputSchema>;
+export type EventGuestSummary = z.infer<typeof s.eventGuestSummarySchema>;
+export type EventGuestImportRow = z.output<typeof s.eventGuestImportRowSchema>;
+export type EventGuestImportDuplicates = z.infer<typeof s.eventGuestImportDuplicatesSchema>;
+export type ImportEventGuestsInput = z.input<typeof s.importEventGuestsInputSchema>;
+export type EventGuestImportSkipReason = z.infer<typeof s.eventGuestImportSkipReasonSchema>;
+export type EventGuestImportResult = z.infer<typeof s.eventGuestImportResultSchema>;
+
 // Communes (autocomplétion des villes, API Géo)
 export type Commune = z.infer<typeof s.communeSchema>;

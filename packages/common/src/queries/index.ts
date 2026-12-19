@@ -10,6 +10,7 @@ export * from './useMyProvider';
 export * from './useQuoteRequests';
 export * from './useReviews';
 export * from './useAdmin';
+export * from './useEventGuests';
 export * from './useEvents';
 export * from './useFavoritesSync';
 export * from './useCommuneSearch';

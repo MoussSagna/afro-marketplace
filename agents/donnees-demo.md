@@ -68,6 +68,12 @@ budget »). Les dates sont en UTC (`day(0)`) ; le site lit le jour à Paris : en
 | Soirée entre amies (`evt-soiree-amies`)         | aujourd'hui     | Paris 75018, 25 invités       | Aucun (budget exact 800 € : barre à 0 %) — filtre « En cours »                                                                                              |
 | Les 60 ans de maman (`evt-anniversaire-maman`)  | il y a 10 jours | Paris 75018, 40 invités       | Douceurs Créoles (la réservation terminée du scénario 4 : devis accepté de 150 €) — filtre « Passés », « Budget final : 150 € »                             |
 
+### Invités du mariage
+
+14 invités sur « Mariage de Aïssatou » (onglet « Invités ») : 8 confirmés, 4 en attente, 2 déclinés ; 17 personnes
+attendues (dont 4 enfants) pour 150 invités prévus. Groupes Famille Ndiaye, Famille du marié, Amis, Collègues ;
+des invités sans e-mail ou sans téléphone, un numéro sénégalais (Rokhaya Sy), des régimes alimentaires.
+
 ## Côté Saveurs de Dakar
 
 Demandes reçues d'Aïssatou (`pending`), Kévin (`pending`), Ibrahim (`quoted`, client pro), Grace (réservation

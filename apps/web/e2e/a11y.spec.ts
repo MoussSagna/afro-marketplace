@@ -130,3 +130,92 @@ test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Optio
   await expect(page.getByRole('menu')).toBeVisible();
   await expectNoSeriousViolations(page);
 });
+
+test('accessibilité : onglet « Invités » (liste, formulaire, suppression, sélection)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Version ordinateur (le téléphone a son propre test, plus bas).');
+  await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou%3Fonglet%3Dinvites');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByTestId('guest-row')).toHaveCount(14);
+  await expectNoSeriousViolations(page);
+
+  // Fenêtre d'import CSV : étape « Fichier » puis « Vérification ».
+  await page.getByRole('button', { name: 'Importer un fichier CSV' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Importer des invités' });
+  await expect(dialog).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await dialog.getByLabel('Choisir un fichier CSV').setInputFiles({
+    name: 'invites.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Prénom;Nom;E-mail\nNdèye;Fall;ndeye.fall@gmail.com\n;Mbaye;\n', 'utf8'),
+  });
+  await dialog.getByRole('button', { name: 'Vérifier les lignes' }).click();
+  await expect(dialog.getByTestId('import-line')).toHaveCount(2);
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('button', { name: 'Modifier Mariama Bah' }).click();
+  await expect(page.getByRole('heading', { name: 'Modifier l’invité' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: 'Supprimer Aminata Diop' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: 'Annuler' }).click();
+
+  await page.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }).check();
+  await expect(
+    page.getByRole('toolbar', { name: 'Actions sur les invités sélectionnés' }),
+  ).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
+
+test('accessibilité : onglet « Invités » sur téléphone (cartes, fiche, formulaire, sélection, import)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Version téléphone.');
+  await page.goto('/connexion?retour=%2Fevenements%2Fevt-mariage-aissatou%3Fonglet%3Dinvites');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByTestId('guest-card')).toHaveCount(14);
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: 'Fiche de Aminata Diop' }).click();
+  await expect(page.getByRole('dialog', { name: 'Aminata Diop' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Ajouter un invité' }).click();
+  await expect(page.getByRole('dialog', { name: 'Ajouter un invité' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Trier et filtrer' }).click();
+  await expect(page.getByRole('dialog', { name: 'Trier et filtrer' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press('Escape');
+
+  // Mode sélection, puis l'import en plein écran (étape « Vérification », lignes en cartes).
+  await page.getByRole('button', { name: 'Sélectionner', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Sélectionner Awa Coulibaly' }).check();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: 'Annuler la sélection' }).click();
+
+  await page.getByRole('button', { name: 'Importer', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Importer des invités' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: /Un fichier CSV/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Importer des invités' });
+  await dialog.getByLabel('Choisir un fichier CSV').setInputFiles({
+    name: 'invites.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Prénom;Nom;E-mail\nNdèye;Fall;ndeye.fall@gmail.com\n;Mbaye;\n', 'utf8'),
+  });
+  await expectNoSeriousViolations(page);
+  await dialog.getByRole('button', { name: 'Vérifier les lignes' }).click();
+  await expect(dialog.getByTestId('import-line')).toHaveCount(2);
+  await expectNoSeriousViolations(page);
+});

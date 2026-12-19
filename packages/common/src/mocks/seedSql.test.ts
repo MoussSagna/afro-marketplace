@@ -1,11 +1,28 @@
 import { describe, expect, it } from 'vitest';
+import referenceSqlFile from '../../../../supabase/reference.sql?raw';
 import seedSqlFile from '../../../../supabase/seed.sql?raw';
 import { buildSeed } from './seed/buildSeed';
-import { buildSeedSql, SEED_SQL_REFERENCE_DATE, seedUuid, sqlText, sqlTimestamp } from './seedSql';
+import {
+  buildReferenceSql,
+  buildSeedSql,
+  SEED_SQL_REFERENCE_DATE,
+  seedUuid,
+  sqlText,
+  sqlTimestamp,
+} from './seedSql';
 
 describe('seed SQL de Supabase', () => {
   it('supabase/seed.sql est à jour (sinon : pnpm db:seed-sql)', () => {
     expect(seedSqlFile).toBe(buildSeedSql());
+  });
+
+  it('supabase/reference.sql est à jour et ne contient que les données de référence', () => {
+    expect(referenceSqlFile).toBe(buildReferenceSql());
+    const tables = [...referenceSqlFile.matchAll(/insert into ([\w.]+)/g)].map((m) => m[1]);
+    expect(tables).toEqual(['public.categories', 'public.cultural_origins']);
+    // Jamais de compte (ni de démo) en production.
+    expect(referenceSqlFile).not.toMatch(/auth\.users|demo_accounts|provider_profiles/);
+    expect(referenceSqlFile.match(/on conflict \(id\) do nothing;/g)).toHaveLength(2);
   });
 
   it('donne un uuid stable et unique à chaque identifiant du mock', () => {

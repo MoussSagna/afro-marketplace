@@ -170,6 +170,8 @@ Sans être connecté.
       `/espace/demandes`, et leurs statuts suivent dans l'événement.
 - [ ] Marquer un prestataire « retenu ». **Attendu** : le statut de l'événement change.
 - [ ] Supprimer l'événement, puis « Annuler » dans le message qui s'affiche. **Attendu** : disparaît, revient.
+- [ ] Invités (quand l'onglet sera là, PR 2) : ajouter, modifier, supprimer un invité du mariage. **Attendu** : un
+      e-mail ou un téléphone déjà utilisé est refusé ; un autre compte ne voit pas ces invités.
 
 ## 9. Administration (S9)
 

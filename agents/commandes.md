@@ -111,6 +111,36 @@ démarrage). Sans ce fichier, l'app reste sur les données de démo du télépho
 Tests de bout en bout contre Supabase local : `pnpm test:e2e:supabase` (Supabase local démarré ; le site est
 construit en mode Supabase dans `apps/web/dist-supabase`).
 
+## Mettre la production sur Supabase (18/12/2026)
+
+La production (`main`) lit sa **propre** base, `wenzee-prod`, jamais celle de staging : aucune donnée de démo, aucun
+compte de démo (le compte admin de démo a un mot de passe public). Le seul remplissage est
+`supabase/reference.sql` (catégories et origines culturelles, généré par `pnpm db:seed-sql`, rejouable). Le
+workflow **« Base production »** (`.github/workflows/production.yml`) applique les migrations puis ce fichier à
+chaque fusion dans `main` qui touche `supabase/`. La CI vérifie ce cas sur une base locale (étape « Base de
+production »). Les réglages se font une fois, par Mouss, **dans cet ordre**, et **avant** la fusion `dev` → `main` :
+
+1. **Supabase** : créer un 2e projet `wenzee-prod` (même organisation, région Europe, mot de passe fort gardé dans un
+   gestionnaire de mots de passe).
+2. **GitHub** (Settings → Secrets and variables → Actions) : variables `SUPABASE_PROD_REF` (l'identifiant du projet)
+   et `SUPABASE_PROD_POOLER_HOST` (bouton **Connect** → _Session pooler_) ; secret `SUPABASE_PROD_DB_PASSWORD`.
+   `SUPABASE_ACCESS_TOKEN` est déjà posé (staging).
+3. **Supabase** (wenzee-prod) → Authentication : _Site URL_ = l'adresse de production
+   (`https://afromarket-delta.vercel.app` tant qu'il n'y a pas de domaine). Sign In / Providers → Email : **décocher « Confirm email »** (décision de Mouss du 18/12 : pas de code de
+   vérification pour l'instant ; sans SMTP perso, Supabase n'envoie pas le code à 6 chiffres). À recocher avec Brevo.
+4. **Vercel** (Settings → Environment Variables), environnement **Production** seulement : `VITE_USE_MOCKS` = `false`,
+   `VITE_SUPABASE_URL` = `https://<ref de wenzee-prod>.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY` = sa clé
+   **publique**. Les variables de _Preview_ (dev → staging) ne bougent pas.
+5. **Fusionner `dev` → `main`** (merge commit) : le workflow « Base production » remplit la base, Vercel reconstruit
+   la production sur Supabase. Vérifier dans GitHub → Actions que « Base production » est vert.
+6. **Devenir admin** : s'inscrire sur le site de production, puis dans Supabase (wenzee-prod) → _SQL Editor_ :
+   `update public.profiles set is_admin = true where id = (select id from auth.users where email = 'ton@email');`
+   (remplacer l'adresse). Se déconnecter puis se reconnecter : le back-office apparaît.
+
+Sur la vraie base, le plan du site (`sitemap.xml`) ne liste que les pages fixes et les catégories : les
+prestataires de démo n'y sont plus (`sitemapInputAtBuild`, `lib/seo.ts`). Revenir aux mocks : supprimer les trois
+variables Vercel de Production et redéployer (`.env.production` garde `VITE_USE_MOCKS=true`).
+
 ## Connexion avec Google (S12, 03/12/2026)
 
 À faire une fois par Mouss, après « Mettre `dev` sur Supabase staging ». **Jamais** le secret Google dans le dépôt

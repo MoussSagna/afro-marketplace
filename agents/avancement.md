@@ -1,11 +1,174 @@
 # Avancement
 
-Dernière mise à jour : 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 19/12/2026 (mise en production 0.5.0 préparée : invités + base de production) ; 18/12/2026 (production prête pour la vraie base : `wenzee-prod` sans démo, workflow « Base production ») ; 18/12/2026 (invités d'un événement, PR 5b : sélection et import sur téléphone) ; 18/12/2026 (invités d'un événement, PR 5a : version téléphone, cartes, fiche, formulaire) ; 18/12/2026 (invités d'un événement, PR 4b : fenêtre d'import CSV en 4 étapes) ; 18/12/2026 (invités d'un événement, PR 4a : import groupé côté serveur) ; 17/12/2026 (invités d'un événement, PR 3 : sélection, actions groupées, export CSV) ; 17/12/2026 (invités d'un événement, PR 2 : onglet « Invités » sur ordinateur) ; 17/12/2026 (invités d'un événement, PR 1 : données et API) ; 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Mise en production 0.5.0 (19/12/2026)
+
+Même méthode que 0.2.1 à 0.4.0 : une branche = `origin/dev` + `merge -s ours origin/main` + `pnpm release:version`,
+ouverte en 2 PR jumelles (→ `main`, → `dev`). Contenu : invités des événements (#204 à #210) et base de production
+(#211). Changeset `minor` ajouté pour passer en 0.5.0. **À fusionner dans `main` seulement après** les étapes 1 à 4 de
+« Mettre la production sur Supabase » (`commandes.md`) ; sinon la prod reste en démo et « Base production » est sauté.
+
+## Production prête pour la vraie base (18/12/2026)
+
+Demande de Mouss : « branche la vraie base ». Le site `dev` lit déjà `wenzee-staging` depuis le 11/12 (#161) ; cette
+PR prépare la **production**, qui aura sa propre base sans aucune donnée de démo (question n° 90).
+
+- `supabase/reference.sql` : catégories et origines culturelles seulement, `on conflict (id) do nothing` (rejouable).
+  Généré avec le seed par `pnpm db:seed-sql` (`buildReferenceSql`, `mocks/seedSql.ts`).
+- Workflow **« Base production »** (`production.yml`) : à chaque fusion dans `main` qui touche `supabase/`,
+  migrations puis `reference.sql` sur `wenzee-prod`. Jamais `--include-seed`. Sauté tant que les variables
+  `SUPABASE_PROD_*` n'existent pas.
+- CI (job Supabase) : étape « Base de production » : base locale remise à zéro avec `reference.sql` seul, rejoué une
+  2e fois, puis vérifie catégories > 0, aucun compte, aucun compte de démo.
+- Plan du site : sur la vraie base, plus de prestataires de démo (`sitemapInputAtBuild`, `lib/seo.ts`, mode lu par
+  le plugin Vite dans `config.env`).
+- Guide pas à pas pour Mouss : `commandes.md`, « Mettre la production sur Supabase ».
+- **Tests** : `seedSql.test.ts` (fichier à jour, deux tables seulement, aucun compte), `seo.test.ts`
+  (`sitemapInputAtBuild`), étape CI ci-dessus (essayée sur Supabase local : 58 catégories, 14 origines, 0 compte).
+
+## Invités d'un événement, PR 5b : sélection et import sur téléphone (18/12/2026)
+
+Mouss : « on passe à la suite ». Fin de la version téléphone (maquette `m-selection`, `m-importer`, `m-csv`).
+
+- « Sélectionner » (à droite de « N invités · tri ») : une case sur chaque carte (toucher la carte coche), une
+  barre collée en haut (croix « Annuler la sélection », « N sélectionnés », « Tout » / « Aucun »), et en bas les
+  actions groupées à la place de « Importer » / « Ajouter » : « Réponse » (menu), export CSV de la sélection,
+  « Supprimer » (confirmée). Une suppression groupée fait sortir du mode sélection.
+- « Importer » ouvre un panneau du bas (`GuestImportSheet`) : « Un fichier CSV » (la fenêtre d'import) ou
+  « Télécharger le modèle CSV ». **Pas de « Depuis mes contacts »** : choix de Mouss (question n° 113).
+- Fenêtre d'import en plein écran sur téléphone : l'étape en une ligne (« Étape 3 sur 4 · Vérification ·
+  fichier.csv »), une carte par colonne à l'étape « Colonnes », une carte par ligne à l'étape « Vérification »
+  (icône d'état, nom, numéro de ligne, détail), boutons du pied en pleine largeur.
+- Tests : `GuestsTabPhone.test.tsx` (+3), Playwright `event-guests.spec.ts` (sélection + import sur téléphone) et
+  `a11y.spec.ts` (sélection, panneau « Importer », import sur téléphone).
+
+## Invités d'un événement, PR 5a : version téléphone (18/12/2026)
+
+Mouss : « la suite ». La PR 5 (téléphone, maquette `telephone`, `m-actions`, `m-ajout`) est coupée en deux :
+5a = liste, fiche, formulaire (celle-ci) ; 5b = sélection et actions groupées, panneau « Importer », import adapté.
+Sous 768 px (`useIsPhone`), l'onglet change de contenu :
+
+- Indicateurs : 4 cases sur une ligne (nombre + texte court), même carte « personnes attendues ».
+- `GuestPhoneToolbar` : recherche, bouton « Trier et filtrer » (point orange si groupe ou tri changé), pastilles
+  des réponses qui défilent de côté, « N invités · tri ».
+- `GuestCards` : une carte par invité (initiales `GuestAvatar`, partagées avec le tableau ; groupe, accompagnants,
+  icônes régime / téléphone / e-mail ; pastille de réponse avec son menu ; « ⋮ »). Paquets de 30 (« Voir N de plus »).
+- `GuestPhoneSheets` (panneaux du bas, vaul) : la fiche (`GuestSheet` : e-mail et téléphone cliquables, réponse en
+  un geste, « Modifier les informations », « Supprimer l'invité »), le formulaire (`GuestFormSheet`, même
+  `GuestForm`), « Trier et filtrer » (`GuestFiltersSheet` : tri, groupe, export CSV).
+- « Importer » et « Ajouter un invité » fixés en bas de l'écran (`data-phone-action-bar`). La place réservée en
+  bas de page passe de `sm` à `md`, comme la barre des prestataires (`md:hidden`).
+- « Mon événement » : l'onglet choisi est ramené au milieu de la rangée d'onglets (« Invités » sortait de l'écran).
+- Tests : `GuestsTabPhone.test.tsx` (6), Playwright `event-guests.spec.ts` (téléphone) et `a11y.spec.ts`
+  (téléphone : cartes, fiche, formulaire, tri).
+
+## Invités d'un événement, PR 4b : fenêtre d'import CSV (18/12/2026)
+
+Suite de la 4a : l'écran, comme la maquette (`d-csv-1` à `d-csv-4`). Ordinateur d'abord (le téléphone = PR 5).
+
+- Bouton « Importer un fichier CSV » sous le formulaire d'ajout et dans l'état vide de l'onglet.
+- `GuestImportDialog`, 4 étapes : **Fichier** (glisser-déposer ou parcourir, `.csv`/`.txt`, 1 Mo et 1 000 lignes
+  au plus, UTF-8 puis Windows-1252 pour les exports Excel, lien vers `modele-invites-wenzee.csv`) ; **Colonnes**
+  (chaque colonne du fichier → un champ Wenzee, deviné d'après l'en-tête FR/EN, « Ne pas importer » possible,
+  Prénom et Nom obligatoires) ; **Vérification** (ligne par ligne : Prêt, Mise à jour, Doublon, Erreur, filtres,
+  choix « ignorer / mettre à jour » s'il y a des doublons avec la liste) ; **Terminé** (chiffres, téléchargement
+  `lignes-rejetees.csv` avec une colonne « Erreur », « Voir ma liste »). Rien n'est envoyé avant « Importer N
+  invités » ; l'import est tout ou rien (4a).
+- `@afro/common` : `parseCsv` / `detectSeparator` (`utils/csv.ts`, « ; », « , » ou tabulation, guillemets, BOM) et
+  dans `rules/eventGuestCsv.ts` : `guessGuestCsvMapping`, `readGuestCsvLines`, `previewGuestCsvImport` (même
+  règle `planEventGuestImport` que le serveur), `rejectedGuestCsvLines`, `eventGuestCsvTemplate`.
+- Tests : `csv.test.ts`, `eventGuestCsv.test.ts`, `GuestImportDialog.test.tsx` (5), Playwright
+  `event-guests.spec.ts` (import) et `a11y.spec.ts` (fenêtre d'import ; la zone du tableau qui défile de côté prend le
+  focus au clavier).
+
+## Invités d'un événement, PR 4a : import groupé côté serveur (18/12/2026)
+
+Mouss : « on reprend, quelle est la suite ». La PR 4 (import CSV) est coupée en deux : 4a = le serveur (celle-ci),
+4b = la fenêtre d'import en 4 étapes. **Rien ne change à l'écran dans cette PR.**
+
+- Schémas : `importEventGuestsInputSchema` (1 à 1 000 lignes `eventGuestImportRowSchema`, où réponse, accompagnants
+  et enfants peuvent manquer ; `duplicates: 'skip' | 'update'`, `skip` par défaut), `eventGuestImportResultSchema`
+  (`added`, `updated`, `skipped: { row, reason }[]`).
+- Règle partagée `rules/eventGuestImport.ts` : `planEventGuestImport(existants, lignes, mode)` → ajouter, mettre à
+  jour (colonnes remplies seulement) ou ignorer (`existing`, `file`, `conflict`) chaque ligne. Choix : question n° 114.
+- ApiClient `importEventGuests` (`POST /events/:id/guests/import`), hook `useImportEventGuests`.
+- Faux serveur : le plan, tout ou rien, 422 `too_many_guests` au-delà de 5 000.
+- Supabase : migration `20261218200000_import_invites.sql`, fonction `import_event_guests(event_id, rows)` en
+  `security invoker` (RLS, droits des colonnes et triggers des invités s'appliquent à chaque ligne) et en une
+  transaction : un refus annule tout. Le client Supabase calcule le plan avec la même règle.
+- Tests : `eventGuestImport.test.ts`, contrat `eventGuests.contract.ts` (+3 cas, démo et Supabase, et l'import dans
+  le test « chacun ses invités »), pgTAP `20_import_invites.test.sql` (9).
+
+## Invités d'un événement, PR 3 : sélection, actions groupées, export CSV (17/12/2026)
+
+Suite de la PR 2 (#205, « Ok continue »), comme la maquette (`d-selection`, `d-suppr-groupee`).
+
+- Une case par ligne ; celle de l'en-tête coche ou décoche la page (état « une partie »). Dès qu'un invité est
+  coché, la barre de recherche laisse la place à la **barre d'actions groupées** (`GuestBulkBar`) : « N invités
+  sélectionnés », « Sélectionner les N invités » (toute la liste filtrée), « Changer la réponse », « Exporter la
+  sélection », « Supprimer », croix pour tout décocher. Changer la recherche ou un filtre décoche tout (on n'agit
+  jamais sur des invités qu'on ne voit pas).
+- Suppression groupée confirmée : noms listés (« A, B, C et 2 autres »), astuce d'export, « Supprimer les N ».
+- « Exporter CSV » dans la barre de recherche : la liste affichée (filtres et tri compris, toutes les pages).
+- `@afro/common` : `utils/csv.ts` (`toCsv` : séparateur « ; » pour Excel en français, CRLF, guillemets, formules
+  neutralisées par une apostrophe sauf les numéros) et `rules/eventGuestCsv.ts` (`EVENT_GUEST_CSV_HEADERS`,
+  `eventGuestsToCsv`, `eventGuestsCsvFileName`). Les colonnes sont celles que l'import (PR 4) saura relire.
+  Téléchargement sur le site : `lib/downloadCsv.ts` (BOM UTF-8 pour Excel).
+- Rien de nouveau côté serveur : `setEventGuestsStatus` et `deleteEventGuests` de la PR 1 prennent déjà une liste.
+- Tests : `csv.test.ts`, `eventGuestCsv.test.ts`, `guestList.test.ts` (sélection, noms), `GuestsTab.test.tsx`
+  (barre, page, toute la liste, filtres, réponse groupée, suppression groupée, export), Playwright
+  `event-guests.spec.ts` (fichier téléchargé vérifié) et `a11y.spec.ts`.
+
+## Invités d'un événement, PR 2 : onglet « Invités » sur ordinateur (17/12/2026)
+
+Suite de la PR 1 (« on passe à la suite »). « Mon événement » a un 4e onglet **Invités** (`?onglet=invites`), avec le
+nombre d'invités enregistrés sur l'onglet. Le bandeau dit maintenant « 150 invités **prévus** » (le `guestCount` de
+l'événement), pour ne pas le confondre avec la liste.
+
+- `features/events/lib/guestList.ts` : recherche (nom dans les deux sens sans accents, e-mail, chiffres du
+  téléphone), filtres (réponse, groupe), tri (nom, ajout récent, réponse), pages de 25, libellés (« +1 · 2 enfants »,
+  « 12 déc. »). Des fonctions pures, testées à part (`guestList.test.ts`).
+- `components/guests/` : `GuestStats` (4 indicateurs cliquables = filtres, carte « personnes attendues » avec jauge
+  confirmés / possibles / prévus), `GuestToolbar`, `GuestTable` (réponse modifiable en place par un menu, déclinés
+  barrés), `GuestForm` (panneau de droite, ajout ou modification : `eventGuestInputSchema` + react-hook-form,
+  compteurs accompagnants / enfants, doublons e-mail / téléphone bloqués avant l'envoi, même nom = avertissement
+  « Ajouter quand même », erreurs 409 du serveur sur le bon champ), `GuestsTab` (chargement, erreur + « Réessayer »,
+  liste vide, aucun résultat, suppression confirmée, toasts).
+- Sur téléphone, en attendant la PR 5 : le tableau défile de côté, la barre d'actions des prestataires est cachée
+  sur cet onglet.
+- Rien de nouveau côté serveur : tout passe par les hooks de la PR 1 (démo et Supabase).
+- Tests : `GuestsTab.test.tsx` (liste, chiffres, chargement, erreur, vide, recherche, filtres, tri, ajout, champs
+  invalides, doublons, modification, réponse, suppression), `EventDetailsPage.test.tsx` (4 onglets), Playwright
+  `event-guests.spec.ts` (ordinateur) et `a11y.spec.ts` (onglet, panneau, confirmation).
+- Reste : PR 3 (sélection multiple, actions groupées, export CSV), PR 4 (import CSV), PR 5 (téléphone).
+
+## Invités d'un événement, PR 1 : données et API (17/12/2026)
+
+Demande de Mouss : la gestion des invités dans « Mon événement » (onglet « Invités »). Maquette validée (« on
+commence ») : `/mnt/project-files/maquette-invites/` (fichiers du projet). Plan en 5 PR : 1) données et API (celle-ci), 2) onglet sur ordinateur, 3) sélection multiple, actions groupées, export CSV, 4) import CSV, 5) téléphone.
+**Rien ne change à l'écran dans cette PR.**
+
+- Modèle `schemas/eventGuest.ts` : un invité (prénom, nom, e-mail et téléphone facultatifs, réponse
+  `pending | confirmed | declined`, groupe, accompagnants, enfants, alimentation / commentaire, dates). Téléphone
+  français ou international. Noms affichés : `EVENT_GUEST_STATUS_LABELS` (`i18n/valeurs.ts`).
+- Règles `rules/eventGuest.ts` : `summarizeEventGuests` (invités enregistrés ≠ personnes ≠ personnes attendues =
+  confirmés + accompagnants + enfants ; le `guestCount` de l'événement reste les « invités prévus »),
+  `findGuestDuplicates` (même e-mail ou téléphone = bloquant, même nom = avertissement), normalisations.
+- ApiClient : `listEventGuests`, `addEventGuest`, `updateEventGuest`, `setEventGuestsStatus`, `deleteEventGuests`
+  (`/events/:id/guests…`). Hooks `useEventGuests`, `useAddEventGuest`… : le cache est mis à jour tout de suite.
+- Faux serveur : table `eventGuests` (anciennes sauvegardes lisibles), 14 invités de démo sur le mariage d'Aïssatou.
+- Supabase : migration `20261218100000_invites_evenement.sql` (table `event_guests`, RLS « organisateur seulement,
+  événement non supprimé », contrôles des formats, trigger des doublons et du maximum de 5 000, index uniques
+  sur l'e-mail et le téléphone normalisés, compte client seulement, invités effacés à la suppression du compte).
+- Choix par défaut : question n° 113.
+- Tests : `rules/eventGuest.test.ts`, contrat `eventGuests.contract.ts` (mock + Supabase), pgTAP
+  `19_invites_evenement.test.sql`.
 
 ## Mise en production, version 0.4.0 (17/12/2026)
 

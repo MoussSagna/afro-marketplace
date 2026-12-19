@@ -3643,4 +3643,30 @@ insert into public.event_providers (id, event_id, provider_id, quote_request_id,
 
 alter table public.event_providers enable trigger event_providers_check;
 
+-- ------------------------------------------------------------ Invités des événements
+
+alter table public.event_guests disable trigger event_guests_check;
+
+alter table public.event_guests disable trigger event_guests_client_only;
+
+insert into public.event_guests (id, event_id, first_name, last_name, email, phone, status, group_name, companions, children, notes, created_at, updated_at) values
+  ('683961a0-ff5a-4078-8aeb-20b587e4ece2', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Aminata', 'Diop', 'aminata.diop@gmail.com', '06 12 34 56 78', 'confirmed', 'Famille Ndiaye', 1, 2, 'Sans porc', now() - interval '662400 seconds', now() - interval '662400 seconds'),
+  ('d1cef2cb-6ea9-4fa3-91cb-b02602ffed85', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Sékou', 'Camara', 'sekou.camara@gmail.com', '06 55 66 77 88', 'confirmed', 'Famille du marié', 0, 0, null, now() - interval '662400 seconds', now() - interval '662400 seconds'),
+  ('6a2fa7fa-ea70-4cd6-b51b-d0afb32d8168', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Awa', 'Coulibaly', 'awa.coulibaly@gmail.com', null, 'pending', 'Amis', 0, 0, null, now() - interval '662400 seconds', now() - interval '662400 seconds'),
+  ('355bc485-b96a-4799-99ed-fce04bdc03ab', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Olivier', 'Ekra', 'o.ekra@gmail.com', '06 21 43 65 87', 'confirmed', 'Famille du marié', 1, 0, null, now() - interval '576000 seconds', now() - interval '576000 seconds'),
+  ('e4fa076c-9d23-4944-abd0-3b61c7f0bfae', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Nafissatou', 'Faye', 'nafi.faye@free.fr', '07 12 45 78 96', 'confirmed', 'Famille Ndiaye', 0, 0, 'Halal', now() - interval '576000 seconds', now() - interval '576000 seconds'),
+  ('a8ec59c7-648e-45ef-b514-9702d7878dc1', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Grace', 'Kabongo', 'grace.k@yahoo.fr', '06 70 11 23 45', 'declined', 'Amis', 0, 0, 'En déplacement ce week-end-là', now() - interval '576000 seconds', now() - interval '576000 seconds'),
+  ('757f78a6-0977-40d2-93d2-1ffba25e49a4', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Jean-Marc', 'Lubin', 'jm.lubin@gmail.com', '06 98 76 54 32', 'confirmed', 'Famille du marié', 1, 0, null, now() - interval '489600 seconds', now() - interval '489600 seconds'),
+  ('fef7fb21-aa05-47b5-ac29-f51c60e4daf7', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Mariama', 'Bah', null, '06 52 61 70 80', 'confirmed', 'Famille Ndiaye', 0, 1, 'Allergie aux arachides', now() - interval '489600 seconds', now() - interval '489600 seconds'),
+  ('4a19e728-deca-4370-a3a3-440d29d66eea', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Kévin', 'Mensah', 'kevin.mensah@gmail.com', null, 'confirmed', 'Famille du marié', 1, 1, 'Végétarien', now() - interval '489600 seconds', now() - interval '489600 seconds'),
+  ('8b7e0cc2-e19a-45ce-9365-62cf19365810', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Moussa', 'Ndiaye', null, '06 45 22 18 90', 'confirmed', 'Famille Ndiaye', 1, 0, null, now() - interval '403200 seconds', now() - interval '403200 seconds'),
+  ('790863f3-d8cd-45bb-ac7f-8a464df49e0d', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Fatou', 'Sow', 'fatou.sow@outlook.fr', '07 81 44 02 13', 'pending', 'Amis', 0, 0, null, now() - interval '403200 seconds', now() - interval '403200 seconds'),
+  ('4ad81288-848a-4df0-aacd-9d552791248a', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Rokhaya', 'Sy', null, '+221 77 123 45 67', 'pending', 'Amis', 1, 1, null, now() - interval '403200 seconds', now() - interval '403200 seconds'),
+  ('5487ed01-4fc5-4235-b58f-5a042d58ee97', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Ibrahim', 'Traoré', 'ibrahim.traore@orange.fr', '06 33 90 87 12', 'pending', 'Collègues', 1, 0, null, now() - interval '316800 seconds', now() - interval '316800 seconds'),
+  ('7231516e-f74e-472a-8431-039bc70f356c', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Didier', 'Zoungrana', null, null, 'declined', 'Collègues', 1, 0, null, now() - interval '316800 seconds', now() - interval '316800 seconds');
+
+alter table public.event_guests enable trigger event_guests_check;
+
+alter table public.event_guests enable trigger event_guests_client_only;
+
 alter table public.profiles enable trigger profiles_set_updated_at;
