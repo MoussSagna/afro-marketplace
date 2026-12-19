@@ -87,6 +87,11 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   `tests/` (pgTAP). Une migration par PR (socle, comptes, catalogue…).
 - Règle des vues publiques : quand une table contient des colonnes privées (SIRET, motif…), le public la lit par une
   **vue** qui ne montre que les lignes et colonnes publiques ; la table elle-même reste fermée.
+- **Notifications et e-mails** (lot 11, depuis le 19/12/2026) : la base remplit seule la table `notifications` par des
+  déclencheurs (`queue_notification`, seulement si quelqu'un est connecté) ; l'envoi des e-mails est fait à part, par
+  une Edge Function qui lit les lignes `email_status = 'pending'` (PR E2). Une action ne dépend donc jamais du service
+  d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
+  `notification_prefs_group`, un déclencheur, un test pgTAP.
 - Site : `apps/web/src/app/apiClient.ts` (`createAppApiClient`) choisit le client au démarrage (`main.tsx`) et le
   passe à `App` → `AppProviders`. L'app mobile passe sur Supabase avec `EXPO_PUBLIC_USE_MOCKS=false` (S11b).
 
