@@ -72,7 +72,8 @@ const MATCH: Record<ClientTab['route'], RegExp> = {
   favoris: /^\/favoris(\/|$)/,
   evenements: /^\/evenements$/,
   messages: /^\/espace\/messages$/,
-  compte: /^\/espace\/compte(\/|$)/,
+  // « Mes demandes », « Mes réservations » et « Laisser un avis » s'ouvrent depuis le Profil (19/12/2026).
+  compte: /^\/espace\/(compte|demandes|reservations|avis)(\/|$)/,
 };
 
 /** Les 5 onglets de l'app mobile : ordre et adresses lus dans `CLIENT_TABS` (@afro/common), partagé avec l'app. */

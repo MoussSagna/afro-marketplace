@@ -15,7 +15,7 @@ simulatePhoneViewport();
 const home = () => screen.getByTestId('account-home');
 
 describe('« Mon compte » sur téléphone : l’accueil', () => {
-  it('cliente : photo, nom, badge, puis les cartes Mon compte et Aide (plus de Mon activité)', async () => {
+  it('cliente : photo, nom, badge, puis les cartes Demandes et réservations, Mon compte et Aide', async () => {
     renderRoute('/espace/compte', { as: CLIENT });
     expect(await screen.findByTestId('account-home')).toBeInTheDocument();
     const user = savedUser();
@@ -38,14 +38,37 @@ describe('« Mon compte » sur téléphone : l’accueil', () => {
     const titles = within(home())
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent);
-    expect(titles).toEqual(['Mon compte', 'Aide']);
+    expect(titles).toEqual(['Demandes et réservations', 'Mon compte', 'Aide']);
+    expect(within(home()).getByRole('link', { name: /^Mes demandes/ })).toHaveAttribute(
+      'href',
+      '/espace/demandes',
+    );
+    expect(within(home()).getByRole('link', { name: /^Mes réservations/ })).toHaveAttribute(
+      'href',
+      '/espace/reservations',
+    );
     expect(within(home()).getByRole('link', { name: /^Sécurité/ })).toHaveAttribute(
       'href',
       '/espace/compte?rubrique=securite',
     );
-    expect(within(home()).queryByRole('link', { name: /^Mes réservations/ })).toBeNull();
     expect(within(home()).queryByRole('link', { name: /^Mes avis/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Devenir prestataire/ })).toBeNull();
+  });
+
+  it('« Mes demandes » s’ouvre depuis l’accueil, onglet « Profil » toujours actif', async () => {
+    const { router } = renderRoute('/espace/compte', { as: CLIENT });
+    await userEvent.click(
+      await within(await screen.findByTestId('account-home')).findByRole('link', {
+        name: /^Mes demandes/,
+      }),
+    );
+    expect(router.state.location.pathname).toBe('/espace/demandes');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mes demandes' })).toBeVisible();
+    const tabs = screen.getByRole('navigation', { name: 'Onglets' });
+    expect(within(tabs).getByRole('link', { name: 'Profil' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('ouvre une rubrique en plein écran, puis revient à l’accueil', async () => {
@@ -78,6 +101,7 @@ describe('« Mon compte » sur téléphone : l’accueil', () => {
     expect(await screen.findByTestId('account-home')).toBeInTheDocument();
     expect(within(home()).getByTestId('account-type-badge')).toHaveTextContent('Prestataire');
     expect(within(home()).queryByRole('heading', { name: 'Mon activité' })).toBeNull();
+    expect(within(home()).queryByRole('heading', { name: 'Demandes et réservations' })).toBeNull();
     expect(within(home()).queryByRole('link', { name: /^Préférences/ })).toBeNull();
     expect(within(home()).getByRole('link', { name: /^Notifications/ })).toHaveAttribute(
       'href',
