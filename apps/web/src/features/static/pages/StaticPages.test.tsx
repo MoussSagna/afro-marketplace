@@ -16,9 +16,58 @@ describe('Pages de contenu (P7)', () => {
     await waitFor(() => expect(document.title).toBe(`${title} · Wenzee`));
   });
 
-  it('les textes juridiques sont marqués comme provisoires', async () => {
+  it.each(['/cgu', '/mentions-legales', '/confidentialite'])(
+    '%s signale les informations de l’éditeur encore à compléter',
+    async (path) => {
+      renderRoute(path);
+      expect(await screen.findByRole('note')).toHaveTextContent(/à compléter/);
+      expect(screen.getAllByText(/\[à compléter : /).length).toBeGreaterThan(0);
+    },
+  );
+
+  it('les CGU ont un sommaire qui mène à chaque article', async () => {
     renderRoute('/cgu');
-    expect(await screen.findByRole('note')).toHaveTextContent(/relecture juridique/);
+    const summary = await screen.findByRole('navigation', { name: 'Sommaire' });
+    const links = within(summary).getAllByRole('link');
+    expect(links).toHaveLength(19);
+    for (const link of links) {
+      const id = link.getAttribute('href')!.slice(1);
+      expect(document.getElementById(id)).toHaveAccessibleName(link.textContent!);
+    }
+  });
+
+  it('les CGU expliquent le classement et le rôle d’intermédiaire', async () => {
+    renderRoute('/cgu');
+    expect(
+      await screen.findByRole('region', { name: '12. Classement des prestataires' }),
+    ).toHaveTextContent(/note moyenne, pondérée par le nombre d’avis/);
+    expect(screen.getByRole('region', { name: '3. Le rôle de Wenzee' })).toHaveTextContent(
+      /pas partie aux contrats/,
+    );
+  });
+
+  it('la politique de confidentialité nomme les sous-traitants et les bases légales', async () => {
+    renderRoute('/confidentialite');
+    const processors = await screen.findByRole('region', {
+      name: '5. Nos prestataires techniques',
+    });
+    for (const name of ['Supabase', 'Vercel', 'Brevo', 'Google']) {
+      expect(processors).toHaveTextContent(name);
+    }
+    expect(screen.getByRole('table')).toHaveTextContent(/Exécution du contrat/);
+    expect(screen.getByRole('link', { name: 'Mon compte' })).toHaveAttribute(
+      'href',
+      '/espace/compte',
+    );
+  });
+
+  it('les mentions légales donnent les hébergeurs', async () => {
+    renderRoute('/mentions-legales');
+    const hosting = await screen.findByRole('heading', { name: 'Hébergement' });
+    const section = hosting.closest('section')!;
+    expect(section).toHaveTextContent(/Vercel Inc\./);
+    expect(section).toHaveTextContent(/Supabase Pte\. Ltd\./);
+    expect(section).toHaveTextContent(/Brevo SAS/);
   });
 
   it('la FAQ s’ouvre question par question', async () => {

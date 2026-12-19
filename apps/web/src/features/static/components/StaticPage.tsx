@@ -7,7 +7,7 @@ interface StaticPageProps {
   description: string;
   /** Date de dernière mise à jour, affichée sous le titre (texte libre). */
   updatedAt?: string;
-  /** Texte juridique pas encore relu par un professionnel : on l'affiche clairement. */
+  /** Texte juridique pas encore finalisé (informations de l'éditeur à compléter) : on l'affiche clairement. */
   draft?: boolean;
   children: ReactNode;
 }
@@ -24,8 +24,8 @@ export function StaticPage({ title, description, updatedAt, draft, children }: S
       {draft && (
         <p role="note" className="flex gap-2 rounded-lg bg-warning-muted p-4 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Texte provisoire, en attente de relecture juridique. Il ne s’applique pas encore : la
-          plateforme est en développement et ses données sont fictives.
+          Texte en cours de finalisation : les informations marquées « à compléter » seront
+          renseignées avant l’ouverture publique de Wenzee.
         </p>
       )}
       <div className="flex flex-col gap-4 leading-relaxed">{children}</div>
@@ -33,12 +33,52 @@ export function StaticPage({ title, description, updatedAt, draft, children }: S
   );
 }
 
-/** Une section titrée d'une page de contenu. */
-export function StaticSection({ title, children }: { title: string; children: ReactNode }) {
+/** Une section titrée d'une page de contenu ; `id` en fait une ancre (sommaire). */
+export function StaticSection({
+  id,
+  title,
+  children,
+}: {
+  id?: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="mt-4 text-xl font-semibold">{title}</h2>
+    <section
+      id={id}
+      aria-labelledby={id ? `${id}-titre` : undefined}
+      className="flex scroll-mt-24 flex-col gap-2"
+    >
+      <h2 id={id ? `${id}-titre` : undefined} className="mt-4 text-xl font-semibold">
+        {title}
+      </h2>
       {children}
     </section>
+  );
+}
+
+/** Le sommaire d'un long texte : un lien par section (ancres `#id`). */
+export function StaticSummary({ items }: { items: readonly { id: string; title: string }[] }) {
+  return (
+    <nav aria-label="Sommaire" className="rounded-lg border bg-muted/40 p-4 text-sm">
+      <p className="mb-2 font-semibold">Sommaire</p>
+      <ol className="flex flex-col gap-1">
+        {items.map((item) => (
+          <li key={item.id}>
+            <a href={`#${item.id}`} className="text-primary underline-offset-2 hover:underline">
+              {item.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** Une information de l'éditeur, ou « [à compléter : …] » bien visible tant qu'elle manque. */
+export function LegalValue({ value, label }: { value: string | null; label: string }) {
+  if (value?.trim()) return <>{value}</>;
+  return (
+    <mark className="rounded bg-warning-muted px-1 text-foreground">[à compléter : {label}]</mark>
   );
 }
