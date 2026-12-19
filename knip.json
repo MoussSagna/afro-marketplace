@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/**/*.{mjs,ts}"]
+      "entry": ["scripts/**/*.{mjs,ts}", "supabase/functions/*/index.ts"]
     },
     "apps/web": {
       "entry": ["e2e-supabase/**/*.ts", "playwright.supabase.config.ts"],

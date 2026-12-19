@@ -479,6 +479,14 @@
     // },
   },
 
+  // Edge Functions (dossier supabase/functions). « envoyer-emails » est appelée par la base avec son
+  // propre mot de passe (ENVOI_EMAILS_SECRET), pas avec la session d'un utilisateur : pas de vérification JWT.
+  "functions": {
+    "envoyer-emails": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

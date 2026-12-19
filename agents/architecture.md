@@ -12,6 +12,8 @@ apps/web/           Le site (React + Vite)
 apps/mobile/        L'app mobile (Expo + Expo Router), voir sprint-mobile.md
 packages/common/    Code partagé web + mobile, SANS composant visuel (@afro/common)
 packages/config/    TypeScript, ESLint, thème Tailwind partagés (@afro/config)
+packages/edge-functions/  Tests et types du code des Edge Functions (@afro/edge-functions, depuis le 19/12/2026)
+supabase/functions/ Les Edge Functions (Deno) : envoyer-emails ; leur code commun dans _shared/
 agents/             Cette documentation
 ```
 
@@ -89,9 +91,17 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   **vue** qui ne montre que les lignes et colonnes publiques ; la table elle-même reste fermée.
 - **Notifications et e-mails** (lot 11, depuis le 19/12/2026) : la base remplit seule la table `notifications` par des
   déclencheurs (`queue_notification`, seulement si quelqu'un est connecté) ; l'envoi des e-mails est fait à part, par
-  une Edge Function qui lit les lignes `email_status = 'pending'` (PR E2). Une action ne dépend donc jamais du service
-  d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
-  `notification_prefs_group`, un déclencheur, un test pgTAP.
+  l'Edge Function `envoyer-emails` (PR E2), qui prend les lignes `email_status = 'pending'`
+  (`claim_notification_emails`, clé secrète seulement), écrit l'e-mail et l'envoie par l'API de Brevo, puis note le
+  résultat (`record_notification_email` : envoyé, à réessayer, abandonné, pas d'e-mail). Une action ne dépend donc
+  jamais du service d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
+  `notification_prefs_group`, un déclencheur, un test pgTAP, puis son modèle dans `_shared/emails/templates.ts` et
+  ses tests.
+- **Edge Functions** : Deno lit `supabase/functions/` ; tout le code utile est dans `_shared/` (TypeScript sans
+  dépendance, imports en `.ts`, ni `Deno` ni `npm:`), pour être testé par Vitest et vérifié par `tsc` dans
+  `packages/edge-functions` (ses tests importent `../../../supabase/functions/_shared/…`). Le `index.ts` de chaque
+  fonction ne fait que lire les secrets et brancher les morceaux ; il n'est vérifié que par Deno. Pas de `package.json`
+  dans `supabase/functions/` : Deno l'utiliserait pour résoudre les imports.
 - Site : `apps/web/src/app/apiClient.ts` (`createAppApiClient`) choisit le client au démarrage (`main.tsx`) et le
   passe à `App` → `AppProviders`. L'app mobile passe sur Supabase avec `EXPO_PUBLIC_USE_MOCKS=false` (S11b).
 
