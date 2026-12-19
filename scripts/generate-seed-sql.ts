@@ -1,7 +1,10 @@
-// Régénère supabase/seed.sql depuis le jeu de démo des mocks : `pnpm db:seed-sql`.
+// Régénère supabase/seed.sql (démo : local et staging) et supabase/reference.sql (production)
+// depuis le jeu de démo des mocks : `pnpm db:seed-sql`.
 import { writeFileSync } from 'node:fs';
-import { buildSeedSql } from '../packages/common/src/mocks/seedSql';
+import { buildReferenceSql, buildSeedSql } from '../packages/common/src/mocks/seedSql';
 
-const target = new URL('../supabase/seed.sql', import.meta.url);
-writeFileSync(target, buildSeedSql());
-console.log('supabase/seed.sql régénéré. Applique-le avec `pnpm db:reset`.');
+writeFileSync(new URL('../supabase/seed.sql', import.meta.url), buildSeedSql());
+writeFileSync(new URL('../supabase/reference.sql', import.meta.url), buildReferenceSql());
+console.log(
+  'supabase/seed.sql et supabase/reference.sql régénérés. Applique le seed avec `pnpm db:reset`.',
+);

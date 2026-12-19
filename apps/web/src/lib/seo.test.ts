@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildProviderJsonLd, buildRobotsTxt, buildSitemap } from './seo';
+import { buildProviderJsonLd, buildRobotsTxt, buildSitemap, sitemapInputAtBuild } from './seo';
 
 describe('buildSitemap', () => {
   const xml = buildSitemap('https://wenzee.example/', {
@@ -30,6 +30,26 @@ describe('buildSitemap', () => {
       providers: [],
     });
     expect(escaped).toContain('/categories/a&amp;b');
+  });
+});
+
+describe('sitemapInputAtBuild', () => {
+  const seed = {
+    categories: [{ slug: 'traiteurs' }],
+    providers: [
+      { slug: 'saveurs-de-dakar', status: 'published', updatedAt: '2026-12-01T10:00:00Z' },
+    ],
+  };
+
+  it('garde tout le jeu de démo avec les mocks', () => {
+    expect(sitemapInputAtBuild(seed, { usesMocks: true })).toEqual(seed);
+  });
+
+  it('sur la vraie base, retire les prestataires de démo mais garde les catégories', () => {
+    expect(sitemapInputAtBuild(seed, { usesMocks: false })).toEqual({
+      categories: [{ slug: 'traiteurs' }],
+      providers: [],
+    });
   });
 });
 

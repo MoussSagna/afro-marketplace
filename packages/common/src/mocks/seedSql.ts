@@ -502,3 +502,27 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
   ];
   return `${sections.join('\n\n')}\n`;
 }
+
+/**
+ * Le contenu de supabase/reference.sql : les données de référence (catégories, origines culturelles),
+ * SANS aucun compte ni contenu de démo. C'est le seul remplissage de la base de production.
+ * Rejouable : une ligne déjà présente (même id) est laissée telle quelle.
+ */
+export function buildReferenceSql(): string {
+  const data = buildSeed(SEED_SQL_REFERENCE_DATE);
+  const upsert = (sql: string) => sql.replace(/;$/, '\non conflict (id) do nothing;');
+  const sections = [
+    `-- Données de référence de la base de PRODUCTION. FICHIER GÉNÉRÉ : ne pas modifier à la main.
+-- Source : packages/common/src/mocks/seed (catégories et origines seulement). Régénérer : pnpm db:seed-sql
+-- Aucun compte, aucun prestataire, aucun compte de démo. Appliqué par le workflow « Base production ».`,
+    // Les groupes avant leurs sous-catégories (clé étrangère parent_id).
+    upsert(
+      insertRows('public.categories', [
+        ...data.categories.filter((c) => !c.parentId).map(categoryRow),
+        ...data.categories.filter((c) => c.parentId).map(categoryRow),
+      ]),
+    ),
+    upsert(insertRows('public.cultural_origins', data.culturalOrigins.map(originRow))),
+  ];
+  return `${sections.join('\n\n')}\n`;
+}

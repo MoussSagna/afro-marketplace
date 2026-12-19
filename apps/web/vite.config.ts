@@ -5,7 +5,7 @@ import type * as CommonMocks from '@afro/common/mocks';
 import { runnerImport, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { demoAccountsVisibleAtBuild } from './src/lib/demoAccountsBuild.ts';
-import { buildRobotsTxt, buildSitemap } from './src/lib/seo.ts';
+import { buildRobotsTxt, buildSitemap, sitemapInputAtBuild } from './src/lib/seo.ts';
 
 // Comptes de démo : jamais en production (voir src/lib/demoAccountsBuild.ts). La valeur calculée
 // écrase toute VITE_SHOW_DEMO_ACCOUNTS posée à la main (Vercel, fichier .env).
@@ -22,9 +22,14 @@ function seoFiles(): Plugin {
   const siteUrl =
     process.env.SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:5173');
   const allowIndexing = process.env.VERCEL_ENV === 'production';
+  // Mocks ou vraie base : lu dans l'environnement du build (fichiers .env et variables Vercel).
+  let usesMocks = true;
   return {
     name: 'wenzee-seo-files',
     apply: 'build',
+    configResolved(config) {
+      usesMocks = config.env.VITE_USE_MOCKS === 'true';
+    },
     async generateBundle() {
       // Le paquet commun est en TypeScript : Vite le charge pour nous (runnerImport).
       const { module } = await runnerImport<typeof CommonMocks>('@afro/common/mocks');
@@ -32,7 +37,7 @@ function seoFiles(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: buildSitemap(siteUrl, seed),
+        source: buildSitemap(siteUrl, sitemapInputAtBuild(seed, { usesMocks })),
       });
       this.emitFile({
         type: 'asset',

@@ -1,0 +1,60 @@
+name: Base production
+
+# Applique les migrations de supabase/migrations au projet Supabase de PRODUCTION (wenzee-prod)
+# à chaque fusion dans main. Le site de production (Vercel, branche main) lit cette base.
+# Jamais de données de démo ici : seulement supabase/reference.sql (catégories, origines culturelles).
+#
+# À poser une fois dans GitHub (Settings → Secrets and variables → Actions), jamais dans le dépôt :
+# - variable SUPABASE_PROD_REF : l'identifiant du projet (dans son adresse, https://<ref>.supabase.co) ;
+# - variable SUPABASE_PROD_POOLER_HOST : l'hôte du « Session pooler » (Dashboard → Connect → Session pooler) ;
+# - secret SUPABASE_PROD_DB_PASSWORD : le mot de passe de la base de production ;
+# - secret SUPABASE_ACCESS_TOKEN : le même jeton que pour staging (déjà posé).
+# Tant que la variable n'existe pas, le travail est sauté (rien ne casse).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/reference.sql'
+      - '.github/workflows/production.yml'
+  workflow_dispatch:
+
+# Une seule mise à jour de la base à la fois, sans annuler celle en cours.
+concurrency:
+  group: production-db
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Migrations sur wenzee-prod
+    if: vars.SUPABASE_PROD_REF != '' && vars.SUPABASE_PROD_POOLER_HOST != ''
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      PROD_REF: ${{ vars.SUPABASE_PROD_REF }}
+      POOLER_HOST: ${{ vars.SUPABASE_PROD_POOLER_HOST }}
+      SUPABASE_YES: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # L'adresse de connexion par le pooler (IPv4, voir staging.yml). Mot de passe encodé et masqué.
+      - name: Adresse de la base
+        run: |
+          ENCODED=$(node -e 'process.stdout.write(encodeURIComponent(process.env.SUPABASE_DB_PASSWORD))')
+          echo "::add-mask::$ENCODED"
+          echo "DB_URL=postgresql://postgres.${PROD_REF}:${ENCODED}@${POOLER_HOST}:5432/postgres" >> "$GITHUB_ENV"
+      - name: Migrations à appliquer
+        run: pnpm exec supabase db push --dry-run --skip-vault --remote="$DB_URL"
+      # Jamais --include-seed : seed.sql contient les comptes de démo (dont un admin au mot de passe public).
+      - name: Appliquer
+        run: pnpm exec supabase db push --skip-vault --remote="$DB_URL"
+      # Catégories et origines : rejouable (« on conflict do nothing »), donc à chaque passage.
+      - name: Données de référence
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/reference.sql
