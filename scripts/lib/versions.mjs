@@ -8,6 +8,7 @@ export const PACKAGES = [
   { dir: 'apps/mobile', label: 'App mobile' },
   { dir: 'packages/common', label: 'Code partagé' },
   { dir: 'packages/config', label: 'Configuration' },
+  { dir: 'packages/edge-functions', label: 'Edge Functions (tests)' },
 ];
 
 /** Fichier de configuration Expo, dont `expo.version` est la version affichée dans les stores. */

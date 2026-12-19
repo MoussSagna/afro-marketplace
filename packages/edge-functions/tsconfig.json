@@ -1,0 +1,11 @@
+{
+  "extends": "@afro/config/tsconfig/base.json",
+  "compilerOptions": {
+    // Deno importe les fichiers avec leur extension (« ./format.ts ») : on fait pareil.
+    "allowImportingTsExtensions": true,
+    // fetch, Response… existent dans Deno comme dans le navigateur.
+    "lib": ["ES2023", "DOM"]
+  },
+  // index.ts de chaque fonction utilise Deno (Deno.serve, imports « npm: ») : il n'est vérifié que par Deno.
+  "include": ["src", "*.ts", "../../supabase/functions/_shared"]
+}

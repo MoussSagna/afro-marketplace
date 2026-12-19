@@ -51,8 +51,18 @@ dépendance du dépôt (`pnpm exec supabase …`), rien à installer à part **D
    par défaut, le temps que Kong démarre) : `pnpm test:supabase` attend tout seul (`vitest.supabase.setup.ts`).
 7. Le seed SQL est **généré** : on modifie le seed TypeScript des mocks, puis `pnpm db:seed-sql`.
 
+8. **Edge Function des e-mails** (`envoyer-emails`, 19/12/2026) : `pnpm db:start` ne la lance pas. Pour l'essayer :
+   un fichier de secrets hors du dépôt (ex. `/tmp/fn.env` avec `ENVOI_EMAILS_SECRET=secret-local`,
+   `SITE_URL=http://localhost:5173`, `EMAILS_EXPEDITEUR=…`, et `BREVO_API_KEY=…` seulement pour un vrai envoi), puis
+   `pnpm exec supabase functions serve --env-file /tmp/fn.env` et
+   `curl -X POST http://127.0.0.1:54321/functions/v1/envoyer-emails -H "Authorization: Bearer secret-local"`.
+   Sans clé Brevo, elle répond `{"mode":"simulation"}` et ne touche à rien. Les comptes de démo (`@example.com`)
+   ne reçoivent jamais d'e-mail.
+
 Pièges : dans le conteneur cloud des agents, Docker n'est pas démarré : `sudo dockerd &` d'abord. Le CLI essaie
-d'envoyer des statistiques (refusées par le proxy, sans effet).
+d'envoyer des statistiques (refusées par le proxy, sans effet). L'Edge Function ne peut pas joindre Brevo depuis ce
+conteneur (`api.brevo.com` hors de la liste du proxy) : un envoi y finit en « à réessayer », c'est normal ; et un
+import `npm:` y échoue (certificat du proxy), d'où une fonction sans dépendance.
 
 ## Mettre `dev` sur Supabase staging (S11, 03/12/2026)
 
