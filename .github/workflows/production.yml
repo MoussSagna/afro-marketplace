@@ -77,8 +77,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # --use-api : Supabase prépare la fonction lui-même (pas besoin de Docker). Pas de vérification JWT :
-      # la fonction a son propre mot de passe (voir config.jsonc).
       # Le jeton est nettoyé (espace ou retour à la ligne collés avec) puis vérifié, sans jamais l'afficher :
       # un jeton d'accès Supabase commence par « sbp_ » (Account → Access Tokens, pas une clé du projet).
       - name: Vérifier le jeton Supabase
@@ -91,5 +89,8 @@ jobs:
             *) echo "::error::Le secret SUPABASE_ACCESS_TOKEN ne commence pas par sbp_ (il commence par « ${TOKEN:0:3}… », ${#TOKEN} caractères) : ce n'est pas un jeton d'accès Supabase (Account → Access Tokens)."; exit 1 ;;
           esac
           echo "SUPABASE_ACCESS_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      # --use-api : Supabase prépare la fonction lui-même (pas besoin de Docker). --yes : pas de question
+      # (personne ne peut répondre dans GitHub Actions). Pas de vérification JWT :
+      # la fonction a son propre mot de passe (voir config.jsonc).
       - name: Déployer envoyer-emails
-        run: pnpm exec supabase functions deploy envoyer-emails --project-ref "$PROD_REF" --use-api --no-verify-jwt
+        run: pnpm exec supabase functions deploy envoyer-emails --remote="$PROD_REF" --use-api --no-verify-jwt --yes
