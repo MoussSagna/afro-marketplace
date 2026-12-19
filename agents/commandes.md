@@ -138,7 +138,9 @@ projet (staging d'abord), par Mouss. **Jamais** la clé Brevo ni le mot de passe
 4. **GitHub** : la fonction est mise en ligne par le workflow « Base staging » (travail « Edge Functions ») à chaque
    fusion dans `dev` qui touche `supabase/functions/`. Pour la mettre en ligne sans attendre : Actions → « Base
    staging » → _Run workflow_ (sans cocher les données de démo). Vérifier qu'elle apparaît dans Supabase → Edge
-   Functions.
+   Functions. Ce travail a besoin du secret GitHub `SUPABASE_ACCESS_TOKEN` : un jeton **personnel** qui commence
+   par `sbp_` (Supabase → avatar → Account preferences → Access Tokens), pas une clé du projet. Le travail vérifie
+   ce format et le dit clairement dans son étape « Vérifier le jeton Supabase ».
 5. **Supabase** (wenzee-staging) → _SQL Editor_, une seule fois (remplacer `<ref>` et le mot de passe de l'étape 3) :
 
    ```sql
