@@ -1,5 +1,14 @@
 # @afro/common
 
+## 0.5.0
+
+### Patch Changes
+
+- 7731d9a: Invités d'un événement, données et API : modèle, règles (personnes attendues, doublons), opérations de l'ApiClient (démo et Supabase), table `event_guests` protégée (organisateur seulement) et 14 invités de démo sur le mariage d'Aïssatou. Rien ne change encore à l'écran.
+- 245d755: Invités d'un événement : importer une liste depuis un fichier CSV (Excel), en 4 étapes : le fichier, les colonnes devinées, la vérification ligne par ligne (doublons, erreurs), puis le bilan avec les lignes rejetées à corriger.
+- d51a61a: Invités d'un événement : import groupé côté serveur (démo et Supabase), tout ou rien, avec les doublons ignorés ou mis à jour. Rien ne change encore à l'écran.
+- 58fa37a: Onglet « Invités » : sélection de plusieurs invités (case par ligne ou toute la page), barre d'actions groupées (changer la réponse, exporter la sélection, supprimer avec confirmation) et export CSV de la liste affichée, lisible par Excel.
+
 ## 0.4.0
 
 ### Patch Changes
