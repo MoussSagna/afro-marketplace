@@ -22,6 +22,40 @@ test.describe('téléphone', () => {
     test.skip(!isMobile, 'Parcours téléphone (projet « mobile »)');
   });
 
+  test('cliente : « Mes demandes » et « Mes réservations » depuis le Profil (question n° 80)', async ({
+    page,
+  }, testInfo) => {
+    await signInAs(page, 'Aïssatou, cliente', '/espace/compte');
+    const tabs = page.getByRole('navigation', { name: 'Onglets' });
+
+    await home(page)
+      .getByRole('link', { name: /^Mes demandes/ })
+      .click();
+    await expect(page).toHaveURL('/espace/demandes');
+    await expect(page.getByRole('heading', { level: 1, name: 'Mes demandes' })).toBeVisible();
+    // On reste dans l'onglet « Profil » : le toucher ramène à l'accueil du compte.
+    await expect(tabs.getByRole('link', { name: 'Profil' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await testInfo.attach('mes-demandes', {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+
+    await tabs.getByRole('link', { name: 'Profil' }).click();
+    await expect(home(page)).toBeVisible();
+    await home(page)
+      .getByRole('link', { name: /^Mes réservations/ })
+      .click();
+    await expect(page).toHaveURL('/espace/reservations');
+    await expect(tabs.getByRole('link', { name: 'Profil' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await noHorizontalScroll(page);
+  });
+
   test('cliente : l’accueil du compte, chaque rubrique puis retour', async ({ page }, testInfo) => {
     await signInAs(page, 'Aïssatou, cliente', '/espace/compte');
 
@@ -42,14 +76,13 @@ test.describe('téléphone', () => {
     await expect(home(page).getByTestId('account-type-badge')).toHaveText('Particulier');
     await expect(home(page).getByText(/membre depuis \p{L}+ \d{4}/iu)).toBeVisible();
 
-    // Les deux cartes (plus de « Mon activité »), et pas de « Devenir prestataire ».
-    for (const title of ['Mon compte', 'Aide']) {
+    // Les trois cartes (plus de « Mon activité »), et pas de « Devenir prestataire ».
+    for (const title of ['Demandes et réservations', 'Mon compte', 'Aide']) {
       await expect(home(page).getByRole('heading', { level: 2, name: title })).toBeVisible();
     }
     await expect(home(page).getByRole('heading', { level: 2, name: 'Mon activité' })).toHaveCount(
       0,
     );
-    await expect(home(page).getByRole('link', { name: /Mes réservations/ })).toHaveCount(0);
     await expect(home(page).getByRole('link', { name: /Questions fréquentes/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Devenir prestataire/ })).toHaveCount(0);
 
