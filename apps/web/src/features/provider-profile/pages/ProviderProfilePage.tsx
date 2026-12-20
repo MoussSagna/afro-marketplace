@@ -33,6 +33,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useHideMobileTabBar } from '@/stores/mobileTabBar';
 import { buildProviderJsonLd } from '@/lib/seo';
+import { siteUrl } from '@/lib/siteUrl';
 import { PRO_HOME } from '@/features/auth/lib/areaAccess';
 import { useSessionStore } from '@/stores/session';
 import { AboutSection, type AboutFact, type AboutTag } from '../components/AboutSection';
@@ -113,6 +114,8 @@ export function ProviderProfilePage({
   usePageMeta(
     embedded ? 'Ma page publique' : profile && `${profile.displayName}, ${profile.city}`,
     profile?.bio.slice(0, 160),
+    // Aperçu de partage (WhatsApp…) : la couverture, sinon la première photo.
+    { image: profile?.coverUrl ?? provider.data?.media.find((m) => m.type === 'image')?.url },
   );
 
   if (!embedded && isProvider && !mine.isPending && mine.data?.profile.slug !== slug) {
@@ -152,7 +155,7 @@ export function ProviderProfilePage({
     .map((id) => origins.data?.find((o) => o.id === id)?.name)
     .filter((name) => name !== undefined);
   const requestUrl = `/prestataires/${p.slug}/demande`;
-  const jsonLd = buildProviderJsonLd(window.location.origin, {
+  const jsonLd = buildProviderJsonLd(siteUrl(), {
     ...p,
     categoryNames: providerCategories.map((c) => c.name),
   });
