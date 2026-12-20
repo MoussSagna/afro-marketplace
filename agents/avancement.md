@@ -25,6 +25,7 @@ question n° 118.
   `request_event_provider_quote` (migration `20261220100000_demande_devis_evenement.sql`), en une transaction.
 - Tests : 2 scénarios de contrat (démo + Supabase) dans `events.contract.ts`, 5 tests pgTAP dans `07_evenements.test.sql`.
 - Rien de visible ne change encore : la page arrive avec la PR 2.
+
 ## Site : la page Messages du client comme celle du prestataire (20/12/2026)
 
 Demande de Mouss : « pour la page message fais comme pour le prestataire ». Sur ordinateur et tablette, la
