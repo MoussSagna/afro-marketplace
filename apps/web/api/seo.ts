@@ -2,12 +2,16 @@
  * Fonction Vercel du référencement (une seule, routée par adresse, comme le conseille Vercel).
  * - `/prestataires/:slug` (réécrit vers `/api/seo?page=prestataire&slug=…` par vercel.json) : la fiche avec
  *   son en-tête prêt pour Google et WhatsApp, voir `src/server/providerPage.ts` (SEO-3).
+ * - `/sitemap.xml` (réécrit vers `/api/seo?page=sitemap`, seulement quand le build n'a pas écrit le fichier,
+ *   c'est-à-dire sur Supabase) : le plan du site tiré de la base, voir `src/server/sitemap.ts` (SEO-4).
  *
  * Imports relatifs en `.js` : obligatoire pour Node en modules ES (le dépôt est en "type": "module").
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { renderProviderPage } from '../src/server/providerPage.js';
+import { renderSitemap } from '../src/server/sitemap.js';
+import type { SupabaseEnv } from '../src/server/supabaseRest.js';
 
 /** Adresse publique : même calcul que vite.config.ts. */
 function siteUrl() {
@@ -43,25 +47,47 @@ async function loadShell(request: Request) {
   return cachedShell;
 }
 
+/** La base lue par le site : variables Vercel (elles passent avant .env.production, en données de démo). */
+function supabaseEnv(): SupabaseEnv {
+  return {
+    supabaseUrl: process.env.VITE_SUPABASE_URL,
+    supabaseKey: process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    usesMocks: (process.env.VITE_USE_MOCKS ?? 'true') === 'true',
+  };
+}
+
 export default {
   async fetch(request: Request) {
     const params = new URL(request.url).searchParams;
-    if (params.get('page') !== 'prestataire') return new Response('Introuvable', { status: 404 });
-    const shell = await loadShell(request);
-    const { status, html, cacheControl } = await renderProviderPage({
-      slug: params.get('slug') ?? '',
-      shell,
-      env: {
-        siteUrl: siteUrl(),
-        supabaseUrl: process.env.VITE_SUPABASE_URL,
-        supabaseKey: process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        // Les variables Vercel passent avant .env.production (qui garde les données de démo).
-        usesMocks: (process.env.VITE_USE_MOCKS ?? 'true') === 'true',
-      },
-    });
-    return new Response(html, {
-      status,
-      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cacheControl },
-    });
+    switch (params.get('page')) {
+      case 'prestataire': {
+        const shell = await loadShell(request);
+        const { status, html, cacheControl } = await renderProviderPage({
+          slug: params.get('slug') ?? '',
+          shell,
+          env: { siteUrl: siteUrl(), ...supabaseEnv() },
+        });
+        return new Response(html, {
+          status,
+          headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cacheControl },
+        });
+      }
+      case 'sitemap': {
+        const { status, body, cacheControl } = await renderSitemap({
+          siteUrl: siteUrl(),
+          env: supabaseEnv(),
+        });
+        return new Response(body, {
+          status,
+          headers: {
+            'content-type':
+              status === 200 ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8',
+            'cache-control': cacheControl,
+          },
+        });
+      }
+      default:
+        return new Response('Introuvable', { status: 404 });
+    }
   },
 };
