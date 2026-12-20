@@ -15,8 +15,9 @@ test('mise en page : bannière, 3 chiffres, demandes, sans débordement', async 
   isMobile,
 }) => {
   await signInAsClient(page);
-  // Arrivée en haut de la page, même si la connexion avait défilé (ScrollRestoration).
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // Arrivée en haut de la page, même si la connexion avait défilé (ScrollRestoration). La remise en haut se fait
+  // juste après le changement d'adresse : on attend qu'elle ait eu lieu au lieu de lire `scrollY` une seule fois.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
   await expect(page.getByTestId('welcome-banner')).toContainText('Bonjour Aïssatou');
   const stats = page.getByTestId('stat-card');
