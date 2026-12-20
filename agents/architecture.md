@@ -300,11 +300,13 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   `rules/providerAgenda.ts` (`providerAgendaByDay`) range par jour les réservations (non annulées) et les demandes en
   attente (à traiter ou devis envoyé), à partir de `useBookings` et `useQuoteRequests`. Jours bloqués :
   `useMyUnavailabilities`. Le réglage par jour s'ouvre dans un `Dialog`.
-- Messagerie de l'espace pro sur ordinateur (16/12/2026, sprint 7) : `MessagesPage side="provider"` pose deux cartes,
-  `messaging/components/ProConversationList.tsx` (recherche, pastilles Toutes / Non lus / Demandes + « ⋯ ») et
-  `ConversationThread` (en-tête `ProThreadHeader`, carte `ProRequestCard`, séparateurs de jour, menu « ⋮ »).
-  Filtre `demandes` (`REQUESTS_FILTER`, demandes à traiter) ajouté seulement là (`useConversationRows`
-  `withRequestsFilter`). Le côté client et le téléphone gardent `ConversationList` / `PhoneConversationList`.
+- Messagerie sur ordinateur et tablette, **la même pour les deux espaces** (pro au sprint 7, 16/12/2026 ; client
+  le 20/12/2026) : `MessagesPage` pose deux cartes, `messaging/components/ConversationList.tsx` (`side`, recherche,
+  pastilles Toutes / Non lus / Demandes pour le pro, Toutes / Non lus / Devis pour le client, + « ⋯ ») et
+  `ConversationThread` (en-tête `DesktopThreadHeader`, carte `RequestCard` avec des textes par côté, séparateurs
+  de jour, menu « ⋮ »). Filtre `demandes` (`REQUESTS_FILTER`, demandes à traiter) côté pro seulement
+  (`useConversationRows` `withRequestsFilter`). Téléphone : `ConversationList side="provider" phone` pour le pro,
+  `PhoneConversationList` (façon app) pour le client.
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).

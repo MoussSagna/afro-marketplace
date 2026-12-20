@@ -5,15 +5,14 @@ import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { cn } from '@/lib/utils';
 import { ConversationList } from '../components/ConversationList';
 import { ConversationThread } from '../components/ConversationThread';
 import { PhoneConversationList } from '../components/PhoneConversationList';
-import { ProConversationList } from '../components/ProConversationList';
 
 /**
  * C4 / S5 : la messagerie, partagée par les deux espaces.
- * Sur ordinateur : la liste à gauche, le fil à droite.
+ * Sur ordinateur et tablette : la liste à gauche, le fil à droite, dans deux cartes (la même mise en page pour
+ * le client et le prestataire depuis le 20/12/2026).
  * Sur téléphone : la liste OU le fil, selon l'adresse, façon app (maquette du 10/12/2026) :
  * la liste avec ses filtres et sa recherche (`PhoneConversationList`), le fil en plein écran.
  * À partir de 768 px, rien ne change.
@@ -55,7 +54,7 @@ export function MessagesPage({ side }: { side: Side }) {
       // Espace pro (sprint T6) : la liste du prestataire, comme sur ordinateur (pastilles Demandes, étiquettes).
       <>
         <h1 className="sr-only">Messages</h1>
-        <ProConversationList phone />
+        <ConversationList side="provider" phone />
       </>
     ) : (
       <PhoneConversationList side={side} />
@@ -75,79 +74,47 @@ export function MessagesPage({ side }: { side: Side }) {
     );
   }
 
-  if (side === 'provider') {
-    // Espace pro sur ordinateur (sprint 7, 16/12/2026, maquette `maquette-espace-pro/messages/`) : titre et
-    // phrase, puis deux cartes, la liste à gauche et la conversation à droite.
-    return (
-      <section aria-labelledby="messages-title" className="flex flex-col gap-6">
-        <header className="flex flex-col gap-1">
-          <h1
-            id="messages-title"
-            className="font-display text-[28px] font-bold tracking-tight sm:text-[32px]"
-          >
-            Messages
-          </h1>
-          <p className="text-muted-foreground">Échange avec tes clients et suis tes demandes.</p>
-        </header>
-        {/* Hauteur : l'écran moins le titre et les marges de la page ; seules la liste et le fil défilent. */}
-        <div className="grid h-[calc(100dvh-12rem)] min-h-[28rem] grid-cols-[20rem_minmax(0,1fr)] gap-5 lg:grid-cols-[25rem_minmax(0,1fr)]">
-          <div className="min-h-0 overflow-hidden rounded-[20px] border bg-card shadow-card">
-            <ProConversationList activeId={conversationId} />
-          </div>
-          <div className="min-h-0 min-w-0 overflow-hidden rounded-[20px] border bg-card shadow-card">
-            {conversationId ? (
-              <ConversationThread
-                key={conversationId}
-                side={side}
-                conversationId={conversationId}
-              />
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-muted-foreground">
-                <MessageCircle className="size-10 text-clay" aria-hidden />
-                Choisis une conversation.
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
+  // Ordinateur et tablette, les deux espaces (espace pro au sprint 7, 16/12/2026, maquette
+  // `maquette-espace-pro/messages/` ; le client a la même depuis le 20/12/2026, demande de Mouss) : titre et
+  // phrase, puis deux cartes, la liste à gauche et la conversation à droite.
   return (
-    <>
-      <h1
-        className={cn(
-          'font-display text-[28px] font-semibold sm:text-4xl lg:text-[40px]',
-          conversationId && 'sr-only md:not-sr-only',
-        )}
-      >
-        Messages
-      </h1>
-      {/*
-        Hauteur : l'écran (100dvh, qui suit la barre d'adresse et le clavier) moins ce qui est au-dessus
-        (navbar, onglets, titre sur grand écran) et une petite marge : le fil tient dans l'écran,
-        seule la liste des messages défile.
-      */}
+    <section aria-labelledby="messages-title" className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <h1
+          id="messages-title"
+          className="font-display text-[28px] font-bold tracking-tight sm:text-[32px]"
+        >
+          Messages
+        </h1>
+        <p className="text-muted-foreground">
+          {side === 'client'
+            ? 'Échange avec les prestataires et suis tes demandes.'
+            : 'Échange avec tes clients et suis tes demandes.'}
+        </p>
+      </header>
+      {/* Hauteur : l'écran moins le titre et les marges de la page ; seules la liste et le fil défilent. */}
       <div
-        className={cn(
-          // L'écart sous le titre est porté par le cadre : `md:not-sr-only` remet la marge du titre à 0.
-          'grid h-[calc(100dvh-13.25rem)] min-h-[16rem] grid-cols-1 overflow-hidden rounded-2xl border bg-card shadow-card md:mt-6 md:h-[calc(100dvh-17.5rem)] md:grid-cols-[18rem_minmax(0,1fr)]',
-          !conversationId && 'mt-6',
-        )}
+        className={
+          side === 'client'
+            ? // Côté client, la navbar du site est au-dessus : un peu moins haut.
+              'grid h-[calc(100dvh-16rem)] min-h-[28rem] grid-cols-[20rem_minmax(0,1fr)] gap-5 lg:grid-cols-[25rem_minmax(0,1fr)]'
+            : 'grid h-[calc(100dvh-12rem)] min-h-[28rem] grid-cols-[20rem_minmax(0,1fr)] gap-5 lg:grid-cols-[25rem_minmax(0,1fr)]'
+        }
       >
-        <div className={cn('min-h-0 border-r', conversationId && 'hidden md:block')}>
+        <div className="min-h-0 overflow-hidden rounded-[20px] border bg-card shadow-card">
           <ConversationList side={side} activeId={conversationId} />
         </div>
-        <div className={cn('min-h-0 min-w-0', !conversationId && 'hidden md:block')}>
+        <div className="min-h-0 min-w-0 overflow-hidden rounded-[20px] border bg-card shadow-card">
           {conversationId ? (
             <ConversationThread key={conversationId} side={side} conversationId={conversationId} />
           ) : (
-            <div className="flex h-full items-center justify-center p-6 text-muted-foreground">
+            <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-muted-foreground">
+              <MessageCircle className="size-10 text-clay" aria-hidden />
               Choisis une conversation.
             </div>
           )}
         </div>
       </div>
-    </>
+    </section>
   );
 }
