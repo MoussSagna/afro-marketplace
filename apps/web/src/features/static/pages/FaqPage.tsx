@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { StaticPage } from '../components/StaticPage';
 import { contactEmail } from '../lib/legalInfo';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 
 const QUESTIONS = [
   {
@@ -40,10 +41,7 @@ const QUESTIONS = [
 /** P7 : questions fréquentes, en accordéon natif (<details>), accessible sans JavaScript. */
 export function FaqPage() {
   return (
-    <StaticPage
-      title="Questions fréquentes"
-      description="Gratuité, paiement, devis, annulation, avis, suppression du compte : les réponses aux questions les plus fréquentes."
-    >
+    <StaticPage {...STATIC_PAGE_META['/faq']}>
       <div className="flex flex-col gap-3">
         {QUESTIONS.map(({ q, a }) => (
           <details key={q} className="group rounded-lg border bg-card p-4">

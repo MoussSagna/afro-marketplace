@@ -1,3 +1,5 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -5,7 +7,13 @@ import type * as CommonMocks from '@afro/common/mocks';
 import { runnerImport, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { demoAccountsVisibleAtBuild } from './src/lib/demoAccountsBuild.ts';
-import { buildRobotsTxt, buildSitemap, sitemapInputAtBuild } from './src/lib/seo.ts';
+import {
+  buildRobotsTxt,
+  buildSitemap,
+  prerenderPlan,
+  renderPageHtml,
+  sitemapInputAtBuild,
+} from './src/lib/seo.ts';
 
 // Comptes de démo : jamais en production (voir src/lib/demoAccountsBuild.ts). La valeur calculée
 // écrase toute VITE_SHOW_DEMO_ACCOUNTS posée à la main (Vercel, fichier .env).
@@ -48,6 +56,19 @@ function seoFiles(): Plugin {
         fileName: 'robots.txt',
         source: buildRobotsTxt(siteUrl, { allowIndexing }),
       });
+    },
+    // SEO-2 : une fois index.html écrit, une copie par page publique fixe et par catégorie, avec son
+    // propre en-tête (titre, description, aperçu de partage), lisible sans JavaScript. Voir prerenderPlan.
+    async writeBundle({ dir }) {
+      if (!dir) return;
+      const shell = await readFile(join(dir, 'index.html'), 'utf8');
+      const { module } = await runnerImport<typeof CommonMocks>('@afro/common/mocks');
+      const { categories } = module.buildSeed(new Date());
+      for (const { file, head } of prerenderPlan(siteUrl, categories)) {
+        const target = join(dir, file);
+        await mkdir(dirname(target), { recursive: true });
+        await writeFile(target, renderPageHtml(shell, head));
+      }
     },
   };
 }

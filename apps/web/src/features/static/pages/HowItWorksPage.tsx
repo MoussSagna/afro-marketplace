@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { HowItWorksSection } from '@/features/home/components/HowItWorksSection';
 import { useSessionStore } from '@/stores/session';
 import { StaticPage, StaticSection } from '../components/StaticPage';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 
 /**
  * P7 : comment ça marche, côté client et côté prestataire.
@@ -14,10 +15,7 @@ export function HowItWorksPage() {
   const isProvider = user?.accountType === 'provider';
   return (
     <>
-      <StaticPage
-        title="Comment ça marche"
-        description="Trouvez un prestataire afro, demandez un devis gratuit et réservez en quelques minutes. Prestataires : inscription gratuite."
-      >
+      <StaticPage {...STATIC_PAGE_META['/comment-ca-marche']}>
         <p className="text-lg text-muted-foreground">
           Wenzee met en relation les organisateurs d’événements et les prestataires afro
           d’Île-de-France : traiteurs, danseurs, DJ, coiffeuses, speakers…
