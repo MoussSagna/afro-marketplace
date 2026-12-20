@@ -74,12 +74,12 @@ export function ConversationThread({
   const listRef = useRef<HTMLDivElement>(null);
   const paths = SPACE_PATHS[side];
   const isPhone = useIsPhone();
-  // Espace pro sur ordinateur (sprint 7, 16/12/2026) : en-tête avec l'événement, carte de la demande dans le
-  // fil, séparateurs de jour, menu « ⋮ » de la conversation.
-  const pro = side === 'provider' && !isPhone;
-  // Prestataire, ordinateur ET téléphone (sprint T6, 17/12/2026) : séparateurs de jour en pastille, carte de la
-  // demande sous le 1er message, bouton d'envoi orange.
-  const proThread = side === 'provider';
+  // Ordinateur et tablette, les deux espaces (espace pro au sprint 7, 16/12/2026 ; client le 20/12/2026) :
+  // en-tête avec l'événement, carte de la demande dans le fil, séparateurs de jour, menu « ⋮ » de la conversation.
+  const desktop = !isPhone;
+  // Séparateurs de jour en pastille, carte de la demande sous le 1er message, bouton d'envoi orange : sur
+  // ordinateur pour tous, et sur téléphone pour le prestataire (sprint T6, 17/12/2026).
+  const proThread = side === 'provider' || desktop;
   const categories = useCategories();
 
   // À l'ouverture, et dès qu'un nouveau message arrive : la conversation est lue.
@@ -165,8 +165,10 @@ export function ConversationThread({
               : undefined
           }
         />
-      ) : pro && summary ? (
-        <ProThreadHeader
+      ) : desktop && summary ? (
+        <DesktopThreadHeader
+          side={side}
+          verified={Boolean(verified)}
           name={name ?? ''}
           personId={summary.otherParticipant.id}
           avatarUrl={avatarUrl}
@@ -290,7 +292,7 @@ export function ConversationThread({
               const day = messageDayLabel(message.createdAt);
               const previous = messages.data[index - 1];
               const newDay =
-                (isPhone || pro) && (!previous || messageDayLabel(previous.createdAt) !== day);
+                (isPhone || desktop) && (!previous || messageDayLabel(previous.createdAt) !== day);
               return (
                 <Fragment key={message.id}>
                   {newDay && (
@@ -307,11 +309,12 @@ export function ConversationThread({
                   <MessageBubble
                     message={message}
                     isMine={message.senderId === userId}
-                    timeOnly={isPhone || pro}
+                    timeOnly={isPhone || desktop}
                     pro={proThread}
                   />
                   {proThread && index === 0 && quoteRequest && (
-                    <ProRequestCard
+                    <RequestCard
+                      side={side}
                       request={quoteRequest}
                       to={`${paths.requests}/${quoteRequest.id}`}
                       quoteAmount={latestQuote?.totalAmount}
@@ -399,10 +402,13 @@ function PhoneThreadHeader({
 type ThreadRequest = NonNullable<ReturnType<typeof useQuoteRequest>['data']>['request'];
 
 /**
- * L'en-tête du fil, espace pro sur ordinateur (sprint 7) : le client, puis l'événement (type, date, invités,
- * ville) à la place d'un statut « En ligne » ; « Voir la demande » et le menu « ⋮ » (non lue, archiver).
+ * L'en-tête du fil sur ordinateur (espace pro au sprint 7, client le 20/12/2026) : la personne (le client, ou le
+ * prestataire avec son badge « Pro vérifié »), puis l'événement (type, date, invités, ville) à la place d'un
+ * statut « En ligne » ; « Voir la demande » et le menu « ⋮ » (non lue, archiver).
  */
-function ProThreadHeader({
+function DesktopThreadHeader({
+  side,
+  verified,
   name,
   personId,
   avatarUrl,
@@ -411,6 +417,8 @@ function ProThreadHeader({
   conversationId,
   archived,
 }: {
+  side: Side;
+  verified: boolean;
   name: string;
   personId: string;
   avatarUrl: string | undefined;
@@ -423,7 +431,7 @@ function ProThreadHeader({
   const { search } = useLocation();
   // Après « Non lue » ou « Archiver », on revient à la liste (sinon le fil la remarquerait aussitôt comme lue).
   const actions = useConversationActions(() =>
-    navigate({ pathname: SPACE_PATHS.provider.messages, search }),
+    navigate({ pathname: SPACE_PATHS[side].messages, search }),
   );
   return (
     <header className="flex items-center gap-3.5 border-b px-5 py-4">
@@ -434,7 +442,15 @@ function ProThreadHeader({
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
-        <h2 className="truncate font-sans text-xl font-black">{name}</h2>
+        <h2 className="flex min-w-0 items-center gap-1.5 font-sans text-xl font-black">
+          <span className="truncate">{name}</span>
+          {verified && (
+            <span title="Pro vérifié" className="inline-flex shrink-0">
+              <BadgeCheck aria-hidden className="size-5 fill-ochre text-white" strokeWidth={2.2} />
+              <span className="sr-only">Pro vérifié</span>
+            </span>
+          )}
+        </h2>
         {request && (
           <p className="mt-0.5 flex flex-wrap gap-x-3.5 gap-y-0.5 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -461,10 +477,11 @@ function ProThreadHeader({
       {requestTo && (
         <Link
           to={requestTo}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#fdeee0] px-4 text-sm font-extrabold whitespace-nowrap text-[#a24d12] transition-colors outline-none hover:bg-[#fbe2cc] focus-visible:ring-[3px] focus-visible:ring-ring"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#fdeee0] px-4 max-lg:w-11 max-lg:justify-center max-lg:px-0 text-sm font-extrabold whitespace-nowrap text-[#a24d12] transition-colors outline-none hover:bg-[#fbe2cc] focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           <FileText className="size-4" aria-hidden />
-          Voir la demande
+          {/* Tablette : l'icône seule, pour laisser la place au nom et à l'événement. */}
+          <span className="max-lg:sr-only">Voir la demande</span>
         </Link>
       )}
       <DropdownMenu modal={false}>
@@ -499,14 +516,17 @@ function ProThreadHeader({
 }
 
 /**
- * La carte de la demande, sous le premier message du fil (espace pro sur ordinateur) : ce que le client
- * demande, et l'action utile selon l'état (faire le devis, voir le devis envoyé, voir la réservation).
+ * La carte de la demande, sous le premier message du fil : ce que le client demande, et l'action utile selon
+ * l'état. Prestataire : faire le devis, voir le devis envoyé, voir la réservation. Client (20/12/2026) : demande
+ * envoyée, devis reçu (à regarder), réservation confirmée.
  */
-function ProRequestCard({
+function RequestCard({
+  side,
   request,
   to,
   quoteAmount,
 }: {
+  side: Side;
   request: ThreadRequest;
   to: string;
   quoteAmount: number | undefined;
@@ -525,31 +545,33 @@ function ProRequestCard({
     .filter(Boolean)
     .join(' · ');
   const card =
-    request.status === 'pending'
-      ? {
-          title: 'Demande de devis reçue',
-          action: 'Faire un devis',
-          to: `${to}/devis`,
-          icon: FileText,
-          tone: 'bg-[#fde3dc] text-primary',
-        }
-      : request.status === 'quoted'
+    side === 'client'
+      ? clientCard(request.status, to, quoteAmount)
+      : request.status === 'pending'
         ? {
-            title: quoteAmount ? `Devis envoyé : ${formatPrice(quoteAmount)}` : 'Devis envoyé',
-            action: 'Voir la demande',
-            to,
-            icon: ReceiptText,
-            tone: 'bg-warning-muted text-warning',
+            title: 'Demande de devis reçue',
+            action: 'Faire un devis',
+            to: `${to}/devis`,
+            icon: FileText,
+            tone: 'bg-[#fde3dc] text-primary',
           }
-        : request.status === 'accepted'
+        : request.status === 'quoted'
           ? {
-              title: 'Réservation confirmée',
+              title: quoteAmount ? `Devis envoyé : ${formatPrice(quoteAmount)}` : 'Devis envoyé',
               action: 'Voir la demande',
               to,
-              icon: CalendarCheck,
-              tone: 'bg-success-muted text-success',
+              icon: ReceiptText,
+              tone: 'bg-warning-muted text-warning',
             }
-          : null;
+          : request.status === 'accepted'
+            ? {
+                title: 'Réservation confirmée',
+                action: 'Voir la demande',
+                to,
+                icon: CalendarCheck,
+                tone: 'bg-success-muted text-success',
+              }
+            : null;
   if (!card) return null;
   return (
     <li className="my-1 self-center max-md:self-stretch" data-request-card>
@@ -577,4 +599,36 @@ function ProRequestCard({
       </Link>
     </li>
   );
+}
+
+/** La carte de la demande vue par le client : ce qu'il a demandé, puis le devis reçu, puis la réservation. */
+function clientCard(status: ThreadRequest['status'], to: string, quoteAmount: number | undefined) {
+  switch (status) {
+    case 'pending':
+      return {
+        title: 'Demande de devis envoyée',
+        action: 'Voir la demande',
+        to,
+        icon: FileText,
+        tone: 'bg-[#fde3dc] text-primary',
+      };
+    case 'quoted':
+      return {
+        title: quoteAmount ? `Devis reçu : ${formatPrice(quoteAmount)}` : 'Devis reçu',
+        action: 'Voir le devis',
+        to,
+        icon: ReceiptText,
+        tone: 'bg-warning-muted text-warning',
+      };
+    case 'accepted':
+      return {
+        title: 'Réservation confirmée',
+        action: 'Voir la demande',
+        to,
+        icon: CalendarCheck,
+        tone: 'bg-success-muted text-success',
+      };
+    default:
+      return null;
+  }
 }

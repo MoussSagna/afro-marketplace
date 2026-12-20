@@ -141,5 +141,7 @@ test('ordinateur : liste à gauche, fil à droite', async ({ page, isMobile }) =
   await expect(list(page)).toBeVisible();
   await expect(thread.getByRole('link', { name: 'Voir la demande', exact: true })).toBeVisible();
   await expect(thread.getByRole('link', { name: 'Voir la fiche du prestataire' })).toHaveCount(0);
-  await expect(thread.locator('[data-day-separator]')).toHaveCount(0);
+  // Depuis le 20/12/2026, la même messagerie que l'espace pro : séparateurs de jour et carte de la demande.
+  await expect(thread.locator('[data-day-separator]').first()).toBeVisible();
+  await expect(thread.locator('[data-request-card]')).toContainText('Demande de devis envoyée');
 });
