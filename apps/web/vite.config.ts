@@ -85,5 +85,11 @@ export default defineConfig({
     testTimeout: 20000,
     // Le beforeAll de src/test/setup.ts charge toutes les pages (preloadRoutes.ts) : plus long sur la CI.
     hookTimeout: 60000,
+    // Les fichiers de test réutilisent les mêmes workers et modules au lieu d'en démarrer un par
+    // fichier : la suite passe d'environ 110 s à 40 s. En échange, chaque test doit tout remettre en
+    // place après lui : c'est le rôle du afterEach de src/test/setup.ts (stores, faux serveur, toasts,
+    // variables VITE_…). Pas de `vi.mock` dans un fichier de test : un module déjà chargé par un autre
+    // fichier ne serait pas remplacé (voir `pageExit` dans src/lib/leavePage.ts).
+    isolate: false,
   },
 });

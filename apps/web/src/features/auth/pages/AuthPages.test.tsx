@@ -2,14 +2,19 @@ import { authMessages } from '@afro/common';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it, vi } from 'vitest';
-import { leavePage } from '@/lib/leavePage';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { pageExit } from '@/lib/leavePage';
 import { useSessionStore } from '@/stores/session';
 import { renderRoute } from '@/test/renderRoute';
 import { server } from '@/test/server';
 
 // Partir vers la page Google : on note l'adresse au lieu de quitter la page (jsdom).
-vi.mock('@/lib/leavePage', () => ({ leavePage: vi.fn() }));
+const leavePage = vi.fn<(url: string) => void>();
+beforeEach(() => {
+  leavePage.mockReset();
+  vi.spyOn(pageExit, 'leave').mockImplementation(leavePage);
+});
+afterEach(() => vi.mocked(pageExit.leave).mockRestore());
 
 /** Le mot de passe des comptes de démo (voir agents/donnees-demo.md). */
 const DEMO_PASSWORD = 'Wenzee2026';
@@ -140,7 +145,7 @@ describe('Connexion par email (simulée)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Continuer avec Google' }));
     await waitFor(() => expect(leavePage).toHaveBeenCalled());
     // Le faux serveur revient tout de suite sur la page de retour, avec un code de démo.
-    const url = new URL(vi.mocked(leavePage).mock.calls.at(-1)![0]);
+    const url = new URL(leavePage.mock.calls.at(-1)![0]);
     expect(url.pathname).toBe('/connexion/google');
     expect(url.searchParams.get('retour')).toBe('/favoris');
     expect(url.searchParams.get('code')).toBe('demo-google');
@@ -312,7 +317,7 @@ describe('Création de compte (simulée)', () => {
     expect(await screen.findByRole('radio', { name: /Je suis prestataire/ })).toBeChecked();
     await userEvent.click(screen.getByRole('button', { name: 'Continuer avec Google' }));
     await waitFor(() => expect(leavePage).toHaveBeenCalled());
-    const url = new URL(vi.mocked(leavePage).mock.calls.at(-1)![0]);
+    const url = new URL(leavePage.mock.calls.at(-1)![0]);
     expect(url.pathname).toBe('/connexion/google');
     expect(url.searchParams.get('type')).toBe('provider');
   });

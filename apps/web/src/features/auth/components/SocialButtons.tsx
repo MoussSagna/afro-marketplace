@@ -2,7 +2,7 @@ import { ApiError, useStartGoogleSignIn, type AccountType } from '@afro/common';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { leavePage } from '@/lib/leavePage';
+import { pageExit } from '@/lib/leavePage';
 import { cn } from '@/lib/utils';
 
 const PROVIDERS = ['Google', 'Apple'] as const;
@@ -88,7 +88,10 @@ export function SocialButtons({
     const back = new URL('/connexion/google', window.location.origin);
     if (backTo) back.searchParams.set('retour', backTo);
     if (accountType) back.searchParams.set('type', accountType);
-    startGoogle.mutate({ redirectTo: back.toString() }, { onSuccess: ({ url }) => leavePage(url) });
+    startGoogle.mutate(
+      { redirectTo: back.toString() },
+      { onSuccess: ({ url }) => pageExit.leave(url) },
+    );
   }
 
   return (
