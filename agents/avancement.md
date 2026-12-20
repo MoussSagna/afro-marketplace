@@ -7,6 +7,22 @@ Dernière mise à jour : 20/12/2026 (grand ménage du code du site, PR R3 : form
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
 
+## Grand ménage du code du site, PR R4 : fenêtres d'action et commandes des listes admin (20/12/2026)
+
+Suite du plan (question n° 117). Rien de visible ne change.
+
+- **`components/FormDialog.tsx`** : la fenêtre « petit formulaire + action » (titre, explication, champs, erreur du
+  serveur, bouton de confirmation, fermeture si l'appel réussit, ouverture libre ou pilotée). `CancelBookingDialog`,
+  `DeclineDialog` et `AcceptQuoteDialog` ne gardent que leurs champs et leurs textes.
+- **`features/admin/components/AdminListControls.tsx`** : `AdminSearchField` (loupe, libellé `sr-only`),
+  `AdminSelect` (filtre ou tri) et `AdminPagination` (« Page 2 sur 5 »), que recopiaient `UsersPage` et
+  `ProvidersPage`.
+- **Tests** : `FormDialog.test.tsx` (envoi puis fermeture, erreur de l'API, message de repli),
+  `AdminListControls.test.tsx` ; Playwright `admin`, `admin-dashboard`, `booking`, `request`, `pro-requests`,
+  `pro-request-detail-mobile`, `pro-bookings`, `pro-bookings-mobile` verts.
+- La ligne « Dernière mise à jour » en tête de ce fichier n'est plus modifiée par ces PR (elle créait un conflit à
+  chaque PR menée en parallèle) : les sections datées suffisent.
+
 ## Grand ménage du code du site, PR R3 : formulaires de connexion et d'inscription partagés (20/12/2026)
 
 Suite du plan (question n° 117). Rien de visible ne change : mêmes champs, mêmes textes, mêmes classes.
