@@ -11,6 +11,13 @@ import { buildRobotsTxt, buildSitemap, sitemapInputAtBuild } from './src/lib/seo
 // écrase toute VITE_SHOW_DEMO_ACCOUNTS posée à la main (Vercel, fichier .env).
 process.env.VITE_SHOW_DEMO_ACCOUNTS = String(demoAccountsVisibleAtBuild(process.env));
 
+// Adresse publique du site : SITE_URL, sinon le domaine de production Vercel (même sur une préview, pour
+// que les liens « officiels » pointent vers la prod). Lue par l'app (VITE_SITE_URL) et par index.html.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl =
+  process.env.SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:5173');
+process.env.VITE_SITE_URL = siteUrl;
+
 /**
  * SEO : génère sitemap.xml et robots.txt au build.
  * - L'adresse du site vient de SITE_URL, sinon de Vercel (domaine de production).
@@ -18,9 +25,6 @@ process.env.VITE_SHOW_DEMO_ACCOUNTS = String(demoAccountsVisibleAtBuild(process.
  * - Au MVP mocké, le plan du site est tiré du seed ; au lot 10, il viendra de Supabase.
  */
 function seoFiles(): Plugin {
-  const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const siteUrl =
-    process.env.SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:5173');
   const allowIndexing = process.env.VERCEL_ENV === 'production';
   // Mocks ou vraie base : lu dans l'environnement du build (fichiers .env et variables Vercel).
   let usesMocks = true;

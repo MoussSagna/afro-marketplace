@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildProviderJsonLd, buildRobotsTxt, buildSitemap, sitemapInputAtBuild } from './seo';
+import {
+  buildPageHead,
+  buildProviderJsonLd,
+  buildRobotsTxt,
+  buildSitemap,
+  isIndexablePath,
+  sitemapInputAtBuild,
+} from './seo';
 
 describe('buildSitemap', () => {
   const xml = buildSitemap('https://wenzee.example/', {
@@ -64,6 +71,8 @@ describe('buildRobotsTxt', () => {
     const robots = buildRobotsTxt('https://x.example/', { allowIndexing: true });
     expect(robots).toContain('Disallow: /espace/');
     expect(robots).toContain('Disallow: /admin/');
+    expect(robots).toContain('Disallow: /evenements');
+    expect(robots).toContain('Disallow: /favoris');
     expect(robots).toContain('Sitemap: https://x.example/sitemap.xml');
   });
 });
@@ -95,5 +104,92 @@ describe('buildProviderJsonLd', () => {
     });
     expect(rated.aggregateRating).toMatchObject({ ratingValue: 4.8, reviewCount: 12 });
     expect(rated).not.toHaveProperty('priceRange');
+  });
+});
+
+describe('isIndexablePath', () => {
+  it.each(['/', '/recherche', '/categories/traiteurs', '/prestataires/saveurs-de-dakar', '/faq'])(
+    '%s peut aller dans Google',
+    (path) => expect(isIndexablePath(path)).toBe(true),
+  );
+
+  it.each([
+    '/pro',
+    '/pro/agenda',
+    '/espace/compte',
+    '/admin',
+    '/evenements/42',
+    '/favoris',
+    '/connexion',
+    '/inscription',
+    '/offres',
+    '/contact',
+  ])('%s reste hors de Google', (path) => expect(isIndexablePath(path)).toBe(false));
+
+  it('ne confond pas un préfixe avec un mot plus long', () => {
+    expect(isIndexablePath('/professionnels')).toBe(true);
+    expect(isIndexablePath('/contacts-utiles')).toBe(true);
+  });
+});
+
+describe('buildPageHead', () => {
+  const meta = (head: ReturnType<typeof buildPageHead>, key: string) =>
+    head.meta.find((m) => m.key === key)?.content;
+
+  it('donne le titre, la description, l’adresse officielle et l’aperçu de partage', () => {
+    const head = buildPageHead({
+      siteUrl: 'https://wenzee.example/',
+      path: '/categories/traiteurs',
+      title: 'Traiteurs afro en Île-de-France',
+      description: 'Les meilleurs traiteurs',
+    });
+    expect(head.title).toBe('Traiteurs afro en Île-de-France · Wenzee');
+    expect(head.canonical).toBe('https://wenzee.example/categories/traiteurs');
+    expect(meta(head, 'description')).toBe('Les meilleurs traiteurs');
+    expect(meta(head, 'robots')).toBe('index, follow');
+    expect(meta(head, 'og:title')).toBe('Traiteurs afro en Île-de-France · Wenzee');
+    expect(meta(head, 'og:url')).toBe('https://wenzee.example/categories/traiteurs');
+    expect(meta(head, 'og:locale')).toBe('fr_FR');
+    expect(meta(head, 'twitter:card')).toBe('summary_large_image');
+  });
+
+  it('Open Graph passe par « property », les autres balises par « name »', () => {
+    const head = buildPageHead({ siteUrl: 'https://a.example', path: '/', title: 'Accueil' });
+    for (const tag of head.meta) {
+      expect(tag.attribute).toBe(tag.key.startsWith('og:') ? 'property' : 'name');
+    }
+  });
+
+  it('image par défaut, ou celle de la page, toujours en adresse complète', () => {
+    const base = { siteUrl: 'https://a.example', path: '/', title: 'Accueil' };
+    expect(meta(buildPageHead(base), 'og:image')).toBe('https://a.example/og-wenzee.jpg');
+    expect(meta(buildPageHead({ ...base, image: '/images/x.webp' }), 'og:image')).toBe(
+      'https://a.example/images/x.webp',
+    );
+    expect(
+      meta(buildPageHead({ ...base, image: 'https://cdn.example/c.jpg' }), 'twitter:image'),
+    ).toBe('https://cdn.example/c.jpg');
+  });
+
+  it('description par défaut si la page n’en donne pas', () => {
+    const head = buildPageHead({ siteUrl: 'https://a.example', path: '/', title: 'Accueil' });
+    expect(meta(head, 'description')).toMatch(/prestataires afro/);
+  });
+
+  it('espace privé ou page forcée : « noindex » et pas d’adresse officielle', () => {
+    const privateHead = buildPageHead({
+      siteUrl: 'https://a.example',
+      path: '/pro/agenda',
+      title: 'Agenda',
+    });
+    expect(meta(privateHead, 'robots')).toBe('noindex, follow');
+    expect(privateHead.canonical).toBeUndefined();
+    const forced = buildPageHead({
+      siteUrl: 'https://a.example',
+      path: '/nimporte-quoi',
+      title: 'Page introuvable',
+      noindex: true,
+    });
+    expect(meta(forced, 'robots')).toBe('noindex, follow');
   });
 });
