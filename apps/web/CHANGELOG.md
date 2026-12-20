@@ -1,5 +1,23 @@
 # @afro/web
 
+## 0.6.0
+
+### Minor Changes
+
+- Version 0.6.0 : référencement complet (SEO-1 à SEO-5), e-mails de notification, textes légaux, accès direct à « Mes demandes » et « Mes réservations » sur téléphone, grand ménage du code du site (R1 à R6).
+
+### Patch Changes
+
+- 0e95453: Sur téléphone, « Mes demandes » et « Mes réservations » s'ouvrent directement depuis le Profil (nouvelle carte « Demandes et réservations »).
+- 8c0876d: Sur téléphone, « Mes demandes » et « Mes réservations » perdent l'ancienne rangée d'icônes et gagnent un en-tête « ← titre » qui ramène au Profil.
+- 9a104af: Référencement : chaque page publie son titre, sa description, son adresse officielle et un aperçu de partage (WhatsApp, Instagram…) ; les espaces privés restent hors de Google.
+- ca728b1: Référencement : un contrôle automatique vérifie à chaque changement les titres, descriptions, aperçus de partage et le plan du site ; les descriptions des catégories sont raccourcies pour ne plus être coupées par Google.
+- 4c519f5: Référencement : une fiche prestataire partagée (WhatsApp, Instagram…) affiche le nom, la ville et la photo du prestataire, et une fiche inconnue répond une vraie page introuvable.
+- 6511301: Référencement : le plan du site lu par Google liste les fiches prestataires publiées, tirées de la base, dès leur publication.
+- 5bfb57a: Référencement : l'accueil, les pages fixes et les catégories arrivent avec leur titre, leur description et leur aperçu de partage déjà prêts, lisibles par Google et WhatsApp sans JavaScript.
+- 7385e97: Textes légaux complets : CGU, mentions légales et politique de confidentialité, avec sommaire et informations de l'éditeur à compléter dans un seul fichier.
+- @afro/common@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

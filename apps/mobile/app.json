@@ -3,7 +3,7 @@
     "name": "Wenzee",
     "slug": "wenzee",
     "scheme": "wenzee",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FDF7F0",
