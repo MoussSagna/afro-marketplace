@@ -8,6 +8,7 @@ import {
   contactEmail,
   isLegalInfoIncomplete,
 } from '../lib/legalInfo';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 
 /*
  * Politique de confidentialité (RGPD, art. 13 et 14). Elle décrit ce que fait vraiment le code au
@@ -74,8 +75,7 @@ export function PrivacyPage() {
   );
   return (
     <StaticPage
-      title="Politique de confidentialité"
-      description="Quelles données Wenzee collecte, pourquoi, combien de temps, et comment exercer vos droits."
+      {...STATIC_PAGE_META['/confidentialite']}
       updatedAt={LEGAL_UPDATED_AT}
       draft={isLegalInfoIncomplete()}
     >

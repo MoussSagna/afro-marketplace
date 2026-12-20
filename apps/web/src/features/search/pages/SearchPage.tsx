@@ -4,6 +4,7 @@ import { EventSearchBanner } from '@/features/events/components/EventSearchBanne
 import { EVENT_SEARCH_PARAM, withEventContext } from '@/features/events/lib/eventSearch';
 import { useEventSearchContext } from '@/features/events/lib/useEventSearchContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 import { SearchResults } from '../components/SearchResults';
 import { useSearchFilters } from '../lib/useSearchFilters';
 
@@ -16,10 +17,8 @@ export function SearchPage() {
   const { filters, update, reset } = useSearchFilters();
   const [, setSearchParams] = useSearchParams();
   const context = useEventSearchContext();
-  usePageMeta(
-    'Rechercher un prestataire',
-    'Traiteurs, danseurs, DJ, speakers… Trouvez un prestataire afro en Île-de-France.',
-  );
+  const meta = STATIC_PAGE_META['/recherche'];
+  usePageMeta(meta.title, meta.description);
 
   const leaveEventMode = () =>
     setSearchParams((params) => {

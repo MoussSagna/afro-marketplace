@@ -5,8 +5,13 @@ import {
   buildRobotsTxt,
   buildSitemap,
   isIndexablePath,
+  prerenderPlan,
+  renderPageHtml,
   sitemapInputAtBuild,
 } from './seo';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { STATIC_PAGE_META } from './pageMeta';
 
 describe('buildSitemap', () => {
   const xml = buildSitemap('https://wenzee.example/', {
@@ -191,5 +196,99 @@ describe('buildPageHead', () => {
       noindex: true,
     });
     expect(meta(forced, 'robots')).toBe('noindex, follow');
+  });
+});
+
+describe('renderPageHtml', () => {
+  const shell = `<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="description"
+      content="Description générique"
+    />
+    <title>Wenzee · Accueil</title>
+    <!-- Aperçu de partage par défaut (WhatsApp, Instagram…) : chaque page le remplace par le sien. -->
+    <meta property="og:title" content="Générique" />
+    <meta property="og:image:width" content="1200" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" src="/assets/index.js"></script>
+  </head>
+  <body><div id="root"></div></body>
+</html>`;
+  const head = buildPageHead({
+    siteUrl: 'https://wenzee.example',
+    path: '/faq',
+    title: 'Questions « fréquentes » & co',
+    description: 'Les réponses',
+  });
+  const html = renderPageHtml(shell, head);
+
+  it('remplace le titre, la description et l’aperçu génériques par ceux de la page', () => {
+    expect(html).toContain('<title>Questions « fréquentes » &amp; co · Wenzee</title>');
+    expect(html).toContain('<meta name="description" content="Les réponses" />');
+    expect(html).toContain('<link rel="canonical" href="https://wenzee.example/faq" />');
+    expect(html).not.toContain('Générique');
+    expect(html).not.toContain('Description générique');
+    expect(html).not.toContain('Aperçu de partage par défaut');
+    // Une seule fois chaque balise, même celles que la page de base avait déjà.
+    expect(html.match(/<title>/g)).toHaveLength(1);
+    expect(html.match(/name="twitter:card"/g)).toHaveLength(1);
+    expect(html.match(/property="og:image:width"/g)).toHaveLength(1);
+  });
+
+  it('garde le reste de la page (encodage, script de l’application, racine React)', () => {
+    expect(html).toContain('<meta charset="UTF-8" />');
+    expect(html).toContain('<script type="module" src="/assets/index.js"></script>');
+    expect(html).toContain('<div id="root"></div>');
+    expect(html.indexOf('<title>')).toBeLessThan(html.indexOf('</head>'));
+  });
+});
+
+describe('prerenderPlan', () => {
+  const plan = prerenderPlan('https://wenzee.example', [{ slug: 'traiteurs', name: 'Traiteurs' }]);
+  const byFile = (file: string) => plan.find((p) => p.file === file)?.head;
+
+  it('une page par page fixe (l’accueil dans index.html) et par catégorie', () => {
+    expect(byFile('index.html')?.canonical).toBe('https://wenzee.example/');
+    expect(byFile('faq.html')?.title).toBe('Questions fréquentes · Wenzee');
+    expect(byFile('categories/traiteurs.html')?.title).toBe(
+      'Traiteurs afro en Île-de-France · Wenzee',
+    );
+    expect(byFile('categories/traiteurs.html')?.canonical).toBe(
+      'https://wenzee.example/categories/traiteurs',
+    );
+  });
+
+  it('la page de secours et la 404 n’ont pas d’adresse officielle ; la 404 est « noindex »', () => {
+    for (const file of ['app.html', '404.html']) {
+      expect(byFile(file)?.canonical).toBeUndefined();
+      expect(byFile(file)?.meta.some((m) => m.key === 'og:url')).toBe(false);
+    }
+    expect(byFile('404.html')?.meta.find((m) => m.key === 'robots')?.content).toBe(
+      'noindex, follow',
+    );
+  });
+
+  it('vercel.json envoie chaque page fixe vers son fichier pré-généré', () => {
+    const vercel = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')) as {
+      rewrites: { source: string; destination: string }[];
+      functions?: Record<string, { includeFiles?: string }>;
+    };
+    const pagesRule = vercel.rewrites.find((r) => r.destination === '/:page.html');
+    const listed = pagesRule?.source.match(/\(([^)]+)\)/)?.[1]?.split('|') ?? [];
+    const expected = Object.keys(STATIC_PAGE_META)
+      .filter((path) => path !== '/')
+      .map((path) => path.slice(1));
+    expect(listed.sort()).toEqual(expected.sort());
+    // Les fiches passent par la fonction Vercel (SEO-3), livrée avec la page de secours.
+    expect(vercel.rewrites).toContainEqual({
+      source: '/prestataires/:slug',
+      destination: '/api/seo?page=prestataire&slug=:slug',
+    });
+    expect(vercel.functions?.['api/seo.ts']?.includeFiles).toBe('dist/app.html');
+    // La page de secours (toutes les autres adresses) vient en dernier.
+    expect(vercel.rewrites.at(-1)).toEqual({ source: '/(.*)', destination: '/app.html' });
   });
 });

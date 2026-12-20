@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 
 const ARGUMENTS = [
   {
@@ -42,10 +43,8 @@ const SIGN_UP_AS_PROVIDER = `/inscription?type=prestataire&retour=${encodeURICom
  * choisi ; une fois le compte créé, l'onboarding crée le profil tout seul.
  */
 export function BecomeProviderPage() {
-  usePageMeta(
-    'Devenir prestataire',
-    'Traiteur, DJ, danseur, coiffeuse… Rejoins Wenzee gratuitement et reçois des demandes de devis.',
-  );
+  const meta = STATIC_PAGE_META['/devenir-prestataire'];
+  usePageMeta(meta.title, meta.description);
 
   const cta = (
     <Button asChild variant="cta" size="lg">
