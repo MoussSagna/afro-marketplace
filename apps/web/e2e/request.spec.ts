@@ -15,7 +15,7 @@ async function fillFreeDate(page: Page) {
   throw new Error('Aucune date libre trouvée');
 }
 
-test('parcours 1 : un visiteur demande un devis depuis un profil', async ({ page }) => {
+test('parcours 1 : un visiteur demande un devis depuis un profil', async ({ page, isMobile }) => {
   await page.goto('/prestataires/chez-tantie-adjoua');
   await page.getByRole('link', { name: 'Envoyer une demande' }).click();
 
@@ -36,9 +36,17 @@ test('parcours 1 : un visiteur demande un devis depuis un profil', async ({ page
   await expect(page).toHaveURL(/\/espace\/messages\/conv-.+\?envoyee=1/);
   await expect(page.getByText(/Ta demande est envoyée/)).toBeVisible();
 
-  // La demande apparaît dans « Mes demandes » (ouverte par son adresse : depuis le 20/12, la page Messages
-  // n'a plus les onglets de l'espace client sur ordinateur).
-  await page.goto('/espace/demandes');
+  // La demande apparaît dans « Mes demandes ». Sur ordinateur, la page Messages n'a plus les onglets de l'espace
+  // client (#236) : on passe par le menu, « Profil », puis l'onglet « Mes demandes ».
+  if (!isMobile) {
+    await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
+    await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Profil' }).click();
+    await expect(page).toHaveURL('/espace/compte');
+  }
+  await page
+    .getByRole('link', { name: /Mes demandes/ })
+    .first()
+    .click();
   await expect(page.getByRole('link', { name: 'Chez Tantie Adjoua' })).toBeVisible();
 });
 
