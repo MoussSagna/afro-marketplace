@@ -23,6 +23,8 @@ test('parcours 1 : un visiteur demande un devis depuis un profil', async ({ page
   await expect(page).toHaveURL(/\/connexion\?retour=/);
   await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
   await expect(page).toHaveURL('/prestataires/chez-tantie-adjoua/demande');
+  // Aïssatou a des événements à venir : elle choisit « Sans événement » et remplit tout.
+  await page.getByRole('radio', { name: /Sans événement/ }).click();
 
   await page.getByLabel('Type d’événement').selectOption('birthday');
   await page.getByLabel('Ville').fill('Créteil');
