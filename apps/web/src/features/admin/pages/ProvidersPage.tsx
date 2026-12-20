@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatInstantDayMonthYear } from '@/lib/dates';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import {
   AdminCell,
@@ -78,11 +79,6 @@ const STATUS_LABEL: Partial<Record<ProviderProfile['status'], string>> = {
   published: 'En ligne',
   pending_review: 'À valider',
 };
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium',
-  timeZone: 'Europe/Paris',
-});
 
 /**
  * A2 bis (17/12/2026, maquette `topo-admin/maquette-prestataires/`) : tous les prestataires, rangés par onglet
@@ -348,7 +344,7 @@ function ProviderRow({
         )}
       </AdminCell>
       <AdminCell label="Mis à jour le" className="whitespace-nowrap">
-        {dateFormatter.format(new Date(profile.updatedAt))}
+        {formatInstantDayMonthYear(profile.updatedAt)}
       </AdminCell>
       <AdminCell label="Statut">
         <StatusPill tone={STATUS_TONE[profile.status]}>

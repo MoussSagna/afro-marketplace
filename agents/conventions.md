@@ -19,6 +19,8 @@
 
 - **Montants en centimes d'euro, entiers** (`90000` = 900 €). Affichage avec `formatPrice`.
 - **Jour** = chaîne ISO `AAAA-MM-JJ` ; **date-heure** = ISO complet en UTC. Calculs avec `utils/dates.ts` (en UTC).
+- **Afficher une date sur le site** : toujours par `apps/web/src/lib/dates.ts` (un jour en UTC, un instant à l'heure de
+  Paris), jamais un `Intl.DateTimeFormat` recopié dans un composant.
 - Les règles ne lisent jamais l'horloge : on leur passe `today` ou `now`. La base mockée a `db.now()`.
 - Les identifiants du seed sont lisibles (`prov-saveurs-de-dakar`, `user-aissatou`, `qr-3`).
 - Les types sont **déduits** des schémas Zod, jamais dupliqués.

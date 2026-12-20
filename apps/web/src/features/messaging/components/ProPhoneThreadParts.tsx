@@ -16,6 +16,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatDayMonth } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { requestStatusDisplay } from '@/features/quote-requests/lib/requestStatus';
 import { SPACE_PATHS } from '@/features/quote-requests/lib/spacePaths';
@@ -26,12 +27,6 @@ import { useConversationActions } from '../lib/useConversationSelection';
 type ThreadRequest = NonNullable<ReturnType<typeof useQuoteRequest>['data']>['request'];
 
 /** « 26 déc. » */
-const shortDay = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
 const MENU_ITEM =
   'flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[15.5px] font-extrabold outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-50';
 
@@ -67,7 +62,7 @@ export function ProPhoneThreadHeader({
   const subtitle = request
     ? [
         EVENT_TYPE_LABELS[request.eventType],
-        shortDay.format(new Date(`${request.eventDate}T00:00:00Z`)),
+        formatDayMonth(request.eventDate),
         request.guestCount && `${request.guestCount} invités`,
       ]
         .filter(Boolean)

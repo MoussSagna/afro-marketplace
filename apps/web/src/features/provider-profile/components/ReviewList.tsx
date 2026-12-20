@@ -5,9 +5,9 @@ import { useLocation } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { Rating } from '@/components/Rating';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatInstantLong } from '@/lib/dates';
 import { ratingDistribution, timeAgo } from '../lib/profileDisplay';
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 const averageFormatter = new Intl.NumberFormat('fr-FR', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -111,10 +111,7 @@ export function ReviewList({ providerId, ratingAverage, ratingCount }: ReviewLis
                     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
                       <Rating value={review.rating} showValue={false} />
                       <span aria-hidden>·</span>
-                      <time
-                        dateTime={review.createdAt}
-                        title={dateFormatter.format(new Date(review.createdAt))}
-                      >
+                      <time dateTime={review.createdAt} title={formatInstantLong(review.createdAt)}>
                         {timeAgo(review.createdAt, new Date())}
                       </time>
                     </p>

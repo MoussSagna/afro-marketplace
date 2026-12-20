@@ -1,8 +1,8 @@
 import { useCategories, useCommuneSearch } from '@afro/common';
 import { createContext, useContext, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { formatDayShort } from '@/lib/dates';
 import {
-  formatShortDate,
   nextStep,
   searchUrl,
   suggestCategories,
@@ -112,12 +112,12 @@ export function useGuidedSearch({ onSubmit }: { onSubmit?: () => void } = {}) {
     whatValue,
     whatOptions,
     cityOptions,
-    dateLabel: draft.date ? formatShortDate(draft.date) : '',
+    dateLabel: draft.date ? formatDayShort(draft.date) : '',
     /** Résumés courts (en-tête compact, cartes repliées du plein écran). */
     summary: {
       what: whatValue || 'Toutes les prestations',
       where: draft.city.trim() || 'Partout',
-      when: draft.date ? formatShortDate(draft.date) : 'N’importe quand',
+      when: draft.date ? formatDayShort(draft.date) : 'N’importe quand',
     },
     submit,
   };

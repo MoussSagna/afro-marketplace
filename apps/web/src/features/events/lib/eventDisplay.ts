@@ -14,6 +14,7 @@ import {
   Send,
   type LucideIcon,
 } from 'lucide-react';
+import { capitalize, formatDayShortWithYear } from '@/lib/dates';
 
 export const EVENT_TYPE_ICONS: Record<PlannedEventType, LucideIcon> = {
   wedding: Gem,
@@ -60,18 +61,9 @@ export const TONE_CLASSES: Record<StatusTone, string> = {
 // Familles conseillées (« Complétez votre événement ») : partagées avec l'app (@afro/common).
 export { missingGroups, providerGroupId } from '@afro/common';
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 /** « 2027-02-10 » → « Mer. 10 févr. 2027 » (jour calculé, pas écrit à la main). */
 export function formatEventDay(isoDate: string): string {
-  const text = dateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return capitalize(formatDayShortWithYear(isoDate));
 }
 
 /** « 1 invité », « 150 invités ». */

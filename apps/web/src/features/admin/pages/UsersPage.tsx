@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatInstantDayMonthYear } from '@/lib/dates';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { AdminCell, AdminRow, AdminTable, StatusPill } from '../components/AdminTable';
 import { AdminTabs } from '../components/AdminTabs';
@@ -33,11 +34,6 @@ const SORTS: { value: AdminUserSort; label: string }[] = [
   { value: 'recent', label: 'Plus récents' },
   { value: 'name', label: 'Nom (A → Z)' },
 ];
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium',
-  timeZone: 'Europe/Paris',
-});
 
 /**
  * A4 bis (17/12/2026, maquette `topo-admin/maquette-utilisateurs/`) : les comptes, rangés par onglet de type
@@ -259,7 +255,7 @@ function UserRow({ user }: { user: AdminUserListItem }) {
       </AdminCell>
       <AdminCell label="Ville">{user.city ?? '—'}</AdminCell>
       <AdminCell label="Inscrit le" className="whitespace-nowrap">
-        {dateFormatter.format(new Date(user.createdAt))}
+        {formatInstantDayMonthYear(user.createdAt)}
       </AdminCell>
       <AdminCell label="Statut">
         <StatusPill tone={user.status === 'active' ? 'success' : 'danger'}>

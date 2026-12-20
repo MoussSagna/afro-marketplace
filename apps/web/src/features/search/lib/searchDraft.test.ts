@@ -1,7 +1,6 @@
 import { mockDb } from '@afro/common/mocks';
 import { describe, expect, it } from 'vitest';
 import {
-  formatShortDate,
   nextStep,
   normalize,
   quickDates,
@@ -78,10 +77,6 @@ describe('dates rapides', () => {
       { label: 'Samedi prochain', date: '2026-12-05' },
       { label: 'Dans un mois', date: '2026-12-26' },
     ]);
-  });
-
-  it('affiche une date courte en français', () => {
-    expect(formatShortDate('2027-06-12')).toBe('sam. 12 juin');
   });
 });
 

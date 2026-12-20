@@ -1,4 +1,5 @@
 import { toIsoDate } from '@afro/common';
+import { formatDayLong, formatMonthYear } from '@/lib/dates';
 
 /*
  * Petits outils pour afficher un mois en grille (calendrier du profil P5, agenda S6).
@@ -7,19 +8,6 @@ import { toIsoDate } from '@afro/common';
  */
 
 export const WEEK_DAYS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
-
-const monthFormatter = new Intl.DateTimeFormat('fr-FR', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-const dayFormatter = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'UTC',
-});
 
 export interface MonthCursor {
   year: number;
@@ -54,6 +42,6 @@ export function weeks<T>(days: T[]): T[][] {
 }
 
 export const monthLabel = ({ year, month }: MonthCursor) =>
-  monthFormatter.format(new Date(Date.UTC(year, month, 1)));
+  formatMonthYear(toIsoDate(new Date(Date.UTC(year, month, 1))));
 
-export const dayLabel = (day: string) => dayFormatter.format(new Date(`${day}T00:00:00Z`));
+export const dayLabel = formatDayLong;
