@@ -185,8 +185,8 @@ production »). Les réglages se font une fois, par Mouss, **dans cet ordre**, e
    `update public.profiles set is_admin = true where id = (select id from auth.users where email = 'ton@email');`
    (remplacer l'adresse). Se déconnecter puis se reconnecter : le back-office apparaît.
 
-Sur la vraie base, le plan du site (`sitemap.xml`) ne liste que les pages fixes et les catégories : les
-prestataires de démo n'y sont plus (`sitemapInputAtBuild`, `lib/seo.ts`). Revenir aux mocks : supprimer les trois
+Sur la vraie base, le plan du site (`/sitemap.xml`) n'est plus un fichier du build : la fonction Vercel
+`api/seo.ts` le tire de la base (pages fixes, catégories, fiches publiées ; SEO-4), sans prestataire de démo. Revenir aux mocks : supprimer les trois
 variables Vercel de Production et redéployer (`.env.production` garde `VITE_USE_MOCKS=true`).
 
 ## Connexion avec Google (S12, 03/12/2026)

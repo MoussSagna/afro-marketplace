@@ -326,7 +326,8 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   plugin Vite (`vite.config.ts`). Adresse publique : `src/lib/siteUrl.ts` (`VITE_SITE_URL`, calculée par
   `vite.config.ts` depuis `SITE_URL` ou le domaine de prod Vercel, aussi lue par `index.html`). Image de partage par
   défaut : `public/og-wenzee.jpg` (1200 × 630). Textes des pages fixes et des catégories : `src/lib/pageMeta.ts`. Pré-rendu des en-têtes au build (SEO-2) :
-  `prerenderPlan`/`renderPageHtml`, fichiers `*.html`, `app.html`, `404.html`, réécritures de `vercel.json`. Fiches prestataires (SEO-3) : fonction Vercel `api/seo.ts` → `src/server/providerPage.ts` (imports relatifs en
+  `prerenderPlan`/`renderPageHtml`, fichiers `*.html`, `app.html`, `404.html`, réécritures de `vercel.json`. Fiches prestataires (SEO-3) et plan du site sur Supabase (SEO-4) : fonction Vercel `api/seo.ts` →
+  `src/server/providerPage.ts`, `src/server/sitemap.ts` (lecture REST : `src/server/supabaseRest.ts`) (imports relatifs en
   `.js`, exigés par Node en modules ES). Plan SEO-1 → SEO-5 : `avancement.md` et question n° 116.
 
 ## `apps/mobile` (depuis le lot M1)

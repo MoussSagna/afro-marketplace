@@ -10,6 +10,7 @@
     },
     { "source": "/categories/:slug", "destination": "/categories/:slug.html" },
     { "source": "/prestataires/:slug", "destination": "/api/seo?page=prestataire&slug=:slug" },
+    { "source": "/sitemap.xml", "destination": "/api/seo?page=sitemap" },
     { "source": "/(.*)", "destination": "/app.html" }
   ]
 }
