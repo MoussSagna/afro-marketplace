@@ -311,7 +311,7 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   Hauteur : `MOBILE_PAGE_HEADER_HEIGHT`. Voir `conventions.md`.
 - `src/components/layout/HamburgerMenu.tsx` : le menu Hamburger de la navbar. Visiteur : menu déroulant (Langue,
   Devenir prestataire, Se connecter ou s'inscrire) ; connecté : le menu latéral `SignedInMenu` (08/12/2026) :
-  Recherche, Favoris, Événements, Profil | Notifications (`/espace/compte?rubrique=notifications`), Langue |
+  Recherche, Favoris, Événements, Messages (pastille des non-lus, 20/12/2026), Profil | Notifications (`/espace/compte?rubrique=notifications`), Langue |
   Se déconnecter (rouge `text-destructive`, confirmation `ConfirmDialog`). Séparateurs : le style de
   `DropdownMenuSeparator` (`SEPARATOR`, pas de composant Separator de shadcn dans le projet).
 - `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`, `hasTabBar`, `useTabBarCollapse`) : copie exacte de
