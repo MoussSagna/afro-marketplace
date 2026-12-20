@@ -30,7 +30,9 @@ describe('Messagerie sur ordinateur : le mode sélection au-dessus de la liste',
       mockDb.data.conversationStates.filter((s) => s.userId === CLIENT && s.archivedAt),
     ).toHaveLength(2);
 
-    await userEvent.click(within(column).getByRole('tab', { name: 'Archivées' }));
+    // « Archivées » est dans « ⋯ » (même liste que l'espace pro depuis le 20/12/2026).
+    await userEvent.click(within(column).getByRole('button', { name: 'Autres filtres' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Archivées' }));
     await waitFor(() =>
       expect(
         within(within(column).getByRole('list', { name: 'Conversations' })).getAllByRole(
