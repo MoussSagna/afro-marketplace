@@ -212,6 +212,10 @@ d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un comp
   `SignUpPage` (`useSignUp` puis `useVerifyOtp`), `ForgotPasswordPage` (`useForgotPassword` puis `useResetPassword`) ;
   `AuthInput` / `PasswordInput` (champ à icône, œil), `PasswordRules` ; `lib/useCompleteSignIn.ts` (fin commune de
   toute connexion, `useAuthLink` garde `?retour=`). Schémas des formulaires : `@afro/common` `utils/authForms.ts`.
+  Morceaux partagés par les pages ET la fenêtre de connexion (`AuthModal`, `AuthModalForms`), variante `page` ou
+  `modal` : `components/AuthFormParts.tsx` (`AuthTextField`, `AcceptTermsField`, `AuthSubmitButton`, `ApiErrorAlert`,
+  `AUTH_LINK`), `components/VerifyEmailCode.tsx` (2ᵉ étape de l'inscription), `lib/useSignUpSubmit.ts` (envoi de
+  l'inscription, e-mail déjà pris sous le champ).
 - `src/features/client-dashboard/` (tableau de bord client, en haut de `/espace/demandes`) : `ClientDashboardSummary`
   (calcule les chiffres avec `useQuoteRequests`, `useBookings`, `useUnreadCount`), `WelcomeBanner`, `DashboardStats`.
   Les onglets de l'espace client : `SpaceNav` variante `tabs` (icônes seules sur téléphone si un libellé ne

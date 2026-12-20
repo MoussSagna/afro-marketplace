@@ -1,20 +1,17 @@
-import { ApiError, signInInputSchema, useSignIn, type SignInInput } from '@afro/common';
+import { signInInputSchema, useSignIn, type SignInInput } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, LockKeyhole, Mail } from 'lucide-react';
+import { LockKeyhole, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form } from '@/components/ui/form';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { AuthHeading, FormAlert, OrDivider } from '../components/AuthHeading';
-import { AuthInput, PasswordInput } from '../components/AuthInput';
+import {
+  AUTH_LINK,
+  ApiErrorAlert,
+  AuthSubmitButton,
+  AuthTextField,
+} from '../components/AuthFormParts';
+import { AuthHeading, OrDivider } from '../components/AuthHeading';
 import { DemoAccounts } from '../components/DemoAccounts';
 import { SocialButtons } from '../components/SocialButtons';
 import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
@@ -47,13 +44,10 @@ export function LoginPage() {
         Connectez-vous à votre compte pour continuer.
       </AuthHeading>
 
-      {signInMutation.isError && (
-        <FormAlert>
-          {signInMutation.error instanceof ApiError
-            ? signInMutation.error.message
-            : 'La connexion a échoué. Réessaie dans un instant.'}
-        </FormAlert>
-      )}
+      <ApiErrorAlert
+        error={signInMutation.error}
+        fallback="La connexion a échoué. Réessaie dans un instant."
+      />
 
       <Form {...form}>
         <form
@@ -62,42 +56,23 @@ export function LoginPage() {
           aria-label="Se connecter avec un e-mail"
           className="flex w-full flex-col gap-6"
         >
-          <FormField
+          <AuthTextField
             control={form.control}
             name="email"
-            render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className="text-base font-semibold">Adresse e-mail</FormLabel>
-                <FormControl>
-                  <AuthInput
-                    icon={Mail}
-                    type="email"
-                    autoComplete="email"
-                    placeholder="votre@email.com"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Adresse e-mail"
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            placeholder="votre@email.com"
           />
-          <FormField
+          <AuthTextField
             control={form.control}
             name="password"
-            render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className="text-base font-semibold">Mot de passe</FormLabel>
-                <FormControl>
-                  <PasswordInput
-                    icon={LockKeyhole}
-                    autoComplete="current-password"
-                    placeholder="Votre mot de passe"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Mot de passe"
+            icon={LockKeyhole}
+            password
+            autoComplete="current-password"
+            placeholder="Votre mot de passe"
           />
           <Link
             to={authLink('/mot-de-passe-oublie')}
@@ -105,20 +80,9 @@ export function LoginPage() {
           >
             Mot de passe oublié ?
           </Link>
-          <Button
-            type="submit"
-            size="lg"
-            disabled={signInMutation.isPending}
-            className="mt-2 h-14 w-full rounded-full text-lg font-semibold"
-          >
-            {signInMutation.isPending ? (
-              <>
-                <Loader2 className="animate-spin" aria-hidden /> Connexion…
-              </>
-            ) : (
-              'Se connecter'
-            )}
-          </Button>
+          <AuthSubmitButton pending={signInMutation.isPending} pendingLabel="Connexion…">
+            Se connecter
+          </AuthSubmitButton>
         </form>
       </Form>
 
@@ -127,10 +91,7 @@ export function LoginPage() {
 
       <p className="text-center text-[17px]">
         Pas encore de compte ?{' '}
-        <Link
-          to={authLink('/inscription')}
-          className="rounded-sm font-semibold text-primary underline underline-offset-4 outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring"
-        >
+        <Link to={authLink('/inscription')} className={AUTH_LINK}>
           Créer un compte
         </Link>
       </p>
