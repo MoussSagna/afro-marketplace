@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/:page(recherche|comment-ca-marche|devenir-prestataire|faq|cgu|mentions-legales|confidentialite)",
+      "destination": "/:page.html"
+    },
+    { "source": "/categories/:slug", "destination": "/categories/:slug.html" },
+    { "source": "/(.*)", "destination": "/app.html" }
+  ]
 }

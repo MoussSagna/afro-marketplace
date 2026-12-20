@@ -6,6 +6,7 @@ import {
   contactEmail,
   isLegalInfoIncomplete,
 } from '../lib/legalInfo';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 
 /*
  * Conditions générales d'utilisation. Rédigées pour une plateforme de mise en relation gratuite,
@@ -51,8 +52,7 @@ export function TermsPage() {
   );
   return (
     <StaticPage
-      title="Conditions générales d’utilisation"
-      description="Les règles d’utilisation de Wenzee pour les clients et les prestataires."
+      {...STATIC_PAGE_META['/cgu']}
       updatedAt={LEGAL_UPDATED_AT}
       draft={isLegalInfoIncomplete()}
     >

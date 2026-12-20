@@ -318,13 +318,15 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 - `e2e/` : Playwright (projets `desktop` et `mobile`).
 - MSW actif si `VITE_USE_MOCKS=true` ; sinon le site parle à Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) (`.env.development`, `.env.e2e`, et `.env.production` pour le site
   Vercel tant qu'il n'y a pas de back-end).
-- `vercel.json` : réécriture de toutes les URL vers `index.html` (application à page unique).
+- `vercel.json` : pages fixes → `<page>.html`, catégories → `categories/<slug>.html`, toutes les autres URL →
+  `app.html` (application à page unique ; voir Référencement ci-dessous).
 - **Référencement (SEO)** : `src/lib/seo.ts` (fonctions pures : `buildPageHead` = titre, description, canonical,
   Open Graph, Twitter Card, `robots` ; `isIndexablePath` ; sitemap, robots.txt, JSON-LD des fiches), appelé par
   `src/hooks/usePageMeta.ts` (`usePageMeta(titre, description, { image, noindex })`, une fois par page) et par le
   plugin Vite (`vite.config.ts`). Adresse publique : `src/lib/siteUrl.ts` (`VITE_SITE_URL`, calculée par
   `vite.config.ts` depuis `SITE_URL` ou le domaine de prod Vercel, aussi lue par `index.html`). Image de partage par
-  défaut : `public/og-wenzee.jpg` (1200 × 630). Plan SEO-1 → SEO-5 : `avancement.md` et question n° 116.
+  défaut : `public/og-wenzee.jpg` (1200 × 630). Textes des pages fixes et des catégories : `src/lib/pageMeta.ts`. Pré-rendu des en-têtes au build (SEO-2) :
+  `prerenderPlan`/`renderPageHtml`, fichiers `*.html`, `app.html`, `404.html`, réécritures de `vercel.json`. Plan SEO-1 → SEO-5 : `avancement.md` et question n° 116.
 
 ## `apps/mobile` (depuis le lot M1)
 

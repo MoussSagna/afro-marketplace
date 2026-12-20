@@ -6,6 +6,7 @@ import {
   contactEmail,
   isLegalInfoIncomplete,
 } from '../lib/legalInfo';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 
 /*
  * Mentions légales (article 6 III de la loi pour la confiance dans l'économie numérique) :
@@ -17,8 +18,7 @@ export function LegalNoticePage() {
   const email = contactEmail();
   return (
     <StaticPage
-      title="Mentions légales"
-      description="Éditeur, directeur de la publication, hébergeurs et contact du site Wenzee."
+      {...STATIC_PAGE_META['/mentions-legales']}
       updatedAt={LEGAL_UPDATED_AT}
       draft={isLegalInfoIncomplete()}
     >

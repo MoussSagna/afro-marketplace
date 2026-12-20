@@ -15,6 +15,7 @@ import { useFeedColumns } from '@/features/home/lib/useFeedColumns';
 import { useHomeFeed } from '@/features/home/lib/useHomeFeed';
 import { SearchBar } from '@/features/search/components/SearchBar';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { STATIC_PAGE_META } from '@/lib/pageMeta';
 import { cn } from '@/lib/utils';
 
 /**
@@ -25,10 +26,8 @@ import { cn } from '@/lib/utils';
  * Le filtre choisi est gardé dans l'adresse (`/?filtre=mariage`) : « Retour » depuis une fiche le retrouve.
  */
 export function HomePage() {
-  usePageMeta(
-    'Prestataires afro pour vos événements',
-    'Traiteurs, décorateurs, DJ, coiffeuses, photographes… Découvrez les réalisations des prestataires afro en Île-de-France et demandez un devis gratuit.',
-  );
+  const meta = STATIC_PAGE_META['/'];
+  usePageMeta(meta.title, meta.description);
   // Après la suppression du compte (C8), on confirme ici que c'est fait.
   const accountDeleted = (useLocation().state as { accountDeleted?: boolean } | null)
     ?.accountDeleted;
