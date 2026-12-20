@@ -36,11 +36,9 @@ test('parcours 1 : un visiteur demande un devis depuis un profil', async ({ page
   await expect(page).toHaveURL(/\/espace\/messages\/conv-.+\?envoyee=1/);
   await expect(page.getByText(/Ta demande est envoyée/)).toBeVisible();
 
-  // La demande apparaît dans « Mes demandes ».
-  await page
-    .getByRole('link', { name: /Mes demandes/ })
-    .first()
-    .click();
+  // La demande apparaît dans « Mes demandes » (ouverte par son adresse : depuis le 20/12, la page Messages
+  // n'a plus les onglets de l'espace client sur ordinateur).
+  await page.goto('/espace/demandes');
   await expect(page.getByRole('link', { name: 'Chez Tantie Adjoua' })).toBeVisible();
 });
 
