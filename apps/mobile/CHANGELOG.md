@@ -1,5 +1,12 @@
 # @afro/mobile
 
+## 0.6.0
+
+### Patch Changes
+
+- @afro/common@0.6.0
+  - @afro/config@0.6.0
+
 ## 0.5.0
 
 ### Patch Changes
