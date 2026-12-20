@@ -27,7 +27,8 @@ import {
   type ConversationFilter,
   type ConversationTagTone,
 } from '../lib/conversationFilters';
-import { faceColor, initialsOf } from '../lib/faces';
+import { initialsOf } from '@/lib/initials';
+import { faceColor } from '../lib/faces';
 import { useConversationRows } from '../lib/useConversationRows';
 import { useSelectionMode } from '../lib/useConversationSelection';
 import {
