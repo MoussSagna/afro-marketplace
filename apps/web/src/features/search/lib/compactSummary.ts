@@ -1,15 +1,5 @@
 import type { ProviderSearchFilters } from '@afro/common';
-
-const dayMonth = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
-/** « 2099-11-29 » → « 29 nov. » : sans le jour de la semaine, la barre compacte est étroite. */
-export function formatDayMonth(day: string) {
-  return dayMonth.format(new Date(`${day}T00:00:00Z`));
-}
+import { formatDayMonth } from '@/lib/dates';
 
 /**
  * Les deux lignes de la barre compacte du téléphone pendant une recherche (comme l'app mobile) :

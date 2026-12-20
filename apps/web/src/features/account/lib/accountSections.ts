@@ -1,5 +1,6 @@
 import type { AccountType } from '@afro/common';
 import { Bell, Heart, Shield, UserRound, type LucideIcon } from 'lucide-react';
+import { formatMonthYear } from '@/lib/dates';
 
 export type AccountSectionId = 'informations' | 'notifications' | 'securite' | 'preferences';
 
@@ -78,10 +79,5 @@ export function accountSectionHref(id: AccountSectionId, base = '/espace/compte'
 
 /** « Membre depuis mars 2025 » : le mois et l'année d'inscription (date ISO UTC). */
 export function memberSince(createdAt: string): string {
-  const label = new Intl.DateTimeFormat('fr-FR', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(createdAt));
-  return `Membre depuis ${label}`;
+  return `Membre depuis ${formatMonthYear(createdAt.slice(0, 10))}`;
 }

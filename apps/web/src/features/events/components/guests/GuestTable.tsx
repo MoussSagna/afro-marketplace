@@ -2,8 +2,9 @@ import { guestFullName, type EventGuest, type EventGuestStatus } from '@afro/com
 import { Pencil, Trash2, UserPlus, Utensils } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { formatInstantDayMonth } from '@/lib/dates';
 import { cn } from '@/lib/utils';
-import { formatGuestDay, guestPartyLabel, pageSelectionState } from '../../lib/guestList';
+import { guestPartyLabel, pageSelectionState } from '../../lib/guestList';
 import { GuestAvatar } from './GuestAvatar';
 import { GuestStatusMenu } from './GuestStatus';
 
@@ -153,7 +154,7 @@ export function GuestTable({
                   />
                 </td>
                 <td className="px-2.5 py-2.5 whitespace-nowrap text-muted-foreground">
-                  {formatGuestDay(guest.createdAt)}
+                  {formatInstantDayMonth(guest.createdAt)}
                 </td>
                 <td className="py-2.5 pr-[18px] pl-2.5">
                   <div className="flex justify-end gap-0.5">

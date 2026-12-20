@@ -206,15 +206,3 @@ export function quickDates(today: Date = new Date()) {
     { label: 'Dans un mois', date: toIsoDate(inAMonth) },
   ];
 }
-
-const shortDate = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
-/** « 2027-06-12 » → « sam. 12 juin ». */
-export function formatShortDate(day: string) {
-  return shortDate.format(new Date(`${day}T00:00:00Z`));
-}

@@ -9,19 +9,12 @@ import {
 import { Check, ChevronRight, FileText, MessageCircle, MessageSquare, Star } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { formatDayShortWithYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { BOOKING_STATUS_TONES } from '../lib/bookingStatusTones';
 import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
 
 /** « sam. 26 déc. 2026 » */
-const cardDate = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 const pill =
   'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap';
 
@@ -49,7 +42,7 @@ export function ProBookingPhoneCard({
   const isUpcoming = booking.status !== 'cancelled' && booking.eventDate >= today;
   const guests = request?.request.guestCount;
   const meta = [
-    cardDate.format(new Date(`${booking.eventDate}T00:00:00Z`)),
+    formatDayShortWithYear(booking.eventDate),
     request?.request.eventCity,
     guests ? `${guests} invités` : null,
   ]

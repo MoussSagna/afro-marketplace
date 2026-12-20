@@ -38,13 +38,13 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIsPhone } from '@/hooks/useIsPhone';
+import { formatInstantDayMonth } from '@/lib/dates';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { cn } from '@/lib/utils';
 import { toast } from '@/stores/toasts';
 import { plural } from '../../lib/eventDisplay';
 import {
   NO_GUEST_FILTERS,
-  formatGuestDay,
   filterGuests,
   guestGroups,
   guestsPage,
@@ -378,9 +378,10 @@ function GuestsView({ event, guests }: { event: PlannedEvent; guests: EventGuest
             </Button>
           </div>
           <p className="mt-1 mb-4 text-[13px] text-muted-foreground">
-            {guestFullName(editingGuest)} · ajouté le {formatGuestDay(editingGuest.createdAt)}
+            {guestFullName(editingGuest)} · ajouté le{' '}
+            {formatInstantDayMonth(editingGuest.createdAt)}
             {editingGuest.updatedAt !== editingGuest.createdAt &&
-              ` · modifié le ${formatGuestDay(editingGuest.updatedAt)}`}
+              ` · modifié le ${formatInstantDayMonth(editingGuest.updatedAt)}`}
           </p>
           <GuestForm
             key={editingGuest.id}

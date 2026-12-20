@@ -31,17 +31,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatDayMonthYear, formatInstantDayMonthYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { AdminFeedback, StatusPill } from '../components/AdminTable';
 import { ReasonDialog } from '../components/ReasonDialog';
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium',
-  timeZone: 'Europe/Paris',
-});
-/** Une date seule (`2027-02-14`) : lue à midi UTC pour ne pas changer de jour. */
-const formatDay = (day: string) => dateFormatter.format(new Date(`${day}T12:00:00Z`));
-const formatDate = (iso: string) => dateFormatter.format(new Date(iso));
 
 /** Le statut d'une demande, dans les mots de l'admin (qui voit les deux côtés). */
 const REQUEST_STATUS: Record<
@@ -212,7 +205,7 @@ function UserSheet({ details }: { details: AdminUserDetails }) {
                     title={r.counterpart}
                     detail={[
                       EVENT_TYPE_LABELS[r.eventType],
-                      `le ${formatDay(r.eventDate)}`,
+                      `le ${formatDayMonthYear(r.eventDate)}`,
                       r.eventCity,
                       r.guestCount ? `${r.guestCount} invités` : null,
                     ]}
@@ -243,7 +236,7 @@ function UserSheet({ details }: { details: AdminUserDetails }) {
                       key={e.id}
                       title={e.name}
                       detail={[
-                        formatDay(e.date),
+                        formatDayMonthYear(e.date),
                         e.city,
                         `${e.providerCount} prestataire${e.providerCount > 1 ? 's' : ''}`,
                       ]}
@@ -274,7 +267,7 @@ function UserSheet({ details }: { details: AdminUserDetails }) {
               <dt className="text-muted-foreground">Connexion</dt>
               <dd>{AUTH_LABELS[user.authProvider]}</dd>
               <dt className="text-muted-foreground">Inscription</dt>
-              <dd>{formatDate(user.createdAt)}</dd>
+              <dd>{formatInstantDayMonthYear(user.createdAt)}</dd>
             </dl>
           </Card>
 
@@ -308,7 +301,7 @@ function UserSheet({ details }: { details: AdminUserDetails }) {
                         par {a.adminName}
                       </p>
                       <p className="text-muted-foreground">
-                        {formatDate(a.createdAt)}
+                        {formatInstantDayMonthYear(a.createdAt)}
                         {a.note ? ` · « ${a.note} »` : ''}
                       </p>
                     </div>
@@ -384,7 +377,7 @@ function ReportList({ items }: { items: AdminUserDetails['reports']['filed'] }) 
         <Line
           key={r.id}
           title={r.label}
-          detail={[REPORT_REASON_LABELS[r.reason], formatDate(r.createdAt)]}
+          detail={[REPORT_REASON_LABELS[r.reason], formatInstantDayMonthYear(r.createdAt)]}
           pill={
             <StatusPill tone={r.status === 'open' ? 'warning' : 'neutral'}>
               {REPORT_STATUS_LABELS[r.status]}

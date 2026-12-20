@@ -25,8 +25,8 @@ import {
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { IconInput, RequiredMark } from '@/features/account/components/IconInput';
+import { formatInstantDayMonth } from '@/lib/dates';
 import { cn } from '@/lib/utils';
-import { formatGuestDay } from '../../lib/guestList';
 import { GUEST_STATUS_DISPLAY } from '../../lib/guestList';
 
 type Values = z.input<typeof eventGuestInputSchema>;
@@ -167,8 +167,8 @@ export function GuestForm({
             <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
             <div>
               <b className="text-foreground">{guestFullName(homonym)}</b> est déjà dans ta liste (
-              {homonym.group && `${homonym.group}, `}ajouté le {formatGuestDay(homonym.createdAt)}).
-              C’est une autre personne ?
+              {homonym.group && `${homonym.group}, `}ajouté le{' '}
+              {formatInstantDayMonth(homonym.createdAt)}). C’est une autre personne ?
               <div className="mt-2">
                 <Button
                   type="button"
