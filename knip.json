@@ -5,7 +5,7 @@
       "entry": ["scripts/**/*.{mjs,ts}", "supabase/functions/*/index.ts"]
     },
     "apps/web": {
-      "entry": ["e2e-supabase/**/*.ts", "playwright.supabase.config.ts"],
+      "entry": ["e2e-supabase/**/*.ts", "playwright.supabase.config.ts", "api/*.ts"],
       "ignore": ["src/components/ui/**"]
     },
     "packages/common": {

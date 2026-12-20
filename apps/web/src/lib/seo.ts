@@ -4,7 +4,7 @@
  * au moment du build et par la page profil prestataire.
  */
 
-import { categoryPageMeta, STATIC_PAGE_META, type StaticPagePath } from './pageMeta';
+import { categoryPageMeta, STATIC_PAGE_META, type StaticPagePath } from './pageMeta.js';
 
 /** Les pages publiques fixes, toujours dans le plan du site (et pré-générées au build). */
 const STATIC_PATHS = Object.keys(STATIC_PAGE_META) as StaticPagePath[];

@@ -274,6 +274,7 @@ describe('prerenderPlan', () => {
   it('vercel.json envoie chaque page fixe vers son fichier pré-généré', () => {
     const vercel = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')) as {
       rewrites: { source: string; destination: string }[];
+      functions?: Record<string, { includeFiles?: string }>;
     };
     const pagesRule = vercel.rewrites.find((r) => r.destination === '/:page.html');
     const listed = pagesRule?.source.match(/\(([^)]+)\)/)?.[1]?.split('|') ?? [];
@@ -281,6 +282,12 @@ describe('prerenderPlan', () => {
       .filter((path) => path !== '/')
       .map((path) => path.slice(1));
     expect(listed.sort()).toEqual(expected.sort());
+    // Les fiches passent par la fonction Vercel (SEO-3), livrée avec la page de secours.
+    expect(vercel.rewrites).toContainEqual({
+      source: '/prestataires/:slug',
+      destination: '/api/seo?page=prestataire&slug=:slug',
+    });
+    expect(vercel.functions?.['api/seo.ts']?.includeFiles).toBe('dist/app.html');
     // La page de secours (toutes les autres adresses) vient en dernier.
     expect(vercel.rewrites.at(-1)).toEqual({ source: '/(.*)', destination: '/app.html' });
   });
