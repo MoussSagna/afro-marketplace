@@ -2,7 +2,6 @@ import type { EventGuest } from '@afro/common';
 import { describe, expect, it } from 'vitest';
 import {
   filterGuests,
-  formatGuestDay,
   guestGroups,
   guestInitials,
   guestPartyLabel,
@@ -112,8 +111,6 @@ describe('groupes, pages et affichage', () => {
     expect(guestPartyLabel({ companions: 0, children: 0 })).toBe('');
     expect(guestPartyLabel({ companions: 1, children: 2 })).toBe('+1 · 2 enfants');
     expect(guestPartyLabel({ companions: 0, children: 1 })).toBe('1 enfant');
-    // 23 h 30 UTC le 31 décembre = 1er janvier à Paris.
-    expect(formatGuestDay('2026-12-31T23:30:00.000Z')).toBe('1 janv.');
   });
 });
 

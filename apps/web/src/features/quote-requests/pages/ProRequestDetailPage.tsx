@@ -46,6 +46,7 @@ import { useInView } from '@/hooks/useInView';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatInstantDayMonthYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { BookingPanel } from '@/features/bookings/components/BookingPanel';
 import { QuoteCard } from '@/features/quotes/components/QuoteCard';
@@ -59,12 +60,6 @@ const PATHS = SPACE_PATHS.provider;
 const DAY_MS = 86_400_000;
 
 /** « 10 déc. 2026 » */
-const shortDay = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
-
 /**
  * Le détail d'une demande côté prestataire (refonte du site, sprint 3, 15/12/2026, écran 3 de la maquette) :
  * en-tête photo, 6 cases (date, lieu, invités, budget, organisé par, ce jour-là), le message du client, les devis
@@ -552,7 +547,7 @@ function Steps({ steps }: { steps: RequestStep[] }) {
               className={cn('size-2.5 shrink-0 rounded-full', STEP_DOTS[step.state])}
             />
             <span>
-              {step.at && <>{shortDay.format(new Date(step.at))} · </>}
+              {step.at && <>{formatInstantDayMonthYear(step.at)} · </>}
               {step.label}
               {step.state === 'current' && <span className="sr-only"> (en cours)</span>}
             </span>

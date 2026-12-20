@@ -7,14 +7,8 @@ import { ReportDialog } from '@/components/ReportDialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatInstantLong } from '@/lib/dates';
 import { ReplyForm } from '../components/ReplyForm';
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'Europe/Paris',
-});
 
 const SUB_RATING_LABELS = {
   quality: 'Qualité',
@@ -101,9 +95,7 @@ function ReviewItem({ review }: { review: ReviewWithAuthor }) {
           />
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {dateFormatter.format(new Date(review.createdAt))}
-      </p>
+      <p className="text-xs text-muted-foreground">{formatInstantLong(review.createdAt)}</p>
       {review.subRatings && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
           {(Object.keys(SUB_RATING_LABELS) as Array<keyof typeof SUB_RATING_LABELS>).map((key) => (

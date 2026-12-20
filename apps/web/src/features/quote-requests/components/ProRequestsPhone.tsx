@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatDayShortWithYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { eventPhoto } from '../lib/eventPhotos';
 import { SPACE_PATHS } from '../lib/spacePaths';
@@ -246,16 +247,6 @@ function useScrolled() {
   return scrolled;
 }
 
-/** « lun. 1 mars 2027 » */
-const cardDate = (isoDate: string) =>
-  new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${isoDate}T00:00:00Z`));
-
 /** Une demande : photo, « type · client », « date · ville · invités », étiquette, budget, et les 2 actions. */
 function PhoneRequestCard({ summary, now }: { summary: QuoteRequestSummary; now: Date }) {
   const { request, client, conversationId } = summary;
@@ -264,7 +255,7 @@ function PhoneRequestCard({ summary, now }: { summary: QuoteRequestSummary; now:
   const flag = pendingRequestFlag(request, now);
   const budget = requestBudgetLabel(request);
   const meta = [
-    cardDate(request.eventDate),
+    formatDayShortWithYear(request.eventDate),
     request.eventCity,
     request.guestCount ? `${request.guestCount} invités` : null,
   ]

@@ -38,6 +38,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { RequestStatusBadge } from '@/features/quote-requests/components/RequestStatusBadge';
 import { requestStatusDisplay } from '@/features/quote-requests/lib/requestStatus';
 import { SPACE_PATHS } from '@/features/quote-requests/lib/spacePaths';
+import { formatDayMonthYear, formatDayShortWithYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
 import { MessageBubble } from './MessageBubble';
@@ -49,14 +50,6 @@ import { faceColor } from '../lib/faces';
 import { useConversationActions } from '../lib/useConversationSelection';
 
 /** « mer. 10 févr. 2027 » : la date de l'événement, courte pour tenir dans l'en-tête sur téléphone. */
-const shortDate = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 /**
  * Le fil d'une conversation : en-tête (demande liée), messages, zone d'écriture.
  * Sur téléphone (maquette du 10/12/2026) : en-tête blanc (retour, avatar, nom, « catégorie · ville », fiche
@@ -212,7 +205,7 @@ export function ConversationThread({
             {quoteRequest && (
               <p className="truncate text-sm text-muted-foreground first-letter:uppercase">
                 {EVENT_TYPE_LABELS[quoteRequest.eventType]} ·{' '}
-                {shortDate.format(new Date(`${quoteRequest.eventDate}T00:00:00Z`))}
+                {formatDayShortWithYear(quoteRequest.eventDate)}
               </p>
             )}
           </div>
@@ -249,7 +242,7 @@ export function ConversationThread({
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-bold first-letter:uppercase">
               {EVENT_TYPE_LABELS[quoteRequest.eventType]} ·{' '}
-              {shortDate.format(new Date(`${quoteRequest.eventDate}T00:00:00Z`))}
+              {formatDayShortWithYear(quoteRequest.eventDate)}
             </span>
             <span className="truncate text-[13px] text-muted-foreground">{requestDetails}</span>
           </span>
@@ -403,13 +396,6 @@ function PhoneThreadHeader({
 }
 
 /** « lun. 12 janv. 2027 » sans le jour : « 12 janv. 2027 ». */
-const eventDate = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 type ThreadRequest = NonNullable<ReturnType<typeof useQuoteRequest>['data']>['request'];
 
 /**
@@ -457,7 +443,7 @@ function ProThreadHeader({
             </span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <CalendarDays className="size-4" aria-hidden />
-              {eventDate.format(new Date(`${request.eventDate}T00:00:00Z`))}
+              {formatDayMonthYear(request.eventDate)}
             </span>
             {request.guestCount && (
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">

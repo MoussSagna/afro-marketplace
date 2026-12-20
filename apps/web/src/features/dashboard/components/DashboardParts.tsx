@@ -31,33 +31,20 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import {
+  formatDayMonth,
+  formatDayMonthYear,
+  formatDayShortWithYear,
+  formatMonthShort,
+  formatMonthYear,
+  formatWeekdayShort,
+} from '@/lib/dates';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { cn } from '@/lib/utils';
 import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
 import { RequestStatusBadge } from '@/features/quote-requests/components/RequestStatusBadge';
 
 const CARD = 'rounded-[20px] border border-[#f1e5d8] bg-card shadow-card';
-
-/** « 27 févr. 2027 » : encore plus court, pour les lignes sur téléphone. */
-function phoneDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${isoDate}T00:00:00Z`));
-}
-
-/** « sam. 27 févr. 2027 » : court, pour les lignes du tableau de bord. */
-function shortDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${isoDate}T00:00:00Z`));
-}
 
 // ------------------------------------------------------------------ Les 4 chiffres
 
@@ -323,7 +310,7 @@ export function RecentRequestRow({ summary }: { summary: QuoteRequestSummary }) 
           <CalendarDays className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">
             {[
-              phoneDate(request.eventDate),
+              formatDayMonthYear(request.eventDate),
               request.eventCity,
               request.guestCount ? `${request.guestCount} inv.` : null,
             ]
@@ -339,7 +326,7 @@ export function RecentRequestRow({ summary }: { summary: QuoteRequestSummary }) 
           </span>
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-4" aria-hidden />
-            {shortDate(request.eventDate)}
+            {formatDayShortWithYear(request.eventDate)}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="size-4" aria-hidden />
@@ -374,22 +361,11 @@ export function NextDates({ bookings, now }: { bookings: BookingSummary[]; now: 
       : active
           .filter((s) => s.booking.eventDate >= days[0]! && s.booking.eventDate <= days[6]!)
           .sort((a, b) => a.booking.eventDate.localeCompare(b.booking.eventDate))[0];
-  const dayMonth = new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
-  const weekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
-  const month = new Intl.DateTimeFormat('fr-FR', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
 
   return (
     <>
       <p className="mb-1 text-center text-[15px] font-black first-letter:uppercase max-md:hidden">
-        {month.format(new Date(`${today}T00:00:00Z`))}
+        {formatMonthYear(today)}
       </p>
       <div className="mb-2 flex items-center justify-between md:hidden">
         <button
@@ -402,8 +378,8 @@ export function NextDates({ bookings, now }: { bookings: BookingSummary[]; now: 
           <ChevronLeft className="size-5" aria-hidden />
         </button>
         <p className="text-[15px] font-black" aria-live="polite">
-          Du {dayMonth.format(new Date(`${days[0]}T00:00:00Z`)).replace('.', '')} au{' '}
-          {dayMonth.format(new Date(`${days[6]}T00:00:00Z`)).replace('.', '')}
+          Du {formatDayMonth(days[0]!).replace('.', '')} au{' '}
+          {formatDayMonth(days[6]!).replace('.', '')}
         </p>
         <button
           type="button"
@@ -424,7 +400,7 @@ export function NextDates({ bookings, now }: { bookings: BookingSummary[]; now: 
           return (
             <li key={day} className="flex flex-col items-center gap-1.5">
               <span className="text-[13px] font-bold text-muted-foreground first-letter:uppercase">
-                {weekday.format(date).replace('.', '')}
+                {formatWeekdayShort(day).replace('.', '')}
               </span>
               <span
                 aria-label={`${date.getUTCDate()} : ${state}`}
@@ -450,9 +426,7 @@ export function NextDates({ bookings, now }: { bookings: BookingSummary[]; now: 
               {new Date(`${next.booking.eventDate}T00:00:00Z`).getUTCDate()}
             </span>
             <span className="text-[11px] font-extrabold text-muted-foreground uppercase">
-              {new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' })
-                .format(new Date(`${next.booking.eventDate}T00:00:00Z`))
-                .replace('.', '')}
+              {formatMonthShort(next.booking.eventDate).replace('.', '')}
             </span>
           </span>
           <span className="min-w-0 flex-1">
