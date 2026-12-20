@@ -48,6 +48,7 @@ export type StaticPagePath = keyof typeof STATIC_PAGE_META;
 export function categoryPageMeta(name: string) {
   return {
     title: `${name} afro en Île-de-France`,
-    description: `Trouvez les meilleurs prestataires « ${name} » de la diaspora africaine et antillaise en Île-de-France. Comparez les avis et demandez un devis gratuit.`,
+    // Au plus 160 caractères : Google coupe au-delà (vérifié par e2e/seo-audit.spec.ts).
+    description: `Prestataires « ${name} » afro en Île-de-France : comparez leurs avis et demandez un devis gratuit sur Wenzee.`,
   };
 }
