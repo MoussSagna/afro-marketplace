@@ -27,6 +27,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { WEEK_DAYS, dayLabel, weeks } from '@/lib/calendar';
+import { capitalize, formatDayLong } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
 
@@ -37,15 +38,7 @@ const HATCH = {
 };
 
 /** « Dimanche 27 décembre » */
-const dayTitle = (day: string) => {
-  const text = new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(new Date(`${day}T00:00:00Z`));
-  return text.charAt(0).toUpperCase() + text.slice(1);
-};
+const dayTitle = (day: string) => capitalize(formatDayLong(day));
 
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 

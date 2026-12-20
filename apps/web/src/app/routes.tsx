@@ -205,19 +205,19 @@ export const routes: RouteObject[] = [
           {
             path: 'cgu',
             lazy: async () => ({
-              Component: (await import('@/features/static/pages/LegalPages')).TermsPage,
+              Component: (await import('@/features/static/pages/TermsPage')).TermsPage,
             }),
           },
           {
             path: 'mentions-legales',
             lazy: async () => ({
-              Component: (await import('@/features/static/pages/LegalPages')).LegalNoticePage,
+              Component: (await import('@/features/static/pages/LegalNoticePage')).LegalNoticePage,
             }),
           },
           {
             path: 'confidentialite',
             lazy: async () => ({
-              Component: (await import('@/features/static/pages/LegalPages')).PrivacyPage,
+              Component: (await import('@/features/static/pages/PrivacyPage')).PrivacyPage,
             }),
           },
           {

@@ -8,24 +8,15 @@ import {
   type Category,
   type ProviderProfile,
 } from '@afro/common';
-import {
-  BadgeCheck,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  MapPin,
-  Search,
-  Star,
-  Store,
-} from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { BadgeCheck, ChevronRight, CircleCheck, MapPin, Star, Store } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatInstantDayMonthYear } from '@/lib/dates';
+import { AdminPagination, AdminSearchField, AdminSelect } from '../components/AdminListControls';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import {
   AdminCell,
@@ -79,11 +70,6 @@ const STATUS_LABEL: Partial<Record<ProviderProfile['status'], string>> = {
   pending_review: 'À valider',
 };
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium',
-  timeZone: 'Europe/Paris',
-});
-
 /**
  * A2 bis (17/12/2026, maquette `topo-admin/maquette-prestataires/`) : tous les prestataires, rangés par onglet
  * de statut (« À valider » par défaut), avec une recherche (nom, ville, e-mail), un filtre par catégorie, un
@@ -103,9 +89,6 @@ export function ProvidersPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const list = useAdminProviders({ tab, q, categoryId: categoryId || undefined, sort, page });
   const categories = useCategories();
-  const searchId = useId();
-  const categoryFieldId = useId();
-  const sortFieldId = useId();
   usePageMeta('Prestataires');
 
   // On attend 300 ms après la dernière frappe avant de chercher.
@@ -150,65 +133,43 @@ export function ProvidersPage() {
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="relative w-full sm:max-w-sm sm:flex-1">
-          <label htmlFor={searchId} className="sr-only">
-            Rechercher un prestataire
-          </label>
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            id={searchId}
-            type="search"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="Rechercher un nom, une ville, un e-mail"
-            className="h-11 bg-card pl-9"
-          />
-        </div>
+        <AdminSearchField
+          label="Rechercher un prestataire"
+          value={text}
+          onChange={setText}
+          placeholder="Rechercher un nom, une ville, un e-mail"
+        />
         <div className="flex gap-3">
-          <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
-            <label htmlFor={categoryFieldId} className="sr-only">
-              Catégorie
-            </label>
-            <NativeSelect
-              id={categoryFieldId}
-              value={categoryId}
-              onChange={(event) => {
-                setCategoryId(event.target.value);
-                setPage(1);
-              }}
-              className="h-11 bg-card"
-            >
-              <option value="">Toutes les catégories</option>
-              {groups.map((group: Category) => (
-                <option key={group.id} value={group.id}>
-                  {group.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
-            <label htmlFor={sortFieldId} className="sr-only">
-              Trier
-            </label>
-            <NativeSelect
-              id={sortFieldId}
-              value={sort}
-              onChange={(event) => {
-                setSort(event.target.value as AdminProviderSort);
-                setPage(1);
-              }}
-              className="h-11 bg-card"
-            >
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
+          <AdminSelect
+            label="Catégorie"
+            value={categoryId}
+            onChange={(value) => {
+              setCategoryId(value);
+              setPage(1);
+            }}
+            className="sm:w-56"
+          >
+            <option value="">Toutes les catégories</option>
+            {groups.map((group: Category) => (
+              <option key={group.id} value={group.id}>
+                {group.name}
+              </option>
+            ))}
+          </AdminSelect>
+          <AdminSelect
+            label="Trier"
+            value={sort}
+            onChange={(value) => {
+              setSort(value as AdminProviderSort);
+              setPage(1);
+            }}
+          >
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </AdminSelect>
         </div>
         {data && (
           <p className="text-sm text-muted-foreground sm:ml-auto sm:self-center" aria-live="polite">
@@ -251,33 +212,7 @@ export function ProvidersPage() {
               />
             ))}
           </AdminTable>
-          {pageCount > 1 && (
-            <nav aria-label="Pages" className="flex items-center justify-center gap-3">
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-10"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                <ChevronLeft aria-hidden />
-                Précédent
-              </Button>
-              <span className="text-sm">
-                Page {page} sur {pageCount}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-10"
-                disabled={page >= pageCount}
-                onClick={() => setPage(page + 1)}
-              >
-                Suivant
-                <ChevronRight aria-hidden />
-              </Button>
-            </nav>
-          )}
+          <AdminPagination page={page} pageCount={pageCount} onPageChange={setPage} />
         </>
       )}
     </section>
@@ -348,7 +283,7 @@ function ProviderRow({
         )}
       </AdminCell>
       <AdminCell label="Mis à jour le" className="whitespace-nowrap">
-        {dateFormatter.format(new Date(profile.updatedAt))}
+        {formatInstantDayMonthYear(profile.updatedAt)}
       </AdminCell>
       <AdminCell label="Statut">
         <StatusPill tone={STATUS_TONE[profile.status]}>

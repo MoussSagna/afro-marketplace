@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   /** Mode Supabase : la clé PUBLIQUE du projet (jamais la clé secrète). */
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
+  /** Adresse publique du site (calculée par vite.config.ts) : canonical, aperçus de partage. */
+  readonly VITE_SITE_URL?: string;
 }
 
 interface ImportMeta {

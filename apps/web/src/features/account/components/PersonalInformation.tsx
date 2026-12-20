@@ -15,7 +15,8 @@ import {
 } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import type { z } from 'zod';
-import { initialsOf, memberSince } from '../lib/accountSections';
+import { personInitials } from '@/lib/initials';
+import { memberSince } from '../lib/accountSections';
 import { useSaveAccount } from '../lib/useSaveAccount';
 import { useUnsavedChangesGuard } from '../lib/useUnsavedChangesGuard';
 import { AccountActions, AccountCard, PRIMARY_ACTION, SECONDARY_ACTION } from './AccountPanel';
@@ -98,7 +99,7 @@ export function PersonalInformation({ user }: { user: User }) {
                   setSaved(false);
                   field.onChange(url);
                 }}
-                initials={initialsOf(firstName || user.firstName, lastName || user.lastName)}
+                initials={personInitials(firstName || user.firstName, lastName || user.lastName)}
                 fullName={`${user.firstName} ${user.lastName}`}
                 memberSince={memberSince(user.createdAt)}
               />

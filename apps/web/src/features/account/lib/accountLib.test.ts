@@ -5,7 +5,6 @@ import {
   accountSectionFrom,
   accountSectionHref,
   accountSectionsFor,
-  initialsOf,
   memberSince,
 } from './accountSections';
 
@@ -40,10 +39,9 @@ describe('rubriques de « Mon compte »', () => {
     );
   });
 
-  it('écrit « Membre depuis » en UTC, et les initiales en majuscules', () => {
+  it('écrit « Membre depuis » en UTC', () => {
     expect(memberSince('2025-03-01T00:30:00.000Z')).toBe('Membre depuis mars 2025');
     expect(memberSince('2025-02-28T23:30:00.000Z')).toBe('Membre depuis février 2025');
-    expect(initialsOf('aïssatou', 'ndiaye')).toBe('AN');
   });
 });
 
@@ -60,8 +58,9 @@ describe('accueil de « Mon compte » (téléphone)', () => {
   const rows = (type: 'client' | 'provider', base: string) =>
     accountHomeGroups(type, base).map((group) => [group.title, group.rows.map((r) => r.label)]);
 
-  it('client : Mon compte (4 rubriques), Aide ; plus de « Mon activité »', () => {
+  it('client : Demandes et réservations, Mon compte (4 rubriques), Aide ; plus de « Mon activité »', () => {
     expect(rows('client', '/espace/compte')).toEqual([
+      ['Demandes et réservations', ['Mes demandes', 'Mes réservations']],
       ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité', 'Préférences']],
       ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
     ]);
@@ -82,6 +81,11 @@ describe('accueil de « Mon compte » (téléphone)', () => {
       '/pro/ma-page',
     ]);
     expect(pro!.rows).toHaveLength(4);
+  });
+
+  it('client : « Mes demandes » et « Mes réservations » mènent aux pages de l’espace client (question n° 80)', () => {
+    const [follow] = accountHomeGroups('client', '/espace/compte');
+    expect(follow!.rows.map((r) => r.href)).toEqual(['/espace/demandes', '/espace/reservations']);
   });
 
   it('les rubriques ont toujours `?rubrique=`, même « Informations personnelles »', () => {

@@ -123,14 +123,6 @@ export function guestPartyLabel(guest: Pick<EventGuest, 'companions' | 'children
   return parts.join(' · ');
 }
 
-const addedFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'Europe/Paris',
-});
-/** « 12 déc. » : le jour d'ajout d'un invité, à l'heure de Paris. */
-export const formatGuestDay = (iso: string) => addedFormatter.format(new Date(iso));
-
 /** L'état de la case « toute la page » : aucun, une partie ou tous les invités de la page cochés. */
 export function pageSelectionState(
   pageIds: readonly string[],

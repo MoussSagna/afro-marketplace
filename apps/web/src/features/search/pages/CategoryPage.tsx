@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { categoryPageMeta } from '@/lib/pageMeta';
 import { SearchResults } from '../components/SearchResults';
 import { useSearchFilters } from '../lib/useSearchFilters';
 
@@ -36,12 +37,8 @@ export function CategoryPage() {
     void navigate(`/recherche?${params.toString()}`);
   }
 
-  const title = category ? `${category.name} afro en Île-de-France` : undefined;
-  usePageMeta(
-    title,
-    category &&
-      `Trouvez les meilleurs prestataires « ${category.name} » de la diaspora africaine et antillaise en Île-de-France. Comparez les avis et demandez un devis gratuit.`,
-  );
+  const meta = category && categoryPageMeta(category.name);
+  usePageMeta(meta?.title, meta?.description);
 
   if (categories.isPending) {
     return (
@@ -69,7 +66,7 @@ export function CategoryPage() {
         {' › '}
         <span aria-current="page">{category.name}</span>
       </nav>
-      <h1 className="font-display text-3xl font-semibold">{title}</h1>
+      <h1 className="font-display text-3xl font-semibold">{meta?.title}</h1>
       <p className="mt-2 mb-4 max-w-3xl text-muted-foreground">
         Comparez les prestataires, leurs formules et leurs avis, puis demandez un devis gratuit en
         quelques minutes. Le paiement se fait directement avec le prestataire.

@@ -1,0 +1,21 @@
+{
+  "name": "@afro/edge-functions",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "description": "Tests et vérification des types du code des Edge Functions (le code est dans supabase/functions, lu par Deno).",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:supabase": "vitest run --config vitest.supabase.config.ts"
+  },
+  "devDependencies": {
+    "@afro/common": "workspace:*",
+    "@afro/config": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
+    "eslint": "^10.15.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

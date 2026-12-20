@@ -40,7 +40,7 @@ import {
   RecapStep,
   TypeStep,
 } from '../components/flow/EventFlowSteps';
-import { openedFromPage } from '../lib/eventDisplay';
+import { openedFromPage, todayInParis } from '../lib/eventDisplay';
 import { clearDraft, loadDraft, saveDraft } from '../lib/eventDraft';
 import {
   RECAP_STEP,
@@ -51,10 +51,6 @@ import {
   type EventFlowErrors,
   type EventFlowField,
 } from '../lib/eventSteps';
-
-/** Le jour, à Paris comme l'affichage (l'écran peut lire l'horloge, pas les règles). */
-const todayIso = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
 /** « un mariage », « une soirée »… pour la phrase des prestations suggérées. */
 const TYPE_WITH_ARTICLE: Record<PlannedEventType, string> = {
@@ -175,7 +171,7 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
   const update = useUpdateEvent(existing?.id ?? '');
   const addProvider = useAddEventProvider();
   const pending = create.isPending || update.isPending || addProvider.isPending;
-  const today = todayIso();
+  const today = todayInParis();
   const keepDate = existing?.date;
 
   // On ne saute pas une étape incomplète (adresse tapée à la main, rechargement…).

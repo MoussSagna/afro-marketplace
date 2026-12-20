@@ -6,8 +6,8 @@ import {
   type ProviderSearchFilters,
   type ProviderSort,
 } from '@afro/common';
+import { formatDayMonth } from '@/lib/dates';
 import { budgetLabel, ratingLabel } from './activeFilters';
-import { formatDayMonth } from './compactSummary';
 
 /*
  * Le panneau des filtres du site sur TÉLÉPHONE (bottom sheet), calqué sur celui de l'app.

@@ -1,11 +1,360 @@
 # Avancement
 
-Dernière mise à jour : 19/12/2026 (mise en production 0.5.0 préparée : invités + base de production) ; 18/12/2026 (production prête pour la vraie base : `wenzee-prod` sans démo, workflow « Base production ») ; 18/12/2026 (invités d'un événement, PR 5b : sélection et import sur téléphone) ; 18/12/2026 (invités d'un événement, PR 5a : version téléphone, cartes, fiche, formulaire) ; 18/12/2026 (invités d'un événement, PR 4b : fenêtre d'import CSV en 4 étapes) ; 18/12/2026 (invités d'un événement, PR 4a : import groupé côté serveur) ; 17/12/2026 (invités d'un événement, PR 3 : sélection, actions groupées, export CSV) ; 17/12/2026 (invités d'un événement, PR 2 : onglet « Invités » sur ordinateur) ; 17/12/2026 (invités d'un événement, PR 1 : données et API) ; 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 20/12/2026 (mise en production 0.6.0 préparée : référencement + grand ménage) ; 20/12/2026 (grand ménage du code du site, PR R3 : formulaires de connexion et d'inscription partagés) ; 20/12/2026 (référencement, PR SEO-5 : contrôle SEO automatique à chaque PR) ; 20/12/2026 (grand ménage du code du site, PR R2 : formats de dates regroupés) ; 20/12/2026 (référencement, PR SEO-4 : plan du site tiré de la base) ; 20/12/2026 (grand ménage du code du site, PR R1 : utilitaires en double) ; 20/12/2026 (référencement, PR SEO-3 : les fiches prestataires préparées par une fonction Vercel) ; 20/12/2026 (référencement, PR SEO-2 : pages fixes et catégories pré-générées au build) ; 20/12/2026 (référencement, PR SEO-1 : balises complètes et aperçus de partage) ; 19/12/2026 (flèche de retour sur « Mes demandes » et « Mes réservations » sur téléphone) ; 19/12/2026 (accès direct à « Mes demandes » sur téléphone) ; 19/12/2026 (textes légaux complets : CGU, mentions légales, confidentialité) ; 19/12/2026 (mise en ligne des Edge Functions : confirmation automatique) ; 19/12/2026 (mise en ligne des Edge Functions : jeton Supabase vérifié) ; 19/12/2026 (e-mails de notification, PR E3 : envoi chaque minute et mise en ligne) ; 19/12/2026 (e-mails de notification, PR E2 : l'envoi avec Brevo) ; 19/12/2026 (skills Claude Code installés en local, ignorés par git) ; 19/12/2026 (e-mails de notification, PR E1 : la file d'attente en base) ; 19/12/2026 (mise en production 0.5.0 préparée : invités + base de production) ; 18/12/2026 (production prête pour la vraie base : `wenzee-prod` sans démo, workflow « Base production ») ; 18/12/2026 (invités d'un événement, PR 5b : sélection et import sur téléphone) ; 18/12/2026 (invités d'un événement, PR 5a : version téléphone, cartes, fiche, formulaire) ; 18/12/2026 (invités d'un événement, PR 4b : fenêtre d'import CSV en 4 étapes) ; 18/12/2026 (invités d'un événement, PR 4a : import groupé côté serveur) ; 17/12/2026 (invités d'un événement, PR 3 : sélection, actions groupées, export CSV) ; 17/12/2026 (invités d'un événement, PR 2 : onglet « Invités » sur ordinateur) ; 17/12/2026 (invités d'un événement, PR 1 : données et API) ; 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Grand ménage du code du site, PR R6 : tests du site 2,5 fois plus rapides (20/12/2026)
+
+Dernière étape du plan (question n° 117). Rien de visible ne change.
+
+- Vitest tourne en `isolate: false` (`apps/web/vite.config.ts`) : les fichiers de test réutilisent les mêmes
+  processus au lieu d'en démarrer un par fichier. 840 tests en ≈ 40 s au lieu de ≈ 110 s.
+- Ce qui débordait d'un fichier à l'autre est remis en place après chaque test (`src/test/setup.ts`) : les toasts,
+  les variables `VITE_…` changées par `vi.stubEnv` (le mode démo restait activé), les animations de Motion
+  (jouées d'un coup). La sortie vers Google passe par `pageExit.leave` (remplacé avec `vi.spyOn`), car un
+  `vi.mock` ne marche plus quand les modules sont partagés.
+- Vérifié : 6 passages dans un ordre de fichiers mélangé, 1 passage sur 2 processeurs, tous verts. Règle ajoutée
+  dans `agents/conventions.md`.
+
+## Grand ménage du code du site, PR R5 : import CSV et onglet Invités découpés (20/12/2026)
+
+Suite du plan (question n° 117). Rien de visible ne change.
+
+- `GuestImportDialog.tsx` (988 lignes) ne garde que la fenêtre et l'enchaînement des étapes (≈ 160 lignes). Chaque
+  étape a son fichier dans `features/events/components/guests/import/` : `FileStep`, `ColumnsStep`, `CheckStep`,
+  `ReportStep`, plus `ImportSteps` (la frise) et `ImportShared.ts` (lecture du fichier, constantes).
+- `GuestsTab.tsx` (817 lignes → 55) : la logique (filtres, sélection, pages, fenêtres) passe dans le hook
+  `useGuestsView.ts` ; l'affichage est séparé en `GuestsPhoneView.tsx` et `GuestsDesktopView.tsx` ; les petits blocs
+  communs (note, état vide, aucun résultat, fenêtres, squelette) dans `GuestsTabParts.tsx`.
+- Tests : 840 tests unitaires verts, parcours Playwright des invités et des événements verts.
+- Reste : R6 (tests plus rapides). « Mon événement » (714 lignes) et le parcours de création (668) pourront être découpés
+  plus tard si besoin.
+
+## Grand ménage du code du site, PR R4 : fenêtres d'action et commandes des listes admin (20/12/2026)
+
+Suite du plan (question n° 117). Rien de visible ne change.
+
+- **`components/FormDialog.tsx`** : la fenêtre « petit formulaire + action » (titre, explication, champs, erreur du
+  serveur, bouton de confirmation, fermeture si l'appel réussit, ouverture libre ou pilotée). `CancelBookingDialog`,
+  `DeclineDialog` et `AcceptQuoteDialog` ne gardent que leurs champs et leurs textes.
+- **`features/admin/components/AdminListControls.tsx`** : `AdminSearchField` (loupe, libellé `sr-only`),
+  `AdminSelect` (filtre ou tri) et `AdminPagination` (« Page 2 sur 5 »), que recopiaient `UsersPage` et
+  `ProvidersPage`.
+- **Tests** : `FormDialog.test.tsx` (envoi puis fermeture, erreur de l'API, message de repli),
+  `AdminListControls.test.tsx` ; Playwright `admin`, `admin-dashboard`, `booking`, `request`, `pro-requests`,
+  `pro-request-detail-mobile`, `pro-bookings`, `pro-bookings-mobile` verts.
+- La ligne « Dernière mise à jour » en tête de ce fichier n'est plus modifiée par ces PR (elle créait un conflit à
+  chaque PR menée en parallèle) : les sections datées suffisent.
+
+## Grand ménage du code du site, PR R3 : formulaires de connexion et d'inscription partagés (20/12/2026)
+
+Suite du plan (question n° 117). Rien de visible ne change : mêmes champs, mêmes textes, mêmes classes.
+
+- Les pages `/connexion`, `/inscription`, `/mot-de-passe-oublie` et la fenêtre de connexion recopiaient les mêmes
+  champs, la même case des conditions, le même bouton d'envoi et la même étape du code. Ils sont maintenant écrits une
+  fois, avec une variante `page` (libellé visible, champ arrondi) ou `modal` (champ en pilule, libellé `sr-only`) :
+  - **`components/AuthFormParts.tsx`** : `AuthTextField` (libellé + champ à icône ou mot de passe + aide + erreur),
+    `AcceptTermsField`, `AuthSubmitButton` (roue et « Connexion… »), `ApiErrorAlert` (message de l'API ou de
+    repli), `AUTH_LINK` ;
+  - **`components/VerifyEmailCode.tsx`** : la 2ᵉ étape de l'inscription (code à 6 chiffres, renvoyer, modifier
+    l'e-mail), pour la page et la fenêtre ;
+  - **`lib/useSignUpSubmit.ts`** : l'envoi de l'inscription (seuls les champs de l'API partent, e-mail déjà pris
+    sous le champ, autres erreurs au-dessus).
+- Environ 800 lignes retirées des 4 fichiers, 350 ajoutées dans les 3 nouveaux.
+- **Tests** : `AuthFormParts.test.tsx` (libellé relié, variante `modal`, bouton en attente, erreur de l'API ou de
+  repli) ; les tests des pages et de la fenêtre (`AuthPages.test.tsx`, `AuthModal.test.tsx`) passent sans changement,
+  comme les Playwright `auth`, `auth-modal`, `separate-accounts`, `sign-in-required`, `onboarding`, `a11y`.
+
+## Référencement, PR SEO-5 : contrôle SEO automatique à chaque PR (20/12/2026)
+
+Mouss veut que le contrôle du référencement soit refait **régulièrement** : il tourne maintenant à chaque PR, dans le
+job Playwright de la CI (rien à lancer à la main). Dernière PR du plan SEO-1 → SEO-5 (question n° 116).
+
+- **`e2e/seo-audit.spec.ts`** (projet desktop seulement) lit le site construit comme un robot :
+  - `robots.txt` répond ; `sitemap.xml` bien formé, sans doublon, et **chaque adresse répond 200** ;
+  - chaque page fixe et chaque catégorie du plan du site, en **HTML brut** : un seul `<title>`, unique, finissant par
+    « · Wenzee » ; une seule description de **50 à 160 caractères** ; canonical égale à son adresse ;
+    `index, follow` ; Open Graph complet (`og:image` en adresse complète) ; `twitter:card` ;
+  - 5 fiches ouvertes dans le navigateur : un seul h1, titre « Nom, ville · Wenzee », aperçu, JSON-LD
+    `LocalBusiness` valide.
+  - Les erreurs sont listées toutes ensemble (« /categories/x : description de 184 caractères »). Vérifié en cassant
+    exprès une description : le test échoue et nomme les pages.
+- **Descriptions des catégories raccourcies** (`categoryPageMeta`, `lib/pageMeta.ts`) : jusqu'à 196 caractères, Google
+  les coupait ; nouveau texte « Prestataires « X » afro en Île-de-France : comparez leurs avis et demandez un devis
+  gratuit sur Wenzee. ».
+- **Pas vérifié en CI** (la préview Vercel n'est pas joignable depuis GitHub sans accès) : la fonction `api/seo.ts`
+  en ligne (fiches et plan du site sur Supabase), testée en unitaire. Plus tard, quand le site aura son domaine :
+  Google Search Console (erreurs d'indexation réelles) et, si Mouss le veut, un contrôle mensuel du site en ligne.
+
+## Grand ménage du code du site, PR R2 : formats de dates regroupés (20/12/2026)
+
+Suite du plan (question n° 117). Rien de visible ne change.
+
+- **`lib/dates.ts`** : tous les formats de dates du site, écrits une fois. Un **jour** « AAAA-MM-JJ » se lit et
+  s'affiche en UTC (`formatDayLong`, `formatDayShort`, `formatDayShortWithYear`, `formatDayMonth`,
+  `formatDayMonthYear`, `formatMonthYear`, `formatWeekdayShort`, `formatMonthShort`) ; un **instant** ISO s'affiche à
+  l'heure de Paris (`formatInstantDayMonth`, `formatInstantDayMonthYear`, `formatInstantLong`) ; plus `capitalize`.
+- Remplace ≈ 30 `Intl.DateTimeFormat` recopiés dans 21 fichiers (admin, demandes, réservations, tableau de bord pro,
+  agenda, avis, messagerie, invités, recherche, `lib/calendar.ts`). `formatShortDate` (recherche), `formatDayMonth`
+  (`compactSummary`) et `formatGuestDay` (invités) disparaissent : leurs appelants importent `lib/dates`.
+  `formatEventDay`, `dayLabel` et `monthLabel` restent (ils s'appuient sur `lib/dates`).
+- Deux dates d'instant qui suivaient le fuseau de l'écran (étapes d'une demande côté pro, avis de la fiche) sont
+  maintenant à l'heure de Paris, comme le reste. Gardés à part : `@afro/common` (partagé avec l'app) et le séparateur
+  de jour des messages (`conversationFilters.ts`, « Aujourd'hui » / « Hier »).
+- **Tests** : `dates.test.ts` (tous les formats, jour qui ne change pas, passage à minuit à Paris).
+
+## Référencement, PR SEO-4 : plan du site tiré de la base (20/12/2026)
+
+Le `sitemap.xml` du build était figé : sur Supabase, il ne listait aucune fiche. Une nouvelle fiche publiée entre
+maintenant dans le plan du site sans attendre une mise en ligne.
+
+- **`src/server/sitemap.ts`** (`renderSitemap`, testée) : pages fixes, catégories (`categories`) et fiches publiées
+  (`public_providers`, avec `updated_at` en `<lastmod>`), lues par l'API REST avec la clé publique ; `buildSitemap`
+  (`lib/seo.ts`) écrit le XML. Cache Vercel 1 h. Base injoignable : **503** (Google garde l'ancien plan et repasse).
+- **`src/server/supabaseRest.ts`** : `fetchRows` et `hasSupabase`, partagés avec la fiche (SEO-3).
+- **`api/seo.ts`** : nouvelle route `page=sitemap`. **`vercel.json`** : `/sitemap.xml` → `/api/seo?page=sitemap`.
+  Vercel sert d'abord un fichier existant : en **données de démo**, le build écrit encore `sitemap.xml` (jeu de démo)
+  et la fonction n'est pas appelée ; sur **Supabase**, le build ne l'écrit plus et la fonction répond.
+  `sitemapInputAtBuild` disparaît. `robots.txt` ne change pas (il pointe déjà vers `/sitemap.xml`).
+- **Tests** : `src/server/sitemap.test.ts` (plan complet, requêtes à la vue publique, 503, démo) ; `seo.test.ts`
+  (réécriture dans `vercel.json`). Vérifié : build en démo → `dist/sitemap.xml` ; build Supabase → pas de fichier ;
+  `api/seo.ts` compilé puis exécuté avec Node. **À vérifier sur la préview** (sur Supabase staging) : `/sitemap.xml`
+  liste les fiches publiées de staging.
+
+## Grand ménage du code du site, PR R1 : utilitaires en double (20/12/2026)
+
+Demande de Mouss (20/12) : optimiser et refactorer le site web seulement. Audit et plan en 6 petites PR : question
+n° 117. Le code est sain (0,8 % de lignes en double, aucun `any`, pages déjà chargées à la demande) ; le ménage vise
+les doublons et les très gros fichiers. Le ménage du code mort (#155, #158, #159, knip en CI) n'est pas refait.
+
+- **`lib/initials.ts`** : une seule fonction `initialsOf(nom)` (+ `personInitials(prénom, nom)`) remplace 5 copies
+  (admin, messagerie ×2, compte, tableau de bord pro). Règle unique : 2 premiers mots qui commencent par une lettre,
+  petits mots ignorés (« de », « la »…), « ? » si rien ne reste.
+- **`stores/requestCounter.ts`** : `createRequestCounter()` fabrique le compteur « tant qu'un composant le demande »
+  que copiaient `navbarOverlay`, `phoneNavbar` et `mobileTabBar`. Les noms exportés ne changent pas.
+- **`todayInParis`** (`events/lib/eventDisplay.ts`) : `EventFormPage` l'importe au lieu de le recopier.
+- **Tests** : `initials.test.ts`, `requestCounter.test.tsx` ; rien de visible ne change.
+
+## Référencement, PR SEO-3 : les fiches prestataires préparées par une fonction Vercel (20/12/2026)
+
+Une fiche partagée sur WhatsApp montre enfin le nom, la ville et la photo de couverture du prestataire, et Google lit
+ses données structurées sans JavaScript. Une fiche inconnue ou non publiée répond un vrai **404**.
+
+- **`api/seo.ts`** : la fonction Vercel du référencement (une seule, routée par adresse, comme le conseille Vercel ;
+  SEO-4 y ajoutera le plan du site). `vercel.json` réécrit `/prestataires/:slug` vers
+  `/api/seo?page=prestataire&slug=:slug` (avant la page de secours) et livre `dist/app.html` avec la fonction
+  (`functions` → `includeFiles`) ; en dernier recours, elle redemande `/app.html` au site (cookies du visiteur
+  transmis, pour la protection des préviews).
+- **`src/server/providerPage.ts`** (`renderProviderPage`, testée) : lit la vue `public_providers` (publiés seulement)
+  et les noms des catégories par l'API REST de Supabase avec la clé **publique** (`VITE_SUPABASE_URL`,
+  `VITE_SUPABASE_PUBLISHABLE_KEY`, déjà posées dans Vercel : rien à régler) ; met l'en-tête (`buildPageHead` : mêmes
+  titre et description que la fiche dans le navigateur, couverture en aperçu) et le JSON-LD dans le `<head>`. Slug mal
+  formé ou fiche absente : 404 « noindex ». Données de démo (`VITE_USE_MOCKS` ≠ `false`) ou base injoignable : page
+  générique en 200 (la fiche s'ouvre toujours). Cache Vercel : 5 min (`s-maxage=300`), 1 min pour un 404.
+- **Imports relatifs en `.js`** dans `api/` et `src/server/` (et `lib/seo.ts` → `./pageMeta.js`) : Node exécute la
+  fonction en modules ES et exige l'extension (vérifié en compilant `api/seo.ts` puis en l'exécutant avec Node).
+  `api/` est dans `tsconfig.node.json` et dans les points d'entrée de knip.
+- La fiche dans le navigateur garde son propre JSON-LD : sur Vercel, il y en a deux identiques (tête + corps), sans
+  gêne pour Google.
+- **Tests** : `src/server/providerPage.test.ts` (fiche publiée, requête à la vue publique, 404, slug invalide, base
+  injoignable, démo) ; `seo.test.ts` (réécriture et `includeFiles` dans `vercel.json`). Pas de Playwright : `vite
+preview` n'exécute pas les fonctions Vercel. **À vérifier sur la préview** : ouvrir une vraie fiche, « Afficher le
+  code source » → `<title>` du prestataire ; une adresse `/prestataires/nimporte-quoi` → page introuvable.
+
+## Référencement, PR SEO-2 : pages fixes et catégories pré-générées au build (20/12/2026)
+
+Google et WhatsApp lisent maintenant le bon en-tête **sans JavaScript** pour l'accueil, les pages fixes et les
+catégories (les fiches prestataires viendront en SEO-3).
+
+- **Textes écrits une fois** : `src/lib/pageMeta.ts` (`STATIC_PAGE_META` : titre et description de `/`, `/recherche`,
+  `/comment-ca-marche`, `/devenir-prestataire`, `/faq`, `/cgu`, `/mentions-legales`, `/confidentialite` ;
+  `categoryPageMeta(nom)`). Les pages les lisent (`usePageMeta`, `StaticPage`) ; le plan du site aussi
+  (`STATIC_PATHS` en découle).
+- **Au build** (`vite.config.ts`, `writeBundle`) : à partir de `dist/index.html`, `prerenderPlan` + `renderPageHtml`
+  (`lib/seo.ts`) écrivent `index.html` (accueil), `faq.html`, `cgu.html`… et `categories/<slug>.html` (catégories du
+  jeu de référence, les mêmes dans toutes les bases), chacun avec titre, description, canonical et Open Graph.
+  Aussi **`app.html`** (page de secours de toutes les autres adresses : aperçu générique, ni canonical ni `og:url`) et
+  **`404.html`** (« noindex »). Le corps reste vide : React dessine la page comme avant.
+- **`vercel.json`** : `/faq`, `/cgu`… → `/<page>.html` ; `/categories/:slug` → `/categories/:slug.html` (une catégorie
+  inconnue répond 404 avec `404.html`, qui charge quand même l'application) ; tout le reste → `/app.html`. Un test
+  vérifie que la liste de `vercel.json` suit `STATIC_PAGE_META`. **À vérifier sur la préview Vercel** : `/faq`,
+  `/categories/traiteurs` et une fiche s'ouvrent ; « Afficher le code source » montre le bon `<title>`.
+- `vite preview` sert déjà `/faq` → `faq.html` : Playwright lit le HTML brut comme un robot.
+- Corrige aussi l'erreur de lint de SEO-1 (`import()` de type dans `e2e/seo.spec.ts`).
+- **Tests** : `seo.test.ts` (`renderPageHtml`, `prerenderPlan`, accord avec `vercel.json`) ; Playwright
+  `e2e/seo.spec.ts` (HTML brut de `/faq`, `/categories/traiteurs`, `/` ; page pré-générée ouverte dans le navigateur).
+
+## Référencement, PR SEO-1 : balises complètes et aperçus de partage (20/12/2026)
+
+Audit SEO du 19/12 (https://claude.ai/artifact/3BoRDDBNm6jghzh9SGrZHL), plan validé par Mouss le 20/12 : 5 petites PR,
+question n° 116. Le site est monopage : toute adresse renvoie `index.html`, et WhatsApp, Instagram ou Facebook ne
+lisent pas le JavaScript. Cette première PR pose l'en-tête complet de chaque page ; les suivantes le rendront lisible
+sans JavaScript.
+
+- **`buildPageHead`** (`lib/seo.ts`, pure) : titre « … · Wenzee », description (par défaut celle du site), **canonical**
+  (adresse sans paramètres), **Open Graph** (`og:title`, `og:description`, `og:url`, `og:image`, `og:type`,
+  `og:site_name`, `og:locale`), **Twitter Card** `summary_large_image` et **`robots`** (`index, follow` ou
+  `noindex, follow` ; pas de canonical sur une page « noindex »).
+- **`isIndexablePath`** : hors de Google, les espaces privés (`/espace`, `/pro`, `/admin`, `/evenements`, `/favoris`,
+  `/connexion`, `/deconnexion` : aussi dans `robots.txt`, qui gagne `/evenements` et `/favoris`) et les pages sans
+  contenu (`/inscription`, `/mot-de-passe-oublie`, `/offres`, `/contact`). La page introuvable passe `noindex: true`.
+- **`usePageMeta(titre, description, { image, noindex })`** applique cet en-tête au `<head>` (suit l'adresse avec
+  `useLocation`). Fiche prestataire : la **couverture** (sinon la 1re photo) devient l'image d'aperçu.
+- **Adresse publique** : `vite.config.ts` calcule `VITE_SITE_URL` (`SITE_URL`, sinon le domaine de prod Vercel, même sur
+  une préview) ; `lib/siteUrl.ts` la lit (repli : l'adresse ouverte, en test). Le JSON-LD des fiches l'utilise aussi.
+- **`index.html`** : aperçu par défaut (Open Graph + Twitter) avec `%VITE_SITE_URL%/og-wenzee.jpg`, nouvelle image
+  **`public/og-wenzee.jpg`** (1200 × 630, 94 Ko, copie dans `/mnt/project-files/referencement/`).
+- **Tests** : `seo.test.ts` (`buildPageHead`, `isIndexablePath`, robots), `usePageMeta.test.tsx` (page publique,
+  rubrique « bientôt », 404) ; Playwright `e2e/seo.spec.ts` (aperçu d'une fiche avec sa couverture, `noindex`, image
+  servie).
+- **Suite** : SEO-2 (pages fixes et catégories pré-générées au build), SEO-3 (fonction Vercel pour les fiches,
+  vrai 404), SEO-4 (plan du site lu dans Supabase), SEO-5 (contrôle SEO en CI).
+
+## Flèche de retour sur « Mes demandes » et « Mes réservations » (téléphone, 19/12/2026)
+
+Suite de la PR #221 : sur téléphone, ces deux pages gardaient la rangée d'icônes de l'espace client en haut et
+n'avaient pas de retour vers le Profil.
+
+- **`ClientLayout`** : les grands onglets (`ClientSpaceNav`) sont cachés sous 768 px pour `compte`, `messages`,
+  **`demandes`, `reservations` et `avis`** (`PHONE_APP_SECTIONS`). Résultat : plus aucune page de l'espace client ne
+  les montre sur téléphone (le mode « icônes seules » de `SpaceNav` ne sert donc plus côté client ; gardé tel quel).
+- **`RequestsPage`** et **`BookingsPage`** (client) : sur téléphone (`useIsPhone`), en-tête `PhoneSectionHeader`
+  « ← Mes demandes » / « ← Mes réservations », qui porte le h1 et ramène à `/espace/compte` ; le grand titre n'est
+  plus rendu sur téléphone (un seul h1). Rien ne change sur ordinateur. Le détail d'une demande et « Laisser un avis »
+  gardent leur propre lien de retour.
+- **Tests** : `AccountPhone.test.tsx` (en-tête, un seul h1, retour) ; Playwright `account-phone.spec.ts`,
+  `chat-mobile.spec.ts` (le test « icônes seules » devient « onglets cachés sur téléphone, flèche de retour »),
+  `client-dashboard.spec.ts` (retour au Profil par la flèche sur téléphone). Captures :
+  `/mnt/project-files/acces-demandes-telephone/3-…` et `4-…`.
+
+## Accès direct à « Mes demandes » sur téléphone (19/12/2026)
+
+Depuis le retrait de la rangée en haut de « Messages » (10/12) et de la carte « Mon activité » (11/12), un client sur
+téléphone n'avait plus de chemin simple vers ses demandes, ses devis et ses réservations (question n° 80, jugé
+bloquant pour le lancement le 11/12).
+
+- **Accueil du compte** (`/espace/compte` sur téléphone, `accountHomeGroups`) : nouvelle carte **« Demandes et
+  réservations »**, en premier, côté client seulement : « Mes demandes » (demandes envoyées, devis reçus →
+  `/espace/demandes`) et « Mes réservations » (devis acceptés → `/espace/reservations`). Comme l'app, où « Mes
+  demandes » est la première ligne de « Mon compte ». Pas de « Mes avis » (pas encore de page) ; prestataire inchangé.
+- **Barre d'onglets** (`mobileTabs.ts`, `MATCH.compte`) : « Profil » reste actif sur `/espace/demandes`,
+  `/espace/reservations` et `/espace/avis/…`, d'où on vient ; le toucher ramène à l'accueil du compte.
+- **Tests** : `accountLib.test.ts`, `AccountPhone.test.tsx` (lien, onglet actif) ; Playwright
+  `e2e/account-phone.spec.ts` (Profil → Mes demandes → Profil → Mes réservations). Captures :
+  `/mnt/project-files/acces-demandes-telephone/`.
+- **Suite faite** (PR suivante, même jour) : voir « Flèche de retour sur Mes demandes et Mes réservations ».
+
+## Textes légaux complets : CGU, mentions légales, confidentialité (19/12/2026)
+
+Mouss n'avait pas de textes : les trois pages provisoires du lot 9 sont réécrites en entier, à partir de ce que fait
+vraiment le code (Supabase, Vercel, Brevo, Google, API Géo, aucune mesure d'audience).
+
+- **Un seul fichier à remplir** : `apps/web/src/features/static/lib/legalInfo.ts` (`LEGAL_INFO` : nom ou
+  dénomination, statut, adresse, SIREN/RCS, TVA facultative, directeur de la publication, e-mail, téléphone). Un champ
+  `null` s'affiche « [à compléter : …] » surligné (`LegalValue`), et le bandeau « Texte en cours de finalisation »
+  reste tant qu'un champ obligatoire manque (`isLegalInfoIncomplete`). `contactEmail()` sert aussi à la FAQ
+  (adresse provisoire `contact@wenzee.example` en attendant).
+- **CGU** (`TermsPage.tsx`, 19 articles + sommaire) : rôle d'intermédiaire et d'hébergeur, comptes client OU
+  prestataire, devis → réservation, paiement hors plateforme, annulation, engagements des prestataires, avis vérifiés
+  (réservation passée), signalements et modération (DSA), **critères de classement** (note pondérée par le nombre
+  d'avis, rien de payant : art. L111-7), tarifs (préavis 30 jours), licence sur les contenus, fermeture de compte.
+- **Mentions légales** (`LegalNoticePage.tsx`) : éditeur, directeur de la publication, hébergeurs Vercel Inc.,
+  Supabase Pte. Ltd. et Brevo SAS (adresses vérifiées le 19/12/2026), propriété intellectuelle, signalement.
+- **Confidentialité** (`PrivacyPage.tsx`, 11 parties + sommaire) : données par catégorie (dont les **invités**),
+  tableau finalités / bases légales, qui voit quoi, sous-traitants et transferts, durées (événement effacé après
+  30 jours, compte anonymisé, archives 5 ans en cas de litige, journaux 1 an), droits RGPD, CNIL, stockage local.
+- `StaticSection` accepte un `id` (ancre, région nommée) ; nouveau `StaticSummary` (sommaire). `LegalPages.tsx`
+  remplacé par les trois fichiers.
+- **Tests** : `legalInfo.test.ts` (3), `StaticPages.test.tsx` (sommaire, classement, sous-traitants, hébergeurs,
+  bandeau) ; Playwright `e2e/legal.spec.ts` (pied de page → CGU → article, débordement téléphone). Captures :
+  `/mnt/project-files/textes-legaux/`.
+- **Reste** : Mouss remplit `legalInfo.ts` (question n° 6) ; relecture par un juriste conseillée avant la bêta.
+  Engagements pris dans les textes et pas encore codés : e-mail avant suppression d'un compte inactif 3 ans,
+  purge des archives après 5 ans.
+
+## Mise en ligne des Edge Functions : jeton Supabase vérifié (19/12/2026)
+
+Après #217, le travail « Edge Functions » de « Base staging » échouait : `SUPABASE_ACCESS_TOKEN` vide, puis « Invalid
+access token format » après que Mouss l'a posé. Les workflows staging et production ont maintenant une étape « Vérifier
+le jeton Supabase » : retire les espaces et retours à la ligne collés avec, et explique l'erreur (vide, ou ne commence
+pas par `sbp_`, avec sa longueur) sans afficher le jeton. Puis le déploiement demandait une confirmation
+(« Re-run with --yes ») : `--yes` ajouté, et `--remote=<ref>` à la place de `--project-ref` (obsolète). Guide : `commandes.md`, étape 4 des e-mails.
+
+## E-mails de notification, PR E3 : envoi chaque minute et mise en ligne (19/12/2026)
+
+Mouss a créé son compte Brevo. Dernière étape : les e-mails partent tout seuls.
+
+- Migration `20261219300000_envoi_emails_planifie.sql` : extension `pg_net` ; `request_email_sending()` appelle
+  l'Edge Function (POST + mot de passe) seulement si un e-mail attend **et** si l'adresse et le mot de passe sont
+  dans le coffre-fort Supabase (Vault : `envoi_emails_url`, `envoi_emails_secret`, posés à la main, jamais dans le
+  dépôt). Tâches `wenzee-envoyer-emails` (chaque minute) et `wenzee-nettoyer-journal-cron` (journal pg_cron gardé
+  7 jours).
+- Workflows « Base staging » et « Base production » : nouveau travail « Edge Functions » (`supabase functions deploy
+envoyer-emails --use-api --no-verify-jwt`) quand `supabase/functions/` change.
+- Guide pour Mouss : `commandes.md`, « Brancher les e-mails de notification avec Brevo ».
+- **Tests** : pgTAP `23_envoi_emails_planifie.test.sql` (6) et `11_taches_planifiees` mis à jour. Essai local de
+  bout en bout : pg_cron → pg_net → `envoyer-emails` (moteur Deno) → file mise à jour, réponse 200.
+
+## E-mails de notification, PR E2 : l'envoi avec Brevo (19/12/2026)
+
+Suite de E1 (#214, fusionnée). Les e-mails sont écrits et envoyés, mais **rien ne lance encore l'envoi tout seul** :
+la tâche planifiée, le déploiement de la fonction et le guide pour poser la clé Brevo sont la PR E3.
+
+- Migration `20261219200000_envoi_emails.sql` : `claim_notification_emails` (prend au plus 50 lignes, réservées
+  5 minutes pour ne jamais envoyer deux fois ; abandonne au-delà de 48 h ou de 5 essais ; « pas d'e-mail » si le
+  compte n'est plus actif) et `record_notification_email` (envoyé / à réessayer après 5, 10, 15… min / abandonné /
+  pas d'e-mail). Fermées au site et à l'app, ouvertes à la clé secrète.
+- Edge Function `supabase/functions/envoyer-emails` : protégée par un mot de passe (`ENVOI_EMAILS_SECRET`,
+  `verify_jwt` coupé dans `config.jsonc`), **simulation** tant que `BREVO_API_KEY`, `EMAILS_EXPEDITEUR` ou
+  `SITE_URL` manquent. Sans dépendance (la base est appelée par simple `fetch`).
+- `_shared/emails/` : les 4 modèles (objet, HTML aux couleurs de Wenzee comme `supabase/templates/`, version texte),
+  lien vers la demande ou les réservations du bon espace (`/pro` ou `/espace`), lien « Gérer mes e-mails »
+  (`…/compte?rubrique=notifications`), texte des utilisateurs échappé. Jamais d'e-mail aux adresses `@example.com`
+  (démo). Erreur Brevo 400 = abandon ; 401, 429, 5xx, réseau = réessai.
+- Nouveau paquet `packages/edge-functions` (tests et types de `_shared`) ; `pnpm test:supabase` lance aussi ses
+  tests contre Supabase local.
+- **Tests** : pgTAP `22_envoi_emails.test.sql` (13) ; Vitest `format`, `templates`, `queue`, `brevo` (21) ;
+  `queue.supabase.test.ts` (3, vraie file + faux envoi). Essayée aussi dans le vrai moteur Deno
+  (`supabase functions serve`) : mot de passe refusé, compte de démo ignoré, envoi Brevo tenté puis « à réessayer »
+  (Brevo injoignable depuis le conteneur).
+
+## Skills Claude Code ignorés par git (19/12/2026)
+
+Mouss a installé les skills Supabase pour Claude Code (`npx skills add supabase/agent-skills` : `supabase` et
+`supabase-postgres-best-practices`). Choix de Mouss : ils restent sur son poste. `.gitignore` ignore donc
+`.claude/skills/` et `skills-lock.json`. Aucun code ne change. Pour les réinstaller ailleurs : la même commande.
+
+## E-mails de notification, PR E1 : la file d'attente (19/12/2026)
+
+Mouss : « on va faire la partie email » (lot 11). Plan en 3 PR : **E1** la file en base (celle-ci), **E2** l'Edge
+Function qui envoie avec Brevo (simulation sans clé), **E3** la tâche planifiée chaque minute + guide de réglage.
+Rien n'est envoyé dans cette PR.
+
+- Migration `20261219100000_notifications.sql` : table `notifications` (modèle prévu dans `2-modele-de-donnees.md`
+  - l'état de l'e-mail : `pending` / `disabled` / `sent` / `failed`, essais, erreur). Chacun lit les siennes (RLS),
+    personne n'écrit depuis le site ou l'app.
+- Remplie par 3 déclencheurs, sans toucher aux fonctions existantes : nouvelle demande → prestataire
+  (`new_request`) ; nouveau devis → client (`new_quote`) ; réservation créée → prestataire (`quote_accepted`) et
+  client (`booking_confirmed`). Le `payload` (camelCase) garde de quoi écrire l'e-mail.
+- Interrupteur « E-mail » de Mon compte respecté : groupe `quotes` pour demandes et devis, `bookings` pour la
+  réservation ; coupé ou compte non actif → `disabled` (la notification reste pour la future cloche).
+- **Seules les actions d'une personne connectée** remplissent la file : le seed, `pg_cron` et les scripts n'envoient
+  rien. Compte supprimé (RGPD) → ses notifications sont effacées.
+- Côté faux serveur (MSW) : rien, il n'envoie pas d'e-mail.
+- **Tests** : pgTAP `21_notifications.test.sql` (16 tests : seed vide, droits, les 4 notifications, interrupteur
+  coupé, RGPD) ; toute la suite pgTAP et les tests de contrat Supabase repassent.
+
+## Mise en production 0.6.0 (20/12/2026)
+
+Demande de Mouss : « on peut passer à la mise en prod ». Même méthode que 0.2.1 à 0.5.0 : une branche = `origin/dev` +
+`merge -s ours origin/main` + `pnpm release:version`, ouverte en 2 PR jumelles (→ `main`, → `dev`). Contenu : e-mails
+de notification (#214, #216 à #219), textes légaux (#220), accès direct à « Mes demandes » / « Mes réservations » sur
+téléphone (#221, #222), référencement SEO-1 à SEO-5 (#223, #224, #226, #227, #229), grand ménage du code du site R1 à
+R6 (#225, #228, #230 à #233). Changeset `minor` ajouté pour passer en 0.6.0 (les autres étaient `patch`).
 
 ## Mise en production 0.5.0 (19/12/2026)
 
@@ -1914,20 +2263,20 @@ démarrait pas (les appels `/api` partaient vers un serveur qui n'existe pas).
 
 ## Lots
 
-| Lot | Sujet                                                                               | État        | PR  |
-| --- | ----------------------------------------------------------------------------------- | ----------- | --- |
-| 0   | Socle du monorepo + CI                                                              | ✅ fusionné | #1  |
-| 1   | Cœur partagé : schémas, règles, base mockée, dossier `agents/`                      | ✅ fusionné | #2  |
-| 2   | Design system, layouts, connexion de démo                                           | ✅ fusionné | #3  |
-| 3   | Découvrir : accueil, recherche, catégories, profil                                  | ✅ fusionné | #4  |
-| 4   | Demander un devis + messagerie                                                      | ✅ fusionné | #5  |
-| 5   | Devis et réservation → **jalon A** (démo cliquable, s'arrêter pour que Mouss teste) | ✅ fusionné | #6  |
-| 6   | Avis : laisser un avis (C6), avis reçus (S8)                                        | ✅ fusionné | #7  |
-| 7   | Devenir prestataire (P6), onboarding en étapes (S1), modifier mon profil (S7)       | ✅ fusionné | #8  |
-| 8   | Admin minimal : profils à valider, signalements, utilisateurs                       | ✅ fusionné | #9  |
-| 9   | Mon compte (C8), pages de contenu (P7), SEO, accessibilité → **jalon B**            | ✅ fusionné | #10 |
-| 10  | Supabase : remplacé par les PR S0 → S12 (voir « Back-end Supabase » plus haut)      | 🔄 en cours |     |
-| 11  | Emails + bêta → jalon C                                                             |             |     |
+| Lot | Sujet                                                                               | État        | PR                   |
+| --- | ----------------------------------------------------------------------------------- | ----------- | -------------------- |
+| 0   | Socle du monorepo + CI                                                              | ✅ fusionné | #1                   |
+| 1   | Cœur partagé : schémas, règles, base mockée, dossier `agents/`                      | ✅ fusionné | #2                   |
+| 2   | Design system, layouts, connexion de démo                                           | ✅ fusionné | #3                   |
+| 3   | Découvrir : accueil, recherche, catégories, profil                                  | ✅ fusionné | #4                   |
+| 4   | Demander un devis + messagerie                                                      | ✅ fusionné | #5                   |
+| 5   | Devis et réservation → **jalon A** (démo cliquable, s'arrêter pour que Mouss teste) | ✅ fusionné | #6                   |
+| 6   | Avis : laisser un avis (C6), avis reçus (S8)                                        | ✅ fusionné | #7                   |
+| 7   | Devenir prestataire (P6), onboarding en étapes (S1), modifier mon profil (S7)       | ✅ fusionné | #8                   |
+| 8   | Admin minimal : profils à valider, signalements, utilisateurs                       | ✅ fusionné | #9                   |
+| 9   | Mon compte (C8), pages de contenu (P7), SEO, accessibilité → **jalon B**            | ✅ fusionné | #10                  |
+| 10  | Supabase : remplacé par les PR S0 → S12 (voir « Back-end Supabase » plus haut)      | 🔄 en cours |                      |
+| 11  | Emails + bêta → jalon C                                                             | 🔄 en cours | E1 #214, E2 #216, E3 |
 
 ## Application mobile (en préparation)
 

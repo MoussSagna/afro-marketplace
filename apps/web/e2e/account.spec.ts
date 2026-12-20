@@ -81,7 +81,7 @@ test('les pages légales sont accessibles depuis le pied de page', async ({ page
   const footer = page.getByRole('navigation', { name: 'Informations légales' });
   await footer.getByRole('link', { name: 'Mentions légales' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Mentions légales' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText('relecture juridique');
+  await expect(page.getByRole('note')).toContainText('à compléter');
 });
 
 test('SEO : un profil publie ses données structurées', async ({ page }) => {

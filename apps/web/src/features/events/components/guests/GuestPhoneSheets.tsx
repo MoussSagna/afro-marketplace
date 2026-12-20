@@ -27,12 +27,12 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 import { NativeSelect } from '@/components/ui/native-select';
+import { formatInstantDayMonth } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { TONE_CLASSES } from '../../lib/eventDisplay';
 import {
   GUEST_SORTS,
   GUEST_STATUS_DISPLAY,
-  formatGuestDay,
   guestPartyLabel,
   type GuestSort,
 } from '../../lib/guestList';
@@ -83,7 +83,7 @@ export function GuestSheet({
                   {guestFullName(guest)}
                 </DrawerTitle>
                 <DrawerDescription className="text-[14px]">
-                  {[guest.group, party, `ajouté le ${formatGuestDay(guest.createdAt)}`]
+                  {[guest.group, party, `ajouté le ${formatInstantDayMonth(guest.createdAt)}`]
                     .filter(Boolean)
                     .join(' · ')}
                 </DrawerDescription>

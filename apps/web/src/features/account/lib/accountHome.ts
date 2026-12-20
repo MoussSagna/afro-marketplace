@@ -4,6 +4,7 @@ import {
   CircleHelp,
   Eye,
   FileText,
+  Inbox,
   MessageSquareText,
   Star,
   Store,
@@ -21,7 +22,7 @@ interface AccountHomeRow {
 }
 
 interface AccountHomeGroup {
-  id: 'compte' | 'activite' | 'pro' | 'aide';
+  id: 'compte' | 'suivi' | 'pro' | 'aide';
   title: string;
   rows: readonly AccountHomeRow[];
 }
@@ -45,13 +46,17 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
 
 /**
  * Les cartes de l'accueil « Mon compte » sur téléphone, selon le type de compte :
+ * - « Demandes et réservations » (client seulement, 19/12/2026) : le chemin direct vers « Mes demandes » (demandes
+ *   envoyées, devis reçus) et « Mes réservations », qui n'ont pas d'onglet dans la barre du bas. Comme l'app, où
+ *   « Mes demandes » est la première ligne de « Mon compte » (question n° 80) ;
  * - « Mon espace pro » (prestataire seulement, 15/12/2026) : sa page publique (sprint T7, seulement si sa fiche est
  *   publiée : `publishedPage`), ses réservations (sprint T4), sa fiche et ses avis, qui n'ont pas d'onglet dans la
  *   barre du bas (Tableau, Demandes, Messages, Agenda, Profil) ;
  * - « Mon compte » : les rubriques du compte (sans « Préférences » pour un prestataire) ;
  * - « Aide » : les pages d'aide du site.
  * Pas de raccourcis chiffrés (Favoris, Événements…) : ils sont déjà dans la barre d'onglets du bas. Plus de carte
- * « Mon activité » (Mes réservations, Mes avis) depuis le 11/12/2026, à la demande de Mouss.
+ * « Mon activité » (Mes réservations, Mes avis) depuis le 11/12/2026, à la demande de Mouss ;
+ * « Demandes et réservations » (sans « Mes avis ») la remplace le 19/12/2026.
  */
 export function accountHomeGroups(
   accountType: AccountType,
@@ -96,7 +101,29 @@ export function accountHomeGroups(
       },
     ],
   };
-  if (accountType !== 'provider') return [account, help];
+  if (accountType !== 'provider') {
+    const follow: AccountHomeGroup = {
+      id: 'suivi',
+      title: 'Demandes et réservations',
+      rows: [
+        {
+          id: 'demandes',
+          label: 'Mes demandes',
+          description: 'Demandes envoyées, devis reçus',
+          href: '/espace/demandes',
+          icon: Inbox,
+        },
+        {
+          id: 'reservations',
+          label: 'Mes réservations',
+          description: 'Les devis acceptés : à venir, passées',
+          href: '/espace/reservations',
+          icon: CalendarCheck,
+        },
+      ],
+    };
+    return [follow, account, help];
+  }
   const pro: AccountHomeGroup = {
     id: 'pro',
     title: 'Mon espace pro',

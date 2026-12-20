@@ -1,5 +1,4 @@
 import {
-  ApiError,
   forgotPasswordFormSchema,
   resetPasswordFormSchema,
   useForgotPassword,
@@ -8,30 +7,22 @@ import {
   type ResetPasswordFormValues,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, Loader2, LockKeyhole, Mail } from 'lucide-react';
+import { KeyRound, LockKeyhole, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form } from '@/components/ui/form';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { AuthHeading, FormAlert } from '../components/AuthHeading';
-import { AuthInput, PasswordInput } from '../components/AuthInput';
+import {
+  AUTH_LINK,
+  ApiErrorAlert,
+  AuthSubmitButton,
+  AuthTextField,
+} from '../components/AuthFormParts';
+import { AuthHeading } from '../components/AuthHeading';
+import { DemoCodeHint } from '../components/DemoCodeHint';
 import { PasswordRules } from '../components/PasswordRules';
 import { useAuthLink, useCompleteSignIn } from '../lib/useCompleteSignIn';
-import { DemoCodeHint } from '../components/DemoCodeHint';
-
-const LABEL = 'text-base font-semibold';
-const SUBMIT = 'mt-2 h-14 w-full rounded-full text-lg font-semibold';
-const TEXT_LINK =
-  'rounded-sm font-semibold text-primary underline underline-offset-4 outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring';
 
 /**
  * Mot de passe oublié (simulé, comme dans l'app mobile) :
@@ -56,6 +47,7 @@ function EmailStep({ onCodeSent }: { onCodeSent(email: string): void }) {
     resolver: zodResolver(forgotPasswordFormSchema),
     defaultValues: { email: '' },
   });
+
   const onSubmit = form.handleSubmit(({ email }) =>
     forgot.mutate({ email }, { onSuccess: () => onCodeSent(email) }),
   );
@@ -65,13 +57,12 @@ function EmailStep({ onCodeSent }: { onCodeSent(email: string): void }) {
       <AuthHeading title="Mot de passe oublié ?">
         Indiquez votre e-mail : nous vous envoyons un code pour en choisir un nouveau.
       </AuthHeading>
-      {forgot.isError && (
-        <FormAlert>
-          {forgot.error instanceof ApiError
-            ? forgot.error.message
-            : 'L’envoi du code a échoué. Réessaie dans un instant.'}
-        </FormAlert>
-      )}
+
+      <ApiErrorAlert
+        error={forgot.error}
+        fallback="L’envoi du code a échoué. Réessaie dans un instant."
+      />
+
       <Form {...form}>
         <form
           onSubmit={onSubmit}
@@ -79,37 +70,22 @@ function EmailStep({ onCodeSent }: { onCodeSent(email: string): void }) {
           aria-label="Recevoir un code"
           className="flex w-full flex-col gap-6"
         >
-          <FormField
+          <AuthTextField
             control={form.control}
             name="email"
-            render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className={LABEL}>Adresse e-mail</FormLabel>
-                <FormControl>
-                  <AuthInput
-                    icon={Mail}
-                    type="email"
-                    autoComplete="email"
-                    placeholder="votre@email.com"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Adresse e-mail"
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            placeholder="votre@email.com"
           />
-          <Button type="submit" size="lg" disabled={forgot.isPending} className={SUBMIT}>
-            {forgot.isPending ? (
-              <>
-                <Loader2 className="animate-spin" aria-hidden /> Envoi…
-              </>
-            ) : (
-              'Envoyer le code'
-            )}
-          </Button>
+          <AuthSubmitButton pending={forgot.isPending} pendingLabel="Envoi…">
+            Envoyer le code
+          </AuthSubmitButton>
         </form>
       </Form>
-      <Link to={authLink('/connexion')} className={`text-[17px] ${TEXT_LINK}`}>
+
+      <Link to={authLink('/connexion')} className={`text-[17px] ${AUTH_LINK}`}>
         Retour à la connexion
       </Link>
     </>
@@ -124,6 +100,7 @@ function ResetStep({ email, onChangeEmail }: { email: string; onChangeEmail(): v
     defaultValues: { code: '', password: '', confirmPassword: '' },
   });
   const password = useWatch({ control: form.control, name: 'password' });
+
   const onSubmit = form.handleSubmit(({ code, password: newPassword }) =>
     reset.mutate({ email, code, password: newPassword }, { onSuccess: completeSignIn }),
   );
@@ -135,13 +112,12 @@ function ResetStep({ email, onChangeEmail }: { email: string; onChangeEmail(): v
         <span className="font-semibold text-foreground">{email}</span>.
       </AuthHeading>
       <DemoCodeHint className="p-4" />
-      {reset.isError && (
-        <FormAlert>
-          {reset.error instanceof ApiError
-            ? reset.error.message
-            : 'Le changement a échoué. Réessaie dans un instant.'}
-        </FormAlert>
-      )}
+
+      <ApiErrorAlert
+        error={reset.error}
+        fallback="Le changement a échoué. Réessaie dans un instant."
+      />
+
       <Form {...form}>
         <form
           onSubmit={onSubmit}
@@ -149,76 +125,44 @@ function ResetStep({ email, onChangeEmail }: { email: string; onChangeEmail(): v
           aria-label="Choisir un nouveau mot de passe"
           className="flex w-full flex-col gap-6"
         >
-          <FormField
+          <AuthTextField
             control={form.control}
             name="code"
-            render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className={LABEL}>Code à 6 chiffres</FormLabel>
-                <FormControl>
-                  <AuthInput
-                    icon={KeyRound}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    placeholder="000000"
-                    className="tracking-[0.3em]"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Code à 6 chiffres"
+            icon={KeyRound}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            placeholder="000000"
+            className="tracking-[0.3em]"
           />
-          <FormField
+          <AuthTextField
             control={form.control}
             name="password"
-            render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className={LABEL}>Nouveau mot de passe</FormLabel>
-                <FormControl>
-                  <PasswordInput
-                    icon={LockKeyhole}
-                    autoComplete="new-password"
-                    placeholder="Choisissez un mot de passe"
-                    {...field}
-                  />
-                </FormControl>
-                <PasswordRules value={password} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
+            label="Nouveau mot de passe"
+            icon={LockKeyhole}
+            password
+            autoComplete="new-password"
+            placeholder="Choisissez un mot de passe"
+          >
+            <PasswordRules value={password} />
+          </AuthTextField>
+          <AuthTextField
             control={form.control}
             name="confirmPassword"
-            render={({ field }) => (
-              <FormItem className="gap-2.5">
-                <FormLabel className={LABEL}>Confirmez le mot de passe</FormLabel>
-                <FormControl>
-                  <PasswordInput
-                    icon={LockKeyhole}
-                    autoComplete="new-password"
-                    placeholder="Le même mot de passe"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Confirmez le mot de passe"
+            icon={LockKeyhole}
+            password
+            autoComplete="new-password"
+            placeholder="Le même mot de passe"
           />
-          <Button type="submit" size="lg" disabled={reset.isPending} className={SUBMIT}>
-            {reset.isPending ? (
-              <>
-                <Loader2 className="animate-spin" aria-hidden /> Enregistrement…
-              </>
-            ) : (
-              'Enregistrer et me connecter'
-            )}
-          </Button>
+          <AuthSubmitButton pending={reset.isPending} pendingLabel="Enregistrement…">
+            Enregistrer et me connecter
+          </AuthSubmitButton>
         </form>
       </Form>
-      <button type="button" onClick={onChangeEmail} className={`text-[15px] ${TEXT_LINK}`}>
+
+      <button type="button" onClick={onChangeEmail} className={`text-[15px] ${AUTH_LINK}`}>
         Modifier l’e-mail
       </button>
     </>

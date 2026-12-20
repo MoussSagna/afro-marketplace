@@ -2,10 +2,12 @@ import { useQuoteRequests } from '@afro/common';
 import { FileText, Plus, SearchX } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
+import { PhoneSectionHeader } from '@/components/layout/PhoneSectionHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ClientDashboardSummary } from '@/features/client-dashboard/components/ClientDashboardSummary';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { RequestCard } from '../components/RequestCard';
 import { requestTab, type RequestTab } from '../lib/requestStatus';
@@ -39,19 +41,32 @@ export function RequestsPage() {
   const current = tabs.find((t) => t.value === searchParams.get('onglet'))?.value ?? 'open';
   const title = 'Mes demandes';
   usePageMeta(title);
+  // Téléphone : on arrive du Profil (carte « Demandes et réservations ») ; l'en-tête « ← Mes demandes » y ramène
+  // et porte le h1, comme les rubriques du compte (19/12/2026).
+  const isPhone = useIsPhone();
 
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
+      {isPhone && (
+        <PhoneSectionHeader
+          title={title}
+          backTo="/espace/compte"
+          headingId="requests-title"
+          className="-mb-4"
+        />
+      )}
       <ClientDashboardSummary requests={requests.data} />
 
       <section aria-labelledby="requests-title" className="flex flex-col gap-5 sm:gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1
-            id="requests-title"
-            className="font-display text-[28px] font-semibold sm:text-4xl lg:text-[40px]"
-          >
-            {title}
-          </h1>
+          {!isPhone && (
+            <h1
+              id="requests-title"
+              className="font-display text-[28px] font-semibold sm:text-4xl lg:text-[40px]"
+            >
+              {title}
+            </h1>
+          )}
           <Button
             asChild
             size="lg"

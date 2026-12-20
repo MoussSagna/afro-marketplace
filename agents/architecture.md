@@ -12,6 +12,8 @@ apps/web/           Le site (React + Vite)
 apps/mobile/        L'app mobile (Expo + Expo Router), voir sprint-mobile.md
 packages/common/    Code partagé web + mobile, SANS composant visuel (@afro/common)
 packages/config/    TypeScript, ESLint, thème Tailwind partagés (@afro/config)
+packages/edge-functions/  Tests et types du code des Edge Functions (@afro/edge-functions, depuis le 19/12/2026)
+supabase/functions/ Les Edge Functions (Deno) : envoyer-emails ; leur code commun dans _shared/
 agents/             Cette documentation
 ```
 
@@ -87,6 +89,19 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   `tests/` (pgTAP). Une migration par PR (socle, comptes, catalogue…).
 - Règle des vues publiques : quand une table contient des colonnes privées (SIRET, motif…), le public la lit par une
   **vue** qui ne montre que les lignes et colonnes publiques ; la table elle-même reste fermée.
+- **Notifications et e-mails** (lot 11, depuis le 19/12/2026) : la base remplit seule la table `notifications` par des
+  déclencheurs (`queue_notification`, seulement si quelqu'un est connecté) ; l'envoi des e-mails est fait à part, par
+  l'Edge Function `envoyer-emails` (PR E2), qui prend les lignes `email_status = 'pending'`
+  (`claim_notification_emails`, clé secrète seulement), écrit l'e-mail et l'envoie par l'API de Brevo, puis note le
+  résultat (`record_notification_email` : envoyé, à réessayer, abandonné, pas d'e-mail). Une action ne dépend donc
+  jamais du service d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
+  `notification_prefs_group`, un déclencheur, un test pgTAP, puis son modèle dans `_shared/emails/templates.ts` et
+  ses tests.
+- **Edge Functions** : Deno lit `supabase/functions/` ; tout le code utile est dans `_shared/` (TypeScript sans
+  dépendance, imports en `.ts`, ni `Deno` ni `npm:`), pour être testé par Vitest et vérifié par `tsc` dans
+  `packages/edge-functions` (ses tests importent `../../../supabase/functions/_shared/…`). Le `index.ts` de chaque
+  fonction ne fait que lire les secrets et brancher les morceaux ; il n'est vérifié que par Deno. Pas de `package.json`
+  dans `supabase/functions/` : Deno l'utiliserait pour résoudre les imports.
 - Site : `apps/web/src/app/apiClient.ts` (`createAppApiClient`) choisit le client au démarrage (`main.tsx`) et le
   passe à `App` → `AppProviders`. L'app mobile passe sur Supabase avec `EXPO_PUBLIC_USE_MOCKS=false` (S11b).
 
@@ -160,6 +175,10 @@ comptes séparés, V2-1a).
 (fermer la session depuis une page protégée déclencherait sa garde). Dans les tests :
 `renderRoute(url, { as: 'user-aissatou' })` ouvre une session ; `setup.ts` la ferme après chaque test.
 
+Autres stores : la navbar transparente (`navbarOverlay`), la navbar masquée sur téléphone (`phoneNavbar`) et la barre
+d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un composant le demande », tous fabriqués par
+`createRequestCounter()` (`src/stores/requestCounter.ts`). Initiales d'un avatar sans photo : `src/lib/initials.ts`.
+
 - `src/app/` : `App`, `AppProviders` (QueryClient + ApiClient), `routes.tsx`, layouts.
 - `src/features/<fonctionnalité>/` : `components/`, `pages/`, et leurs tests à côté.
 - `src/features/home/` : le **feed de découverte** de l'accueil (V2, 06/12/2026), assemblé par
@@ -193,6 +212,10 @@ comptes séparés, V2-1a).
   `SignUpPage` (`useSignUp` puis `useVerifyOtp`), `ForgotPasswordPage` (`useForgotPassword` puis `useResetPassword`) ;
   `AuthInput` / `PasswordInput` (champ à icône, œil), `PasswordRules` ; `lib/useCompleteSignIn.ts` (fin commune de
   toute connexion, `useAuthLink` garde `?retour=`). Schémas des formulaires : `@afro/common` `utils/authForms.ts`.
+  Morceaux partagés par les pages ET la fenêtre de connexion (`AuthModal`, `AuthModalForms`), variante `page` ou
+  `modal` : `components/AuthFormParts.tsx` (`AuthTextField`, `AcceptTermsField`, `AuthSubmitButton`, `ApiErrorAlert`,
+  `AUTH_LINK`), `components/VerifyEmailCode.tsx` (2ᵉ étape de l'inscription), `lib/useSignUpSubmit.ts` (envoi de
+  l'inscription, e-mail déjà pris sous le champ).
 - `src/features/client-dashboard/` (tableau de bord client, en haut de `/espace/demandes`) : `ClientDashboardSummary`
   (calcule les chiffres avec `useQuoteRequests`, `useBookings`, `useUnreadCount`), `WelcomeBanner`, `DashboardStats`.
   Les onglets de l'espace client : `SpaceNav` variante `tabs` (icônes seules sur téléphone si un libellé ne
@@ -232,6 +255,12 @@ comptes séparés, V2-1a).
 - `src/components/Toaster.tsx` + `src/stores/toasts.ts` : les toasts de toute l'application (`toast({ title,
 description, action })`), montés une fois dans `RootRoute`. `src/components/ConfirmDialog.tsx` : confirmer une
   action sensible (focus sur « Annuler »).
+  `src/components/FormDialog.tsx` : une fenêtre avec un petit formulaire qui envoie une action (annuler une
+  réservation, décliner une demande, accepter un devis), erreur du serveur et fermeture gérées. Listes du back-office :
+  `features/admin/components/AdminListControls.tsx` (recherche, menus de filtre et de tri, pages).
+- Onglet Invités d'un événement (`features/events/components/guests/`) : `GuestsTab` → hook `useGuestsView` (état,
+  actions) → `GuestsPhoneView` ou `GuestsDesktopView`. Import CSV : `GuestImportDialog` + une étape par fichier dans
+  `guests/import/`.
 - `src/components/layout/Navbar.tsx` : **la navbar de toutes les pages** (4 gabarits). Depuis la V2 (06/12/2026) : pleine
   largeur, transparente en haut de la page puis fond blanc au défilement (logo et boutons clairs tant qu'elle est
   transparente sur une photo), logo à gauche, **Profil** (`UserMenu variant="icon"` une fois connecté, sinon lien
@@ -303,7 +332,17 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 - `e2e/` : Playwright (projets `desktop` et `mobile`).
 - MSW actif si `VITE_USE_MOCKS=true` ; sinon le site parle à Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) (`.env.development`, `.env.e2e`, et `.env.production` pour le site
   Vercel tant qu'il n'y a pas de back-end).
-- `vercel.json` : réécriture de toutes les URL vers `index.html` (application à page unique).
+- `vercel.json` : pages fixes → `<page>.html`, catégories → `categories/<slug>.html`, fiches → `api/seo.ts`, toutes les autres URL →
+  `app.html` (application à page unique ; voir Référencement ci-dessous).
+- **Référencement (SEO)** : `src/lib/seo.ts` (fonctions pures : `buildPageHead` = titre, description, canonical,
+  Open Graph, Twitter Card, `robots` ; `isIndexablePath` ; sitemap, robots.txt, JSON-LD des fiches), appelé par
+  `src/hooks/usePageMeta.ts` (`usePageMeta(titre, description, { image, noindex })`, une fois par page) et par le
+  plugin Vite (`vite.config.ts`). Adresse publique : `src/lib/siteUrl.ts` (`VITE_SITE_URL`, calculée par
+  `vite.config.ts` depuis `SITE_URL` ou le domaine de prod Vercel, aussi lue par `index.html`). Image de partage par
+  défaut : `public/og-wenzee.jpg` (1200 × 630). Textes des pages fixes et des catégories : `src/lib/pageMeta.ts`. Pré-rendu des en-têtes au build (SEO-2) :
+  `prerenderPlan`/`renderPageHtml`, fichiers `*.html`, `app.html`, `404.html`, réécritures de `vercel.json`. Fiches prestataires (SEO-3) et plan du site sur Supabase (SEO-4) : fonction Vercel `api/seo.ts` →
+  `src/server/providerPage.ts`, `src/server/sitemap.ts` (lecture REST : `src/server/supabaseRest.ts`) (imports relatifs en
+  `.js`, exigés par Node en modules ES). Plan SEO-1 → SEO-5 : `avancement.md` et question n° 116.
 
 ## `apps/mobile` (depuis le lot M1)
 

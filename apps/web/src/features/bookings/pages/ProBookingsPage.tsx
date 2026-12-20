@@ -33,6 +33,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatDayShortWithYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
 import { ProBookingPhoneCard } from '../components/ProBookingPhoneCard';
@@ -48,14 +49,6 @@ const tabFromSlug = (slug: string | null): ProviderBookingTab =>
   PROVIDER_BOOKING_TABS.find((tab) => TABS[tab].slug === slug) ?? 'upcoming';
 
 /** « sam. 9 janv. 2027 » */
-const shortDate = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 /**
  * « Réservations » du prestataire (refonte du site, sprint 4, 15/12/2026, écran 5 de la maquette) : les devis
  * acceptés en 3 onglets (à venir, passées, annulées), une carte par réservation (photo, statut, « Dans N jours »,
@@ -322,7 +315,7 @@ function BookingTile({
           </li>
           <li className="flex items-center gap-1.5">
             <CalendarDays aria-hidden className="size-4 shrink-0" />
-            {shortDate.format(new Date(`${booking.eventDate}T00:00:00Z`))}
+            {formatDayShortWithYear(booking.eventDate)}
           </li>
           {request && (
             <li className="flex items-center gap-1.5">

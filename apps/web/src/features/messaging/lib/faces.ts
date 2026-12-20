@@ -11,12 +11,3 @@ const FACE_COLORS = [
 ];
 export const faceColor = (id: string) =>
   FACE_COLORS[[...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % FACE_COLORS.length]!;
-
-/** « KJ » pour « Kévin J. ». */
-export const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter((word) => /^\p{L}/u.test(word))
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');

@@ -14,6 +14,9 @@ const baseItems: SpaceNavItem[] = [
   { to: '/espace/compte', label: 'Mon compte', icon: UserRound },
 ];
 
+/** Les sections sans grands onglets sur téléphone (écrans façon app, avec leur propre retour). */
+const PHONE_APP_SECTIONS = new Set(['compte', 'messages', 'demandes', 'reservations', 'avis']);
+
 /**
  * Gabarit de l'espace client : navbar, grands onglets (Mes demandes, Réservations, Messages,
  * Mon compte), puis la page, dans un conteneur large (1426 px max., comme la maquette du tableau de bord).
@@ -31,10 +34,10 @@ export function ClientLayout() {
     <div className="flex min-h-dvh flex-col">
       <Navbar spaceLabel={signedIn ? 'Espace client' : undefined} />
       <div className="mx-auto w-full max-w-[1458px] flex-1 px-4 pt-5 pb-16 sm:pt-6 lg:pb-24">
-        {/* Téléphone, « Mon compte » et « Messages » : écrans façon app, sans les grands onglets (choix de Mouss, 10/12/2026). */}
-        {signedIn && (
-          <ClientSpaceNav hideOnPhone={section === 'compte' || section === 'messages'} />
-        )}
+        {/* Téléphone : écrans façon app, sans les grands onglets. « Mon compte » et « Messages » (choix de Mouss,
+            10/12/2026) ; « Mes demandes », « Mes réservations » et « Laisser un avis » (19/12/2026), qui s'ouvrent
+            depuis le Profil et ont leur flèche de retour. */}
+        {signedIn && <ClientSpaceNav hideOnPhone={PHONE_APP_SECTIONS.has(section)} />}
         {/* Fondu CSS (tw-animate-css), sans déplacement : rien ne bouge sous le doigt ; coupé par « réduire les animations ». */}
         <main key={section} className="animate-in duration-300 fade-in motion-reduce:animate-none">
           <Outlet />

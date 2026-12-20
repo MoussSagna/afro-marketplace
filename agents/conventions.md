@@ -19,6 +19,8 @@
 
 - **Montants en centimes d'euro, entiers** (`90000` = 900 €). Affichage avec `formatPrice`.
 - **Jour** = chaîne ISO `AAAA-MM-JJ` ; **date-heure** = ISO complet en UTC. Calculs avec `utils/dates.ts` (en UTC).
+- **Afficher une date sur le site** : toujours par `apps/web/src/lib/dates.ts` (un jour en UTC, un instant à l'heure de
+  Paris), jamais un `Intl.DateTimeFormat` recopié dans un composant.
 - Les règles ne lisent jamais l'horloge : on leur passe `today` ou `now`. La base mockée a `db.now()`.
 - Les identifiants du seed sont lisibles (`prov-saveurs-de-dakar`, `user-aissatou`, `qr-3`).
 - Les types sont **déduits** des schémas Zod, jamais dupliqués.
@@ -36,6 +38,13 @@
 
 - **Unitaires** (Vitest) pour chaque règle et chaque schéma de formulaire non trivial, avec les cas limites.
 - **Fonctionnels** (Vitest + Testing Library + MSW) pour chaque écran : chargement, vide, erreur, interaction.
+- **Vitest du site en `isolate: false`** (ménage R6, 20/12/2026) : les fichiers de test partagent leurs modules et
+  leur processus (suite ≈ 40 s au lieu de 110 s). Donc : tout état global (store, variable `VITE_…`, faux serveur)
+  est remis à zéro dans le `afterEach` de `src/test/setup.ts` (y ajouter tout nouveau store) ; **pas de `vi.mock`**
+  dans un fichier de test (un module déjà chargé ne serait pas remplacé) : exposer une méthode d'objet et la
+  remplacer avec `vi.spyOn` (exemple : `pageExit.leave`, `src/lib/leavePage.ts`) ; les animations de Motion sont
+  coupées dans les tests (`MotionGlobalConfig.skipAnimations`). Pour vérifier qu'un test ne dépend pas de l'ordre :
+  `npx vitest run --sequence.shuffle.files`.
 - **Playwright** pour les parcours clés (les 8 parcours de l'étape 3), en `desktop` et `mobile`.
 - **Mobile** : Jest + jest-expo + Testing Library React Native (Vitest ne fait pas tourner React Native).
   Reanimated est remplacé par notre faux (`src/test/reanimatedMock.tsx`) via `moduleNameMapper` : ne pas le
