@@ -7,7 +7,6 @@ import {
   isIndexablePath,
   prerenderPlan,
   renderPageHtml,
-  sitemapInputAtBuild,
 } from './seo';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -42,26 +41,6 @@ describe('buildSitemap', () => {
       providers: [],
     });
     expect(escaped).toContain('/categories/a&amp;b');
-  });
-});
-
-describe('sitemapInputAtBuild', () => {
-  const seed = {
-    categories: [{ slug: 'traiteurs' }],
-    providers: [
-      { slug: 'saveurs-de-dakar', status: 'published', updatedAt: '2026-12-01T10:00:00Z' },
-    ],
-  };
-
-  it('garde tout le jeu de démo avec les mocks', () => {
-    expect(sitemapInputAtBuild(seed, { usesMocks: true })).toEqual(seed);
-  });
-
-  it('sur la vraie base, retire les prestataires de démo mais garde les catégories', () => {
-    expect(sitemapInputAtBuild(seed, { usesMocks: false })).toEqual({
-      categories: [{ slug: 'traiteurs' }],
-      providers: [],
-    });
   });
 });
 
@@ -288,6 +267,11 @@ describe('prerenderPlan', () => {
       destination: '/api/seo?page=prestataire&slug=:slug',
     });
     expect(vercel.functions?.['api/seo.ts']?.includeFiles).toBe('dist/app.html');
+    // Le plan du site vient de la fonction quand le build ne l'a pas écrit (Supabase, SEO-4).
+    expect(vercel.rewrites).toContainEqual({
+      source: '/sitemap.xml',
+      destination: '/api/seo?page=sitemap',
+    });
     // La page de secours (toutes les autres adresses) vient en dernier.
     expect(vercel.rewrites.at(-1)).toEqual({ source: '/(.*)', destination: '/app.html' });
   });

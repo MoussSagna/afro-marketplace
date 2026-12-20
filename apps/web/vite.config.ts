@@ -7,13 +7,7 @@ import type * as CommonMocks from '@afro/common/mocks';
 import { runnerImport, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { demoAccountsVisibleAtBuild } from './src/lib/demoAccountsBuild.ts';
-import {
-  buildRobotsTxt,
-  buildSitemap,
-  prerenderPlan,
-  renderPageHtml,
-  sitemapInputAtBuild,
-} from './src/lib/seo.ts';
+import { buildRobotsTxt, buildSitemap, prerenderPlan, renderPageHtml } from './src/lib/seo.ts';
 
 // Comptes de démo : jamais en production (voir src/lib/demoAccountsBuild.ts). La valeur calculée
 // écrase toute VITE_SHOW_DEMO_ACCOUNTS posée à la main (Vercel, fichier .env).
@@ -45,12 +39,15 @@ function seoFiles(): Plugin {
     async generateBundle() {
       // Le paquet commun est en TypeScript : Vite le charge pour nous (runnerImport).
       const { module } = await runnerImport<typeof CommonMocks>('@afro/common/mocks');
-      const seed = module.buildSeed(new Date());
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sitemap.xml',
-        source: buildSitemap(siteUrl, sitemapInputAtBuild(seed, { usesMocks })),
-      });
+      // Données de démo : le plan du site est tiré du jeu de démo. Sur Supabase, pas de fichier : Vercel
+      // envoie /sitemap.xml à la fonction api/seo.ts, qui lit les fiches publiées dans la base (SEO-4).
+      if (usesMocks) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: buildSitemap(siteUrl, module.buildSeed(new Date())),
+        });
+      }
       this.emitFile({
         type: 'asset',
         fileName: 'robots.txt',

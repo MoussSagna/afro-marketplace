@@ -7,14 +7,11 @@
  * Imports relatifs en `.js` : la fonction Vercel est exécutée en modules ES par Node, qui exige l'extension.
  */
 import { buildPageHead, buildProviderJsonLd, renderPageHtml } from '../lib/seo.js';
+import { fetchRows, hasSupabase, type SupabaseEnv } from './supabaseRest.js';
 
-export interface ProviderPageEnv {
+export interface ProviderPageEnv extends SupabaseEnv {
   /** Adresse publique du site (canonical, aperçus). */
   siteUrl: string;
-  /** Projet Supabase (URL et clé PUBLIQUE). Absent, ou site en données de démo : page générique. */
-  supabaseUrl?: string;
-  supabaseKey?: string;
-  usesMocks: boolean;
 }
 
 export interface ProviderPageResult {
@@ -49,14 +46,6 @@ const CACHE_ERROR = 'no-store';
 
 const escapeJsonForHtml = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');
 
-async function fetchRows<T>(fetchFn: typeof fetch, env: ProviderPageEnv, query: string) {
-  const response = await fetchFn(`${env.supabaseUrl!.replace(/\/+$/, '')}/rest/v1/${query}`, {
-    headers: { apikey: env.supabaseKey!, accept: 'application/json' },
-  });
-  if (!response.ok) throw new Error(`Supabase ${response.status}`);
-  return (await response.json()) as T[];
-}
-
 export async function renderProviderPage({
   slug,
   shell,
@@ -70,7 +59,7 @@ export async function renderProviderPage({
   fetchFn?: typeof fetch;
 }): Promise<ProviderPageResult> {
   // Données de démo (MSW dans le navigateur) : rien à lire côté serveur, la page générique suffit.
-  if (env.usesMocks || !env.supabaseUrl || !env.supabaseKey) {
+  if (!hasSupabase(env)) {
     return { status: 200, html: shell, cacheControl: CACHE_FOUND };
   }
   const notFound = () => ({
