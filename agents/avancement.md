@@ -7,6 +7,20 @@ Dernière mise à jour : 20/12/2026 (grand ménage du code du site, PR R3 : form
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
 
+## Grand ménage du code du site, PR R5 : import CSV et onglet Invités découpés (20/12/2026)
+
+Suite du plan (question n° 117). Rien de visible ne change.
+
+- `GuestImportDialog.tsx` (988 lignes) ne garde que la fenêtre et l'enchaînement des étapes (≈ 160 lignes). Chaque
+  étape a son fichier dans `features/events/components/guests/import/` : `FileStep`, `ColumnsStep`, `CheckStep`,
+  `ReportStep`, plus `ImportSteps` (la frise) et `ImportShared.ts` (lecture du fichier, constantes).
+- `GuestsTab.tsx` (817 lignes → 55) : la logique (filtres, sélection, pages, fenêtres) passe dans le hook
+  `useGuestsView.ts` ; l'affichage est séparé en `GuestsPhoneView.tsx` et `GuestsDesktopView.tsx` ; les petits blocs
+  communs (note, état vide, aucun résultat, fenêtres, squelette) dans `GuestsTabParts.tsx`.
+- Tests : 840 tests unitaires verts, parcours Playwright des invités et des événements verts.
+- Reste : R6 (tests plus rapides). « Mon événement » (714 lignes) et le parcours de création (668) pourront être découpés
+  plus tard si besoin.
+
 ## Grand ménage du code du site, PR R4 : fenêtres d'action et commandes des listes admin (20/12/2026)
 
 Suite du plan (question n° 117). Rien de visible ne change.
