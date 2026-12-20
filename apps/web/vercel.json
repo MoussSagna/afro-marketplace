@@ -1,11 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/seo.ts": { "includeFiles": "dist/app.html" }
+  },
   "rewrites": [
     {
       "source": "/:page(recherche|comment-ca-marche|devenir-prestataire|faq|cgu|mentions-legales|confidentialite)",
       "destination": "/:page.html"
     },
     { "source": "/categories/:slug", "destination": "/categories/:slug.html" },
+    { "source": "/prestataires/:slug", "destination": "/api/seo?page=prestataire&slug=:slug" },
     { "source": "/(.*)", "destination": "/app.html" }
   ]
 }

@@ -7,6 +7,7 @@
   },
   "include": [
     "vite.config.ts",
+    "api",
     "playwright.config.ts",
     "playwright.supabase.config.ts",
     "e2e",
