@@ -7,6 +7,19 @@ Dernière mise à jour : 20/12/2026 (grand ménage du code du site, PR R3 : form
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
 
+## Grand ménage du code du site, PR R6 : tests du site 2,5 fois plus rapides (20/12/2026)
+
+Dernière étape du plan (question n° 117). Rien de visible ne change.
+
+- Vitest tourne en `isolate: false` (`apps/web/vite.config.ts`) : les fichiers de test réutilisent les mêmes
+  processus au lieu d'en démarrer un par fichier. 840 tests en ≈ 40 s au lieu de ≈ 110 s.
+- Ce qui débordait d'un fichier à l'autre est remis en place après chaque test (`src/test/setup.ts`) : les toasts,
+  les variables `VITE_…` changées par `vi.stubEnv` (le mode démo restait activé), les animations de Motion
+  (jouées d'un coup). La sortie vers Google passe par `pageExit.leave` (remplacé avec `vi.spyOn`), car un
+  `vi.mock` ne marche plus quand les modules sont partagés.
+- Vérifié : 6 passages dans un ordre de fichiers mélangé, 1 passage sur 2 processeurs, tous verts. Règle ajoutée
+  dans `agents/conventions.md`.
+
 ## Grand ménage du code du site, PR R5 : import CSV et onglet Invités découpés (20/12/2026)
 
 Suite du plan (question n° 117). Rien de visible ne change.
