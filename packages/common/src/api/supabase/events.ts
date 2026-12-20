@@ -13,6 +13,7 @@ import {
 import {
   addEventProviderInputSchema,
   eventInputSchema,
+  requestEventQuoteInputSchema,
   requestEventQuotesInputSchema,
   setEventProviderRetainedInputSchema,
 } from '../../schemas';
@@ -31,10 +32,12 @@ import {
   toEvent,
   toEventProvider,
   toProviderCard,
+  toQuoteRequest,
   type CardRow,
   type CategoryRow,
   type EventProviderRow,
   type EventRow,
+  type QuoteRequestRow,
 } from './mappers';
 
 type EventsApi = Pick<
@@ -48,6 +51,7 @@ type EventsApi = Pick<
   | 'addEventProvider'
   | 'removeEventProvider'
   | 'requestEventQuotes'
+  | 'requestEventQuote'
   | 'setEventProviderRetained'
 >;
 
@@ -331,6 +335,42 @@ export function eventsApi(supabase: SupabaseClient): EventsApi {
         result.sent.push({ providerId, quoteRequestId: link.quote_request_id! });
       }
       return result;
+    },
+
+    async requestEventQuote(eventId, input) {
+      await requireSession();
+      await expireStale();
+      const { event } = await readEvent(eventId);
+      const data = parseInput(requestEventQuoteInputSchema, input);
+      if (!UUID.test(data.providerId)) {
+        throw new ApiError(404, 'Prestataire introuvable.', 'provider_not_found');
+      }
+      // Ajustés pour cette demande, sinon ceux de l'événement (le budget : la fourchette seulement).
+      const budget =
+        data.budgetMin === undefined && data.budgetMax === undefined
+          ? budgetRangeOf(event.budget)
+          : data;
+      const { data: row, error } = await supabase
+        .rpc('request_event_provider_quote', {
+          p_event_id: eventId,
+          p_provider_id: data.providerId,
+          p_event_type: toQuoteEventType(event.type),
+          p_client_type: data.clientType,
+          p_message: data.message,
+          p_offering_id: data.offeringId ?? null,
+          p_guest_count: data.guestCount ?? null,
+          p_budget_min: budget.budgetMin ?? null,
+          p_budget_max: budget.budgetMax ?? null,
+        })
+        .single<QuoteRequestRow>();
+      if (error) {
+        // 23503 / 22P02 : la formule indiquée n'existe pas.
+        if (error.code === '23503' || error.code === '22P02') {
+          throw new ApiError(400, 'Formule inconnue.', 'invalid_input');
+        }
+        throw fromDbError(error);
+      }
+      return toQuoteRequest(row);
     },
 
     async setEventProviderRetained(eventId, providerId, retained) {

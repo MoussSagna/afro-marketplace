@@ -8,6 +8,7 @@ import type {
   EventProvider,
   EventSummary,
   PlannedEvent,
+  RequestEventQuoteInput,
   RequestEventQuotesInput,
   RequestEventQuotesResult,
   SetEventGuestsStatusInput,
@@ -234,6 +235,11 @@ export interface ApiClient {
     eventId: string,
     input: RequestEventQuotesInput,
   ): Promise<RequestEventQuotesResult>;
+  /**
+   * Demander un devis à UN prestataire pour cet événement (page « Demander un devis »). Date, lieu et
+   * type viennent de l'événement ; le prestataire y est ajouté s'il n'y est pas. Renvoie la demande créée.
+   */
+  requestEventQuote(eventId: string, input: RequestEventQuoteInput): Promise<QuoteRequest>;
   setEventProviderRetained(
     eventId: string,
     providerId: string,
