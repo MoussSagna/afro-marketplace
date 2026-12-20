@@ -255,6 +255,9 @@ d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un comp
 - `src/components/Toaster.tsx` + `src/stores/toasts.ts` : les toasts de toute l'application (`toast({ title,
 description, action })`), montés une fois dans `RootRoute`. `src/components/ConfirmDialog.tsx` : confirmer une
   action sensible (focus sur « Annuler »).
+  `src/components/FormDialog.tsx` : une fenêtre avec un petit formulaire qui envoie une action (annuler une
+  réservation, décliner une demande, accepter un devis), erreur du serveur et fermeture gérées. Listes du back-office :
+  `features/admin/components/AdminListControls.tsx` (recherche, menus de filtre et de tri, pages).
 - `src/components/layout/Navbar.tsx` : **la navbar de toutes les pages** (4 gabarits). Depuis la V2 (06/12/2026) : pleine
   largeur, transparente en haut de la page puis fond blanc au défilement (logo et boutons clairs tant qu'elle est
   transparente sur une photo), logo à gauche, **Profil** (`UserMenu variant="icon"` une fois connecté, sinon lien
