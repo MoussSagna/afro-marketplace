@@ -100,20 +100,25 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
-  it('connecté : Recherche, Favoris, Événements, Profil | Notifications, Langue | Se déconnecter', async () => {
+  it('connecté : Recherche, Favoris, Événements, Messages, Profil | Notifications, Langue | Se déconnecter', async () => {
     renderRoute('/faq', { as: 'user-aissatou' });
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
     const nav = within(dialog).getByRole('navigation', { name: 'Navigation principale' });
 
     // L'ordre exact, séparateurs compris.
-    const sequence = [...nav.querySelectorAll('a, button, [role="separator"]')].map((element) =>
-      element.getAttribute('role') === 'separator' ? '—' : element.textContent,
-    );
+    // (La pastille des non-lus est retirée du texte : elle arrive après le chargement des conversations.)
+    const sequence = [...nav.querySelectorAll('a, button, [role="separator"]')].map((element) => {
+      if (element.getAttribute('role') === 'separator') return '—';
+      const copy = element.cloneNode(true) as Element;
+      copy.querySelector('[data-testid="menu-unread"]')?.remove();
+      return copy.textContent;
+    });
     expect(sequence).toEqual([
       'Recherche',
       'Favoris',
       'Événements',
+      'Messages',
       'Profil',
       '—',
       'Notifications',
@@ -124,10 +129,12 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
     expect(within(nav).getAllByRole('separator')).toHaveLength(2);
 
     // Les adresses : « Recherche » remplace « Accueil », « Profil » mène à « Mon compte ».
-    const href = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href');
+    const href = (name: string | RegExp) =>
+      within(nav).getByRole('link', { name }).getAttribute('href');
     expect(href('Recherche')).toBe('/');
     expect(href('Favoris')).toBe('/favoris');
     expect(href('Événements')).toBe('/evenements');
+    expect(href(/^Messages/)).toBe('/espace/messages');
     expect(href('Profil')).toBe('/espace/compte');
     expect(href('Notifications')).toBe('/espace/compte?rubrique=notifications');
     // Plus d'« Accueil », de « Prestataires », de « Notre mission » ni de « Mon espace ».
@@ -136,17 +143,34 @@ describe('Menu Hamburger V2 : visiteur (non connecté)', () => {
     }
   });
 
+  it('connecté : « Messages » porte la pastille des non-lus et ouvre la messagerie', async () => {
+    const { router } = renderRoute('/faq', { as: 'user-aissatou' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+
+    const messages = within(dialog).getByRole('link', { name: /^Messages/ });
+    await waitFor(() =>
+      expect(within(messages).getByTestId('menu-unread')).toHaveTextContent(/non lu/),
+    );
+    await userEvent.click(messages);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/espace/messages'));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument(),
+    );
+  });
+
   it('V2-1a : un prestataire ne voit que la navigation pro, aucun lien du côté client', async () => {
     renderRoute('/faq', { as: 'user-saveurs-de-dakar' });
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
     const nav = within(dialog).getByRole('navigation', { name: 'Navigation principale' });
 
-    const href = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href');
+    const href = (name: string | RegExp) =>
+      within(nav).getByRole('link', { name }).getAttribute('href');
     expect(href('Tableau de bord')).toBe('/pro');
     expect(href('Demandes reçues')).toBe('/pro/demandes');
     expect(href('Agenda')).toBe('/pro/agenda');
-    expect(href('Messages')).toBe('/pro/messages');
+    expect(href(/^Messages/)).toBe('/pro/messages');
     expect(href('Mon profil')).toBe('/pro/profil');
     expect(href('Mon compte')).toBe('/pro/compte');
     expect(href('Notifications')).toBe('/pro/compte?rubrique=notifications');

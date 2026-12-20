@@ -58,9 +58,9 @@ export function SpaceNav({ items, label, variant, tone = 'light', className }: S
         className={cn(
           variant === 'side' && 'flex flex-col gap-1',
           variant === 'top' && 'flex gap-1 overflow-x-auto pb-1',
-          // Téléphone : 4 colonnes égales (icône au-dessus du libellé), rien ne dépasse de l'écran.
+          // Téléphone : 3 colonnes égales (icône au-dessus du libellé), rien ne dépasse de l'écran.
           // Dès 640 px : une rangée, plus serrée en tablette.
-          variant === 'tabs' && 'grid grid-cols-4 gap-1 pt-1 pb-3 sm:flex sm:gap-1 lg:gap-4',
+          variant === 'tabs' && 'grid grid-cols-3 gap-1 pt-1 pb-3 sm:flex sm:gap-1 lg:gap-4',
         )}
       >
         {items.map(({ to, label: itemLabel, icon: Icon, end, badge }) => (

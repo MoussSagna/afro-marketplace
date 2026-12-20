@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Tableau de bord client (refonte du 27/11/2026) : bannière, 3 chiffres cliquables, filtres,
- * cartes de demandes ; les 4 onglets de l'espace gardent leurs pages.
+ * cartes de demandes ; les 3 onglets de l'espace gardent leurs pages (« Messages » est dans le menu).
  */
 async function signInAsClient(page: Page, retour = '/espace/demandes') {
   await page.goto(`/connexion?retour=${encodeURIComponent(retour)}`);
@@ -43,13 +43,9 @@ test('les chiffres et les onglets mènent aux bonnes pages', async ({ page, isMo
   await expect(page).toHaveURL('/espace/messages');
   await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
 
-  // Sur téléphone, « Messages » n'a plus les grands onglets en haut (écran façon app).
-  if (isMobile) await page.goto('/espace/demandes');
-  else
-    await page
-      .getByRole('navigation', { name: 'Espace client' })
-      .getByRole('link', { name: 'Mes demandes' })
-      .click();
+  // « Messages » est une page à part (dans le menu depuis le 20/12/2026) : plus de grands onglets en haut.
+  await expect(page.getByRole('navigation', { name: 'Espace client' })).toHaveCount(0);
+  await page.goto('/espace/demandes');
   await page.getByRole('link', { name: /Réservations à venir/ }).click();
   await expect(page).toHaveURL('/espace/reservations');
   await expect(page.getByRole('heading', { level: 1, name: 'Mes réservations' })).toBeVisible();

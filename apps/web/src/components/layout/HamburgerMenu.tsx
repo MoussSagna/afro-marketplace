@@ -15,6 +15,7 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
+import { badgeLabel, useUnreadCount } from '@afro/common';
 import { useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -175,13 +176,24 @@ function GuestMenu({ triggerClassName }: HamburgerMenuProps) {
   );
 }
 
-type MenuPage = { to: string; label: string; icon: LucideIcon; end?: boolean };
+type MenuPage = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  end?: boolean;
+  /** true : la pastille des messages non lus à droite du libellé. */
+  unread?: boolean;
+};
 
-/** Les pages du menu d'un CLIENT, dans l'ordre de la barre d'onglets de l'app (« Recherche » = l'accueil du site). */
+/**
+ * Les pages du menu d'un CLIENT, dans l'ordre de la barre d'onglets de l'app (« Recherche » = l'accueil du site).
+ * « Messages » y est depuis le 20/12/2026 (choix de Mouss) : la messagerie n'est plus un onglet de l'espace client.
+ */
 const CLIENT_PAGES: MenuPage[] = [
   { to: '/', label: 'Recherche', icon: Search, end: true },
   { to: '/favoris', label: 'Favoris', icon: Heart },
   { to: '/evenements', label: 'Événements', icon: CalendarDays, end: true },
+  { to: '/espace/messages', label: 'Messages', icon: MessageCircle, unread: true },
   { to: '/espace/compte', label: 'Profil', icon: UserRound, end: true },
 ];
 
@@ -190,7 +202,7 @@ const PRO_PAGES: MenuPage[] = [
   { to: '/pro', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/pro/demandes', label: 'Demandes reçues', icon: FileText },
   { to: '/pro/agenda', label: 'Agenda', icon: CalendarDays },
-  { to: '/pro/messages', label: 'Messages', icon: MessageCircle },
+  { to: '/pro/messages', label: 'Messages', icon: MessageCircle, unread: true },
   { to: '/pro/profil', label: 'Mon profil', icon: Store },
   { to: '/pro/compte', label: 'Mon compte', icon: UserRound, end: true },
 ];
@@ -201,7 +213,7 @@ const signedInItem =
 
 /**
  * Le menu d'un compte connecté (08/12/2026) : un menu latéral, à droite.
- * - Recherche, Favoris, Événements, Profil (« Mon compte ») ;
+ * - Recherche, Favoris, Événements, Messages (avec la pastille des non-lus), Profil (« Mon compte ») ;
  * - séparateur ; Notifications (la rubrique de « Mon compte »), Langue (déplie l'information) ;
  * - tout en bas du menu : séparateur ; « Se déconnecter », en rouge (token `destructive` du thème), qui demande
  *   une confirmation.
@@ -211,7 +223,9 @@ function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
   const navigate = useNavigate();
   const user = useSessionStore((state) => state.user);
   // V2-1a : chaque type de compte ne voit que son côté.
-  const pages = user?.accountType === 'provider' ? PRO_PAGES : CLIENT_PAGES;
+  const isProvider = user?.accountType === 'provider';
+  const pages = isProvider ? PRO_PAGES : CLIENT_PAGES;
+  const unread = useUnreadCount(isProvider ? 'provider' : 'client');
   // « Notifications » : la rubrique de « Mon compte » qui règle les notifications.
   const notificationsUrl = `${user ? accountUrlFor(user) : '/espace/compte'}?rubrique=notifications`;
   // « Se déconnecter » demande une confirmation (comme « Mon compte ») avant de passer par /deconnexion.
@@ -238,7 +252,7 @@ function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
           <DialogDescription className="sr-only">Les pages du site Wenzee</DialogDescription>
           <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-2">
             <ul className="flex flex-col gap-1">
-              {pages.map(({ to, label, icon: Icon, end }) => (
+              {pages.map(({ to, label, icon: Icon, end, unread: withUnread }) => (
                 <li key={to}>
                   <NavLink
                     to={to}
@@ -249,7 +263,16 @@ function SignedInMenu({ triggerClassName }: HamburgerMenuProps) {
                     }
                   >
                     <Icon aria-hidden />
-                    {label}
+                    <span className="flex-1">{label}</span>
+                    {withUnread && unread > 0 && (
+                      <span
+                        data-testid="menu-unread"
+                        className="flex h-6 min-w-6 items-center justify-center rounded-full bg-cta px-1.5 text-sm font-semibold text-cta-foreground"
+                      >
+                        {badgeLabel(unread)}
+                        <span className="sr-only"> non lu{unread > 1 ? 's' : ''}</span>
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               ))}
