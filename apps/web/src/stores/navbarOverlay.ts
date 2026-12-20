@@ -1,12 +1,4 @@
-import { useEffect } from 'react';
-import { create } from 'zustand';
-
-interface NavbarOverlayState {
-  /** Nombre de composants affichés qui demandent une navbar posée sur leur photo. */
-  requests: number;
-  request(): void;
-  release(): void;
-}
+import { createRequestCounter } from './requestCounter';
 
 /**
  * La navbar transparente, posée sur une photo plein écran, hors de l'accueil.
@@ -15,18 +7,11 @@ interface NavbarOverlayState {
  * quand sa photo est réellement affichée (ex. la couverture de la fiche prestataire) : une page en erreur
  * ou une 404 gardent la navbar brune, lisible sur fond clair.
  */
-export const useNavbarOverlayStore = create<NavbarOverlayState>()((set) => ({
-  requests: 0,
-  request: () => set(({ requests }) => ({ requests: requests + 1 })),
-  release: () => set(({ requests }) => ({ requests: Math.max(0, requests - 1) })),
-}));
+const navbarOverlay = createRequestCounter();
+
+export const useNavbarOverlayStore = navbarOverlay.useStore;
 
 /** À appeler dans le composant de la photo : la navbar est transparente tant qu'il est affiché. */
 export function useOverlayNavbar(enabled = true) {
-  useEffect(() => {
-    if (!enabled) return;
-    const { request, release } = useNavbarOverlayStore.getState();
-    request();
-    return release;
-  }, [enabled]);
+  navbarOverlay.useRequest(enabled);
 }

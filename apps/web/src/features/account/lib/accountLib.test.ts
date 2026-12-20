@@ -5,7 +5,6 @@ import {
   accountSectionFrom,
   accountSectionHref,
   accountSectionsFor,
-  initialsOf,
   memberSince,
 } from './accountSections';
 
@@ -40,10 +39,9 @@ describe('rubriques de « Mon compte »', () => {
     );
   });
 
-  it('écrit « Membre depuis » en UTC, et les initiales en majuscules', () => {
+  it('écrit « Membre depuis » en UTC', () => {
     expect(memberSince('2025-03-01T00:30:00.000Z')).toBe('Membre depuis mars 2025');
     expect(memberSince('2025-02-28T23:30:00.000Z')).toBe('Membre depuis février 2025');
-    expect(initialsOf('aïssatou', 'ndiaye')).toBe('AN');
   });
 });
 

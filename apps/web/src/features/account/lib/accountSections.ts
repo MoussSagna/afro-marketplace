@@ -85,8 +85,3 @@ export function memberSince(createdAt: string): string {
   }).format(new Date(createdAt));
   return `Membre depuis ${label}`;
 }
-
-/** Les initiales affichées quand il n'y a pas de photo (« AN »). */
-export function initialsOf(firstName: string, lastName: string): string {
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-}

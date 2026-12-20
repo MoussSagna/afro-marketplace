@@ -10,7 +10,8 @@ import {
   accountTypeLabel,
   cityAndMemberSince,
 } from '../lib/accountHome';
-import { initialsOf, memberSince } from '../lib/accountSections';
+import { personInitials } from '@/lib/initials';
+import { memberSince } from '../lib/accountSections';
 import { useSaveAccount } from '../lib/useSaveAccount';
 import { ProfilePhotoEditor } from './ProfilePhotoEditor';
 
@@ -166,7 +167,7 @@ function HomePhoto({ user }: { user: User }) {
         savedValue={saved}
         onChange={(url) => void onChange(url)}
         busy={isPending}
-        initials={initialsOf(user.firstName, user.lastName)}
+        initials={personInitials(user.firstName, user.lastName)}
         fullName={`${user.firstName} ${user.lastName}`}
         memberSince={memberSince(user.createdAt)}
       />

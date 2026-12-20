@@ -175,6 +175,10 @@ comptes séparés, V2-1a).
 (fermer la session depuis une page protégée déclencherait sa garde). Dans les tests :
 `renderRoute(url, { as: 'user-aissatou' })` ouvre une session ; `setup.ts` la ferme après chaque test.
 
+Autres stores : la navbar transparente (`navbarOverlay`), la navbar masquée sur téléphone (`phoneNavbar`) et la barre
+d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un composant le demande », tous fabriqués par
+`createRequestCounter()` (`src/stores/requestCounter.ts`). Initiales d'un avatar sans photo : `src/lib/initials.ts`.
+
 - `src/app/` : `App`, `AppProviders` (QueryClient + ApiClient), `routes.tsx`, layouts.
 - `src/features/<fonctionnalité>/` : `components/`, `pages/`, et leurs tests à côté.
 - `src/features/home/` : le **feed de découverte** de l'accueil (V2, 06/12/2026), assemblé par

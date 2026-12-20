@@ -9,6 +9,7 @@ import { Link, Navigate } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { personInitials } from '@/lib/initials';
 import { ProfileStatusBanner } from '@/features/provider-onboarding/components/ProfileStatusBanner';
 import { useSessionStore } from '@/stores/session';
 import {
@@ -59,7 +60,7 @@ export function DashboardPage({ now = new Date() }: { now?: Date }) {
           aria-label="Mon compte"
           className="flex size-11 items-center justify-center rounded-full bg-primary text-[15px] font-black text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
-          {initials(user?.firstName, user?.lastName)}
+          {personInitials(user?.firstName, user?.lastName)}
         </Link>
       </div>
       <div className="flex flex-wrap items-center gap-4 max-md:gap-3">
@@ -146,11 +147,6 @@ export function DashboardPage({ now = new Date() }: { now?: Date }) {
       )}
     </section>
   );
-}
-
-/** « SD » : les initiales de l'avatar de l'en-tête téléphone. */
-function initials(firstName?: string, lastName?: string): string {
-  return `${firstName?.charAt(0) ?? ''}${lastName?.charAt(0) ?? ''}`.toUpperCase() || '?';
 }
 
 /**

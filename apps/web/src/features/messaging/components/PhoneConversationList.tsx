@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { useTabRootHeader } from '@/components/layout/useTabRootHeader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { initialsOf } from '@/lib/initials';
 import { cn } from '@/lib/utils';
 import { SPACE_PATHS } from '@/features/quote-requests/lib/spacePaths';
 import { useHideMobileTabBar } from '@/stores/mobileTabBar';
@@ -34,15 +35,6 @@ const TAG_CLASSES: Record<ConversationTagTone, string> = {
 /** Une ligne de la liste (lien vers le fil, ou case à cocher en mode sélection). */
 const ROW_CLASSES =
   'flex min-h-18 items-center gap-3 px-4 py-3 text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset';
-
-/** « SD » pour « Saveurs de Dakar », « AD » pour « Aïssatou D. ». */
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter((word) => /^\p{L}/u.test(word) && word.toLowerCase() !== 'de')
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
 
 /**
  * La liste des conversations sur TÉLÉPHONE (moins de 768 px), comme l'app : grand titre « Messages » et

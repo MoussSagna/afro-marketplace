@@ -44,7 +44,8 @@ import { MessageBubble } from './MessageBubble';
 import { MessageComposer } from './MessageComposer';
 import { ProPhoneStatusStrip, ProPhoneThreadHeader } from './ProPhoneThreadParts';
 import { messageDayLabel } from '../lib/conversationFilters';
-import { faceColor, initialsOf } from '../lib/faces';
+import { initialsOf } from '@/lib/initials';
+import { faceColor } from '../lib/faces';
 import { useConversationActions } from '../lib/useConversationSelection';
 
 /** « mer. 10 févr. 2027 » : la date de l'événement, courte pour tenir dans l'en-tête sur téléphone. */
