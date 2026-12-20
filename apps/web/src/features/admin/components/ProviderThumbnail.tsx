@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { initialsOf } from '../lib/initials';
+import { initialsOf } from '@/lib/initials';
 
 /**
  * La vignette d'un prestataire : sa photo de couverture, ou ses initiales s'il n'en a pas

@@ -19,7 +19,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { requestStatusDisplay } from '@/features/quote-requests/lib/requestStatus';
 import { SPACE_PATHS } from '@/features/quote-requests/lib/spacePaths';
-import { faceColor, initialsOf } from '../lib/faces';
+import { initialsOf } from '@/lib/initials';
+import { faceColor } from '../lib/faces';
 import { useConversationActions } from '../lib/useConversationSelection';
 
 type ThreadRequest = NonNullable<ReturnType<typeof useQuoteRequest>['data']>['request'];
