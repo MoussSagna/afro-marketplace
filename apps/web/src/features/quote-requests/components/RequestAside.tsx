@@ -63,10 +63,13 @@ export function ProviderSummary({
 /** Le récapitulatif (ordinateur) et « Et ensuite ? ». */
 export function RequestRecap({
   event,
+  guestCount,
   offeringTitle,
   providerName,
 }: {
   event?: PlannedEvent;
+  /** Ajusté pour cette demande (sinon celui de l'événement). */
+  guestCount?: number;
   offeringTitle?: string;
   providerName: string;
 }) {
@@ -76,7 +79,7 @@ export function RequestRecap({
           ['Événement', event.name],
           ['Date', formatEventDay(event.date)],
           ['Lieu', `${event.city} (${event.postalCode})`],
-          ['Invités', String(event.guestCount)],
+          ['Invités', String(guestCount ?? event.guestCount)],
         ] as [string, string][])
       : []),
     ['Formule', offeringTitle ?? 'À définir'],

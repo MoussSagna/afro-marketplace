@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addQuoteDraftDetail,
   buildProviderQuoteDraft,
   budgetRangeOf,
   buildEventQuoteMessage,
@@ -181,5 +182,24 @@ describe('buildProviderQuoteDraft', () => {
     expect(draft).toContain(
       'pour environ 1 invité. Votre formule « Arche fleurie wax » nous intéresse.',
     );
+  });
+});
+
+describe('addQuoteDraftDetail', () => {
+  it('ajoute la précision avant la phrase de fin, curseur après « : »', () => {
+    const draft = 'Bonjour,\n\nNous organisons…\n\nPourriez-vous nous envoyer un devis ? Merci !';
+    const { message, cursor } = addQuoteDraftDetail(draft, 'Horaires');
+    expect(message).toBe(
+      'Bonjour,\n\nNous organisons…\n\nHoraires : \n\nPourriez-vous nous envoyer un devis ? Merci !',
+    );
+    expect(message.slice(0, cursor)).toMatch(/Horaires : $/);
+  });
+
+  it('sans la phrase de fin (message réécrit) : à la fin, sur une nouvelle ligne', () => {
+    expect(addQuoteDraftDetail('Bonjour, un DJ svp.', 'Horaires')).toEqual({
+      message: 'Bonjour, un DJ svp.\nHoraires : ',
+      cursor: 31,
+    });
+    expect(addQuoteDraftDetail('', 'Horaires').message).toBe('Horaires : ');
   });
 });

@@ -1,5 +1,6 @@
 import {
   addDays,
+  addQuoteDraftDetail,
   ApiError,
   buildProviderQuoteDraft,
   canAccessClientArea,
@@ -22,9 +23,9 @@ import {
   type QuoteRequestFormValues,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft, Plus, Send } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,7 @@ import { EVENT_SEARCH_PARAM } from '@/features/events/lib/eventSearch';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
+import { AdjustRequestSheet, type RequestAdjustment } from '../components/AdjustRequest';
 import { EventPicker, EventSummaryCard, NO_EVENT } from '../components/EventChoice';
 import { FreeEventFields } from '../components/FreeEventFields';
 import { ProviderSummary, RequestRecap } from '../components/RequestAside';
@@ -177,6 +179,26 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
     lastDraft.current = draft;
   }, [draft, form]);
 
+  // « Ajuster pour ce prestataire » : invités et budget pour cette demande seulement (oubliés si on change
+  // d'événement).
+  const [adjustment, setAdjustment] = useState<{ eventId?: string; value: RequestAdjustment }>({
+    value: {},
+  });
+  const adjusted = adjustment.eventId === event?.id ? adjustment.value : {};
+  const [adjusting, setAdjusting] = useState(false);
+
+  // Les précisions à ajouter au message en un clic (« Horaires : », placé avant la phrase de fin).
+  const messageRef = useRef<HTMLTextAreaElement | null>(null);
+  const message = useWatch({ control: form.control, name: 'message' });
+  function addDetail(label: string) {
+    const next = addQuoteDraftDetail(form.getValues('message'), label);
+    form.setValue('message', next.message, { shouldDirty: true });
+    requestAnimationFrame(() => {
+      messageRef.current?.focus();
+      messageRef.current?.setSelectionRange(next.cursor, next.cursor);
+    });
+  }
+
   const requestForEvent = useRequestEventQuote();
   const createRequest = useCreateQuoteRequest();
   const blocked = isOwnProfile || !!alreadyRequested || availability === 'taken';
@@ -211,6 +233,7 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
         ...(offering && { offeringId: offering.id }),
         clientType: form.getValues('clientType'),
         message,
+        ...adjusted,
       });
       await openConversation(created.id);
     } catch (error) {
@@ -321,6 +344,8 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
                         providerName={p.displayName}
                         availability={availability}
                         alreadyRequested={alreadyRequested}
+                        adjustment={adjusted}
+                        onAdjust={alreadyRequested ? undefined : () => setAdjusting(true)}
                       />
                     ) : choice !== NO_EVENT ? (
                       <Skeleton
@@ -370,6 +395,21 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-[15px] font-extrabold">Ton message</FormLabel>
+                        <div className="flex flex-wrap gap-2" aria-label="Précisions à ajouter">
+                          {DETAIL_IDEAS.filter((idea) => !message.includes(`${idea} :`)).map(
+                            (idea) => (
+                              <button
+                                key={idea}
+                                type="button"
+                                onClick={() => addDetail(idea)}
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-card px-3 text-[13.5px] font-bold hover:border-ochre"
+                              >
+                                <Plus className="size-3.5" aria-hidden />
+                                {idea}
+                              </button>
+                            ),
+                          )}
+                        </div>
                         <FormControl>
                           <Textarea
                             rows={7}
@@ -377,6 +417,10 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
                             placeholder="Bonjour, nous organisons… Nous aimerions…"
                             className="text-[15px] leading-relaxed"
                             {...field}
+                            ref={(el) => {
+                              field.ref(el);
+                              messageRef.current = el;
+                            }}
                           />
                         </FormControl>
                         <FormDescription>
@@ -442,6 +486,7 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
                 <ProviderSummary profile={p} />
                 <RequestRecap
                   event={event}
+                  guestCount={adjusted.guestCount}
                   offeringTitle={offering?.title}
                   providerName={p.displayName}
                 />
@@ -475,10 +520,27 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
             )}
           </form>
         </Form>
+        {event && (
+          <AdjustRequestSheet
+            open={adjusting}
+            onOpenChange={setAdjusting}
+            event={event}
+            value={adjusted}
+            onSave={(value) => setAdjustment({ eventId: event.id, value })}
+          />
+        )}
       </div>
     </>
   );
 }
+
+/** Les précisions proposées sous « Ton message » (une fois ajoutée, elle disparaît de la liste). */
+const DETAIL_IDEAS = [
+  'Horaires',
+  'Nom de la salle',
+  'Ambiance souhaitée',
+  'Contraintes particulières',
+];
 
 function Step({
   number,

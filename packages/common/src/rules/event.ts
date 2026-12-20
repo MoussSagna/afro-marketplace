@@ -322,3 +322,26 @@ export function buildProviderQuoteDraft({
     'Pourriez-vous nous envoyer un devis ? Merci !',
   ].join('\n\n');
 }
+
+/** La dernière phrase du message prérempli : les précisions s'ajoutent juste avant. */
+const DRAFT_CLOSING = 'Pourriez-vous nous envoyer un devis ? Merci !';
+
+/**
+ * Ajoute une précision au message (« Horaires : »), juste avant la phrase de fin s'il l'a encore, sinon
+ * à la fin. Renvoie le message et la position du curseur (après « Horaires : ») pour écrire tout de suite.
+ */
+export function addQuoteDraftDetail(
+  message: string,
+  label: string,
+): { message: string; cursor: number } {
+  const line = `${label} : `;
+  const at = message.lastIndexOf(DRAFT_CLOSING);
+  if (at === -1) {
+    const before = message.trimEnd();
+    const text = `${before}${before ? '\n' : ''}${line}`;
+    return { message: text, cursor: text.length };
+  }
+  const before = message.slice(0, at);
+  const head = `${before}${line}`;
+  return { message: `${head}\n\n${message.slice(at)}`, cursor: head.length };
+}
