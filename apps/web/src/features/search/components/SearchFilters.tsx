@@ -8,6 +8,7 @@ import { ratingLabel } from '../lib/activeFilters';
 import { LANGUAGE_FILTER_OPTIONS, toggleInList } from '../lib/languages';
 import { subcategoryChoice, toggleSubcategory } from '../lib/subcategories';
 import { BudgetRangeFilter } from './BudgetRangeFilter';
+import { TravelZoneToggle } from './TravelZoneToggle';
 
 interface SearchFiltersProps {
   filters: ProviderSearchFilters;
@@ -290,6 +291,16 @@ export function SearchFilters({
               </FilterChip>
             ))}
           </div>
+        </FilterSection>
+      )}
+
+      {filters.city && (
+        <FilterSection title="Zone de déplacement" active={!!filters.travelTo}>
+          <TravelZoneToggle
+            city={filters.city}
+            value={filters.travelTo}
+            onChange={(travelTo) => onChange({ travelTo })}
+          />
         </FilterSection>
       )}
 

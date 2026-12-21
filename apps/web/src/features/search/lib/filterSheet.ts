@@ -19,13 +19,15 @@ import { languageName } from './languages';
  * Les filtres du panneau : ceux de l'app, plus les invités. Sur l'app, les invités se règlent
  * dans la pilule de recherche ; sur le site téléphone, la recherche plein écran ne les propose
  * pas : sans cette section, on ne pourrait plus les régler sur téléphone.
- * Plus les sous-catégories et les langues (filtres enrichis, PR 2), pas encore dans l'app.
+ * Plus les sous-catégories, les langues (filtres enrichis, PR 2) et la zone de déplacement (PR 3),
+ * pas encore dans l'app.
  */
 export const SHEET_DRAFT_KEYS = [
   ...PANEL_DRAFT_KEYS,
   'guests',
   'subcategories',
   'languages',
+  'travelTo',
 ] as const;
 type SheetDraftKey = (typeof SHEET_DRAFT_KEYS)[number];
 export type SheetDraft = Pick<ProviderSearchFilters, SheetDraftKey>;
@@ -66,7 +68,14 @@ export function sectionSummaries(
       active: !!draft.category,
     },
     subcategories: { value: subcategoryNames || 'Toutes', active: !!subcategoryNames },
-    where: { value: draft.city || 'Partout', active: !!draft.city },
+    where: {
+      value: draft.city
+        ? `${draft.city}${draft.travelTo ? ' + déplacements' : ''}`
+        : draft.travelTo
+          ? 'Autour du lieu'
+          : 'Partout',
+      active: !!draft.city || !!draft.travelTo,
+    },
     date: { value: draft.date ? formatDayMonth(draft.date) : 'Peu importe', active: !!draft.date },
     budget: { value: budget ?? 'Tous les prix', active: !!budget },
     guests: {

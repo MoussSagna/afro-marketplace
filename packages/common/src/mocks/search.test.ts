@@ -99,6 +99,21 @@ describe('searchProviders', () => {
     expect(slugs({ city: 'creteil' })).toEqual(['dj-makossa-vibes']);
   });
 
+  it('zone de déplacement : la ville OU les prestataires qui s’y déplacent', () => {
+    const PARIS = { lat: 48.8534, lng: 2.3488 };
+    const paris = slugs({ city: 'paris' });
+    const withTravel = slugs({ city: 'paris', travelTo: PARIS });
+    expect(withTravel).toEqual(expect.arrayContaining(paris));
+    expect(withTravel.length).toBeGreaterThan(paris.length);
+    expect(withTravel).toContain('dj-makossa-vibes'); // Créteil, se déplace à 80 km
+    // Sans ville : seulement ceux dont le rayon couvre le lieu.
+    const LYON = { lat: 45.758, lng: 4.8351 };
+    for (const slug of slugs({ travelTo: LYON })) {
+      const provider = data.providers.find((p) => p.slug === slug)!;
+      expect(provider.travelRadiusKm).toBeGreaterThanOrEqual(390);
+    }
+  });
+
   it('chacun des 8 groupes de catégories a au moins un prestataire publié', () => {
     const groups = data.categories.filter((category) => !category.parentId);
     expect(groups).toHaveLength(8);

@@ -79,6 +79,12 @@ describe('filtres actifs', () => {
     expect(activeFilters({ languages: ['en'] })[0]!.remove).toEqual({ languages: undefined });
   });
 
+  it('zone de déplacement : une puce, sa croix ne retire que la zone', () => {
+    const list = activeFilters({ city: 'Paris', travelTo: { lat: 48.85, lng: 2.35 } });
+    expect(list.map((f) => f.label)).toEqual(['Paris', 'Se déplace jusqu’à Paris']);
+    expect(list[1]!.remove).toEqual({ travelTo: undefined });
+  });
+
   it('page catégorie : pas de puce pour la catégorie imposée', () => {
     expect(activeFilters({ category: 'traiteurs' }, { categories, lockedCategory: true })).toEqual(
       [],

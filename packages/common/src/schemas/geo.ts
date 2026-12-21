@@ -12,6 +12,10 @@ export const communeSchema = z.object({
   codesPostaux: z.array(z.string()).default([]),
   codeDepartement: z.string().optional(),
   departement: z.object({ code: z.string(), nom: z.string() }).optional(),
+  /** Le centre de la commune (GeoJSON : [longitude, latitude]), seulement si demandé dans `fields=`. */
+  centre: z
+    .object({ type: z.literal('Point'), coordinates: z.tuple([z.number(), z.number()]) })
+    .optional(),
 });
 
 export const communeListSchema = z.array(communeSchema);

@@ -1,8 +1,9 @@
 import { useCategories, useCulturalOrigins, type ProviderSearchFilters } from '@afro/common';
-import { BadgeCheck, Check, Star, X } from 'lucide-react';
+import { BadgeCheck, Car, Check, Star, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { activeFilters } from '../lib/activeFilters';
+import { travelLabel, useTravelZone } from '../lib/useTravelZone';
 
 interface FilterChipsProps {
   filters: ProviderSearchFilters;
@@ -19,10 +20,12 @@ function QuickChip({
   pressed,
   onClick,
   icon,
+  disabled,
   children,
 }: {
   pressed: boolean;
   onClick: () => void;
+  disabled?: boolean;
   icon: ReactNode;
   children: ReactNode;
 }) {
@@ -31,8 +34,9 @@ function QuickChip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
+      disabled={disabled}
       className={cn(
-        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring',
+        'inline-flex h-10 disabled:opacity-60 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring',
         pressed
           ? 'bg-foreground text-background ring-foreground'
           : 'bg-card text-foreground ring-border hover:bg-muted',
@@ -45,11 +49,13 @@ function QuickChip({
 }
 
 /**
- * Au-dessus des résultats : les filtres rapides (puces qu'on active d'un clic) et la liste des
+ * Au-dessus des résultats : les filtres rapides (puces qu'on active d'un clic ; « Se déplace jusqu'à
+ * Paris » seulement avec une ville) et la liste des
  * filtres actifs, chacun avec sa ✕, plus « Tout effacer ». Tout passe par l'adresse (`onChange`).
  */
 export function FilterChips({ filters, onChange, onReset, lockedCategory }: FilterChipsProps) {
   const id = useId();
+  const travel = useTravelZone();
   const categories = useCategories();
   const origins = useCulturalOrigins();
   const active = activeFilters(filters, {
@@ -77,6 +83,28 @@ export function FilterChips({ filters, onChange, onReset, lockedCategory }: Filt
         >
           4,5 et plus
         </QuickChip>
+        {filters.city && (
+          <QuickChip
+            pressed={!!filters.travelTo}
+            disabled={travel.pending}
+            onClick={async () => {
+              if (filters.travelTo) {
+                onChange({ travelTo: undefined });
+                return;
+              }
+              const center = await travel.locate(filters.city!);
+              if (center) onChange({ travelTo: center });
+            }}
+            icon={<Car className="size-4" aria-hidden />}
+          >
+            {travelLabel(filters.city)}
+          </QuickChip>
+        )}
+        {travel.error && (
+          <p role="alert" className="text-sm font-semibold text-destructive">
+            {travel.error}
+          </p>
+        )}
       </div>
 
       {active.length > 0 && (
