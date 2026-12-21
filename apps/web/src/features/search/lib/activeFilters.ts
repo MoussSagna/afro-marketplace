@@ -6,6 +6,7 @@ import {
   type CulturalOrigin,
   type ProviderSearchFilters,
 } from '@afro/common';
+import { eventTypeName } from './eventTypes';
 import { languageName } from './languages';
 import { travelLabel } from './useTravelZone';
 
@@ -66,6 +67,14 @@ export function activeFilters(
       key: `subcategory-${slug}`,
       label: categories.find((c) => c.slug === slug)?.name ?? slug,
       remove: { subcategories: rest.length ? rest : undefined },
+    });
+  }
+  for (const type of filters.eventTypes ?? []) {
+    const rest = filters.eventTypes!.filter((t) => t !== type);
+    list.push({
+      key: `event-type-${type}`,
+      label: eventTypeName(type),
+      remove: { eventTypes: rest.length ? rest : undefined },
     });
   }
   if (filters.city) list.push({ key: 'city', label: filters.city, remove: { city: undefined } });

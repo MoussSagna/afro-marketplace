@@ -172,6 +172,7 @@ export function buildSeed(now: Date): MockData {
       categoryIds: def.categoryIds,
       culturalOriginIds: def.culturalOriginIds,
       languages: def.languages,
+      eventTypes: def.eventTypes ?? [],
       city: def.city,
       postalCode: def.postalCode,
       location: def.location,

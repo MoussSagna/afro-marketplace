@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { ratingLabel } from '../lib/activeFilters';
+import { EVENT_TYPE_FILTER_OPTIONS } from '../lib/eventTypes';
 import { LANGUAGE_FILTER_OPTIONS, toggleInList } from '../lib/languages';
 import { subcategoryChoice, toggleSubcategory } from '../lib/subcategories';
 import { BudgetRangeFilter } from './BudgetRangeFilter';
@@ -293,6 +294,20 @@ export function SearchFilters({
           </div>
         </FilterSection>
       )}
+
+      <FilterSection title="Type d’événement" active={!!filters.eventTypes?.length}>
+        <div className="flex flex-wrap gap-2">
+          {EVENT_TYPE_FILTER_OPTIONS.map(({ type, name }) => (
+            <FilterChip
+              key={type}
+              pressed={filters.eventTypes?.includes(type) ?? false}
+              onClick={() => onChange({ eventTypes: toggleInList(filters.eventTypes, type) })}
+            >
+              {name}
+            </FilterChip>
+          ))}
+        </div>
+      </FilterSection>
 
       {filters.city && (
         <FilterSection title="Zone de déplacement" active={!!filters.travelTo}>

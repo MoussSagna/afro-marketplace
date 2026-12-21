@@ -79,6 +79,20 @@ describe('filtres ↔ adresse', () => {
     expect(countActiveFilters({ city: 'Paris', travelTo: { lat: 48.85, lng: 2.35 } })).toBe(2);
   });
 
+  it('types d’événements : des mots français dans l’adresse, inconnus ignorés', () => {
+    const filters = filtersFromParams(
+      new URLSearchParams('types-evenement=mariage,bapteme,fete,mariage'),
+    );
+    expect(filters.eventTypes).toEqual(['wedding', 'baptism']);
+    expect(paramsFromFilters({ eventTypes: ['corporate', 'funeral'] }).toString()).toBe(
+      'types-evenement=entreprise%2Cfunerailles',
+    );
+    expect(filtersFromParams(new URLSearchParams('types-evenement=fete')).eventTypes).toBe(
+      undefined,
+    );
+    expect(countActiveFilters({ eventTypes: ['wedding', 'baptism'] })).toBe(1);
+  });
+
   it('n’écrit pas les valeurs par défaut (tri par pertinence, page 1)', () => {
     expect(paramsFromFilters({ sort: 'relevance', page: 1 }).toString()).toBe('');
   });

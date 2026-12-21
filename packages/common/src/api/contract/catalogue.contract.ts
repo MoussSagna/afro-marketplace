@@ -143,6 +143,21 @@ export function catalogueContract(h: ContractHarness) {
       expect(result.items.map((p) => p.slug).sort()).toEqual(expected);
     });
 
+    it('type d’événement : au moins un des types, ou non précisé', async () => {
+      const types = ['funeral', 'baptism'] as const;
+      const expected = seed.providers
+        .filter(
+          (p) =>
+            isProviderPublic(p) &&
+            (p.eventTypes.length === 0 || p.eventTypes.some((t) => types.includes(t as never))),
+        )
+        .map((p) => p.slug)
+        .sort();
+      const result = await h.newClient().searchProviders({ eventTypes: [...types], pageSize: 50 });
+      expect(expected.length).toBeLessThan(publishedCount);
+      expect(result.items.map((p) => p.slug).sort()).toEqual(expected);
+    });
+
     it('budget : garde les prix sous le budget et les prestataires « sur devis »', async () => {
       const result = await h.newClient().searchProviders({ budgetMax: 50_000, pageSize: 50 });
       expect(result.items.every((p) => p.priceFrom === undefined || p.priceFrom <= 50_000)).toBe(

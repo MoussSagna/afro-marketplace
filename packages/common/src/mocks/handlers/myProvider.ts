@@ -79,6 +79,7 @@ export function myProviderHandlers(db: MockDb) {
           categoryIds: [],
           culturalOriginIds: [],
           languages: ['fr'],
+          eventTypes: [],
           city: '',
           postalCode: '',
           travelRadiusKm: 30,

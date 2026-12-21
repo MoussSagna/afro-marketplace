@@ -1,10 +1,12 @@
 import {
   ApiError,
   CANCELLATION_POLICIES,
+  EVENT_TYPE_LABELS,
   LANGUAGE_LABELS,
   LEGAL_TYPE_LABELS,
   cancellationPolicySchema,
   describeCancellationPolicy,
+  eventTypeSchema,
   legalTypeSchema,
   useCategories,
   useCulturalOrigins,
@@ -31,7 +33,7 @@ import {
   type Resolver,
   type UseFormReturn,
 } from 'react-hook-form';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
   Form,
   FormControl,
@@ -175,10 +177,25 @@ export function IdentitySection({ details, onSave, actions }: SectionProps) {
 
 // ------------------------------------------------------ Catégories et origines
 
+/**
+ * Le site ajoute aux catégories les types d'événements acceptés (filtre « Type d'événement » de la
+ * recherche). Pas encore dans l'app : le schéma commun ne change pas, on l'étend ici.
+ */
+const categoriesWithEventsSchema = categoriesFormSchema.extend({
+  eventTypes: z.array(eventTypeSchema),
+});
+/** « Autre » n'a pas de sens pour un prestataire : il ne se coche pas. */
+const eventTypeOptions = eventTypeSchema.options
+  .filter((type) => type !== 'other')
+  .map((value) => ({ value, label: EVENT_TYPE_LABELS[value] }));
+
 export function CategoriesSection({ details, onSave, actions }: SectionProps) {
   const categories = useCategories();
   const origins = useCulturalOrigins();
-  const form = useSectionForm(categoriesFormSchema, categoriesDefaults(details.profile));
+  const form = useSectionForm(categoriesWithEventsSchema, {
+    ...categoriesDefaults(details.profile),
+    eventTypes: details.profile.eventTypes,
+  });
   const languageOptions = Object.entries(LANGUAGE_LABELS).map(([value, label]) => ({
     value,
     label,
@@ -235,6 +252,27 @@ export function CategoriesSection({ details, onSave, actions }: SectionProps) {
               value={field.value}
               onChange={field.onChange}
             />
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="eventTypes"
+        render={({ field, fieldState }) => (
+          <FormItem>
+            <p className="text-sm font-medium">Les événements que tu acceptes (facultatif)</p>
+            <ChipGroup
+              label="Types d’événements"
+              invalid={fieldState.invalid}
+              options={eventTypeOptions}
+              value={field.value}
+              onChange={(value) => field.onChange(value)}
+            />
+            <FormDescription>
+              Les clients peuvent filtrer la recherche par type d’événement. Sans choix, tu apparais
+              dans toutes les recherches.
+            </FormDescription>
             <FormMessage />
           </FormItem>
         )}

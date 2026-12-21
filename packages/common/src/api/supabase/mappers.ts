@@ -156,6 +156,7 @@ export interface PublicProviderRow extends CardRow {
   user_id: string;
   legal_type: string;
   languages: string[];
+  event_types: string[] | null;
   postal_code: string;
   lat: number | null;
   lng: number | null;
@@ -181,6 +182,7 @@ export function toPublicProviderProfile(row: PublicProviderRow) {
     categoryIds: row.category_ids,
     culturalOriginIds: row.cultural_origin_ids,
     languages: row.languages,
+    eventTypes: row.event_types ?? [],
     city: row.city,
     postalCode: row.postal_code,
     location: row.lat !== null && row.lng !== null ? { lat: row.lat, lng: row.lng } : undefined,

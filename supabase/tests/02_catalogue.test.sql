@@ -1,7 +1,7 @@
 -- Tests SQL (pgTAP) du catalogue (S3) : ce que le public voit, et ce qu'il ne voit pas.
 -- Jeu de démo (seed.sql) : 37 prestataires dont 33 publiés ; « Saveurs du Bénin » est en brouillon.
 begin;
-select plan(25);
+select plan(27);
 
 -- ------------------------------------------------ Non connecté (anon)
 set local role anon;
@@ -108,6 +108,18 @@ select is(
 select ok(
   public.distance_km(48.8566, 2.3522, 45.764, 4.8357) between 390 and 395,
   'Distance Paris – Lyon à vol d''oiseau : environ 392 km'
+);
+select is(
+  (select count(*) from public.search_providers(p_event_types => array['funeral'], p_page_size => 50) s
+    join public.public_providers p on p.id = s.id
+    where cardinality(p.event_types) > 0 and not 'funeral' = any (p.event_types)),
+  0::bigint,
+  'Type d''événement : chaque résultat accepte ce type, ou n''a rien précisé'
+);
+select ok(
+  (select total from public.search_providers(p_event_types => array['funeral'], p_page_size => 1))
+  < (select total from public.search_providers(p_page_size => 1)),
+  'Type d''événement : moins de résultats qu''aucun filtre'
 );
 select is(
   (select count(*) from public.provider_unavailable_dates(

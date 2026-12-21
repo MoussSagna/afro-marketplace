@@ -14,7 +14,7 @@ export function languageName(code: string): string {
 }
 
 /** Ajoute ou retire une valeur d'une liste de filtres ; une liste vide devient `undefined`. */
-export function toggleInList(list: string[] | undefined, value: string): string[] | undefined {
+export function toggleInList<T extends string>(list: T[] | undefined, value: T): T[] | undefined {
   const current = list ?? [];
   const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
   return next.length ? next : undefined;

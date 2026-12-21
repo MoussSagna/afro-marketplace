@@ -102,6 +102,7 @@ function matchingProviders(data: SearchData, filters: ProviderSearchFilters): Pr
       )
     : undefined;
   const languages = filters.languages?.length ? new Set(filters.languages) : undefined;
+  const eventTypes = filters.eventTypes?.length ? new Set(filters.eventTypes) : undefined;
 
   const originIds = filters.origins?.length
     ? new Set(
@@ -120,6 +121,14 @@ function matchingProviders(data: SearchData, filters: ProviderSearchFilters): Pr
     if (filters.category && !categoryIds) return false;
     if (categoryIds && !provider.categoryIds.some((id) => categoryIds.has(id))) return false;
     if (subcategoryIds && !provider.categoryIds.some((id) => subcategoryIds.has(id))) return false;
+    // Types d'événements : au moins un ; un profil qui n'a rien précisé reste (comme les « sur devis »).
+    if (
+      eventTypes &&
+      provider.eventTypes.length > 0 &&
+      !provider.eventTypes.some((type) => eventTypes.has(type))
+    ) {
+      return false;
+    }
     if (languages && !provider.languages.some((language) => languages.has(language))) return false;
     if (originIds && !provider.culturalOriginIds.some((id) => originIds.has(id))) return false;
     if (

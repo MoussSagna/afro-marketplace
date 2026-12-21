@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { amountInCentsSchema, idSchema, isoDateSchema, locationSchema, slugSchema } from './common';
+import { eventTypeSchema } from './quoteRequest';
 
 export const providerSortSchema = z.enum(['relevance', 'rating', 'price_asc', 'price_desc']);
 
@@ -19,6 +20,11 @@ export const providerSearchFiltersSchema = z.object({
    * s'il en a au moins une. S'ajoute à `category` (en général le groupe dont elles font partie).
    */
   subcategories: z.array(slugSchema).max(30).optional(),
+  /**
+   * Types d'événements (« Mariage » OU « Baptême ») : on garde le prestataire s'il en accepte au moins un,
+   * ou s'il n'a rien précisé (profil sans types d'événements).
+   */
+  eventTypes: z.array(eventTypeSchema).max(6).optional(),
   /** Codes de langues parlées (« wolof », « en ») : on garde le prestataire s'il en parle au moins une. */
   languages: z.array(z.string().trim().min(2).max(30)).max(20).optional(),
   /** Slugs d'origines culturelles (on garde le prestataire s'il en a au moins une). */

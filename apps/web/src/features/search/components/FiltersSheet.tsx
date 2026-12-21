@@ -17,6 +17,7 @@ import {
   Globe,
   Languages,
   LayoutGrid,
+  PartyPopper,
   ListChecks,
   MapPin,
   Star,
@@ -43,6 +44,7 @@ import {
   type SheetDraft,
   type SheetSectionKey,
 } from '../lib/filterSheet';
+import { EVENT_TYPE_FILTER_OPTIONS } from '../lib/eventTypes';
 import { LANGUAGE_FILTER_OPTIONS, toggleInList } from '../lib/languages';
 import { suggestCities } from '../lib/searchDraft';
 import { subcategoryChoice, toggleSubcategory } from '../lib/subcategories';
@@ -195,6 +197,19 @@ function SheetBody({
             </div>
           </SheetSection>
         )}
+        <SheetSection icon={PartyPopper} label="Événement" {...section('eventTypes')}>
+          <div className="flex flex-wrap gap-2">
+            {EVENT_TYPE_FILTER_OPTIONS.map(({ type, name }) => (
+              <ChoiceChip
+                key={type}
+                selected={draft.eventTypes?.includes(type) ?? false}
+                onClick={() => change({ eventTypes: toggleInList(draft.eventTypes, type) })}
+              >
+                {name}
+              </ChoiceChip>
+            ))}
+          </div>
+        </SheetSection>
         <SheetSection icon={MapPin} label="Lieu" {...section('where')}>
           <CityChoice draft={draft} change={change} />
         </SheetSection>

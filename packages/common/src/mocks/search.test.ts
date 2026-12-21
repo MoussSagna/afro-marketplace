@@ -114,6 +114,14 @@ describe('searchProviders', () => {
     }
   });
 
+  it('type d’événement : au moins un des types, et les profils qui n’ont rien précisé', () => {
+    const funerals = slugs({ eventTypes: ['funeral'] });
+    expect(funerals).toContain('saveurs-de-dakar');
+    expect(funerals).toContain('selfie-box-ambiance'); // rien de précisé : reste
+    expect(funerals).not.toContain('dj-makossa-vibes');
+    expect(slugs({ eventTypes: ['funeral', 'corporate'] })).toContain('dj-makossa-vibes');
+  });
+
   it('chacun des 8 groupes de catégories a au moins un prestataire publié', () => {
     const groups = data.categories.filter((category) => !category.parentId);
     expect(groups).toHaveLength(8);

@@ -221,6 +221,35 @@ test('ordinateur : zone de déplacement, les traiteurs d’ailleurs qui viennent
   await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
 });
 
+test('ordinateur : type d’événement (section et filtre rapide « Mariage »)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Colonne de filtres : ordinateur seulement');
+  await page.goto('/recherche?categorie=traiteurs');
+  await expect(page.getByText('5 prestataires', { exact: true })).toBeVisible();
+  const column = page.getByRole('complementary');
+
+  await column.getByRole('button', { name: 'Type d’événement' }).click();
+  await column
+    .getByRole('group', { name: 'Type d’événement' })
+    .getByRole('button', { name: 'Funérailles' })
+    .click();
+  await expect(page).toHaveURL('/recherche?categorie=traiteurs&types-evenement=funerailles');
+  await expect(page.getByText('2 prestataires', { exact: true })).toBeVisible();
+
+  // Le filtre rapide « Mariage » s'ajoute (« ou ») ; sa puce active se retire seule.
+  await page
+    .getByRole('group', { name: 'Filtres rapides' })
+    .getByRole('button', { name: 'Mariage' })
+    .click();
+  await expect(page).toHaveURL(
+    '/recherche?categorie=traiteurs&types-evenement=funerailles%2Cmariage',
+  );
+  await page.getByRole('button', { name: 'Retirer le filtre : Funérailles' }).click();
+  await expect(page).toHaveURL('/recherche?categorie=traiteurs&types-evenement=mariage');
+});
+
 test('ordinateur : la colonne de filtres reste à l’écran pendant le défilement', async ({
   page,
   isMobile,

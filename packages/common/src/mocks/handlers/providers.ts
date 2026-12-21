@@ -19,6 +19,7 @@ function filtersFromSearchParams(params: URLSearchParams) {
     category: text('category'),
     subcategories: text('subcategories')?.split(','),
     languages: text('languages')?.split(','),
+    eventTypes: text('eventTypes')?.split(','),
     origins: text('origins')?.split(','),
     ids: text('ids')?.split(',').filter(Boolean),
     city: text('city'),

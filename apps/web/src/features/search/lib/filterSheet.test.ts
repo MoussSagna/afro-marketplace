@@ -27,6 +27,7 @@ describe('résumé des sections du panneau téléphone', () => {
       sort: 'Pertinence',
       origins: 'Toutes',
       languages: 'Toutes',
+      eventTypes: 'Tous',
     });
     expect(Object.values(summaries).some((s) => s.active)).toBe(false);
   });
@@ -45,6 +46,7 @@ describe('résumé des sections du panneau téléphone', () => {
         origins: ['senegal', 'mali'],
         subcategories: ['traiteurs', 'patisserie'],
         languages: ['wolof', 'en'],
+        eventTypes: ['wedding', 'funeral'],
       },
       { categories, origins },
     );
@@ -61,6 +63,7 @@ describe('résumé des sections du panneau téléphone', () => {
     ).toBe('Paris + déplacements');
     expect(summaries.subcategories.value).toBe('Traiteurs, Gâteaux & pâtisserie');
     expect(summaries.languages.value).toBe('Wolof, Anglais');
+    expect(summaries.eventTypes.value).toBe('Mariage, Funérailles');
     expect(Object.values(summaries).every((s) => s.active)).toBe(true);
     // Le tri par pertinence n'est pas un filtre actif.
     expect(sectionSummaries({ sort: 'relevance' }).sort.active).toBe(false);
