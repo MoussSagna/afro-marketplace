@@ -254,6 +254,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
         requestEventQuotesResultSchema,
         input,
       ),
+    requestEventQuote: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/quote-request`, quoteRequestSchema, input),
     setEventProviderRetained: (eventId, providerId, retained) =>
       request(
         'PUT',

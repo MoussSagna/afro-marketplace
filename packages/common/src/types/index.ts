@@ -162,6 +162,7 @@ export type EventPeriod = z.infer<typeof s.eventPeriodSchema>;
 export type EventCounts = z.infer<typeof s.eventCountsSchema>;
 export type EventInput = z.input<typeof s.eventInputSchema>;
 export type RequestEventQuotesInput = z.input<typeof s.requestEventQuotesInputSchema>;
+export type RequestEventQuoteInput = z.input<typeof s.requestEventQuoteInputSchema>;
 export type RequestEventQuotesResult = z.infer<typeof s.requestEventQuotesResultSchema>;
 
 // Invités d'un événement

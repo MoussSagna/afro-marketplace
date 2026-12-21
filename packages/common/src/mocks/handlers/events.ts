@@ -18,6 +18,7 @@ import {
   addEventProviderInputSchema,
   eventInputSchema,
   eventMessages,
+  requestEventQuoteInputSchema,
   requestEventQuotesInputSchema,
   setEventProviderRetainedInputSchema,
 } from '../../schemas';
@@ -354,6 +355,67 @@ export function eventHandlers(db: MockDb) {
         result.sent.push({ providerId, quoteRequestId: sent.request.id });
       }
       return HttpResponse.json(result);
+    }),
+
+    // Demander un devis à UN prestataire pour cet événement (page « Demander un devis », 20/12/2026) :
+    // date, lieu et type repris de l'événement ; le prestataire est ajouté à l'événement s'il n'y est pas
+    // (seulement si la demande part : un refus ne laisse pas de trace).
+    http.post('*/api/events/:eventId/quote-request', async ({ params, request }) => {
+      await delay();
+      const user = currentUser(db, request);
+      if (!user) return authError();
+      if (!canAccessClientArea(user)) return accountTypeError('clientOnly');
+      expireStaleQuoteRequests(db);
+      const event = ownEvent(user, params.eventId);
+      if (!event) return notFound();
+      const body = await parseBody(request, requestEventQuoteInputSchema);
+      if (body.error) return body.error;
+      const input = body.data;
+
+      const existing = linksOf(event.id).find((l) => l.providerId === input.providerId);
+      if (existing && !canRequestEventQuote(statusOf(existing))) {
+        return apiError(409, 'already_requested', 'Une demande de devis est déjà en cours.');
+      }
+      // Ajustés pour cette demande, sinon ceux de l'événement (le budget : la fourchette seulement).
+      const budget =
+        input.budgetMin === undefined && input.budgetMax === undefined
+          ? budgetRangeOf(event.budget)
+          : { budgetMin: input.budgetMin, budgetMax: input.budgetMax };
+      const sent = sendQuoteRequest(db, user, {
+        providerId: input.providerId,
+        ...(input.offeringId && { offeringId: input.offeringId }),
+        clientType: input.clientType,
+        eventType: toQuoteEventType(event.type),
+        eventDate: event.date,
+        eventCity: event.city,
+        eventPostalCode: event.postalCode,
+        guestCount: input.guestCount ?? event.guestCount,
+        ...Object.fromEntries(Object.entries(budget).filter(([, v]) => v !== undefined)),
+        message: input.message,
+      });
+      if (!sent.ok) return apiError(sent.status, sent.code, sent.message);
+
+      db.update(() => {
+        const at = db.now().toISOString();
+        if (existing) {
+          Object.assign(existing, {
+            quoteRequestId: sent.request.id,
+            retained: false,
+            updatedAt: at,
+          });
+        } else {
+          db.data.eventProviders.push({
+            id: db.newId('evp'),
+            eventId: event.id,
+            providerId: input.providerId,
+            quoteRequestId: sent.request.id,
+            retained: false,
+            createdAt: at,
+            updatedAt: at,
+          });
+        }
+      });
+      return HttpResponse.json(sent.request, { status: 201 });
     }),
 
     // Retenir un prestataire (après son devis), ou ne plus le retenir. Ce n'est pas une réservation.
