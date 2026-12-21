@@ -152,6 +152,9 @@ describe('Fiche prestataire « pour un événement »', () => {
       name: 'Ajouter Jour J by Mariama à Mariage de Aïssatou',
     });
     expect(add).toHaveTextContent('Ajouter à Mariage de Aïssatou');
+    // 21/12/2026 : même style que « Afficher le numéro » (contour bordeaux), plus la pilule orangée des cartes.
+    expect(add).not.toHaveClass('bg-cta');
+    expect(add).toHaveClass('border-primary/30', 'text-primary', 'h-12');
     await userEvent.click(add);
     expect(await toastTitle('Ajouté à Mariage de Aïssatou')).toBeVisible();
     expect(inWedding('jour-j-by-mariama')).toBe(true);
