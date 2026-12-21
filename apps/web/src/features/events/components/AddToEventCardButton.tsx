@@ -16,6 +16,7 @@ export function AddToEventCardButton({
   provider,
   label = 'Ajouter',
   addedLabel = 'Ajouté',
+  variant = 'cta',
   className,
 }: {
   details: EventDetails;
@@ -24,6 +25,11 @@ export function AddToEventCardButton({
   label?: string;
   /** Le texte une fois ajouté (fiche prestataire : « Ajouté à Mariage de Aïssatou »). */
   addedLabel?: string;
+  /**
+   * `cta` (recherche) : pilule orangée, l'action principale de la carte.
+   * `outline` (fiche prestataire) : même style que « Afficher le numéro », pour une colonne de boutons homogène.
+   */
+  variant?: 'cta' | 'outline';
   className?: string;
 }) {
   const { event } = details;
@@ -51,10 +57,14 @@ export function AddToEventCardButton({
 
   return (
     <Button
-      variant="cta"
+      variant={variant}
       aria-label={`Ajouter ${provider.displayName} à ${event.name}`}
       disabled={add.isPending}
-      className={cn('h-11 w-full rounded-full has-[>svg]:px-4', className)}
+      className={cn(
+        'h-11 w-full rounded-full has-[>svg]:px-4',
+        variant === 'outline' && 'border-primary/30 bg-card font-semibold text-primary',
+        className,
+      )}
       onClick={() =>
         add.mutate(
           { eventId: event.id, providerId: provider.id },

@@ -20,8 +20,10 @@ import { EVENT_TYPE_PHOTOS, OPENED_FROM_PAGE, formatEventDay, plural } from '../
 import { useEventSearchContext } from '../lib/useEventSearchContext';
 import { AddToEventCardButton } from './AddToEventCardButton';
 
-const buttonClass =
-  'h-12 w-full border-primary/30 bg-card text-base font-semibold text-primary has-[>svg]:px-6';
+/** La taille des boutons de la colonne « Parlons de votre événement » (« Envoyer une demande », « Afficher le numéro »). */
+const buttonSizeClass = 'h-12 w-full text-base font-semibold has-[>svg]:px-6';
+/** Même style que « Afficher le numéro » : contour bordeaux léger, texte bordeaux, pilule. */
+const buttonClass = `${buttonSizeClass} border-primary/30 bg-card text-primary`;
 
 /**
  * « Ajouter à un événement » (fiche prestataire) : une fenêtre liste mes événements, avec
@@ -75,7 +77,8 @@ export function AddToEventButton({
             provider={{ id: providerId, displayName: providerName }}
             label={`Ajouter à ${context.event.name}`}
             addedLabel={`Ajouté à ${context.event.name}`}
-            className="h-12 rounded-md text-base"
+            variant="outline"
+            className={buttonSizeClass}
           />
           <DialogTrigger asChild>
             <button
