@@ -1,8 +1,9 @@
 import { useCategories, useCulturalOrigins, type ProviderSearchFilters } from '@afro/common';
-import { BadgeCheck, Car, Check, Star, X } from 'lucide-react';
+import { BadgeCheck, Car, Check, Gem, Star, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { activeFilters } from '../lib/activeFilters';
+import { toggleInList } from '../lib/languages';
 import { travelLabel, useTravelZone } from '../lib/useTravelZone';
 
 interface FilterChipsProps {
@@ -82,6 +83,13 @@ export function FilterChips({ filters, onChange, onReset, lockedCategory }: Filt
           icon={<Star className="size-4 fill-ochre text-ochre" aria-hidden />}
         >
           4,5 et plus
+        </QuickChip>
+        <QuickChip
+          pressed={filters.eventTypes?.includes('wedding') ?? false}
+          onClick={() => onChange({ eventTypes: toggleInList(filters.eventTypes, 'wedding') })}
+          icon={<Gem className="size-4" aria-hidden />}
+        >
+          Mariage
         </QuickChip>
         {filters.city && (
           <QuickChip

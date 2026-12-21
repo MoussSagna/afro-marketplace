@@ -85,6 +85,12 @@ describe('filtres actifs', () => {
     expect(list[1]!.remove).toEqual({ travelTo: undefined });
   });
 
+  it('type d’événement : une puce par type', () => {
+    const list = activeFilters({ eventTypes: ['wedding', 'baptism'] });
+    expect(list.map((f) => f.label)).toEqual(['Mariage', 'Baptême']);
+    expect(list[0]!.remove).toEqual({ eventTypes: ['baptism'] });
+  });
+
   it('page catégorie : pas de puce pour la catégorie imposée', () => {
     expect(activeFilters({ category: 'traiteurs' }, { categories, lockedCategory: true })).toEqual(
       [],

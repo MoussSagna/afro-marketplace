@@ -1,4 +1,4 @@
-import type { Location, ProviderSearchFilters, ProviderSort } from '../types';
+import type { EventType, Location, ProviderSearchFilters, ProviderSort } from '../types';
 
 /*
  * Les filtres de recherche vivent dans l'ADRESSE de la page :
@@ -22,6 +22,19 @@ const PARAM_TO_SORT = Object.fromEntries(
   Object.entries(SORT_TO_PARAM).map(([sort, param]) => [param, sort as ProviderSort]),
 ) as Record<string, ProviderSort>;
 
+/** Types d'événements dans l'adresse : des mots français (« mariage »), pas les codes. */
+const EVENT_TYPE_TO_PARAM: Record<EventType, string> = {
+  wedding: 'mariage',
+  birthday: 'anniversaire',
+  baptism: 'bapteme',
+  corporate: 'entreprise',
+  funeral: 'funerailles',
+  other: 'autre',
+};
+const PARAM_TO_EVENT_TYPE = Object.fromEntries(
+  Object.entries(EVENT_TYPE_TO_PARAM).map(([type, param]) => [param, type as EventType]),
+) as Record<string, EventType>;
+
 function positiveNumber(value: string | null): number | undefined {
   if (value === null || value.trim() === '') return undefined;
   const number = Number(value);
@@ -36,6 +49,11 @@ function pointFromParam(value: string | undefined): Location | undefined {
   const valid =
     Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
   return valid ? { lat, lng } : undefined;
+}
+
+function eventTypesFromParam(values: string[] | undefined): EventType[] | undefined {
+  const types = values?.flatMap((value) => PARAM_TO_EVENT_TYPE[value] ?? []);
+  return types?.length ? [...new Set(types)] : undefined;
 }
 
 export function filtersFromParams(params: URLSearchParams): ProviderSearchFilters {
@@ -60,6 +78,7 @@ export function filtersFromParams(params: URLSearchParams): ProviderSearchFilter
     category: text('categorie'),
     subcategories: list('sous-categories'),
     languages: list('langues'),
+    eventTypes: eventTypesFromParam(list('types-evenement')),
     origins: list('origines'),
     city: text('ville'),
     travelTo,
@@ -83,6 +102,7 @@ export function paramsFromFilters(filters: ProviderSearchFilters): URLSearchPara
   set('categorie', filters.category);
   set('sous-categories', filters.subcategories?.join(','));
   set('langues', filters.languages?.join(','));
+  set('types-evenement', filters.eventTypes?.map((type) => EVENT_TYPE_TO_PARAM[type]).join(','));
   set('origines', filters.origins?.join(','));
   set('ville', filters.city);
   // « 48.8566,2.3522 » : 4 décimales suffisent (une dizaine de mètres).
@@ -111,6 +131,7 @@ export function countActiveFilters(filters: ProviderSearchFilters): number {
     filters.q,
     filters.subcategories?.length,
     filters.languages?.length,
+    filters.eventTypes?.length,
     filters.origins?.length,
     filters.city,
     filters.travelTo,

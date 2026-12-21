@@ -543,6 +543,42 @@ describe('Filtres enrichis : zone de déplacement', () => {
   });
 });
 
+describe('Filtres enrichis : type d’événement', () => {
+  it('cocher « Funérailles » ne garde que les traiteurs qui en font', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+
+    await openSection('Type d’événement');
+    const group = screen.getByRole('group', { name: 'Type d’événement' });
+    expect(within(group).queryByRole('button', { name: 'Autre' })).not.toBeInTheDocument();
+    await user.click(within(group).getByRole('button', { name: 'Funérailles' }));
+
+    expect(await screen.findByText('2 prestataires')).toBeInTheDocument();
+    expect(await resultNames()).toEqual(
+      expect.arrayContaining(['Saveurs de Dakar', 'Chez Tantie Adjoua']),
+    );
+    expect(router.state.location.search).toBe('?categorie=traiteurs&types-evenement=funerailles');
+    await user.click(screen.getByRole('button', { name: 'Retirer le filtre : Funérailles' }));
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+  });
+
+  it('filtre rapide « Mariage »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+
+    await user.click(
+      within(screen.getByRole('group', { name: 'Filtres rapides' })).getByRole('button', {
+        name: 'Mariage',
+      }),
+    );
+
+    expect(await screen.findByText('28 prestataires')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?types-evenement=mariage');
+  });
+});
+
 describe('Page catégorie (P4)', () => {
   it('affiche le titre, les sous-catégories et les prestataires de la catégorie', async () => {
     renderRoute('/categories/musique-animation');
@@ -766,6 +802,26 @@ describe('Barre compacte du téléphone (façon Airbnb, comme l’app)', () => {
       expect(router.state.location.search).toBe(
         '?categorie=traiteurs&ville=Paris&deplacement=48.8534%2C2.3488',
       ),
+    );
+  });
+
+  it('panneau du bas : Événement, appliqué par « Afficher »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    await resultNames();
+    await user.click(
+      within(screen.getByTestId('compact-search-header')).getByRole('button', { name: /^Filtres/ }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: 'Filtres' });
+
+    await user.click(within(sheet).getByRole('button', { name: /^Événement, Tous/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Funérailles' }));
+    expect(
+      within(sheet).getByRole('button', { name: /^Événement, Funérailles/ }),
+    ).toBeInTheDocument();
+    await user.click(await within(sheet).findByRole('button', { name: 'Afficher 2 prestataires' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe('?categorie=traiteurs&types-evenement=funerailles'),
     );
   });
 

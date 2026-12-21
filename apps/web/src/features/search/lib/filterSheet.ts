@@ -8,6 +8,7 @@ import {
 } from '@afro/common';
 import { formatDayMonth } from '@/lib/dates';
 import { budgetLabel, ratingLabel } from './activeFilters';
+import { eventTypeName } from './eventTypes';
 import { languageName } from './languages';
 
 /*
@@ -19,7 +20,8 @@ import { languageName } from './languages';
  * Les filtres du panneau : ceux de l'app, plus les invités. Sur l'app, les invités se règlent
  * dans la pilule de recherche ; sur le site téléphone, la recherche plein écran ne les propose
  * pas : sans cette section, on ne pourrait plus les régler sur téléphone.
- * Plus les sous-catégories, les langues (filtres enrichis, PR 2) et la zone de déplacement (PR 3),
+ * Plus les sous-catégories, les langues (filtres enrichis, PR 2), la zone de déplacement (PR 3) et
+ * le type d'événement (PR 4),
  * pas encore dans l'app.
  */
 export const SHEET_DRAFT_KEYS = [
@@ -28,6 +30,7 @@ export const SHEET_DRAFT_KEYS = [
   'subcategories',
   'languages',
   'travelTo',
+  'eventTypes',
 ] as const;
 type SheetDraftKey = (typeof SHEET_DRAFT_KEYS)[number];
 export type SheetDraft = Pick<ProviderSearchFilters, SheetDraftKey>;
@@ -45,7 +48,8 @@ export type SheetSectionKey =
   | 'rating'
   | 'sort'
   | 'origins'
-  | 'languages';
+  | 'languages'
+  | 'eventTypes';
 
 /** Ce que chaque section résume à droite de son titre, et si elle a un filtre actif. */
 export function sectionSummaries(
@@ -60,6 +64,7 @@ export function sectionSummaries(
     .map((slug) => categories.find((c) => c.slug === slug)?.name ?? slug)
     .join(', ');
   const languageNames = (draft.languages ?? []).map(languageName).join(', ');
+  const eventTypeNames = (draft.eventTypes ?? []).map(eventTypeName).join(', ');
   const budget = budgetLabel(draft.budgetMin, draft.budgetMax);
   const sorted = !!draft.sort && draft.sort !== 'relevance';
   return {
@@ -89,6 +94,7 @@ export function sectionSummaries(
     sort: { value: SORT_LABELS[draft.sort ?? 'relevance'], active: sorted },
     origins: { value: originNames || 'Toutes', active: !!originNames },
     languages: { value: languageNames || 'Toutes', active: !!languageNames },
+    eventTypes: { value: eventTypeNames || 'Tous', active: !!eventTypeNames },
   };
 }
 
