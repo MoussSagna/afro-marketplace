@@ -24,7 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ import { useSessionStore } from '@/stores/session';
 import { AboutSection, type AboutFact, type AboutTag } from '../components/AboutSection';
 import { AvailabilityCalendar } from '../components/AvailabilityCalendar';
 import { AddToEventButton } from '@/features/events/components/AddToEventButton';
+import { EVENT_SEARCH_PARAM, withEventContext } from '@/features/events/lib/eventSearch';
 import { ContactPanel } from '../components/ContactPanel';
 import { Gallery } from '../components/Gallery';
 import { OfferingList } from '../components/OfferingList';
@@ -94,6 +95,7 @@ export function ProviderProfilePage({
   const origins = useCulturalOrigins();
   // Après « Publier mon avis » (C6), on arrive sur l'onglet Avis.
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const reviewPublished = (location.state as { reviewPublished?: boolean } | null)?.reviewPublished;
   const [tab, setTab] = useState<ProfileTab>(reviewPublished ? 'avis' : 'presentation');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -154,7 +156,11 @@ export function ProviderProfilePage({
   const originNames = p.culturalOriginIds
     .map((id) => origins.data?.find((o) => o.id === id)?.name)
     .filter((name) => name !== undefined);
-  const requestUrl = `/prestataires/${p.slug}/demande`;
+  // Ouverte depuis un événement (`?evenement=`) : la demande part pour cet événement (rien à ressaisir).
+  const requestUrl = withEventContext(
+    `/prestataires/${p.slug}/demande`,
+    searchParams.get(EVENT_SEARCH_PARAM) ?? undefined,
+  );
   const jsonLd = buildProviderJsonLd(siteUrl(), {
     ...p,
     categoryNames: providerCategories.map((c) => c.name),

@@ -253,6 +253,15 @@ describe('Profil prestataire (P5)', () => {
     expect(await navigator.clipboard.readText()).toBe(window.location.href);
   });
 
+  it('ouverte depuis un événement : « Envoyer une demande » garde l’événement (20/12/2026)', async () => {
+    renderRoute(`${URL}?evenement=evt-mariage-aissatou`, { as: 'user-aissatou' });
+    const panel = await screen.findByRole('region', { name: 'Parlons de votre événement' });
+    expect(within(panel).getByRole('link', { name: 'Envoyer une demande' })).toHaveAttribute(
+      'href',
+      '/prestataires/saveurs-de-dakar/demande?evenement=evt-mariage-aissatou',
+    );
+  });
+
   it('propose d’envoyer une demande depuis le panneau de contact', async () => {
     renderRoute(URL);
 

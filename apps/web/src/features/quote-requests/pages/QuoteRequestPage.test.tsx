@@ -27,8 +27,14 @@ describe('Demande de devis (C1)', () => {
     expect(router.state.location.search).toBe(`?retour=${encodeURIComponent(URL)}`);
   });
 
+  /** Aïssatou a des événements à venir : « Sans événement » fait apparaître les champs d'avant. */
+  async function withoutEvent() {
+    await userEvent.click(await screen.findByRole('radio', { name: /Sans événement/ }));
+  }
+
   it('formulaire vide : affiche une erreur sous chaque champ obligatoire', async () => {
     renderRoute(URL, { as: 'user-aissatou' });
+    await withoutEvent();
     await userEvent.click(await screen.findByRole('button', { name: 'Envoyer ma demande' }));
 
     expect(await screen.findByText('Choisis le type d’événement')).toBeInTheDocument();
@@ -43,6 +49,7 @@ describe('Demande de devis (C1)', () => {
   it('formulaire rempli : envoie la demande et ouvre la conversation', async () => {
     const { router } = renderRoute(URL, { as: 'user-aissatou' });
     const user = userEvent.setup();
+    await withoutEvent();
 
     await user.selectOptions(await screen.findByLabelText('Type d’événement'), 'birthday');
     fireEvent.change(screen.getByLabelText('Date'), {
@@ -78,5 +85,90 @@ describe('Demande de devis (C1)', () => {
       await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/pro');
+  });
+
+  describe('depuis un événement (20/12/2026)', () => {
+    const WEDDING = 'evt-mariage-aissatou';
+
+    it('reprend l’événement de l’adresse : rien à ressaisir, message prérempli, envoi', async () => {
+      const { router } = renderRoute(
+        `/prestataires/wax-and-wedding-deco/demande?evenement=${WEDDING}`,
+        {
+          as: 'user-aissatou',
+        },
+      );
+      const summary = await screen.findByTestId('event-summary');
+      expect(summary).toHaveTextContent('Mariage de Aïssatou');
+      expect(summary).toHaveTextContent('Paris (75011)');
+      expect(summary).toHaveTextContent('150 invités prévus');
+      expect(summary).toHaveTextContent('Budget 10 000 – 20 000 €');
+      expect(screen.getByRole('heading', { name: 'Ton événement' })).toBeInTheDocument();
+      // Pas de choix d'événement ni de champs à remplir.
+      expect(screen.queryByRole('radio', { name: /Sans événement/ })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Ville')).not.toBeInTheDocument();
+      expect(screen.getByText(/pas ton budget exact \(15\s000\s€\)/)).toBeInTheDocument();
+      expect(await screen.findByText(/Wax & Wedding Déco est disponible le/)).toBeInTheDocument();
+
+      const message = screen.getByLabelText<HTMLTextAreaElement>('Ton message');
+      await waitFor(() => expect(message.value).toContain('Bonjour Wax & Wedding Déco,'));
+      // La formule choisie entre dans le message (tant qu'il n'est pas réécrit).
+      await userEvent.click(screen.getByRole('radio', { name: /Arche fleurie wax/ }));
+      expect(message.value).toMatch(/Votre formule «\s?Arche fleurie wax\s?» nous intéresse\./);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Envoyer ma demande' }));
+      await waitFor(() =>
+        expect(router.state.location.pathname).toMatch(/^\/espace\/messages\/conv-/),
+      );
+      const request = mockDb.data.quoteRequests.at(-1)!;
+      expect(request).toMatchObject({
+        eventCity: 'Paris',
+        eventPostalCode: '75011',
+        guestCount: 150,
+      });
+      const link = mockDb.data.eventProviders.find(
+        (l) => l.eventId === WEDDING && l.quoteRequestId === request.id,
+      );
+      expect(link).toBeDefined();
+    });
+
+    it('une demande déjà en cours pour cet événement : prévenu, envoi impossible', async () => {
+      renderRoute(`/prestataires/saveurs-de-dakar/demande?evenement=${WEDDING}`, {
+        as: 'user-aissatou',
+      });
+      expect(
+        await screen.findByText(/déjà une demande en cours auprès de Saveurs de Dakar/),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Voir la demande' })).toHaveAttribute(
+        'href',
+        expect.stringMatching(/^\/espace\/demandes\//),
+      );
+      expect(screen.getByRole('button', { name: 'Envoyer ma demande' })).toBeDisabled();
+    });
+
+    it('sans événement dans l’adresse : choisir parmi les événements à venir, le plus proche d’abord', async () => {
+      renderRoute(URL, { as: 'user-aissatou' });
+      const choices = await screen.findAllByRole('radio', {
+        name: /Mariage de Aïssatou|Anniversaire 30 ans|Sans événement/,
+      });
+      expect(choices.map((c) => c.textContent)).toEqual([
+        expect.stringContaining('Mariage de Aïssatou'),
+        expect.stringContaining('Anniversaire 30 ans'),
+        expect.stringContaining('Sans événement'),
+      ]);
+      // Événements passés ou du jour : pas proposés.
+      expect(
+        screen.queryByRole('radio', { name: /Les 60 ans de maman|Soirée entre amies/ }),
+      ).not.toBeInTheDocument();
+      expect(choices[0]).toHaveAttribute('aria-checked', 'true');
+      expect(await screen.findByTestId('event-summary')).toHaveTextContent('Mariage de Aïssatou');
+
+      await userEvent.click(choices[1]!);
+      await waitFor(() =>
+        expect(screen.getByTestId('event-summary')).toHaveTextContent('Anniversaire 30 ans'),
+      );
+      expect(screen.getByLabelText<HTMLTextAreaElement>('Ton message').value).toMatch(
+        /«\s?Anniversaire 30 ans\s?»/,
+      );
+    });
   });
 });
