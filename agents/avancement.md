@@ -22,6 +22,7 @@ coins carrés `rounded-md`, texte plus fin). Captures : `/mnt/project-files/bout
   `e2e/provider-profile-buttons.spec.ts` (téléphone + ordinateur, avec et sans événement : même hauteur, largeur,
   arrondi, couleurs et police que « Afficher le numéro »).
 - App mobile : rien à reporter (la fiche de l'app a son propre bouton en bottom sheet).
+
 ## Filtres enrichis, PR 3 : zone de déplacement (21/12/2026)
 
 Suite de la PR 2 (#242, fusionnée). Site seulement. Captures : `/mnt/project-files/filtres-enrichis-pr3/`.
