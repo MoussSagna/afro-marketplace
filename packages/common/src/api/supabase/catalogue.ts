@@ -198,6 +198,8 @@ function matchArgs(f: ProviderSearchFilters) {
     p_q: f.q ?? null,
     p_ids: f.ids ?? null,
     p_category: f.category ?? null,
+    p_subcategories: f.subcategories?.length ? f.subcategories : null,
+    p_languages: f.languages?.length ? f.languages : null,
     p_origins: f.origins ?? null,
     p_city: f.city ?? null,
     p_date: f.date ?? null,

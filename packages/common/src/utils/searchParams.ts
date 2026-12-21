@@ -2,7 +2,8 @@ import type { ProviderSearchFilters, ProviderSort } from '../types';
 
 /*
  * Les filtres de recherche vivent dans l'ADRESSE de la page :
- *   /recherche?categorie=traiteurs&origines=senegal,mali&date=2027-06-12&budget-min=500&budget=2000
+ *   /recherche?categorie=traiteur-boissons&sous-categories=traiteurs,patisserie&langues=wolof
+ *     &origines=senegal,mali&date=2027-06-12&budget-min=500&budget=2000
  * Avantages : on peut partager le lien, le bouton « retour » du navigateur
  * fonctionne, et un rechargement garde les filtres.
  *
@@ -35,12 +36,20 @@ export function filtersFromParams(params: URLSearchParams): ProviderSearchFilter
   const rating = positiveNumber(params.get('note'));
   const page = positiveNumber(params.get('page'));
   const date = text('date');
-  const origins = text('origines')?.split(',').filter(Boolean);
+  const list = (key: string) => {
+    const values = text(key)
+      ?.split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+    return values?.length ? values : undefined;
+  };
 
   return {
     q: text('q'),
     category: text('categorie'),
-    origins: origins?.length ? origins : undefined,
+    subcategories: list('sous-categories'),
+    languages: list('langues'),
+    origins: list('origines'),
     city: text('ville'),
     date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
     budgetMin: budgetMinEuros === undefined ? undefined : Math.round(budgetMinEuros) * 100,
@@ -60,6 +69,8 @@ export function paramsFromFilters(filters: ProviderSearchFilters): URLSearchPara
   };
   set('q', filters.q);
   set('categorie', filters.category);
+  set('sous-categories', filters.subcategories?.join(','));
+  set('langues', filters.languages?.join(','));
   set('origines', filters.origins?.join(','));
   set('ville', filters.city);
   set('date', filters.date);
@@ -80,6 +91,8 @@ export function paramsFromFilters(filters: ProviderSearchFilters): URLSearchPara
 export function countActiveFilters(filters: ProviderSearchFilters): number {
   return [
     filters.q,
+    filters.subcategories?.length,
+    filters.languages?.length,
     filters.origins?.length,
     filters.city,
     filters.date,

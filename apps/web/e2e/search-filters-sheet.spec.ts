@@ -89,6 +89,37 @@ test.describe('téléphone (iPhone 13) : panneau des filtres en bas de l’écra
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL('/recherche?budget-min=500&note=4');
   });
+
+  test('Prestations (après une catégorie) et Langues, appliquées par « Afficher »', async ({
+    page,
+  }) => {
+    test.skip(test.info().project.name !== 'desktop', 'Une fois suffit');
+    await page.goto('/recherche');
+    await expect(page.getByText('33 prestataires', { exact: true })).toBeVisible();
+    await page
+      .getByTestId('compact-search-header')
+      .getByRole('button', { name: /^Filtres/ })
+      .click();
+    const sheet = page.getByRole('dialog', { name: 'Filtres' });
+
+    await expect(sheet.getByRole('button', { name: /^Prestations/ })).toHaveCount(0);
+    await sheet.getByRole('button', { name: /^Catégorie/ }).click();
+    await sheet.getByRole('button', { name: 'Traiteur & boissons' }).click();
+    await sheet.getByRole('button', { name: /^Prestations, Toutes/ }).click();
+    await sheet.getByRole('button', { name: 'Traiteurs', exact: true }).click();
+    await sheet.getByRole('button', { name: 'Gâteaux & pâtisserie' }).click();
+    await expect(sheet.getByRole('button', { name: 'Afficher 7 prestataires' })).toBeVisible();
+    await sheet.getByRole('button', { name: /^Langues, Toutes/ }).click();
+    await sheet.getByRole('button', { name: 'Wolof' }).click();
+    await expect(page).toHaveURL('/recherche');
+
+    await sheet.getByRole('button', { name: 'Afficher 1 prestataire' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(
+      '/recherche?categorie=traiteur-boissons&sous-categories=traiteurs%2Cpatisserie&langues=wolof',
+    );
+    await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
+  });
 });
 
 test('ordinateur : toujours la colonne de filtres à gauche, sans panneau du bas', async ({

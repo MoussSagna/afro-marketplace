@@ -363,6 +363,108 @@ describe('Recherche (P2) : présentation des résultats', () => {
   });
 });
 
+describe('Filtres enrichis : plusieurs sous-catégories et langues', () => {
+  it('Type de prestation : depuis « Traiteurs », ajouter « Pâtisserie » élargit la recherche', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+
+    await openSection('Type de prestation');
+    const group = screen.getByRole('group', { name: 'Type de prestation' });
+    expect(within(group).getByRole('button', { name: 'Traiteurs' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(within(group).getByRole('button', { name: 'Gâteaux & pâtisserie' }));
+
+    expect(await screen.findByText('7 prestataires')).toBeInTheDocument();
+    expect(await resultNames()).toContain('Douceurs Créoles');
+    expect(router.state.location.search).toBe(
+      '?categorie=traiteur-boissons&sous-categories=traiteurs%2Cpatisserie',
+    );
+    // Une puce par prestation dans les filtres actifs ; sa croix ne retire qu'elle.
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer le filtre : Gâteaux & pâtisserie' }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        '?categorie=traiteur-boissons&sous-categories=traiteurs',
+      ),
+    );
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+  });
+
+  it('changer de prestation dans la recherche du haut retire les sous-catégories cochées', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute(
+      '/recherche?categorie=traiteur-boissons&sous-categories=traiteurs,patisserie',
+    );
+    await resultNames();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer le filtre : Traiteur & boissons' }),
+    );
+
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(await screen.findByText('33 prestataires')).toBeInTheDocument();
+  });
+
+  it('pas de section Type de prestation sans catégorie', async () => {
+    renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+    expect(screen.queryByRole('button', { name: /^Type de prestation/ })).not.toBeInTheDocument();
+  });
+
+  it('Langues parlées : cocher Wolof puis Lingala (« ou »), sans le français', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+
+    await openSection('Langues parlées');
+    expect(screen.queryByRole('checkbox', { name: 'Français' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Wolof' }));
+    expect(await screen.findByText('3 prestataires')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Lingala' }));
+    expect(await screen.findByText('7 prestataires')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?langues=wolof%2Clingala');
+    expect(screen.getByRole('button', { name: 'Retirer le filtre : Parle wolof' })).toBeVisible();
+  });
+
+  it('Langues parlées : « Voir plus » déplie toute la liste', async () => {
+    const user = userEvent.setup();
+    renderRoute('/recherche');
+    await openSection('Langues parlées');
+    expect(screen.queryByRole('checkbox', { name: 'Yoruba' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Voir plus (7)' }));
+
+    expect(screen.getByRole('checkbox', { name: 'Yoruba' })).toBeInTheDocument();
+  });
+
+  it('page d’un groupe : on peut cocher ses sous-catégories, la catégorie reste imposée', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/categories/traiteur-boissons');
+    await resultNames();
+
+    await openSection('Type de prestation');
+    await user.click(
+      within(screen.getByRole('group', { name: 'Type de prestation' })).getByRole('button', {
+        name: 'Gâteaux & pâtisserie',
+      }),
+    );
+
+    await waitFor(() => expect(router.state.location.search).toBe('?sous-categories=patisserie'));
+    expect(router.state.location.pathname).toBe('/categories/traiteur-boissons');
+    expect(await resultNames()).toEqual(['Douceurs Créoles', 'Fatou Gâteaux']);
+  });
+
+  it('page d’une sous-catégorie : pas de section Type de prestation', async () => {
+    renderRoute('/categories/traiteurs');
+    await resultNames();
+    expect(screen.queryByRole('button', { name: /^Type de prestation/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('Page catégorie (P4)', () => {
   it('affiche le titre, les sous-catégories et les prestataires de la catégorie', async () => {
     renderRoute('/categories/musique-animation');
@@ -528,6 +630,39 @@ describe('Barre compacte du téléphone (façon Airbnb, comme l’app)', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?tri=note'));
     await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
     expect(await screen.findByText('33 prestataires')).toBeInTheDocument();
+  });
+
+  it('panneau du bas : Prestations (après une catégorie) et Langues, appliquées par « Afficher »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche');
+    await resultNames();
+    const header = screen.getByTestId('compact-search-header');
+    await user.click(within(header).getByRole('button', { name: /^Filtres/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtres' });
+
+    // Pas de catégorie : pas de section Prestations.
+    expect(within(sheet).queryByRole('button', { name: /^Prestations/ })).not.toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: /^Catégorie/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Traiteur & boissons' }));
+    await user.click(within(sheet).getByRole('button', { name: /^Prestations, Toutes/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Traiteurs' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Gâteaux & pâtisserie' }));
+    expect(
+      within(sheet).getByRole('button', { name: /^Prestations, Traiteurs, Gâteaux & pâtisserie/ }),
+    ).toBeInTheDocument();
+
+    await user.click(within(sheet).getByRole('button', { name: /^Langues, Toutes/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Wolof' }));
+    expect(router.state.location.search).toBe('');
+
+    await user.click(await within(sheet).findByRole('button', { name: 'Afficher 1 prestataire' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        '?categorie=traiteur-boissons&sous-categories=traiteurs%2Cpatisserie&langues=wolof',
+      ),
+    );
+    await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
+    expect(await screen.findByText('1 prestataire')).toBeInTheDocument();
   });
 
   it('la flèche quitte la recherche et revient à l’accueil', async () => {

@@ -1,7 +1,7 @@
 -- Tests SQL (pgTAP) du catalogue (S3) : ce que le public voit, et ce qu'il ne voit pas.
 -- Jeu de démo (seed.sql) : 37 prestataires dont 33 publiés ; « Saveurs du Bénin » est en brouillon.
 begin;
-select plan(18);
+select plan(22);
 
 -- ------------------------------------------------ Non connecté (anon)
 set local role anon;
@@ -61,6 +61,34 @@ select is(
     where price_from is not null and price_from < 100000),
   0::bigint,
   'Budget minimum : aucun prix « à partir de » en dessous'
+);
+select is(
+  (select count(*) from public.search_providers(
+      p_category => 'traiteur-boissons', p_subcategories => array['traiteurs', 'patisserie'], p_page_size => 50
+    ) s
+    where not s.category_ids && array[
+      'af969b47-e88c-43bb-bc5c-d21aca4502e1', '51ef9e60-28f3-4c30-8937-01fdd5d0f362'
+    ]::uuid[]),
+  0::bigint,
+  'Sous-catégories : chaque résultat a au moins une des sous-catégories choisies'
+);
+select ok(
+  (select total from public.search_providers(
+    p_subcategories => array['traiteurs', 'patisserie'], p_page_size => 1))
+  > (select total from public.search_providers(p_subcategories => array['traiteurs'], p_page_size => 1)),
+  'Sous-catégories : en ajouter une élargit les résultats (« ou »)'
+);
+select is(
+  (select count(*) from public.search_providers(p_subcategories => array['inconnue'], p_page_size => 50)),
+  0::bigint,
+  'Sous-catégories : toutes inconnues → aucun résultat'
+);
+select is(
+  (select count(*) from public.search_providers(p_languages => array['wolof', 'lingala'], p_page_size => 50) s
+    join public.public_providers p on p.id = s.id
+    where not p.languages && array['wolof', 'lingala']),
+  0::bigint,
+  'Langues : chaque résultat parle au moins une des langues choisies'
 );
 select is(
   (select count(*) from public.provider_unavailable_dates(

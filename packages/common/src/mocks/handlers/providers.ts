@@ -17,6 +17,8 @@ function filtersFromSearchParams(params: URLSearchParams) {
   return providerSearchFiltersSchema.safeParse({
     q: text('q'),
     category: text('category'),
+    subcategories: text('subcategories')?.split(','),
+    languages: text('languages')?.split(','),
     origins: text('origins')?.split(','),
     ids: text('ids')?.split(',').filter(Boolean),
     city: text('city'),
