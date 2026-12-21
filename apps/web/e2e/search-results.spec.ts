@@ -195,6 +195,32 @@ test('ordinateur : plusieurs sous-catégories (Type de prestation) et langues pa
   await expect(page.getByText('33 prestataires', { exact: true })).toBeVisible();
 });
 
+test('ordinateur : zone de déplacement, les traiteurs d’ailleurs qui viennent à Paris', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Colonne de filtres : ordinateur seulement');
+  await page.goto('/recherche?categorie=traiteurs&ville=Paris');
+  await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
+  const column = page.getByRole('complementary');
+
+  await column.getByRole('button', { name: 'Zone de déplacement' }).click();
+  await column.getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' }).click();
+  await expect(page).toHaveURL(/deplacement=48\.8534%2C2\.3488/);
+  await expect(page.getByText('5 prestataires', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Chez Tantie Adjoua' })).toBeVisible();
+  // Le filtre rapide suit, pressé.
+  await expect(
+    page
+      .getByRole('group', { name: 'Filtres rapides' })
+      .getByRole('button', { name: 'Se déplace jusqu’à Paris' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Retirer le filtre : Se déplace jusqu’à Paris' }).click();
+  await expect(page).toHaveURL('/recherche?categorie=traiteurs&ville=Paris');
+  await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
+});
+
 test('ordinateur : la colonne de filtres reste à l’écran pendant le défilement', async ({
   page,
   isMobile,

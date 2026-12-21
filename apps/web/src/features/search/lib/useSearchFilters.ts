@@ -7,7 +7,7 @@ import { EVENT_SEARCH_PARAM } from '@/features/events/lib/eventSearch';
 /**
  * Les filtres de recherche, lus et écrits dans l'adresse de la page.
  * Changer un filtre revient à la page 1 (sauf si c'est la page qu'on change) ; changer de catégorie
- * retire les sous-catégories cochées (« Type de prestation »).
+ * retire les sous-catégories cochées (« Type de prestation »), changer de ville la zone de déplacement.
  * Le contexte « pour un événement » (`?evenement=`, voir `eventSearchUrl`) n'est pas un filtre : il est
  * gardé tel quel à chaque mise à jour, même « Effacer les filtres » (seule la croix du bandeau le retire).
  */
@@ -35,6 +35,10 @@ export function useSearchFilters(fixed: Partial<ProviderSearchFilters> = {}) {
       changes.category !== fromUrl.category
     ) {
       next.subcategories = undefined;
+    }
+    // Autre ville : la zone de déplacement était calculée pour l'ancienne.
+    if ('city' in changes && !('travelTo' in changes) && changes.city !== fromUrl.city) {
+      next.travelTo = undefined;
     }
     setSearchParams(keepEventContext(paramsFromFilters(next)));
     // Remonter en haut des résultats quand on change de page.

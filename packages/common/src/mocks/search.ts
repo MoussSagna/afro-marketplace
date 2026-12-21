@@ -6,6 +6,7 @@ import type {
   ProviderSearchResult,
 } from '../types';
 import { countPricesByBar } from '../utils/budgetRange';
+import { travelsTo } from '../utils/distance';
 import type { MockData } from './data';
 import { toProviderCard } from './mappers';
 
@@ -127,7 +128,12 @@ function matchingProviders(data: SearchData, filters: ProviderSearchFilters): Pr
     ) {
       return false;
     }
-    if (city && !normalizeText(provider.city).includes(city)) return false;
+    // Ville et zone de déplacement : dans la ville cherchée, OU se déplace jusqu'au lieu.
+    if (city || filters.travelTo) {
+      const inCity = !!city && normalizeText(provider.city).includes(city);
+      const travels = !!filters.travelTo && travelsTo(provider, filters.travelTo);
+      if (!inCity && !travels) return false;
+    }
     if (filters.verifiedOnly && !provider.isProVerified) return false;
     if (filters.minRating !== undefined && provider.ratingAverage < filters.minRating) return false;
     // Budget : on garde les prestataires « sur devis » (sans prix), on ne peut pas les exclure.

@@ -56,6 +56,9 @@ describe('résumé des sections du panneau téléphone', () => {
     expect(summaries.rating.value).toBe('4 étoiles et plus');
     expect(summaries.sort).toEqual({ value: 'Prix croissant', active: true });
     expect(summaries.origins.value).toBe('Sénégal, Mali');
+    expect(
+      sectionSummaries({ city: 'Paris', travelTo: { lat: 48.85, lng: 2.35 } }).where.value,
+    ).toBe('Paris + déplacements');
     expect(summaries.subcategories.value).toBe('Traiteurs, Gâteaux & pâtisserie');
     expect(summaries.languages.value).toBe('Wolof, Anglais');
     expect(Object.values(summaries).every((s) => s.active)).toBe(true);

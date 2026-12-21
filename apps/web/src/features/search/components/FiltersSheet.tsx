@@ -49,6 +49,7 @@ import { subcategoryChoice, toggleSubcategory } from '../lib/subcategories';
 import { BudgetRangeFilter } from './BudgetRangeFilter';
 import { DatePicker } from './guided-search/DatePicker';
 import { RatingStars } from './SearchFilters';
+import { TravelZoneToggle } from './TravelZoneToggle';
 
 interface FiltersSheetProps {
   open: boolean;
@@ -404,7 +405,8 @@ function CityChoice({ draft, change }: ChoiceProps) {
         id={`${id}-city`}
         type="text"
         value={draft.city ?? ''}
-        onChange={(event) => change({ city: event.target.value || undefined })}
+        // Autre ville : la zone de déplacement était calculée pour l'ancienne.
+        onChange={(event) => change({ city: event.target.value || undefined, travelTo: undefined })}
         placeholder="Ville, département…"
         autoComplete="address-level2"
         className="h-12 rounded-xl bg-card px-4 text-base ring-1 ring-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -414,12 +416,24 @@ function CityChoice({ draft, change }: ChoiceProps) {
           <ChoiceChip
             key={city.name}
             selected={draft.city === city.name}
-            onClick={() => change({ city: draft.city === city.name ? undefined : city.name })}
+            onClick={() =>
+              change({
+                city: draft.city === city.name ? undefined : city.name,
+                travelTo: undefined,
+              })
+            }
           >
             {city.name}
           </ChoiceChip>
         ))}
       </div>
+      {draft.city && (
+        <TravelZoneToggle
+          city={draft.city}
+          value={draft.travelTo}
+          onChange={(travelTo) => change({ travelTo })}
+        />
+      )}
     </div>
   );
 }

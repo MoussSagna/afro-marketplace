@@ -65,6 +65,20 @@ describe('filtres ↔ adresse', () => {
     );
   });
 
+  it('zone de déplacement : « deplacement=lat,lng », 4 décimales, valeurs invalides ignorées', () => {
+    const filters = filtersFromParams(
+      new URLSearchParams('ville=Paris&deplacement=48.8534,2.3488'),
+    );
+    expect(filters.travelTo).toEqual({ lat: 48.8534, lng: 2.3488 });
+    expect(
+      paramsFromFilters({ city: 'Paris', travelTo: { lat: 48.853412, lng: 2.34881 } }).toString(),
+    ).toBe('ville=Paris&deplacement=48.8534%2C2.3488');
+    for (const bad of ['abc', '48.8', '48.8,', '95,2', '48,2,3']) {
+      expect(filtersFromParams(new URLSearchParams({ deplacement: bad })).travelTo).toBeUndefined();
+    }
+    expect(countActiveFilters({ city: 'Paris', travelTo: { lat: 48.85, lng: 2.35 } })).toBe(2);
+  });
+
   it('n’écrit pas les valeurs par défaut (tri par pertinence, page 1)', () => {
     expect(paramsFromFilters({ sort: 'relevance', page: 1 }).toString()).toBe('');
   });

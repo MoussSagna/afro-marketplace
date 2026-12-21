@@ -7,6 +7,7 @@ import {
   type ProviderSearchFilters,
 } from '@afro/common';
 import { languageName } from './languages';
+import { travelLabel } from './useTravelZone';
 
 /** Une puce « filtre actif » au-dessus des résultats : son texte, et ce que fait sa ✕. */
 interface ActiveFilter {
@@ -68,6 +69,9 @@ export function activeFilters(
     });
   }
   if (filters.city) list.push({ key: 'city', label: filters.city, remove: { city: undefined } });
+  if (filters.travelTo) {
+    list.push({ key: 'travel', label: travelLabel(filters.city), remove: { travelTo: undefined } });
+  }
   if (filters.date) {
     list.push({ key: 'date', label: formatEventDate(filters.date), remove: { date: undefined } });
   }
