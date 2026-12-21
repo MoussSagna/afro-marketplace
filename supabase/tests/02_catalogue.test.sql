@@ -1,7 +1,7 @@
 -- Tests SQL (pgTAP) du catalogue (S3) : ce que le public voit, et ce qu'il ne voit pas.
 -- Jeu de démo (seed.sql) : 37 prestataires dont 33 publiés ; « Saveurs du Bénin » est en brouillon.
 begin;
-select plan(22);
+select plan(25);
 
 -- ------------------------------------------------ Non connecté (anon)
 set local role anon;
@@ -89,6 +89,25 @@ select is(
     where not p.languages && array['wolof', 'lingala']),
   0::bigint,
   'Langues : chaque résultat parle au moins une des langues choisies'
+);
+select ok(
+  (select total from public.search_providers(
+    p_city => 'Paris', p_travel_lat => 48.8534, p_travel_lng => 2.3488, p_page_size => 1))
+  > (select total from public.search_providers(p_city => 'Paris', p_page_size => 1)),
+  'Zone de déplacement : les prestataires d''ailleurs qui se déplacent à Paris s''ajoutent'
+);
+select is(
+  (select count(*) from public.search_providers(
+      p_travel_lat => 48.8534, p_travel_lng => 2.3488, p_page_size => 50) s
+    join public.public_providers p on p.id = s.id
+    where p.lat is null
+       or public.distance_km(p.lat, p.lng, 48.8534, 2.3488) > p.travel_radius_km),
+  0::bigint,
+  'Zone de déplacement : chaque résultat couvre le lieu avec son rayon'
+);
+select ok(
+  public.distance_km(48.8566, 2.3522, 45.764, 4.8357) between 390 and 395,
+  'Distance Paris – Lyon à vol d''oiseau : environ 392 km'
 );
 select is(
   (select count(*) from public.provider_unavailable_dates(

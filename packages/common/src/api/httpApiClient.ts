@@ -75,6 +75,11 @@ export function toQueryString(query: Query): string {
   return text ? `?${text}` : '';
 }
 
+/** Les filtres de recherche en paramètres d'adresse ; la zone de déplacement en « lat,lng ». */
+function searchQuery({ travelTo, ...filters }: ProviderSearchFilters): Query {
+  return { ...filters, travelTo: travelTo && `${travelTo.lat},${travelTo.lng}` };
+}
+
 const noContent = z.unknown().transform(() => undefined);
 
 /**
@@ -149,9 +154,9 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     listCulturalOrigins: () => get('/cultural-origins', z.array(culturalOriginSchema)),
     listFeaturedProviders: () => get('/providers/featured', z.array(providerCardSchema)),
     searchProviders: (filters: ProviderSearchFilters) =>
-      get(`/providers${toQueryString(filters)}`, providerSearchResultSchema),
+      get(`/providers${toQueryString(searchQuery(filters))}`, providerSearchResultSchema),
     getPriceHistogram: (filters: ProviderSearchFilters) =>
-      get(`/search/price-histogram${toQueryString(filters)}`, priceHistogramSchema),
+      get(`/search/price-histogram${toQueryString(searchQuery(filters))}`, priceHistogramSchema),
     getProviderBySlug: (slug) => get(`/providers/${id(slug)}`, providerDetailsSchema),
     listUnavailableDates: (providerId, range) =>
       get(

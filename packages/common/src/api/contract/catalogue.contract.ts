@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../../mocks/seed/buildSeed';
 import { isProviderPublic } from '../../rules';
+import { travelsTo } from '../../utils/distance';
 import { normalizeText } from '../../mocks/search';
 import { ApiError } from '../ApiClient';
 import type { ContractHarness } from './harness';
@@ -124,6 +125,22 @@ export function catalogueContract(h: ContractHarness) {
       const result = await h.newClient().searchProviders({ city: 'montreuil', pageSize: 50 });
       expect(result.total).toBeGreaterThan(0);
       expect(result.items.every((p) => normalizeText(p.city).includes('montreuil'))).toBe(true);
+    });
+
+    it('zone de déplacement : la ville, plus ceux dont le rayon couvre le lieu', async () => {
+      const api = h.newClient();
+      const PARIS = { lat: 48.8534, lng: 2.3488 };
+      const city = await api.searchProviders({ city: 'Paris', pageSize: 50 });
+      const result = await api.searchProviders({ city: 'Paris', travelTo: PARIS, pageSize: 50 });
+      expect(result.total).toBeGreaterThan(city.total);
+      const expected = seed.providers
+        .filter(
+          (p) =>
+            isProviderPublic(p) && (normalizeText(p.city).includes('paris') || travelsTo(p, PARIS)),
+        )
+        .map((p) => p.slug)
+        .sort();
+      expect(result.items.map((p) => p.slug).sort()).toEqual(expected);
     });
 
     it('budget : garde les prix sous le budget et les prestataires « sur devis »', async () => {

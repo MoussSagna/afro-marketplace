@@ -202,6 +202,8 @@ function matchArgs(f: ProviderSearchFilters) {
     p_languages: f.languages?.length ? f.languages : null,
     p_origins: f.origins ?? null,
     p_city: f.city ?? null,
+    p_travel_lat: f.travelTo?.lat ?? null,
+    p_travel_lng: f.travelTo?.lng ?? null,
     p_date: f.date ?? null,
     p_guests: f.guests ?? null,
     p_min_rating: f.minRating ?? null,

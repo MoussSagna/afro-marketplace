@@ -2,7 +2,13 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { geoHandlers } from '../mocks';
-import { communeLabel, GEO_API_URL, searchCommunes, singlePostalCode } from './geoClient';
+import {
+  communeLabel,
+  findCityCenter,
+  GEO_API_URL,
+  searchCommunes,
+  singlePostalCode,
+} from './geoClient';
 
 const server = setupServer(...geoHandlers);
 
@@ -59,6 +65,23 @@ describe('searchCommunes (API Géo)', () => {
       http.get(`${GEO_API_URL}/communes`, () => HttpResponse.json([{ nom: 'Sans code' }])),
     );
     await expect(searchCommunes('Sans')).rejects.toThrow();
+  });
+});
+
+describe('findCityCenter (zone de déplacement)', () => {
+  it('le centre de la ville, en { lat, lng }', async () => {
+    expect(await findCityCenter('Paris')).toEqual({ lat: 48.8534, lng: 2.3488 });
+    expect(await findCityCenter('creteil')).toEqual({ lat: 48.7904, lng: 2.4556 });
+  });
+
+  it('entre homonymes, celui d’Île-de-France', async () => {
+    expect(await findCityCenter('Saint-Denis')).toEqual({ lat: 48.9362, lng: 2.3574 });
+    expect(await findCityCenter('Montreuil')).toEqual({ lat: 48.8638, lng: 2.4485 });
+  });
+
+  it('introuvable ou trop court : undefined', async () => {
+    expect(await findCityCenter('Atlantide')).toBeUndefined();
+    expect(await findCityCenter('P')).toBeUndefined();
   });
 });
 

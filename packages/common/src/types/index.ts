@@ -179,3 +179,5 @@ export type EventGuestImportResult = z.infer<typeof s.eventGuestImportResultSche
 
 // Communes (autocomplétion des villes, API Géo)
 export type Commune = z.infer<typeof s.communeSchema>;
+/** Des coordonnées GPS ({ lat, lng }). */
+export type Location = z.infer<typeof s.locationSchema>;

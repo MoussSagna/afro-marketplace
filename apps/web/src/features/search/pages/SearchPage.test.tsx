@@ -465,6 +465,84 @@ describe('Filtres enrichis : plusieurs sous-catégories et langues', () => {
   });
 });
 
+describe('Filtres enrichis : zone de déplacement', () => {
+  it('cocher « Se déplace jusqu’à Paris » ajoute les traiteurs d’ailleurs qui y viennent', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs&ville=Paris');
+    expect(await screen.findByText('1 prestataire')).toBeInTheDocument();
+
+    await openSection('Zone de déplacement');
+    await user.click(screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' }));
+
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+    expect(await resultNames()).toContain('Chez Tantie Adjoua'); // Bobigny
+    expect(router.state.location.search).toBe(
+      '?categorie=traiteurs&ville=Paris&deplacement=48.8534%2C2.3488',
+    );
+    expect(screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' })).toBeChecked();
+    // Filtre actif : sa croix ne retire que la zone.
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer le filtre : Se déplace jusqu’à Paris' }),
+    );
+    expect(await screen.findByText('1 prestataire')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?categorie=traiteurs&ville=Paris');
+  });
+
+  it('filtre rapide « Se déplace jusqu’à Paris », seulement avec une ville', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    await resultNames();
+    const quick = screen.getByRole('group', { name: 'Filtres rapides' });
+    expect(within(quick).queryByRole('button', { name: /Se déplace/ })).not.toBeInTheDocument();
+
+    await router.navigate('/recherche?categorie=traiteurs&ville=Paris');
+    await user.click(
+      await within(quick).findByRole('button', { name: 'Se déplace jusqu’à Paris' }),
+    );
+
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+    expect(within(quick).getByRole('button', { name: 'Se déplace jusqu’à Paris' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('retirer la ville retire aussi la zone de déplacement', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?ville=Paris&deplacement=48.8534,2.3488');
+    await resultNames();
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le filtre : Paris' }));
+
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+  });
+
+  it('ville introuvable : un message, la case reste décochée', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?ville=Atlantide');
+    await screen.findAllByText(/Aucun prestataire|0 prestataire/);
+
+    await openSection('Zone de déplacement');
+    await user.click(screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Atlantide' }));
+
+    expect(
+      (await screen.findAllByRole('alert')).some((a) =>
+        /Ville introuvable/.test(a.textContent ?? ''),
+      ),
+    ).toBe(true);
+    expect(
+      screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Atlantide' }),
+    ).not.toBeChecked();
+    expect(router.state.location.search).toBe('?ville=Atlantide');
+  });
+
+  it('pas de section Zone de déplacement sans ville', async () => {
+    renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+    expect(screen.queryByRole('button', { name: /^Zone de déplacement/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('Page catégorie (P4)', () => {
   it('affiche le titre, les sous-catégories et les prestataires de la catégorie', async () => {
     renderRoute('/categories/musique-animation');
@@ -663,6 +741,32 @@ describe('Barre compacte du téléphone (façon Airbnb, comme l’app)', () => {
     );
     await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
     expect(await screen.findByText('1 prestataire')).toBeInTheDocument();
+  });
+
+  it('panneau du bas : Lieu, « Se déplace jusqu’à Paris », appliqué par « Afficher »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    await resultNames();
+    await user.click(
+      within(screen.getByTestId('compact-search-header')).getByRole('button', { name: /^Filtres/ }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: 'Filtres' });
+
+    await user.click(within(sheet).getByRole('button', { name: /^Lieu, Partout/ }));
+    expect(within(sheet).queryByRole('checkbox', { name: /Se déplace/ })).not.toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: 'Paris' }));
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' }));
+    expect(
+      await within(sheet).findByRole('button', { name: /^Lieu, Paris \+ déplacements/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?categorie=traiteurs');
+
+    await user.click(await within(sheet).findByRole('button', { name: 'Afficher 5 prestataires' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        '?categorie=traiteurs&ville=Paris&deplacement=48.8534%2C2.3488',
+      ),
+    );
   });
 
   it('la flèche quitte la recherche et revient à l’accueil', async () => {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { amountInCentsSchema, idSchema, isoDateSchema, slugSchema } from './common';
+import { amountInCentsSchema, idSchema, isoDateSchema, locationSchema, slugSchema } from './common';
 
 export const providerSortSchema = z.enum(['relevance', 'rating', 'price_asc', 'price_desc']);
 
@@ -24,6 +24,12 @@ export const providerSearchFiltersSchema = z.object({
   /** Slugs d'origines culturelles (on garde le prestataire s'il en a au moins une). */
   origins: z.array(slugSchema).optional(),
   city: z.string().trim().max(80).optional(),
+  /**
+   * Zone de déplacement : le lieu de l'événement (en général le centre de la ville cherchée). On garde
+   * AUSSI les prestataires d'ailleurs dont le rayon de déplacement couvre ce point (« un traiteur de
+   * Bobigny qui se déplace à 30 km apparaît pour Paris »). Avec `city` : la ville OU le déplacement.
+   */
+  travelTo: locationSchema.optional(),
   /** Ne garder que les prestataires disponibles ce jour-là (règle n° 3). */
   date: isoDateSchema.optional(),
   /**

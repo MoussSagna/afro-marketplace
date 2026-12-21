@@ -120,6 +120,29 @@ test.describe('téléphone (iPhone 13) : panneau des filtres en bas de l’écra
     );
     await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
   });
+
+  test('Lieu : « Se déplace jusqu’à Paris », appliqué par « Afficher »', async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'Une fois suffit');
+    await page.goto('/recherche?categorie=traiteurs');
+    await expect(page.getByText('5 prestataires', { exact: true })).toBeVisible();
+    await page
+      .getByTestId('compact-search-header')
+      .getByRole('button', { name: /^Filtres/ })
+      .click();
+    const sheet = page.getByRole('dialog', { name: 'Filtres' });
+
+    await sheet.getByRole('button', { name: /^Lieu, Partout/ }).click();
+    await sheet.getByRole('button', { name: 'Paris', exact: true }).click();
+    await sheet.getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' }).click();
+    await expect(sheet.getByRole('button', { name: /^Lieu, Paris \+ déplacements/ })).toBeVisible();
+    await expect(page).toHaveURL('/recherche?categorie=traiteurs');
+
+    await sheet.getByRole('button', { name: 'Afficher 5 prestataires' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(
+      '/recherche?categorie=traiteurs&ville=Paris&deplacement=48.8534%2C2.3488',
+    );
+  });
 });
 
 test('ordinateur : toujours la colonne de filtres à gauche, sans panneau du bas', async ({
