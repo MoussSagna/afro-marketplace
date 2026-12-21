@@ -11,6 +11,7 @@ import {
   CircleSlash,
   Lock,
   MapPin,
+  SlidersHorizontal,
   TriangleAlert,
   Users,
   Wallet,
@@ -28,6 +29,12 @@ import {
 /** « Sans événement » dans la liste des choix (les champs à remplir s'affichent alors). */
 export const NO_EVENT = 'aucun';
 
+/** « 500 – 900 € », « dès 500 € », « jusqu'à 900 € » (centimes). */
+function budgetText(min?: number, max?: number): string {
+  if (min !== undefined && max !== undefined) return `${formatPrice(min)} – ${formatPrice(max)}`;
+  return min !== undefined ? `dès ${formatPrice(min)}` : `jusqu’à ${formatPrice(max!)}`;
+}
+
 /** La fourchette que voit le prestataire, si l'événement en a une. */
 function budgetLabel(event: PlannedEvent): string | undefined {
   return event.budget && event.budget !== 'undecided'
@@ -44,6 +51,8 @@ export function EventSummaryCard({
   providerName,
   availability,
   alreadyRequested,
+  adjustment = {},
+  onAdjust,
 }: {
   event: PlannedEvent;
   providerName: string;
@@ -51,9 +60,17 @@ export function EventSummaryCard({
   availability?: 'free' | 'taken';
   /** La demande déjà en cours pour cet événement (on ne peut pas en envoyer une deuxième). */
   alreadyRequested?: { quoteRequestId?: string };
+  /** Invités et budget changés pour cette demande seulement (« Ajuster pour ce prestataire »). */
+  adjustment?: { guestCount?: number; budgetMin?: number; budgetMax?: number };
+  onAdjust?: () => void;
 }) {
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
   const budget = budgetLabel(event);
+  const adjusted = [
+    adjustment.guestCount !== undefined && plural(adjustment.guestCount, 'invité'),
+    (adjustment.budgetMin !== undefined || adjustment.budgetMax !== undefined) &&
+      `budget ${budgetText(adjustment.budgetMin, adjustment.budgetMax)}`,
+  ].filter((part): part is string => !!part);
   return (
     <div className="flex flex-col gap-3">
       <div
@@ -124,7 +141,7 @@ export function EventSummaryCard({
         </p>
       ) : null}
 
-      {budget && (
+      {budget && adjustment.budgetMin === undefined && adjustment.budgetMax === undefined && (
         <p className="flex items-center gap-2 text-[13.5px] text-muted-foreground">
           <Lock className="size-[15px] shrink-0" aria-hidden />
           Le prestataire voit la fourchette de budget
@@ -133,9 +150,31 @@ export function EventSummaryCard({
             : '.'}
         </p>
       )}
-      <p className="border-t border-dashed pt-3 text-[13.5px] text-muted-foreground">
-        Ces informations viennent de ton événement : rien à ressaisir.
-      </p>
+      {adjusted.length > 0 && (
+        <p
+          data-testid="request-adjustment"
+          className="rounded-xl bg-muted px-3.5 py-2.5 text-[14px] font-bold"
+        >
+          Pour cette demande : {adjusted.join(' · ')}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-dashed pt-3 text-[13.5px] text-muted-foreground">
+        <span>
+          {adjusted.length > 0
+            ? 'Le reste vient de ton événement.'
+            : 'Ces informations viennent de ton événement : rien à ressaisir.'}
+        </span>
+        {onAdjust && (
+          <button
+            type="button"
+            onClick={onAdjust}
+            className="inline-flex min-h-9 items-center gap-1.5 text-[14.5px] font-extrabold text-primary hover:underline"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            Ajuster pour ce prestataire
+          </button>
+        )}
+      </div>
     </div>
   );
 }

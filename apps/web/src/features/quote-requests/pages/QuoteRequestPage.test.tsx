@@ -170,5 +170,64 @@ describe('Demande de devis (C1)', () => {
         /«\s?Anniversaire 30 ans\s?»/,
       );
     });
+
+    it('« Ajuster pour ce prestataire » : invités et budget pour cette demande seulement', async () => {
+      const user = userEvent.setup();
+      const { router } = renderRoute(
+        `/prestataires/wax-and-wedding-deco/demande?evenement=${WEDDING}`,
+        { as: 'user-aissatou' },
+      );
+      await user.click(await screen.findByRole('button', { name: 'Ajuster pour ce prestataire' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Ajuster pour ce prestataire' });
+      const guests = within(dialog).getByLabelText('Invités concernés');
+      expect(guests).toHaveValue('150');
+      await user.clear(guests);
+      await user.type(guests, '60');
+      await user.type(within(dialog).getByLabelText('Budget min (€)'), '900');
+      await user.type(within(dialog).getByLabelText('Budget max (€)'), '500');
+      await user.click(within(dialog).getByRole('button', { name: 'Valider' }));
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(
+        'Le budget maximum doit être supérieur au minimum',
+      );
+      await user.clear(within(dialog).getByLabelText('Budget min (€)'));
+      await user.type(within(dialog).getByLabelText('Budget min (€)'), '400');
+      await user.click(within(dialog).getByRole('button', { name: 'Valider' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(screen.getByTestId('request-adjustment')).toHaveTextContent(
+        /Pour cette demande : 60 invités · budget 400\s€ – 500\s€/,
+      );
+      // L'événement, lui, ne change pas.
+      expect(screen.getByTestId('event-summary')).toHaveTextContent('150 invités prévus');
+
+      await user.click(screen.getByRole('button', { name: 'Envoyer ma demande' }));
+      await waitFor(() =>
+        expect(router.state.location.pathname).toMatch(/^\/espace\/messages\/conv-/),
+      );
+      expect(mockDb.data.quoteRequests.at(-1)).toMatchObject({
+        guestCount: 60,
+        budgetMin: 40_000,
+        budgetMax: 50_000,
+      });
+      expect(mockDb.data.events.find((e) => e.id === WEDDING)?.guestCount).toBe(150);
+    });
+
+    it('une idée de précision s’ajoute au message, avant la phrase de fin', async () => {
+      const user = userEvent.setup();
+      renderRoute(`/prestataires/wax-and-wedding-deco/demande?evenement=${WEDDING}`, {
+        as: 'user-aissatou',
+      });
+      const message = await screen.findByLabelText<HTMLTextAreaElement>('Ton message');
+      await waitFor(() => expect(message.value).toContain('Bonjour'));
+      await user.click(screen.getByRole('button', { name: 'Horaires' }));
+      expect(message.value).toMatch(
+        /Horaires : \n\nPourriez-vous nous envoyer un devis \? Merci !$/,
+      );
+      await waitFor(() => expect(message).toHaveFocus());
+      await user.keyboard('18 h – 2 h');
+      expect(message.value).toContain('Horaires : 18 h – 2 h');
+      // Déjà ajoutée : elle n'est plus proposée.
+      expect(screen.queryByRole('button', { name: 'Horaires' })).not.toBeInTheDocument();
+    });
   });
 });
