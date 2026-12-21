@@ -1,10 +1,12 @@
-import { useCulturalOrigins, type ProviderSearchFilters } from '@afro/common';
+import { useCategories, useCulturalOrigins, type ProviderSearchFilters } from '@afro/common';
 import { BadgeCheck, ChevronDown, RotateCcw, Star } from 'lucide-react';
 import { useId, useState, type FocusEvent, type FormEvent, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { ratingLabel } from '../lib/activeFilters';
+import { LANGUAGE_FILTER_OPTIONS, toggleInList } from '../lib/languages';
+import { subcategoryChoice, toggleSubcategory } from '../lib/subcategories';
 import { BudgetRangeFilter } from './BudgetRangeFilter';
 
 interface SearchFiltersProps {
@@ -13,11 +15,15 @@ interface SearchFiltersProps {
   onReset: () => void;
   /** Titre « Filtres » + « Réinitialiser » (colonne de gauche). Dans le panneau mobile, c'est le panneau qui les affiche. */
   showHeader?: boolean;
+  /** Page catégorie : la catégorie est imposée (on peut quand même cocher ses sous-catégories). */
+  lockedCategory?: boolean;
   className?: string;
 }
 
 /** Origines visibles avant « Voir plus ». */
 const VISIBLE_ORIGINS = 6;
+/** Langues visibles avant « Voir plus ». */
+const VISIBLE_LANGUAGES = 4;
 
 /**
  * Une section repliable du panneau : le titre est un bouton pleine largeur, avec une flèche à droite
@@ -80,6 +86,63 @@ function FilterSection({
   );
 }
 
+/** « Voir plus (N) » / « Voir moins » sous une liste de cases. */
+function ShowMoreButton({
+  open,
+  hiddenCount,
+  controls,
+  onToggle,
+}: {
+  open: boolean;
+  hiddenCount: number;
+  controls: string;
+  onToggle: () => void;
+}) {
+  if (hiddenCount === 0 && !open) return null;
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onToggle}
+      className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-semibold text-primary underline underline-offset-4 outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring"
+    >
+      {open ? 'Voir moins' : `Voir plus (${hiddenCount})`}
+      <ChevronDown
+        className={cn('size-4 transition-transform', open && 'rotate-180')}
+        aria-hidden
+      />
+    </button>
+  );
+}
+
+/** Une pastille à cocher (sous-catégories), 40 px de haut. */
+function FilterChip({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        'min-h-10 rounded-full px-3.5 text-sm font-semibold ring-1 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring',
+        pressed
+          ? 'bg-foreground text-background ring-foreground'
+          : 'bg-card text-foreground ring-border hover:bg-muted',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 const checkboxClass =
   'size-5 shrink-0 cursor-pointer rounded accent-cta outline-none focus-visible:ring-[3px] focus-visible:ring-ring';
 
@@ -138,11 +201,24 @@ export function SearchFilters({
   onChange,
   onReset,
   showHeader = true,
+  lockedCategory = false,
   className,
 }: SearchFiltersProps) {
   const id = useId();
+  const categories = useCategories();
   const origins = useCulturalOrigins();
   const [showAllOrigins, setShowAllOrigins] = useState(false);
+  const [showAllLanguages, setShowAllLanguages] = useState(false);
+  const subcategories = subcategoryChoice(categories.data, filters, { locked: lockedCategory });
+
+  // Repliée, la liste garde les langues cochées (comme les origines).
+  const shownLanguages = showAllLanguages
+    ? LANGUAGE_FILTER_OPTIONS
+    : LANGUAGE_FILTER_OPTIONS.filter(
+        (language, index) =>
+          index < VISIBLE_LANGUAGES || (filters.languages?.includes(language.code) ?? false),
+      );
+  const hiddenLanguages = LANGUAGE_FILTER_OPTIONS.length - shownLanguages.length;
 
   const allOrigins = origins.data ?? [];
   // Repliée, la liste garde quand même les origines cochées (on ne cache jamais un filtre actif).
@@ -194,6 +270,29 @@ export function SearchFilters({
         </div>
       )}
 
+      {subcategories && (
+        <FilterSection title="Type de prestation" active={!!filters.subcategories?.length}>
+          <p className="text-sm text-muted-foreground">
+            {subcategories.group.name} : plusieurs choix possibles.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {subcategories.options.map((category) => (
+              <FilterChip
+                key={category.id}
+                pressed={subcategories.selected.includes(category.slug)}
+                onClick={() =>
+                  onChange(
+                    toggleSubcategory(subcategories, category.slug, { locked: lockedCategory }),
+                  )
+                }
+              >
+                {category.name}
+              </FilterChip>
+            ))}
+          </div>
+        </FilterSection>
+      )}
+
       <FilterSection
         title="Budget"
         active={filters.budgetMin !== undefined || filters.budgetMax !== undefined}
@@ -221,6 +320,32 @@ export function SearchFilters({
         </div>
       </FilterSection>
 
+      <FilterSection title="Langues parlées" active={!!filters.languages?.length}>
+        <ul id={`${id}-languages`} className="grid gap-2.5">
+          {shownLanguages.map((language) => (
+            <li key={language.code}>
+              <label className="flex cursor-pointer items-center gap-3 text-[0.9375rem]">
+                <input
+                  type="checkbox"
+                  className={checkboxClass}
+                  checked={filters.languages?.includes(language.code) ?? false}
+                  onChange={() =>
+                    onChange({ languages: toggleInList(filters.languages, language.code) })
+                  }
+                />
+                {language.name}
+              </label>
+            </li>
+          ))}
+        </ul>
+        <ShowMoreButton
+          open={showAllLanguages}
+          hiddenCount={hiddenLanguages}
+          controls={`${id}-languages`}
+          onToggle={() => setShowAllLanguages((open) => !open)}
+        />
+      </FilterSection>
+
       <FilterSection title="Origine culturelle" active={!!filters.origins?.length}>
         <ul id={`${id}-origins`} className="grid gap-2.5">
           {shownOrigins.map((origin) => (
@@ -237,21 +362,12 @@ export function SearchFilters({
             </li>
           ))}
         </ul>
-        {(hiddenCount > 0 || showAllOrigins) && (
-          <button
-            type="button"
-            aria-expanded={showAllOrigins}
-            aria-controls={`${id}-origins`}
-            onClick={() => setShowAllOrigins((open) => !open)}
-            className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-semibold text-primary underline underline-offset-4 outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring"
-          >
-            {showAllOrigins ? 'Voir moins' : `Voir plus (${hiddenCount})`}
-            <ChevronDown
-              className={cn('size-4 transition-transform', showAllOrigins && 'rotate-180')}
-              aria-hidden
-            />
-          </button>
-        )}
+        <ShowMoreButton
+          open={showAllOrigins}
+          hiddenCount={hiddenCount}
+          controls={`${id}-origins`}
+          onToggle={() => setShowAllOrigins((open) => !open)}
+        />
       </FilterSection>
 
       <FilterSection

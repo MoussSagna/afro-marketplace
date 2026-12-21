@@ -141,3 +141,12 @@ Sur le site, « Demander un devis » reprend l'événement d'où l'on vient (`?e
 | #    | Report                                                                                                                                                                                                             |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | M-18 | Écran de demande de devis de l'app : événement repris (résumé, disponibilité, demande déjà en cours), choix parmi les événements à venir, formules en cartes, « Ajuster pour ce prestataire », idées de précisions |
+
+## Filtres enrichis, PR 2 (site, 21/12/2026)
+
+Sur le site, les filtres de recherche proposent plusieurs sous-catégories à la fois (« Type de prestation ») et les
+langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seul l'écran de l'app manque.
+
+| #    | Report                                                                                                                                                                                                               |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-19 | Panneau Filtres de l'app : sections « Prestations » (après une catégorie) et « Langues » ; ajouter `subcategories` et `languages` à `PANEL_DRAFT_KEYS` et aux paramètres de l'écran (`useSearchFilters.ts` de l'app) |

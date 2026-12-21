@@ -156,6 +156,45 @@ test('ordinateur : budget à deux poignées, étoiles, filtres rapides et filtre
   await expect(page.getByText('33 prestataires', { exact: true })).toBeVisible();
 });
 
+test('ordinateur : plusieurs sous-catégories (Type de prestation) et langues parlées', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Colonne de filtres : ordinateur seulement');
+  await page.goto('/recherche?categorie=traiteurs');
+  await expect(page.getByText('5 prestataires', { exact: true })).toBeVisible();
+  const column = page.getByRole('complementary');
+
+  // « Traiteurs » est déjà cochée ; ajouter la pâtisserie élargit la recherche au groupe.
+  await column.getByRole('button', { name: 'Type de prestation' }).click();
+  const types = column.getByRole('group', { name: 'Type de prestation' });
+  await expect(types.getByRole('button', { name: 'Traiteurs' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await types.getByRole('button', { name: 'Gâteaux & pâtisserie' }).click();
+  await expect(page).toHaveURL(
+    '/recherche?categorie=traiteur-boissons&sous-categories=traiteurs%2Cpatisserie',
+  );
+  await expect(page.getByText('7 prestataires', { exact: true })).toBeVisible();
+
+  // Langues : le français n'est pas proposé ; « Wolof » ne garde que les traiteurs qui le parlent.
+  await column.getByRole('button', { name: 'Langues parlées' }).click();
+  await expect(column.getByRole('checkbox', { name: 'Français' })).toHaveCount(0);
+  // (`click` et pas `check` : la case suit l'adresse, elle se coche un instant après.)
+  await column.getByRole('checkbox', { name: 'Wolof' }).click();
+  await expect(column.getByRole('checkbox', { name: 'Wolof' })).toBeChecked();
+  await expect(page.getByText('1 prestataire', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Saveurs de Dakar' })).toBeVisible();
+
+  // Filtres actifs : une puce par prestation et par langue.
+  await page.getByRole('button', { name: 'Retirer le filtre : Parle wolof' }).click();
+  await expect(page.getByText('7 prestataires', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Retirer le filtre : Traiteur & boissons' }).click();
+  await expect(page).toHaveURL('/recherche');
+  await expect(page.getByText('33 prestataires', { exact: true })).toBeVisible();
+});
+
 test('ordinateur : la colonne de filtres reste à l’écran pendant le défilement', async ({
   page,
   isMobile,

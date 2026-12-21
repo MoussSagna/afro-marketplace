@@ -53,6 +53,37 @@ describe('searchProviders', () => {
     expect(both).toContain('compagnie-akwaba');
   });
 
+  it('plusieurs sous-catégories : au moins une des sous-catégories choisies', () => {
+    const traiteurs = slugs({ subcategories: ['traiteurs'] });
+    const both = slugs({
+      category: 'traiteur-boissons',
+      subcategories: ['traiteurs', 'patisserie'],
+    });
+    expect(both).toEqual(expect.arrayContaining(traiteurs));
+    expect(both).toContain('douceurs-creoles'); // pâtisserie
+    expect(both.length).toBeGreaterThan(traiteurs.length);
+    const ids = new Set(
+      data.categories.filter((c) => ['traiteurs', 'patisserie'].includes(c.slug)).map((c) => c.id),
+    );
+    for (const slug of both) {
+      const provider = data.providers.find((p) => p.slug === slug)!;
+      expect(provider.categoryIds.some((id) => ids.has(id))).toBe(true);
+    }
+    expect(all({ subcategories: ['inconnue'] }).total).toBe(0);
+  });
+
+  it('filtre par langue parlée (au moins une des langues cochées)', () => {
+    const wolof = slugs({ languages: ['wolof'] });
+    expect(wolof).toContain('saveurs-de-dakar');
+    expect(wolof).not.toContain('chez-tantie-adjoua');
+    const either = slugs({ languages: ['wolof', 'lingala'] });
+    expect(either.length).toBeGreaterThan(wolof.length);
+    for (const slug of either) {
+      const provider = data.providers.find((p) => p.slug === slug)!;
+      expect(provider.languages.some((l) => l === 'wolof' || l === 'lingala')).toBe(true);
+    }
+  });
+
   it('combine catégorie ET origine (« traiteur » et « ivoirien »)', () => {
     expect(slugs({ category: 'traiteurs', origins: ['cote-d-ivoire'] })).toEqual([
       'chez-tantie-adjoua',

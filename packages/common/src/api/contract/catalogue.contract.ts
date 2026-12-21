@@ -77,6 +77,36 @@ export function catalogueContract(h: ContractHarness) {
       expect(result.items.every((p) => p.categoryIds.some((id) => ids.has(id)))).toBe(true);
     });
 
+    it('plusieurs sous-catégories : au moins une ; toutes inconnues → aucun résultat', async () => {
+      const api = h.newClient();
+      const categories = await api.listCategories();
+      const ids = new Set(
+        categories.filter((c) => ['traiteurs', 'patisserie'].includes(c.slug)).map((c) => c.id),
+      );
+      const one = await api.searchProviders({ subcategories: ['traiteurs'], pageSize: 50 });
+      const both = await api.searchProviders({
+        category: 'traiteur-boissons',
+        subcategories: ['traiteurs', 'patisserie'],
+        pageSize: 50,
+      });
+      expect(both.total).toBeGreaterThan(one.total);
+      expect(both.items.every((p) => p.categoryIds.some((id) => ids.has(id)))).toBe(true);
+      expect(await api.searchProviders({ subcategories: ['inconnue'] })).toMatchObject({
+        total: 0,
+      });
+    });
+
+    it('langues : le prestataire parle au moins une des langues choisies', async () => {
+      const languages = ['wolof', 'lingala'];
+      const expected = seed.providers
+        .filter((p) => isProviderPublic(p) && p.languages.some((l) => languages.includes(l)))
+        .map((p) => p.slug)
+        .sort();
+      const result = await h.newClient().searchProviders({ languages, pageSize: 50 });
+      expect(expected.length).toBeGreaterThan(0);
+      expect(result.items.map((p) => p.slug).sort()).toEqual(expected);
+    });
+
     it('catégorie inconnue : aucun résultat', async () => {
       const result = await h.newClient().searchProviders({ category: 'inconnue' });
       expect(result).toMatchObject({ total: 0, items: [] });

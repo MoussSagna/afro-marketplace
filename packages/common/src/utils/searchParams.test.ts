@@ -49,12 +49,31 @@ describe('filtres ↔ adresse', () => {
     });
   });
 
+  it('lit et écrit plusieurs sous-catégories et des langues', () => {
+    const query =
+      'categorie=traiteur-boissons&sous-categories=traiteurs%2Cpatisserie&langues=wolof%2Cen';
+    const filters = filtersFromParams(new URLSearchParams(query));
+    expect(filters).toMatchObject({
+      category: 'traiteur-boissons',
+      subcategories: ['traiteurs', 'patisserie'],
+      languages: ['wolof', 'en'],
+    });
+    expect(paramsFromFilters(filters).toString()).toBe(query);
+    // Listes vides ou faites de virgules : pas de filtre.
+    expect(filtersFromParams(new URLSearchParams('sous-categories=,&langues=')).subcategories).toBe(
+      undefined,
+    );
+  });
+
   it('n’écrit pas les valeurs par défaut (tri par pertinence, page 1)', () => {
     expect(paramsFromFilters({ sort: 'relevance', page: 1 }).toString()).toBe('');
   });
 
   it('compte les filtres actifs (hors catégorie et tri)', () => {
     expect(countActiveFilters({ category: 'dj', origins: ['mali'], verifiedOnly: true })).toBe(2);
+    expect(
+      countActiveFilters({ subcategories: ['traiteurs', 'patisserie'], languages: ['wolof'] }),
+    ).toBe(2);
   });
 
   it('le budget compte pour un seul filtre, avec une ou deux bornes', () => {

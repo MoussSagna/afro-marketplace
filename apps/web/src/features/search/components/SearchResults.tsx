@@ -133,7 +133,12 @@ export function SearchResults({
             96 px en haut : la place de la navbar quand elle réapparaît. Si l'écran est trop bas pour tout
             afficher, la colonne défile toute seule (max-h + overflow). */}
         <aside className="sticky top-24 hidden max-h-[calc(100svh-7.5rem)] w-68 shrink-0 overflow-y-auto overscroll-contain rounded-[1.375rem] bg-card p-5 shadow-card ring-1 ring-border/70 lg:block xl:w-[18.75rem]">
-          <SearchFilters filters={filters} onChange={onChange} onReset={onReset} />
+          <SearchFilters
+            filters={filters}
+            onChange={onChange}
+            onReset={onReset}
+            lockedCategory={lockedCategory}
+          />
         </aside>
 
         <section className="min-w-0 flex-1" aria-label="Résultats">
@@ -210,6 +215,7 @@ export function SearchResults({
                       onChange={onChange}
                       onReset={onReset}
                       showHeader={false}
+                      lockedCategory={lockedCategory}
                     />
                   </div>
                   <div className="border-t border-border/70 p-4">

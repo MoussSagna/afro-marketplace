@@ -14,6 +14,13 @@ export const providerSearchFiltersSchema = z.object({
   ids: z.array(idSchema).max(50).optional(),
   /** Slug d'une catégorie principale ou d'une sous-catégorie. */
   category: slugSchema.optional(),
+  /**
+   * Plusieurs sous-catégories à la fois (« Traiteurs » OU « Pâtisserie ») : on garde le prestataire
+   * s'il en a au moins une. S'ajoute à `category` (en général le groupe dont elles font partie).
+   */
+  subcategories: z.array(slugSchema).max(30).optional(),
+  /** Codes de langues parlées (« wolof », « en ») : on garde le prestataire s'il en parle au moins une. */
+  languages: z.array(z.string().trim().min(2).max(30)).max(20).optional(),
   /** Slugs d'origines culturelles (on garde le prestataire s'il en a au moins une). */
   origins: z.array(slugSchema).optional(),
   city: z.string().trim().max(80).optional(),

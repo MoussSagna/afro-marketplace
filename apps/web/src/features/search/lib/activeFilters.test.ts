@@ -61,6 +61,24 @@ describe('filtres actifs', () => {
     expect(activeFilters({ origins: ['mali'] })[0]!.remove).toEqual({ origins: undefined });
   });
 
+  it('une puce par sous-catégorie et par langue, chacune retirable seule', () => {
+    const list = activeFilters(
+      { subcategories: ['traiteurs', 'inconnue'], languages: ['wolof', 'en'] },
+      { categories },
+    );
+    expect(list.map((f) => f.label)).toEqual([
+      'Traiteurs',
+      'inconnue',
+      'Parle wolof',
+      'Parle anglais',
+    ]);
+    expect(list.find((f) => f.key === 'subcategory-traiteurs')!.remove).toEqual({
+      subcategories: ['inconnue'],
+    });
+    expect(list.find((f) => f.key === 'language-en')!.remove).toEqual({ languages: ['wolof'] });
+    expect(activeFilters({ languages: ['en'] })[0]!.remove).toEqual({ languages: undefined });
+  });
+
   it('page catégorie : pas de puce pour la catégorie imposée', () => {
     expect(activeFilters({ category: 'traiteurs' }, { categories, lockedCategory: true })).toEqual(
       [],
