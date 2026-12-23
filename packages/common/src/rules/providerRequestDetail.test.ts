@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayAvailability, requestSteps, requestTitle } from './providerRequestDetail';
+import { dayAvailability, daysToReply, requestSteps, requestTitle } from './providerRequestDetail';
 
 describe('détail d’une demande (prestataire)', () => {
   it('écrit le titre avec élision', () => {
@@ -24,10 +24,21 @@ describe('détail d’une demande (prestataire)', () => {
     expect(dayAvailability([booking('b1')], day, 2)).toEqual({
       kind: 'partly',
       label: 'Déjà 1 réservation',
+      count: 1,
     });
     expect(dayAvailability([booking('b1'), booking('b2')], day, 2).kind).toBe('full');
     // La réservation de cette demande ne compte pas.
     expect(dayAvailability([booking('b1')], day, 1, 'b1').kind).toBe('free');
+  });
+
+  it('compte les jours pour répondre', () => {
+    const now = new Date('2026-12-10T10:00:00Z');
+    const left = (expiresAt: string, status: 'pending' | 'quoted' = 'pending') =>
+      daysToReply({ status, expiresAt }, now);
+    expect(left('2026-12-15T09:00:00Z')).toBe(5);
+    expect(left('2026-12-10T12:00:00Z')).toBe(1);
+    expect(left('2026-12-10T09:00:00Z')).toBeNull();
+    expect(left('2026-12-15T09:00:00Z', 'quoted')).toBeNull();
   });
 
   const request = {
@@ -66,6 +77,8 @@ describe('détail d’une demande (prestataire)', () => {
       'Devis accepté:done',
       'Réservation confirmée:done',
     ]);
+    // L'app traduit d'après `id` et `version`.
+    expect(steps[1]).toMatchObject({ id: 'quoteSent', version: 2 });
     expect(steps[1]!.at).toBe('2026-12-12T10:00:00Z');
   });
 

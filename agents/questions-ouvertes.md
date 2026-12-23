@@ -162,6 +162,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Le même panneau du bas partout, dans l'app** (23/12/2026) : « Ajouter un invité » (le panneau remonte avec le
       clavier, tous les champs restent accessibles), la fiche d'un invité, « Accepter le devis », « Décliner » une demande
       et « Signaler ce profil ». Fermer en glissant, avec la croix, en touchant le fond, puis rouvrir.
+- [ ] **Détail d'une demande reçue, dans l'app** (23/12/2026) : ouvrir une demande depuis l'onglet Demandes, descendre (le
+      titre apparaît en haut quand la photo est passée), vérifier « Ce jour-là », puis « ⋯ » → « Refuser la demande » (le
+      second panneau s'ouvre bien après le premier).
 
 ## Ouvertes
 
