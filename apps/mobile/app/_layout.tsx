@@ -15,7 +15,7 @@ import { useThemeColors } from '@/theme/useTheme';
 /**
  * La racine de la navigation (Expo Router : un fichier dans app/ = un écran).
  * - Au démarrage : polices + données de démo (useAppReady), puis le splash animé (SplashGate).
- * - Ensuite : les onglets du mode client (app/(tabs)/) et, par-dessus, les écrans
+ * - Ensuite : les onglets du client ou du prestataire (app/(tabs)/) et, par-dessus, les écrans
  *   de travail (catalogue, données de démo).
  */
 export default function RootLayout() {

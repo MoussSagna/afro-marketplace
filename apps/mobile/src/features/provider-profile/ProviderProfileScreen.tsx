@@ -1,5 +1,11 @@
-import { ApiError, formatPrice, useCulturalOrigins, useProvider } from '@afro/common';
-import { useLocalSearchParams, usePathname, useRouter } from 'expo-router';
+import {
+  ApiError,
+  formatPrice,
+  useCulturalOrigins,
+  useMyProviderProfile,
+  useProvider,
+} from '@afro/common';
+import { Redirect, useLocalSearchParams, usePathname, useRouter } from 'expo-router';
 import { BadgeCheck, CheckCircle2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +22,7 @@ import { cn } from '@/lib/cn';
 import { useFavoritesStore, useIsFavorite } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
+import { homeFor, PRO_HOME } from '../auth/accountArea';
 import { useAuthFlowStore } from '../auth/authFlowStore';
 import { AddToEventButton } from '../events/AddToEventButton';
 import { ProfileGallery } from './ProfileGallery';
@@ -38,12 +45,20 @@ const TAB_LABELS = {
  * - Puis : badges, nom, note, ville, et quatre onglets Formules / Avis / Dispos / Infos.
  * - En bas, toujours visible : le prix de départ et « Demander un devis ».
  *   Sans compte, le bouton ouvre la connexion et revient ici ensuite.
+ * - Comptes séparés (V2-1a) : un prestataire ne voit que SA page, en aperçu (ni favori, ni événement, ni devis,
+ *   ni signalement) ; la page d'un autre le renvoie à son tableau de bord.
  */
 export function ProviderProfileScreen() {
   const { t } = useTranslation();
   const { slug = '' } = useLocalSearchParams<{ slug: string }>();
   const provider = useProvider(slug);
   const router = useRouter();
+  const isPro = useSessionStore((s) => homeFor(s.user) === PRO_HOME);
+  const mine = useMyProviderProfile({ enabled: isPro });
+
+  if (isPro && !mine.isPending && mine.data?.profile.slug !== slug) {
+    return <Redirect href={PRO_HOME} />;
+  }
 
   if (provider.isError && provider.error instanceof ApiError && provider.error.status === 404) {
     return (
@@ -66,7 +81,7 @@ export function ProviderProfileScreen() {
   return (
     <View className="flex-1 bg-background">
       <QueryState
-        isPending={provider.isPending}
+        isPending={provider.isPending || (isPro && mine.isPending)}
         isError={provider.isError}
         onRetry={() => void provider.refetch()}
         loadingLabel={t('profile.loading')}
@@ -76,7 +91,7 @@ export function ProviderProfileScreen() {
           </View>
         }
       >
-        {provider.data ? <ProfileContent details={provider.data} /> : null}
+        {provider.data ? <ProfileContent details={provider.data} preview={isPro} /> : null}
       </QueryState>
     </View>
   );
@@ -84,8 +99,11 @@ export function ProviderProfileScreen() {
 
 function ProfileContent({
   details,
+  preview,
 }: {
   details: NonNullable<ReturnType<typeof useProvider>['data']>;
+  /** Le prestataire regarde sa propre page. */
+  preview: boolean;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -136,6 +154,11 @@ function ProfileContent({
         <View {...header.contentProps}>
           <ProfileGallery photos={photos} name={profile.displayName} />
           <View className="-mt-5 rounded-t-3xl bg-background px-5 pt-4">
+            {preview ? (
+              <View className="mb-3 rounded-2xl bg-secondary p-3">
+                <Text size="sm">{t('profile.previewBanner')}</Text>
+              </View>
+            ) : null}
             <View className="flex-row flex-wrap gap-1.5">
               {profile.isProVerified ? (
                 <Badge variant="success" icon={<BadgeCheck size={13} color={colors.success} />}>
@@ -161,14 +184,16 @@ function ProfileContent({
               </Text>
             </View>
 
-            <View className="mt-4">
-              <AddToEventButton
-                providerId={profile.id}
-                providerName={profile.displayName}
-                profilePath={pathname}
-                onSignIn={signInFirst}
-              />
-            </View>
+            {preview ? null : (
+              <View className="mt-4">
+                <AddToEventButton
+                  providerId={profile.id}
+                  providerName={profile.displayName}
+                  profilePath={pathname}
+                  onSignIn={signInFirst}
+                />
+              </View>
+            )}
 
             <View
               accessibilityRole="tablist"
@@ -212,7 +237,11 @@ function ProfileContent({
                       </Text>
                     </View>
                   ) : null}
-                  <InfoTab profile={profile} origins={originNames} onReport={report} />
+                  <InfoTab
+                    profile={profile}
+                    origins={originNames}
+                    onReport={preview ? undefined : report}
+                  />
                 </>
               ) : null}
             </View>
@@ -225,7 +254,7 @@ function ProfileContent({
         title={profile.displayName}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         isFavorite={isFavorite}
-        onToggleFavorite={() => toggleFavorite(profile.id)}
+        onToggleFavorite={preview ? undefined : () => toggleFavorite(profile.id)}
       />
 
       <SafeAreaView
@@ -244,7 +273,7 @@ function ProfileContent({
                 : formatPrice(profile.priceFrom, locale)}
             </Text>
           </View>
-          <Button onPress={requestQuote}>{t('profile.requestQuote')}</Button>
+          {preview ? null : <Button onPress={requestQuote}>{t('profile.requestQuote')}</Button>}
         </View>
       </SafeAreaView>
 

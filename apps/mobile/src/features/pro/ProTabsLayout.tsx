@@ -17,9 +17,8 @@ const PRO_TAB_ICONS = {
 };
 
 /**
- * Les 5 onglets du mode prestataire (maquette, partie 6) : Tableau, Demandes, Messages, Agenda,
- * Profil, sous l'adresse /pro (fichiers de app/pro/(tabs)/). Même barre en verre que le mode client, mais brune, pour qu'on
- * sache toujours dans quel mode on est. La pastille de Demandes compte les demandes à traiter.
+ * Les 5 onglets du prestataire (maquette, partie 6) : Tableau, Demandes, Messages, Agenda,
+ * Profil, sous l'adresse /pro (fichiers de app/pro/(tabs)/). Même barre en verre que côté client, mais brune. La pastille de Demandes compte les demandes à traiter.
  */
 export function ProTabsLayout() {
   const colors = useThemeColors();

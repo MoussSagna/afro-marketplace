@@ -113,6 +113,7 @@ describe('L’app en anglais (lot M6b)', () => {
     await type('Last name', 'Ndiaye');
     await type('Email', existing.email);
     await type('Password', 'Bissap2026');
+    await type('Confirm the password', 'Bissap2026');
     await fireEvent.press(screen.getByRole('checkbox'));
     await press('Create my account');
 

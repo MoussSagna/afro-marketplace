@@ -31,6 +31,14 @@ Détail côté site : [`docs/account-redesign-validation.md`](../docs/account-re
 compte (elle part de `accountDefaults(user)`), donc **elle ne les efface pas**. Ne pas casser ce comportement en
 construisant l'envoi à la main.
 
+## Comptes client et prestataire séparés (site, 09/12/2026)
+
+| #    | Report                                                                                                                                                                            | Fait          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M-22 | Choix du type à l'inscription (Google compris), plus de « mode pro », chaque compte sur son espace, fiche du prestataire en aperçu, « Mon compte » du prestataire (`/pro/compte`) | ✅ 23/12/2026 |
+
+(M-21 est réservé à la page « Mes avis », PR #246.)
+
 ## Accueil en feed de découverte (site, 06/12/2026)
 
 Détail côté site : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-validation.md). L'app ouvre sur la Recherche
@@ -45,9 +53,9 @@ Détail côté site : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-v
 Détail côté site : [`docs/auth-modal-validation.md`](../docs/auth-modal-validation.md). L'app a ses propres écrans de
 connexion et d'inscription : rien à reporter tel quel, seulement la confirmation du mot de passe à l'inscription.
 
-| #   | Report                                                                               | Déjà prêt dans `@afro/common`                                                                                 | Statut  |
-| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------- |
-| M-9 | Inscription : champ « Confirmation du mot de passe » (message si les deux diffèrent) | `signUpWithConfirmFormSchema`, `authFormMessages.passwordMismatch` (déjà traduit : `errors.passwordMismatch`) | À faire |
+| #   | Report                                                                               | Déjà prêt dans `@afro/common`                                                                                 | Statut        |
+| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------- |
+| M-9 | Inscription : champ « Confirmation du mot de passe » (message si les deux diffèrent) | `signUpWithConfirmFormSchema`, `authFormMessages.passwordMismatch` (déjà traduit : `errors.passwordMismatch`) | ✅ 23/12/2026 |
 
 ## Messagerie : actions sur plusieurs conversations (site, 10/12/2026)
 

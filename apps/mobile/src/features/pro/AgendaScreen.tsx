@@ -37,7 +37,7 @@ import { clientName } from './clientName';
 type Month = { year: number; month: number };
 
 /**
- * L'agenda du prestataire (S6, lot M15a), 4e onglet du mode pro :
+ * L'agenda du prestataire (S6, lot M15a), 4e onglet du prestataire :
  * - le mois en grand : réservé (terre), bloqué (hachuré, barré), libre ;
  * - toucher un jour libre le bloque, un jour bloqué le libère, un jour réservé ouvre la demande ;
  * - dessous : les réservations du mois, puis le réglage « réservations max par jour » (règle n° 3).

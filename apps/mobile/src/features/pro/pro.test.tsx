@@ -1,14 +1,24 @@
-import { DEMO_CLIENT_ID, DEMO_PROVIDER_ID, type MockDb } from '@afro/common/mocks';
-import { act, fireEvent } from '@testing-library/react-native';
+import {
+  DEMO_CLIENT_ID,
+  DEMO_NEW_PROVIDER_ID,
+  DEMO_PROVIDER_ID,
+  type MockDb,
+} from '@afro/common/mocks';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import { Linking } from 'react-native';
 import AccountTab from '../../../app/(tabs)/compte';
 import HomeTab from '../../../app/(tabs)/index';
 import ProAgendaTab from '../../../app/pro/(tabs)/agenda';
 import ProRequestsTab from '../../../app/pro/(tabs)/demandes';
+import ProAccountRoute from '../../../app/pro/compte';
+import ProLayout from '../../../app/pro/_layout';
+import RequestsRoute from '../../../app/demandes';
 import DashboardTab from '../../../app/pro/(tabs)/index';
 import ProMessagesTab from '../../../app/pro/(tabs)/messages';
 import ProProfileTab from '../../../app/pro/(tabs)/profil';
-import { useModeStore } from '@/stores/mode';
+import { siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
@@ -18,11 +28,14 @@ import { requestsToHandle } from './requestUrgency';
 
 const Empty = () => null;
 const routes = {
+  _layout: () => <Stack screenOptions={{ headerShown: false }} />,
   '(tabs)/_layout': ClientTabsLayout,
   '(tabs)/index': HomeTab,
-  demandes: Empty,
+  demandes: RequestsRoute,
   '(tabs)/messages': Empty,
   '(tabs)/compte': AccountTab,
+  'pro/_layout': ProLayout,
+  'pro/compte': ProAccountRoute,
   'pro/(tabs)/_layout': ProTabsLayout,
   'pro/(tabs)/index': DashboardTab,
   'pro/(tabs)/demandes': ProRequestsTab,
@@ -52,18 +65,16 @@ function expected(db: MockDb) {
 
 afterEach(() => {
   useTabBarStore.setState({ collapsed: false });
-  useModeStore.setState({ mode: 'client' });
   useSessionStore.setState({ user: null, token: null });
   jest.useRealTimers();
+  jest.restoreAllMocks();
 });
 
-describe('Mode prestataire (lot M13)', () => {
-  it('un prestataire passe en mode pro depuis Compte : barre brune et tableau de bord', async () => {
-    const { db } = await open('/compte', DEMO_PROVIDER_ID);
+describe('Espace prestataire (lot M13, comptes séparés V2-1a)', () => {
+  it('un prestataire ouvre l’app sur son tableau de bord, avec sa barre brune', async () => {
+    const { db } = await open('/', DEMO_PROVIDER_ID);
     const { provider, pending, upcoming } = expected(db);
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Passer en mode pro' }));
-    expect(useModeStore.getState().mode).toBe('pro');
     expect(screen).toHavePathname('/pro');
     expect(screen.getByTestId('glass-tab-bar-pro')).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: 'Tableau', selected: true })).toBeOnTheScreen();
@@ -95,38 +106,46 @@ describe('Mode prestataire (lot M13)', () => {
     }
   });
 
-  it('l’onglet Profil ramène au mode client', async () => {
-    await act(() => useModeStore.setState({ mode: 'pro' }));
+  it.each(['/compte', '/messages', '/demandes'])(
+    'un prestataire qui ouvre %s (côté client) revient à son tableau de bord',
+    async (url) => {
+      await open(url, DEMO_PROVIDER_ID);
+      expect(screen).toHavePathname('/pro');
+      expect(screen.queryByTestId('glass-tab-bar')).toBeNull();
+    },
+  );
+
+  it('Profil → « Mon compte » : pas de lien client, et se déconnecter ramène à la Recherche', async () => {
     await open('/pro', DEMO_PROVIDER_ID);
     await fireEvent.press(await screen.findByRole('tab', { name: 'Profil' }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Revenir en mode client' }));
-    expect(useModeStore.getState().mode).toBe('client');
-    expect(screen).toHavePathname('/compte');
+    expect(await screen.findByRole('button', { name: 'Mon compte' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /mode client/ })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Mon compte' }));
+    expect(screen).toHavePathname('/pro/compte');
+    expect(screen.getByRole('button', { name: 'Mes informations' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Mes demandes' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Se déconnecter' }));
+    await waitFor(() => expect(screen).toHavePathname('/'));
     expect(screen.getByTestId('glass-tab-bar')).toBeOnTheScreen();
+    expect(useSessionStore.getState().user).toBeNull();
   });
 
-  it('rouvre l’app sur le tableau de bord si on était en mode pro', async () => {
-    await act(() => useModeStore.setState({ mode: 'pro' }));
-    await open('/', DEMO_PROVIDER_ID);
-    expect(screen).toHavePathname('/pro');
-  });
-
-  it('le mode pro est réservé aux prestataires', async () => {
-    await open('/compte', DEMO_CLIENT_ID);
-    expect(await screen.findByRole('button', { name: 'Devenir pro' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Passer en mode pro' })).toBeNull();
-  });
-
-  it('une cliente qui ouvre /pro voit que c’est réservé', async () => {
-    await act(() => useModeStore.setState({ mode: 'pro' }));
+  it('une cliente qui ouvre /pro revient à la Recherche, sans passage côté pro', async () => {
     await open('/pro', DEMO_CLIENT_ID);
-    expect(
-      await screen.findByText(
-        'Le mode pro est réservé aux prestataires. Crée ton profil sur le site pour y accéder.',
-      ),
-    ).toBeOnTheScreen();
-    // Et l'accueil ne la redirige pas.
-    await open('/', DEMO_CLIENT_ID);
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
+    expect(screen.queryByTestId('glass-tab-bar-pro')).toBeNull();
+  });
+
+  it('une nouvelle prestataire sans profil : le créer sur le site, ou ouvrir son compte', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await open('/', DEMO_NEW_PROVIDER_ID);
+    expect(await screen.findByText('Crée ton profil prestataire')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Créer mon profil sur le site' }));
+    expect(openURL).toHaveBeenCalledWith(siteUrl('/pro/onboarding'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Mon compte' }));
+    expect(screen).toHavePathname('/pro/compte');
+    expect(await screen.findByRole('button', { name: 'Se déconnecter' })).toBeOnTheScreen();
   });
 });

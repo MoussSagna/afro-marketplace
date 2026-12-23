@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { SignInRequired } from '@/features/auth/SignInRequired';
+import { ClientOnly } from '@/features/auth/ClientOnly';
 import { useThemeColors } from '@/theme/useTheme';
 
 /**
@@ -12,10 +12,10 @@ export default function EventScreensLayout() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   return (
-    <SignInRequired title={t('tabs.events')} reason={t('events.signIn')}>
+    <ClientOnly title={t('tabs.events')} reason={t('events.signIn')}>
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       />
-    </SignInRequired>
+    </ClientOnly>
   );
 }

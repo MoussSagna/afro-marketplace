@@ -20,15 +20,14 @@ import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
 import { sectionHref } from './profile-edit/profileEdit';
 import { profileHref } from '../providers/profileHref';
 import { ProviderCard } from '../providers/ProviderCard';
-import { useSwitchMode } from './useSwitchMode';
 
 /**
- * « Mon profil » (S7, lots M15b et M15c), dernier onglet du mode pro :
+ * « Mon profil » (S7, lots M15b et M15c), dernier onglet du prestataire :
  * - l'aperçu de sa carte dans la recherche, et l'état du profil (« En ligne », « En pause »…) ;
  * - les sections du profil (avis reçus, présentation, formules, zone…) : elles se modifient
  *   dans l'app (lot M15c), sauf les photos qui s'ouvrent encore sur le site ;
  * - « Profil visible » : la pause pendant les vacances ;
- * - « Revenir en mode client ».
+ * - « Mon compte » : informations, mot de passe, langue, se déconnecter.
  */
 export function ProProfileScreen() {
   const { t } = useTranslation();
@@ -61,7 +60,6 @@ function Profile({ details }: { details: MyProviderDetails }) {
   const colors = useThemeColors();
   const router = useRouter();
   const { apiError } = useErrorText();
-  const { toClient } = useSwitchMode();
   const reviews = useMyReviews();
   const pause = useSetMyProviderProfilePaused();
   const { profile, offerings, media } = details;
@@ -169,20 +167,18 @@ function Profile({ details }: { details: MyProviderDetails }) {
         </Text>
       ) : null}
 
-      <View className="gap-2">
-        {published ? (
-          <Button
-            variant="secondary"
-            fullWidth
-            onPress={() => router.push(profileHref(profile.slug))}
-          >
-            {t('proProfile.publicPage')}
-          </Button>
-        ) : null}
-        <Button variant="ghost" fullWidth onPress={toClient}>
-          {t('pro.switchToClient')}
+      {published ? (
+        <Button
+          variant="secondary"
+          fullWidth
+          onPress={() => router.push(profileHref(profile.slug))}
+        >
+          {t('proProfile.publicPage')}
         </Button>
-      </View>
+      ) : null}
+      <Card className="px-3.5 py-0">
+        <Row label={t('account.screenTitle')} onPress={() => router.push('/pro/compte')} last />
+      </Card>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type {
+  AccountType,
   ClientType,
   EventBudget,
   EventGuestStatus,
@@ -53,6 +54,8 @@ type RequestStatusText =
   | 'cancelled';
 
 interface Valeurs {
+  /** Le choix du type de compte à l'inscription (V2-1a) : le titre et une précision. */
+  accountTypeChoices: Record<AccountType, { label: string; hint: string }>;
   /** Les onglets du bas côté client (site sur téléphone et app). */
   clientTabs: Record<ClientTabLabelKey, string>;
   /** Les onglets du bas côté prestataire (site sur téléphone et app, mode pro). */
@@ -84,6 +87,10 @@ interface Valeurs {
 }
 
 export const valeursFr = {
+  accountTypeChoices: {
+    client: { label: 'Je cherche des prestataires', hint: 'J’organise un événement' },
+    provider: { label: 'Je suis prestataire', hint: 'Je propose mes services' },
+  },
   clientTabs: {
     search: 'Recherche',
     favorites: 'Favoris',
@@ -198,6 +205,10 @@ export const valeursFr = {
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
+  accountTypeChoices: {
+    client: { label: 'I’m looking for providers', hint: 'I’m planning an event' },
+    provider: { label: 'I’m a provider', hint: 'I offer my services' },
+  },
   clientTabs: {
     search: 'Search',
     favorites: 'Favourites',
