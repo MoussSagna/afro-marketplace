@@ -95,6 +95,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const options = useRef<AppBottomSheetRef>(null);
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [addingGuest, setAddingGuest] = useState(false);
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
   const toFind = groupsToFind(
@@ -241,7 +242,9 @@ function EventDetailView({ details }: { details: EventDetails }) {
               <EventBudgetCard details={details} categories={categories} detailed />
             ) : null}
             {tab === 'prestataires' ? providersSection() : null}
-            {tab === 'invites' ? <GuestsTab event={event} /> : null}
+            {tab === 'invites' ? (
+              <GuestsTab event={event} adding={addingGuest} onAddingChange={setAddingGuest} />
+            ) : null}
             {tab === 'apercu' || tab === 'prestataires' ? (
               <>
                 <GroupsToFind eventId={event.id} groups={toFind} />
@@ -269,8 +272,20 @@ function EventDetailView({ details }: { details: EventDetails }) {
         }
       />
 
-      {/* « + » et « Demander les devis » concernent les prestataires : pas sur l'onglet « Invités ». */}
-      {tab !== 'invites' ? (
+      {tab === 'invites' ? (
+        <EventBottomBar>
+          <View className="flex-1">
+            <Button
+              size="md"
+              fullWidth
+              onPress={() => setAddingGuest(true)}
+              icon={<Plus size={18} color={colors['cta-foreground']} />}
+            >
+              {t('events.guestList.add')}
+            </Button>
+          </View>
+        </EventBottomBar>
+      ) : (
         <EventBottomBar>
           <Button
             variant="outline"
@@ -298,7 +313,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
             </Button>
           </View>
         </EventBottomBar>
-      ) : null}
+      )}
 
       <EventOptionsSheet ref={options} eventId={event.id} onDelete={() => setDeleting(true)} />
 

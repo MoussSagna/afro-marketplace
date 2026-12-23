@@ -15,7 +15,6 @@ import { SlidersHorizontal } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SearchField } from '@/components/HeaderSearch';
 import { QueryState } from '@/components/QueryState';
 import { Button, EmptyState, Text } from '@/components/ui';
@@ -27,15 +26,29 @@ import { GuestStats } from './GuestStats';
 
 /** Les cartes arrivent par paquets (« Voir 30 de plus »), comme sur le site au téléphone. */
 const PAGE_SIZE = 30;
+const NO_GUESTS: EventGuest[] = [];
 
-/** L'onglet « Invités » de « Mon événement » : les chiffres, la recherche, les cartes et la fiche d'un invité. */
-export function GuestsTab({ event }: { event: PlannedEvent }) {
+/**
+ * L'onglet « Invités » de « Mon événement » : les chiffres, la recherche, les cartes, et le panneau du bas (fiche,
+ * ajout, modification). `adding` vient de l'écran : le bouton « Ajouter un invité » est dans sa barre du bas.
+ */
+export function GuestsTab({
+  event,
+  adding,
+  onAddingChange,
+}: {
+  event: PlannedEvent;
+  adding: boolean;
+  onAddingChange(adding: boolean): void;
+}) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const guests = useEventGuests(event.id);
+  const list = guests.data ?? NO_GUESTS;
+  const groups = useMemo(() => guestGroups(list), [list]);
+  // Par son id : la fiche ouverte suit la liste quand l'invité change.
+  const [openId, setOpenId] = useState<string | null>(null);
   return (
-    // Cet onglet n'a pas de barre en bas : la liste s'arrête au-dessus de la zone sûre.
-    <View className="gap-4" style={{ paddingBottom: insets.bottom }}>
+    <View className="gap-4">
       <QueryState
         isPending={guests.isPending}
         // Une liste déjà affichée reste à l'écran si son rechargement échoue.
@@ -43,8 +56,8 @@ export function GuestsTab({ event }: { event: PlannedEvent }) {
         onRetry={() => void guests.refetch()}
         loadingLabel={t('events.guestList.loading')}
       >
-        {guests.data?.length ? (
-          <GuestList guests={guests.data} planned={event.guestCount} />
+        {list.length > 0 ? (
+          <GuestList guests={list} groups={groups} planned={event.guestCount} onOpen={setOpenId} />
         ) : (
           <EmptyState
             className="py-6"
@@ -56,22 +69,40 @@ export function GuestsTab({ event }: { event: PlannedEvent }) {
           {t('events.guestList.note')}
         </Text>
       </QueryState>
+      <GuestSheet
+        eventId={event.id}
+        guest={list.find((g) => g.id === openId) ?? null}
+        adding={adding}
+        guests={list}
+        groups={groups}
+        onClose={() => {
+          setOpenId(null);
+          onAddingChange(false);
+        }}
+      />
     </View>
   );
 }
 
-function GuestList({ guests, planned }: { guests: EventGuest[]; planned: number }) {
+function GuestList({
+  guests,
+  groups,
+  planned,
+  onOpen,
+}: {
+  guests: EventGuest[];
+  groups: string[];
+  planned: number;
+  onOpen(id: string): void;
+}) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [filters, setFilters] = useState<GuestFilters>(NO_GUEST_FILTERS);
   const [sort, setSort] = useState<GuestSort>('name');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  // Par son id : la fiche ouverte suit la liste quand la réponse change.
-  const [openId, setOpenId] = useState<string | null>(null);
 
   const summary = useMemo(() => summarizeEventGuests(guests), [guests]);
-  const groups = useMemo(() => guestGroups(guests), [guests]);
   const visible = useMemo(
     () => sortGuests(filterGuests(guests, filters), sort),
     [guests, filters, sort],
@@ -135,7 +166,7 @@ function GuestList({ guests, planned }: { guests: EventGuest[]; planned: number 
         </Text>
 
         {cards.map((guest) => (
-          <GuestCard key={guest.id} guest={guest} onOpen={setOpenId} />
+          <GuestCard key={guest.id} guest={guest} onOpen={onOpen} />
         ))}
         {visible.length === 0 ? (
           <EmptyState
@@ -164,10 +195,6 @@ function GuestList({ guests, planned }: { guests: EventGuest[]; planned: number 
         groups={groups}
         group={filters.group}
         onGroupChange={(group) => change({ group })}
-      />
-      <GuestSheet
-        guest={guests.find((g) => g.id === openId) ?? null}
-        onClose={() => setOpenId(null)}
       />
     </>
   );

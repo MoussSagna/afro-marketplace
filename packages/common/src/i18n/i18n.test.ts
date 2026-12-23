@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { authMessages, passwordRules } from '../schemas/auth';
+import { eventGuestMessages } from '../schemas/eventGuest';
 import { formatPrice } from '../utils/formatPrice';
 import { en, errorKeyOf, fr, localeOf, pickLanguage } from './index';
 import {
@@ -50,8 +51,9 @@ describe('Traductions (lot M6b)', () => {
     }
   });
 
-  it('chaque message d’erreur des schémas de connexion a sa traduction', () => {
-    for (const message of Object.values(authMessages)) {
+  it('chaque message d’erreur des schémas de connexion et du formulaire d’invité a sa traduction', () => {
+    const { selectionRequired: _, ...guestForm } = eventGuestMessages;
+    for (const message of [...Object.values(authMessages), ...Object.values(guestForm)]) {
       const found = errorKeyOf(message);
       expect(found, message).not.toBeNull();
       expect(get(en, found!.key)).toBeTruthy();
