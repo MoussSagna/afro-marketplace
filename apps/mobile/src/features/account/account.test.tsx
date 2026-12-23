@@ -32,6 +32,8 @@ const routes = {
   '(tabs)/_layout': ClientTabsLayout,
   '(tabs)/index': Empty,
   demandes: RequestsRoute,
+  reservations: Empty,
+  'avis/index': Empty,
   '(tabs)/messages': Empty,
   '(tabs)/compte': AccountTab,
   'mon-compte/informations': InfoRoute,
@@ -86,6 +88,15 @@ describe('Compte (lot M12b)', () => {
     expect(await screen.findByRole('header', { name: 'Mes demandes' })).toBeOnTheScreen();
     await press('Retour');
     expect(screen).toHavePathname('/compte');
+  });
+
+  it.each([
+    ['Mes réservations', '/reservations'],
+    ['Mes avis', '/avis'],
+  ])('« %s » s’ouvre depuis Profil', async (label, path) => {
+    await open('/compte', undefined, { withStack: true });
+    await press(label);
+    expect(screen).toHavePathname(path);
   });
 
   it('Apparence : panneau du bas, thème appliqué dès le choix, « Terminé » ferme', async () => {

@@ -541,6 +541,21 @@ export const fr = {
     published: 'Merci ! Ton avis est publié.',
     seeProfile: 'Voir le profil de {{name}}',
   },
+  /** « Mes avis » du client (à laisser, puis laissés) : mêmes mots que le site. */
+  myReviews: {
+    title: 'Mes avis',
+    signIn: 'Connecte-toi pour retrouver tes avis.',
+    loading: 'Chargement de tes avis',
+    toReview: 'À laisser ({{total}})',
+    reviewed: 'Avis laissés ({{total}})',
+    noneReviewed: 'Tu n’as pas encore laissé d’avis.',
+    serviceOn: 'Prestation du {{date}}',
+    writtenOn: 'Avis du {{date}}',
+    replyFrom: 'Réponse de {{name}}',
+    emptyTitle: 'Pas encore d’avis',
+    emptyHint: 'Tu pourras donner ton avis sur un prestataire une fois la prestation terminée.',
+    seeBookings: 'Voir mes réservations',
+  },
   bookingStatus: {
     confirmed: 'Confirmée',
     deposit_paid: 'Acompte payé',
@@ -629,6 +644,7 @@ export const fr = {
   account: {
     screenTitle: 'Mon compte',
     myRequests: 'Mes demandes',
+    myBookings: 'Mes réservations',
     signIn: 'Connecte-toi pour retrouver ton compte et tes infos.',
     signOut: 'Se déconnecter',
     settings: 'Réglages du compte',
