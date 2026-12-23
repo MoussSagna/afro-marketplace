@@ -1,4 +1,11 @@
-import { useCategories, useCulturalOrigins, type ProviderSearchFilters } from '@afro/common';
+import {
+  useCategories,
+  useCulturalOrigins,
+  type ProviderSearchFilters,
+  subcategoryChoice,
+  toggleInList,
+  toggleSubcategory,
+} from '@afro/common';
 import { BadgeCheck, ChevronDown, RotateCcw, Star } from 'lucide-react';
 import { useId, useState, type FocusEvent, type FormEvent, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
@@ -6,8 +13,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { ratingLabel } from '../lib/activeFilters';
 import { EVENT_TYPE_FILTER_OPTIONS } from '../lib/eventTypes';
-import { LANGUAGE_FILTER_OPTIONS, toggleInList } from '../lib/languages';
-import { subcategoryChoice, toggleSubcategory } from '../lib/subcategories';
+import { LANGUAGE_FILTER_OPTIONS } from '../lib/languages';
 import { BudgetRangeFilter } from './BudgetRangeFilter';
 import { TravelZoneToggle } from './TravelZoneToggle';
 

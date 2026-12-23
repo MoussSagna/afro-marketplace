@@ -21,6 +21,8 @@ export const queryKeys = {
   categories: ['categories'] as const,
   /** Autocomplétion des villes (API Géo). */
   communes: (text: string, limit: number) => ['communes', text.toLowerCase(), limit] as const,
+  /** Centre d'une ville (API Géo), pour la zone de déplacement. */
+  cityCenter: (city: string) => ['city-center', city.trim().toLowerCase()] as const,
   culturalOrigins: ['cultural-origins'] as const,
   providers: {
     all: ['providers'] as const,

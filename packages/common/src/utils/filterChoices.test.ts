@@ -1,7 +1,12 @@
-import type { Category } from '@afro/common';
 import { describe, expect, it } from 'vitest';
-import { LANGUAGE_FILTER_OPTIONS, languageName, toggleInList } from './languages';
-import { subcategoryChoice, toggleSubcategory } from './subcategories';
+import type { Category } from '../types';
+import {
+  FILTER_EVENT_TYPES,
+  FILTER_LANGUAGES,
+  subcategoryChoice,
+  toggleInList,
+  toggleSubcategory,
+} from './filterChoices';
 
 const categories = [
   { id: 'g1', slug: 'traiteur-boissons', name: 'Traiteur & boissons', order: 2 },
@@ -62,16 +67,12 @@ describe('Type de prestation (plusieurs sous-catégories)', () => {
   });
 });
 
-describe('Langues parlées', () => {
-  it('la liste sans le français (tout le monde le parle)', () => {
-    const codes = LANGUAGE_FILTER_OPTIONS.map((l) => l.code);
-    expect(codes).not.toContain('fr');
-    expect(codes.slice(0, 4)).toEqual(['en', 'wolof', 'bambara', 'lingala']);
-  });
-
-  it('le nom d’une langue, ou son code si inconnu', () => {
-    expect(languageName('wolof')).toBe('Wolof');
-    expect(languageName('klingon')).toBe('klingon');
+describe('Listes à cocher', () => {
+  it('les langues sans le français (tout le monde le parle), les événements sans « Autre »', () => {
+    expect(FILTER_LANGUAGES).not.toContain('fr');
+    expect(FILTER_LANGUAGES.slice(0, 4)).toEqual(['en', 'wolof', 'bambara', 'lingala']);
+    expect(FILTER_EVENT_TYPES).toContain('wedding');
+    expect(FILTER_EVENT_TYPES).not.toContain('other');
   });
 
   it('cocher / décocher dans une liste', () => {

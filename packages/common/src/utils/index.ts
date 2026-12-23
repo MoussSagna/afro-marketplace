@@ -5,6 +5,7 @@ export * from './formatDate';
 export * from './slugify';
 export * from './searchParams';
 export * from './budgetRange';
+export * from './filterChoices';
 export * from './filterDraft';
 export * from './quoteRequestForm';
 export * from './reviewForm';

@@ -1,5 +1,6 @@
 import {
   formatPrice,
+  subcategoryChoice,
   useCategories,
   useCulturalOrigins,
   useProviderSearch,
@@ -12,8 +13,11 @@ import {
   ChevronDown,
   CircleDollarSign,
   Globe,
+  Languages,
   LayoutGrid,
+  ListChecks,
   MapPin,
+  PartyPopper,
   Star,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -33,19 +37,33 @@ import { useCategoryName } from '@/i18n/useCategoryName';
 import { useLanguage } from '@/i18n/useLanguage';
 import { eventDay } from '@/lib/dates';
 import { useThemeColors } from '@/theme/useTheme';
+import { languageName } from '../provider-profile/profileText';
 import { draftChanges, draftFrom, type FiltersDraft } from './filterDraft';
 import {
   BudgetView,
   CategoryView,
   DateView,
+  EventTypesView,
+  LanguagesView,
   OriginsView,
   RatingView,
   SortView,
+  SubcategoriesView,
   WhereView,
 } from './FilterViews';
 import { useRatingText } from './useRatingText';
 
-type SectionKey = 'category' | 'where' | 'date' | 'budget' | 'rating' | 'sort' | 'origins';
+type SectionKey =
+  | 'category'
+  | 'subcategories'
+  | 'eventTypes'
+  | 'where'
+  | 'date'
+  | 'budget'
+  | 'rating'
+  | 'sort'
+  | 'origins'
+  | 'languages';
 
 export type SearchFiltersSheetRef = {
   /** Ouvre le panneau, avec une copie des filtres en cours. */
@@ -63,7 +81,7 @@ type SearchFiltersSheetProps = {
 /**
  * Le panneau des filtres, façon Airbnb, sur le panneau réutilisable `AppBottomSheet`
  * (@gorhom/bottom-sheet : fond, poignée, glissement, en-tête, pied fixe).
- * - Une SECTION repliable par filtre (Catégorie, Lieu, Date, Budget, Note, Tri, Origines), chacune avec
+ * - Une SECTION repliable par filtre (Catégorie, Prestations, Événement, Lieu, Date…), chacune avec
  *   sa valeur ; on la déplie sur place (flèche qui pivote). Les sections avec un filtre actif
  *   s'ouvrent d'office. Puis l'interrupteur « Vérifiés uniquement ».
  * - Un BROUILLON : rien n'est appliqué tant qu'on ne touche pas « Afficher … » ; fermer (croix,
@@ -213,6 +231,18 @@ function FilterList({
   const originNames = (draft.origins ?? [])
     .map((slug) => origins.find((o) => o.slug === slug)?.name ?? slug)
     .join(', ');
+  const subcategories = subcategoryChoice(categories, draft);
+  const subcategoryNames = subcategories?.options
+    .filter((c) => subcategories.selected.includes(c.slug))
+    .map(categoryName)
+    .join(', ');
+  const eventTypeNames = (draft.eventTypes ?? []).map((type) => t(`eventTypes.${type}`)).join(', ');
+  const languageNames = (draft.languages ?? []).map(languageName).join(', ');
+  const place = draft.travelTo
+    ? draft.city
+      ? t('search.sheet.whereTravel', { city: draft.city })
+      : t('search.sheet.aroundPlace')
+    : (draft.city ?? t('search.sheet.anywhere'));
   const price = (amount: number) => formatPrice(amount, locale);
   const hasBudget = draft.budgetMin !== undefined || draft.budgetMax !== undefined;
   const budgetValue =
@@ -228,12 +258,15 @@ function FilterList({
   // Ouvertes d'office : les sections dont le filtre est actif (à l'ouverture du panneau).
   const [initiallyOpen] = useState<Record<SectionKey, boolean>>(() => ({
     category: !!draft.category,
-    where: !!draft.city,
+    subcategories: !!draft.subcategories?.length,
+    eventTypes: !!draft.eventTypes?.length,
+    where: !!draft.city || !!draft.travelTo,
     date: !!draft.date,
     budget: hasBudget,
     rating: draft.minRating !== undefined,
     sort: sorted,
     origins: !!draft.origins?.length,
+    languages: !!draft.languages?.length,
   }));
 
   return (
@@ -247,11 +280,33 @@ function FilterList({
       >
         <CategoryView draft={draft} change={change} />
       </Section>
+      {subcategories ? (
+        // La clé suit le groupe : changer de catégorie referme la section sur la nouvelle liste.
+        <Section
+          key={subcategories.group.id}
+          icon={ListChecks}
+          label={t('search.sheet.subcategories')}
+          value={subcategoryNames || t('search.sheet.subcategoriesAll')}
+          active={!!subcategoryNames}
+          initiallyOpen={initiallyOpen.subcategories}
+        >
+          <SubcategoriesView choice={subcategories} change={change} />
+        </Section>
+      ) : null}
+      <Section
+        icon={PartyPopper}
+        label={t('search.sheet.eventTypes')}
+        value={eventTypeNames || t('search.sheet.eventTypesAll')}
+        active={!!eventTypeNames}
+        initiallyOpen={initiallyOpen.eventTypes}
+      >
+        <EventTypesView draft={draft} change={change} />
+      </Section>
       <Section
         icon={MapPin}
         label={t('search.sheet.where')}
-        value={draft.city ?? t('search.sheet.anywhere')}
-        active={!!draft.city}
+        value={place}
+        active={!!draft.city || !!draft.travelTo}
         initiallyOpen={initiallyOpen.where}
       >
         <WhereView draft={draft} change={change} />
@@ -300,6 +355,15 @@ function FilterList({
         initiallyOpen={initiallyOpen.origins}
       >
         <OriginsView draft={draft} change={change} />
+      </Section>
+      <Section
+        icon={Languages}
+        label={t('search.sheet.languages')}
+        value={languageNames || t('search.sheet.languagesAll')}
+        active={!!languageNames}
+        initiallyOpen={initiallyOpen.languages}
+      >
+        <LanguagesView draft={draft} change={change} />
       </Section>
       <View className="min-h-[76px] flex-row items-center gap-4 px-5 py-3">
         <BadgeCheck

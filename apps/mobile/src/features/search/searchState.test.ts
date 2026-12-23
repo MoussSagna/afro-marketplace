@@ -8,6 +8,7 @@ describe('les deux états de la Recherche', () => {
     expect(isSearching({ category: 'beaute-soins' })).toBe(true);
     expect(isSearching({ origins: [] })).toBe(false);
     expect(isSearching({ origins: ['senegal'] })).toBe(true);
+    expect(isSearching({ languages: ['wolof'] })).toBe(true);
     expect(isSearching({ verifiedOnly: true })).toBe(true);
     expect(isSearching({ sort: 'rating' })).toBe(true);
   });
