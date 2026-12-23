@@ -4,6 +4,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { Platform, Share } from 'react-native';
 import { isoDay, longDay } from '@/lib/dates';
+import { providerPageUrl } from '@/lib/site';
 import { useFavoritesStore } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
@@ -244,7 +245,7 @@ describe('Profil prestataire : header dynamique', () => {
   });
 
   describe('« Partager » ouvre le panneau du téléphone, avec le lien de la page sur le site', () => {
-    const URL = `https://wenzee.example/prestataires/${SLUG}`;
+    const URL = providerPageUrl(SLUG);
     const system = Platform.OS;
     afterEach(() => {
       Platform.OS = system;
