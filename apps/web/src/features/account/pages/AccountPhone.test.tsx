@@ -51,7 +51,10 @@ describe('« Mon compte » sur téléphone : l’accueil', () => {
       'href',
       '/espace/compte?rubrique=securite',
     );
-    expect(within(home()).queryByRole('link', { name: /^Mes avis/ })).toBeNull();
+    expect(within(home()).getByRole('link', { name: /^Mes avis/ })).toHaveAttribute(
+      'href',
+      '/espace/avis',
+    );
     expect(screen.queryByRole('link', { name: /Devenir prestataire/ })).toBeNull();
   });
 
@@ -74,6 +77,7 @@ describe('« Mon compte » sur téléphone : l’accueil', () => {
   it.each([
     ['/espace/demandes', 'Mes demandes'],
     ['/espace/reservations', 'Mes réservations'],
+    ['/espace/avis', 'Mes avis'],
   ])('%s : en-tête « ← titre » vers le Profil, un seul h1 (19/12/2026)', async (path, title) => {
     const { router } = renderRoute(path, { as: CLIENT });
     const header = await screen.findByTestId('phone-section-header');

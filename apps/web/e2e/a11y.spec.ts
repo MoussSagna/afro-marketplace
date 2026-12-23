@@ -71,9 +71,11 @@ test('accessibilité : espace client (Mon compte, réservations)', async ({ page
     }
   }
 
-  await page.goto('/espace/reservations');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expectNoSeriousViolations(page);
+  for (const path of ['/espace/reservations', '/espace/avis']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectNoSeriousViolations(page);
+  }
 });
 
 test('accessibilité : messagerie (liste filtrée, recherche, fil)', async ({ page }) => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { canReviewBooking, computeProviderRating } from './review';
+import type { BookingSummary, Review } from '../types';
+import { canReviewBooking, computeProviderRating, groupClientReviews } from './review';
 
 const booking = { id: 'book-1', clientId: 'user-aissatou', status: 'completed' as const };
 
@@ -85,5 +86,36 @@ describe('règle n° 8 : computeProviderRating', () => {
       ratingAverage: 0,
       ratingCount: 0,
     });
+  });
+});
+
+describe('page « Mes avis » : groupClientReviews', () => {
+  const summary = (id: string, status: string, eventDate: string, reviewedAt?: string) =>
+    ({
+      booking: { id, clientId: 'user-aissatou', status, eventDate },
+      ...(reviewedAt && { review: { bookingId: id, createdAt: reviewedAt } as Review }),
+    }) as BookingSummary;
+  const ids = (list: BookingSummary[]) => list.map((s) => s.booking.id);
+
+  it('sépare les avis à laisser (terminées, sans avis) des avis écrits, du plus récent au plus ancien', () => {
+    const { toReview, reviewed } = groupClientReviews(
+      [
+        summary('old', 'completed', '2026-05-01'),
+        summary('recent', 'completed', '2026-09-01'),
+        summary('upcoming', 'confirmed', '2027-02-01'),
+        summary('cancelled', 'cancelled', '2026-08-01'),
+        summary('reviewed-first', 'completed', '2026-07-01', '2026-07-03T10:00:00.000Z'),
+        summary('reviewed-last', 'completed', '2026-06-01', '2026-10-03T10:00:00.000Z'),
+      ],
+      'user-aissatou',
+    );
+    expect(ids(toReview)).toEqual(['recent', 'old']);
+    expect(ids(reviewed)).toEqual(['reviewed-last', 'reviewed-first']);
+  });
+
+  it('ne propose rien pour les réservations de quelqu’un d’autre, ni sans réservation', () => {
+    const others = [summary('a', 'completed', '2026-05-01')];
+    expect(groupClientReviews(others, 'user-mamadou').toReview).toEqual([]);
+    expect(groupClientReviews([], 'user-aissatou')).toEqual({ toReview: [], reviewed: [] });
   });
 });

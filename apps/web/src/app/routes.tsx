@@ -316,6 +316,12 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'avis',
+                lazy: async () => ({
+                  Component: (await import('@/features/reviews/pages/MyReviewsPage')).MyReviewsPage,
+                }),
+              },
+              {
                 path: 'avis/:bookingId',
                 lazy: async () => ({
                   Component: (await import('@/features/reviews/pages/LeaveReviewPage'))
