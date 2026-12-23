@@ -26,6 +26,12 @@ async function openGuests(prepare?: (data: MockDb['data']) => void) {
 }
 
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+/** Le bouton du formulaire : la barre du bas de l'écran (après, dans l'arbre) en a un du même nom. */
+const submitForm = () =>
+  fireEvent.press(screen.getAllByRole('button', { name: 'Ajouter un invité' })[0]!);
+const type = (label: string, value: string) =>
+  fireEvent.changeText(screen.getByLabelText(label), value);
+const lastToast = () => useToastStore.getState().toasts[0];
 const cards = () =>
   screen
     .queryAllByTestId('guest-card')
@@ -144,5 +150,97 @@ describe('Onglet Invités', () => {
     });
     expect(await screen.findByText('Aucun invité pour l’instant')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Rechercher un invité')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Ajouter un invité' })).toBeOnTheScreen();
+  });
+
+  it('ajoute un invité : champs obligatoires, groupe proposé, accompagnants et réponse', async () => {
+    const { db } = await openGuests();
+    await screen.findByRole('button', { name: 'Invités : 14' });
+    await press('Ajouter un invité');
+    await submitForm();
+    expect(await screen.findByText('Indique le prénom de l’invité')).toBeOnTheScreen();
+    expect(screen.getByRole('alert')).toHaveTextContent('Vérifie les champs en rouge.');
+
+    await type('Prénom', 'Awa');
+    await type('Nom', 'Cissé');
+    await type('Groupe (facultatif)', 'coll');
+    await press('Collègues');
+    expect(screen.getByLabelText('Groupe (facultatif)').props.value).toBe('Collègues');
+    await press('Accompagnants : un de plus');
+    await press('Enfants : un de plus');
+    await press('Enfants : un de plus');
+    await press('Enfants : un de moins');
+    await press('Confirmé');
+    await submitForm();
+    await waitFor(() => expect(lastToast()?.title).toBe('Invité ajouté'));
+    expect(lastToast()?.description).toBe('Awa Cissé est dans ta liste.');
+    expect(screen.queryByLabelText('Prénom')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Invités : 15' })).toBeOnTheScreen();
+    expect(db.data.eventGuests.find((g) => g.lastName === 'Cissé')).toMatchObject({
+      group: 'Collègues',
+      companions: 1,
+      children: 1,
+      status: 'confirmed',
+    });
+  });
+
+  it('doublons : le même numéro bloque, le même nom avertit seulement', async () => {
+    const { db } = await openGuests();
+    await screen.findByRole('button', { name: 'Invités : 14' });
+    await press('Ajouter un invité');
+    await type('Prénom', 'fatou');
+    await type('Nom', 'SOW');
+    await type('Téléphone (facultatif)', '+33 7 81 44 02 13');
+    await submitForm();
+    expect(await screen.findByText('Ce numéro est déjà celui de Fatou Sow')).toBeOnTheScreen();
+
+    await type('Téléphone (facultatif)', '');
+    await submitForm();
+    expect(await screen.findByText(/^Fatou Sow est déjà dans ta liste/)).toBeOnTheScreen();
+    expect(db.data.eventGuests).toHaveLength(14);
+    // Changer le nom retire l'avertissement ; le remettre le garde.
+    await type('Prénom', 'Fatim');
+    expect(screen.queryByRole('button', { name: 'Ajouter quand même' })).toBeNull();
+    await type('Prénom', 'fatou');
+    await press('Ajouter quand même');
+    await waitFor(() => expect(db.data.eventGuests).toHaveLength(15));
+  });
+
+  it('modifie un invité depuis sa fiche ; une erreur du serveur reste dans le formulaire', async () => {
+    const { api, db } = await openGuests();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Fatou Sow, En attente/ }));
+    await press('Modifier les informations');
+    expect(screen.getByLabelText('Prénom').props.value).toBe('Fatou');
+    await type('Alimentation ou commentaire (facultatif)', 'Végétarienne');
+
+    const update = jest.spyOn(api, 'updateEventGuest').mockRejectedValueOnce(new Error('réseau'));
+    await press('Enregistrer');
+    expect(await screen.findByText(/^Invité non enregistré\./)).toBeOnTheScreen();
+    await press('Enregistrer');
+    await waitFor(() => expect(lastToast()?.title).toBe('Invité modifié'));
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(db.data.eventGuests.find((g) => g.lastName === 'Sow')!.notes).toBe('Végétarienne');
+    // La fiche suivante s'ouvre bien sur ses informations, pas sur le formulaire.
+    await press(/^Didier Zoungrana/);
+    expect(screen.getByRole('button', { name: 'Modifier les informations' })).toBeOnTheScreen();
+  });
+
+  it('supprime un invité après confirmation', async () => {
+    const { api, db } = await openGuests();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Didier Zoungrana/ }));
+    await press('Supprimer l’invité');
+    expect(screen.getByText(/retirer « Didier Zoungrana » de ta liste/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Ses accompagnants et ses enfants/)).toBeOnTheScreen();
+    await press('Annuler');
+    expect(screen.getByRole('button', { name: 'Modifier les informations' })).toBeOnTheScreen();
+
+    await press('Supprimer l’invité');
+    jest.spyOn(api, 'deleteEventGuests').mockRejectedValueOnce(new Error('réseau'));
+    await press('Supprimer');
+    expect(await screen.findByText(/^Suppression impossible\./)).toBeOnTheScreen();
+    await press('Supprimer');
+    await waitFor(() => expect(lastToast()?.title).toBe('Invité supprimé'));
+    expect(db.data.eventGuests).toHaveLength(13);
+    expect(cards()).not.toContain('Didier Zoungrana');
   });
 });
