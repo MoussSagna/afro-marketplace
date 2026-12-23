@@ -16,6 +16,12 @@ jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
 }));
 
+// Pas de réseau dans les tests : les villes proposées (API Géo) sont les seules à passer par le vrai `fetch`.
+// Un test qui en a besoin branche `mockGeoApi()` (src/test/demoApi.tsx).
+beforeEach(() => {
+  globalThis.fetch = () => Promise.reject(new Error('Pas de réseau dans les tests'));
+});
+
 // Les textes de l'app (i18next). Les tests sont écrits en français : on fixe le français
 // avant chaque test, quelle que soit la langue de la machine (un test peut passer en anglais).
 import { i18n } from './src/i18n';

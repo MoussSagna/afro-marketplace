@@ -14,7 +14,7 @@ import ProviderProfileRoute from '../../../app/prestataires/[slug]/index';
 import { isoDay, longDay } from '@/lib/dates';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toasts';
-import { demoApi, testProviders } from '@/test/demoApi';
+import { demoApi, mockGeoApi, testProviders } from '@/test/demoApi';
 import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
 import { useTabBarStore } from '../navigation/tabBarStore';
 
@@ -238,6 +238,21 @@ describe('Créer un événement', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Anniversaire' }));
     await press('Continuer');
     expect(screen.getByLabelText('Nom de l’événement')).toHaveProp('value', 'La fête à Awa');
+  });
+
+  it('ville : choisir une commune remplit le code postal, sauf s’il y en a plusieurs', async () => {
+    mockGeoApi();
+    await open('/evenements/nouveau');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Mariage' }));
+    await press('Continuer');
+    await fireEvent.changeText(screen.getByLabelText('Ville'), 'mass');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Massy, Essonne (91)' }));
+    expect(screen.getByLabelText('Ville')).toHaveProp('value', 'Massy');
+    expect(screen.getByLabelText('Code postal')).toHaveProp('value', '91300');
+    await fireEvent.changeText(screen.getByLabelText('Code postal'), '');
+    await fireEvent.changeText(screen.getByLabelText('Ville'), 'pari');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Paris, Paris (75)' }));
+    expect(screen.getByLabelText('Code postal')).toHaveProp('value', '');
   });
 
   it('budget : le curseur s’ajuste, « Je ne sais pas encore » efface puis retrouve le montant', async () => {

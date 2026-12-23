@@ -11,20 +11,28 @@ async function scrollToY(page: Page, y: number) {
   await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
 }
 
+/**
+ * La page de recherche, une fois les résultats affichés. Les tuiles de chargement allongent déjà la page : défiler
+ * avant leur remplacement par les résultats peut faire remonter la page, donc redéplier la barre (test instable en CI).
+ */
+async function openResults(page: Page) {
+  await page.goto('/recherche');
+  await expect(
+    page.getByRole('region', { name: 'Résultats' }).getByRole('article').first(),
+  ).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Chargement' })).toHaveCount(0);
+}
+
 const glassWidth = (page: Page) =>
   page.getByTestId('tab-bar-glass').evaluate((el) => Math.round(el.getBoundingClientRect().width));
 
 test('se rétracte en rond en descendant, revient en remontant', async ({ page }) => {
-  await page.goto('/recherche');
+  await openResults(page);
   const tabs = page.getByRole('navigation', { name: 'Onglets' });
   await expect(tabs.getByRole('link', { name: 'Recherche' })).toHaveAttribute(
     'aria-current',
     'page',
   );
-  // On attend que les résultats aient allongé la page.
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
-    .toBeGreaterThan(2500);
   const viewport = page.viewportSize()!;
   await expect(tabs).toHaveAttribute('data-collapsed', 'false');
   expect(await glassWidth(page)).toBe(viewport.width - 32);
@@ -47,11 +55,8 @@ test('se rétracte en rond en descendant, revient en remontant', async ({ page }
 test('toucher le rond redéplie la barre ; changer d’onglet met le bon onglet actif', async ({
   page,
 }) => {
-  await page.goto('/recherche');
+  await openResults(page);
   const tabs = page.getByRole('navigation', { name: 'Onglets' });
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
-    .toBeGreaterThan(2500);
   await scrollToY(page, 600);
   await scrollToY(page, 1400);
   await tabs.getByRole('button', { name: 'Afficher les onglets, Recherche actif' }).click();
@@ -72,18 +77,15 @@ test('la fin de la page n’est pas cachée par la barre', async ({ page }) => {
 
 test('« réduire les animations » : change d’état sans mouvement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/recherche');
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
-    .toBeGreaterThan(2500);
+  await openResults(page);
   await scrollToY(page, 600);
   await scrollToY(page, 1400);
   await expect(page.getByRole('navigation', { name: 'Onglets' })).toHaveAttribute(
     'data-collapsed',
     'true',
   );
-  // Pas de transition (450 ms sinon) : le rond est là presque aussitôt.
-  await expect.poll(() => glassWidth(page), { timeout: 100 }).toBe(60);
+  // Pas de transition (450 ms sinon) : le rond est là presque aussitôt (300 ms de marge pour une machine lente).
+  await expect.poll(() => glassWidth(page), { timeout: 300, intervals: [20] }).toBe(60);
 });
 
 test('thème sombre du téléphone : verre fumé, onglet actif soleil', async ({ page }) => {

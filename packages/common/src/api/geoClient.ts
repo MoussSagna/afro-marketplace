@@ -45,6 +45,12 @@ export function communeLabel(commune: Commune) {
   return department ? `${commune.nom} (${department})` : commune.nom;
 }
 
+/** « Seine-Saint-Denis (93) » : de quoi distinguer les deux Saint-Denis dans une liste. */
+export function communeDepartment(commune: Commune) {
+  if (commune.departement) return `${commune.departement.nom} (${commune.departement.code})`;
+  return commune.codeDepartement ?? '';
+}
+
 /** Le seul code postal de la commune, ou `undefined` s'il y en a plusieurs (à l'utilisateur de choisir). */
 export function singlePostalCode(commune: Commune) {
   return commune.codesPostaux.length === 1 ? commune.codesPostaux[0] : undefined;

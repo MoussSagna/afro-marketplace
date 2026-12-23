@@ -290,7 +290,7 @@ la fois ; l'ordre est une proposition.
 | Sprint | Sujet                   | PR (environ)                                                                                                                 |
 | ------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | 7      | Comptes et avis         | Comptes séparés (M-9, M-22, #247) · « Mes avis » et « Mes réservations » dans « Mon compte » (M-21)                          |
-| 8      | Créer un événement      | Les 5 étapes, récapitulatif, modification (M-11, fait le 23/12) · villes proposées pendant la frappe (M-15)                  |
+| 8      | Créer un événement      | Les 5 étapes, récapitulatif, modification (M-11, fait le 23/12) · villes proposées pendant la frappe (M-15, fait le 23/12)   |
 | 9      | Suivre ses événements   | « Mon événement » : vue d'ensemble, prestataires · onglet Budget et jauge (M-12) · liste « Mes événements » (M-16)           |
 | 10     | Demander un devis       | Reprise de l'événement (M-18) · « Ajuster pour ce prestataire », idées de précisions                                         |
 | 11     | Rechercher              | Filtres prestations, langues, déplacement, type d'événement (M-19, M-20) · partager une fiche (M-23)                         |

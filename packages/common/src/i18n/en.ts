@@ -943,6 +943,12 @@ export const en: Translations = {
   },
   eventTypes: valeursEn.eventTypes,
   clientTypes: valeursEn.clientTypes,
+  /** Le champ « Ville » et ses communes proposées pendant la frappe. */
+  cityField: {
+    suggestions: 'Suggested towns',
+    none: 'No town found. You can keep what you typed.',
+    unavailable: 'Suggestions aren’t available right now: just type your city.',
+  },
   events: {
     listTitle: 'My events',
     listSubtitle: 'Plan your events and manage your providers.',

@@ -1,4 +1,9 @@
-import { COMMUNE_SEARCH_MIN_LENGTH, useCommuneSearch, type Commune } from '@afro/common';
+import {
+  COMMUNE_SEARCH_MIN_LENGTH,
+  communeDepartment,
+  useCommuneSearch,
+  type Commune,
+} from '@afro/common';
 import { Loader2, MapPin } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import {
@@ -128,7 +133,7 @@ export function CityCombobox({
                     <MapPin className="text-muted-foreground" aria-hidden />
                     <span className="font-semibold">{commune.nom}</span>
                     <span className="ml-auto text-xs text-muted-foreground">
-                      {departmentHint(commune)}
+                      {communeDepartment(commune)}
                     </span>
                   </CommandItem>
                 ))}
@@ -139,10 +144,4 @@ export function CityCombobox({
       </Popover>
     </Command>
   );
-}
-
-/** « Seine-Saint-Denis (93) » : de quoi distinguer les deux Saint-Denis. */
-function departmentHint(commune: Commune) {
-  if (commune.departement) return `${commune.departement.nom} (${commune.departement.code})`;
-  return commune.codeDepartement ?? '';
 }

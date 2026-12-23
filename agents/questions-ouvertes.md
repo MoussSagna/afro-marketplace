@@ -121,6 +121,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Créer un événement dans l'app** (23/12/2026) : Événements → « Créer mon événement ». Faire les 5 étapes, glisser le
       curseur du budget au doigt, vérifier que le clavier ne cache pas les champs, toucher la croix en cours de route,
       puis modifier l'événement créé.
+- [ ] **Villes proposées dans l'app** (23/12/2026) : à l'étape « Date et lieu » d'un événement, taper « mass » et toucher
+      « Massy » clavier ouvert : un seul toucher suffit et le code postal se remplit. Essayer aussi « Où ? » dans la
+      Recherche, puis en mode avion (la saisie reste possible).
 
 ## Ouvertes
 
