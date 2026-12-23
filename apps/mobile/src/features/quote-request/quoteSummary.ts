@@ -1,4 +1,9 @@
-import { formatPrice, type PlannedEvent, type QuoteRequestFormValues } from '@afro/common';
+import {
+  formatPrice,
+  type PlannedEvent,
+  type QuoteRequestFormValues,
+  type RequestAdjustment,
+} from '@afro/common';
 import { localeOf } from '@afro/common/i18n';
 import i18n from 'i18next';
 import { currentLanguage } from '@/i18n/currentLanguage';
@@ -9,15 +14,30 @@ export interface QuoteSummary {
   detail: string;
 }
 
+/** « budget 2 000 € à 3 000 € », « budget jusqu'à 3 000 € », « budget dès 2 000 € » (centimes). */
+export function budgetText(min?: number, max?: number): string | undefined {
+  const price = (cents: number) => formatPrice(cents, localeOf(currentLanguage()));
+  if (min !== undefined && max !== undefined)
+    return i18n.t('quote.budgetRange', { min: price(min), max: price(max) });
+  if (max !== undefined) return i18n.t('quote.budgetUpTo', { max: price(max) });
+  return min === undefined ? undefined : i18n.t('quote.budgetFrom', { min: price(min) });
+}
+
 /** Pour un événement : « Mariage de Aïssatou » puis « sam. 14 déc. · Paris · 120 invités ». */
-export function eventQuoteSummary(event: PlannedEvent): QuoteSummary {
+export function eventQuoteSummary(
+  event: PlannedEvent,
+  adjusted: RequestAdjustment = {},
+): QuoteSummary {
   return {
     title: event.name,
     detail: [
       shortDay(event.date, localeOf(currentLanguage())),
       event.city,
-      i18n.t('search.guests', { count: event.guestCount }),
-    ].join(' · '),
+      i18n.t('search.guests', { count: adjusted.guestCount ?? event.guestCount }),
+      budgetText(adjusted.budgetMin, adjusted.budgetMax),
+    ]
+      .filter(Boolean)
+      .join(' · '),
   };
 }
 
@@ -27,7 +47,6 @@ export function eventQuoteSummary(event: PlannedEvent): QuoteSummary {
  */
 export function quoteSummary(values: QuoteRequestFormValues): QuoteSummary {
   const locale = localeOf(currentLanguage());
-  const euros = (value: string) => formatPrice(Number(value) * 100, locale);
   const guests = values.guestCount.trim();
   const title = [
     values.eventType ? i18n.t(`eventTypes.${values.eventType}`) : undefined,
@@ -35,16 +54,8 @@ export function quoteSummary(values: QuoteRequestFormValues): QuoteSummary {
     guests ? i18n.t('search.guests', { count: Number(guests) }) : undefined,
   ].filter(Boolean);
 
-  const min = values.budgetMin.trim();
-  const max = values.budgetMax.trim();
-  const budget =
-    min && max
-      ? i18n.t('quote.budgetRange', { min: euros(min), max: euros(max) })
-      : max
-        ? i18n.t('quote.budgetUpTo', { max: euros(max) })
-        : min
-          ? i18n.t('quote.budgetFrom', { min: euros(min) })
-          : undefined;
+  const cents = (value: string) => (value.trim() ? Number(value) * 100 : undefined);
+  const budget = budgetText(cents(values.budgetMin), cents(values.budgetMax));
   const detail = [values.eventCity.trim(), budget].filter(Boolean);
   return { title: title.join(' · '), detail: detail.join(' · ') };
 }

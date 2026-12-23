@@ -1,6 +1,13 @@
-import { EVENT_BUDGET_LABELS, type PlannedEvent } from '@afro/common';
+import {
+  adjustmentFormValues,
+  EVENT_BUDGET_LABELS,
+  requestAdjustmentFormSchema,
+  toRequestAdjustment,
+  type PlannedEvent,
+  type RequestAdjustment,
+} from '@afro/common';
 import { Lock } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,13 +20,6 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/compone
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useIsPhone } from '@/hooks/useIsPhone';
-
-/** Ce qu'on change pour CETTE demande seulement (l'événement, lui, ne change pas). Budget en centimes. */
-export interface RequestAdjustment {
-  guestCount?: number;
-  budgetMin?: number;
-  budgetMax?: number;
-}
 
 const TITLE = 'Ajuster pour ce prestataire';
 const DESCRIPTION = 'Seulement pour cette demande : ton événement ne change pas.';
@@ -85,8 +85,6 @@ export function AdjustRequestSheet({
   );
 }
 
-const toEuros = (cents?: number) => (cents === undefined ? '' : String(cents / 100));
-
 function AdjustForm({
   event,
   value,
@@ -99,29 +97,18 @@ function AdjustForm({
   onReset: () => void;
 }) {
   const id = useId();
-  const [guests, setGuests] = useState(String(value.guestCount ?? event.guestCount));
-  const [min, setMin] = useState(toEuros(value.budgetMin));
-  const [max, setMax] = useState(toEuros(value.budgetMax));
+  const [values, setValues] = useState(() => adjustmentFormValues(event.guestCount, value));
+  const set = (field: keyof typeof values) => (e: ChangeEvent<HTMLInputElement>) =>
+    setValues((current) => ({ ...current, [field]: e.target.value }));
   const [error, setError] = useState<string>();
   const range =
     event.budget && event.budget !== 'undecided' ? EVENT_BUDGET_LABELS[event.budget] : undefined;
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const whole = (text: string) => (/^\d+$/.test(text.trim()) ? Number(text.trim()) : NaN);
-    const guestCount = whole(guests);
-    if (!(guestCount >= 1 && guestCount <= 5000)) return setError('Entre 1 et 5 000 invités');
-    const budgetMin = min.trim() ? whole(min) : undefined;
-    const budgetMax = max.trim() ? whole(max) : undefined;
-    if (Number.isNaN(budgetMin) || Number.isNaN(budgetMax))
-      return setError('Indique le budget en euros, sans centimes');
-    if (budgetMin !== undefined && budgetMax !== undefined && budgetMax < budgetMin)
-      return setError('Le budget maximum doit être supérieur au minimum');
-    onSave({
-      ...(guestCount !== event.guestCount && { guestCount }),
-      ...(budgetMin !== undefined && { budgetMin: budgetMin * 100 }),
-      ...(budgetMax !== undefined && { budgetMax: budgetMax * 100 }),
-    });
+    const parsed = requestAdjustmentFormSchema.safeParse(values);
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message);
+    onSave(toRequestAdjustment(values, event.guestCount));
   }
 
   return (
@@ -131,8 +118,8 @@ function AdjustForm({
         <Input
           id={`${id}-guests`}
           inputMode="numeric"
-          value={guests}
-          onChange={(e) => setGuests(e.target.value)}
+          value={values.guestCount}
+          onChange={set('guestCount')}
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -142,8 +129,8 @@ function AdjustForm({
             id={`${id}-min`}
             inputMode="numeric"
             placeholder="Ex. : 1000"
-            value={min}
-            onChange={(e) => setMin(e.target.value)}
+            value={values.budgetMin}
+            onChange={set('budgetMin')}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -152,8 +139,8 @@ function AdjustForm({
             id={`${id}-max`}
             inputMode="numeric"
             placeholder="Ex. : 2500"
-            value={max}
-            onChange={(e) => setMax(e.target.value)}
+            value={values.budgetMax}
+            onChange={set('budgetMax')}
           />
         </div>
       </div>

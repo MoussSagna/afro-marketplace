@@ -96,6 +96,7 @@ interface Valeurs {
   plannedEventTypeHints: Record<PlannedEventType, string>;
   /** Des exemples sous chaque famille de prestations (étape 5 du parcours), par slug de groupe. */
   eventGroupExamples: Record<EventGroupSlug, string>;
+  quoteDetailIdeas: Record<'schedule' | 'venue' | 'mood' | 'constraints', string>;
   eventBudgets: Record<EventBudget, string>;
   eventPeriods: Record<EventPeriod, string>;
   eventFilters: Record<EventFilter, string>;
@@ -219,6 +220,12 @@ export const valeursFr = {
     'mode-tenues': 'Tenues, couture, wax',
     'beaute-soins': 'Maquillage, coiffure, henné',
     'services-evenementiels': 'Animateur, sécurité, hôtesses',
+  },
+  quoteDetailIdeas: {
+    schedule: 'Horaires',
+    venue: 'Nom de la salle',
+    mood: 'Ambiance souhaitée',
+    constraints: 'Contraintes particulières',
   },
   eventBudgets: {
     under_1000: 'Moins de 1 000 €',
@@ -360,6 +367,12 @@ export const valeursEn: Valeurs = {
     'mode-tenues': 'Outfits, tailoring, wax prints',
     'beaute-soins': 'Make-up, hair, henna',
     'services-evenementiels': 'Host, security, hostesses',
+  },
+  quoteDetailIdeas: {
+    schedule: 'Schedule',
+    venue: 'Venue name',
+    mood: 'Desired atmosphere',
+    constraints: 'Special requirements',
   },
   eventBudgets: {
     under_1000: 'Under €1,000',

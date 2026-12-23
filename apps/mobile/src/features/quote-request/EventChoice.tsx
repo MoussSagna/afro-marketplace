@@ -1,4 +1,9 @@
-import { formatPrice, type EventSummary, type PlannedEvent } from '@afro/common';
+import {
+  formatPrice,
+  type EventSummary,
+  type PlannedEvent,
+  type RequestAdjustment,
+} from '@afro/common';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import {
@@ -7,6 +12,7 @@ import {
   CircleSlash,
   Lock,
   MapPin,
+  SlidersHorizontal,
   TriangleAlert,
   Users,
   Wallet,
@@ -15,7 +21,7 @@ import {
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Badge, Text } from '@/components/ui';
+import { Badge, Button, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
 import { cn } from '@/lib/cn';
 import { eventDay, longDay } from '@/lib/dates';
@@ -23,6 +29,7 @@ import { useThemeColors } from '@/theme/useTheme';
 import { CREAM, EventBackdrop } from '../events/detail/EventBackdrop';
 import { EVENT_TYPE_ICONS, EVENT_TYPE_PHOTOS } from '../events/eventDisplay';
 import { requestHref } from '../requests/requestHref';
+import { budgetText } from './quoteSummary';
 import { NO_EVENT } from './useQuoteEvent';
 
 /**
@@ -34,6 +41,8 @@ export function EventSummaryCard({
   providerName,
   taken,
   pendingRequest,
+  adjustment,
+  onAdjust,
 }: {
   event: PlannedEvent;
   providerName: string;
@@ -41,6 +50,9 @@ export function EventSummaryCard({
   taken?: boolean;
   /** La demande déjà en cours pour cet événement. */
   pendingRequest?: { id?: string };
+  /** Invités et budget changés pour cette demande seulement (« Ajuster pour ce prestataire »). */
+  adjustment: RequestAdjustment;
+  onAdjust(): void;
 }) {
   const { t } = useTranslation();
   const { locale } = useLanguage();
@@ -48,6 +60,13 @@ export function EventSummaryCard({
   const colors = useThemeColors();
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
   const range = event.budget && event.budget !== 'undecided' ? event.budget : null;
+  const changes = [
+    adjustment.guestCount === undefined
+      ? undefined
+      : t('events.guests', { count: adjustment.guestCount }),
+    budgetText(adjustment.budgetMin, adjustment.budgetMax),
+  ].filter(Boolean);
+  const budgetAdjusted = adjustment.budgetMin !== undefined || adjustment.budgetMax !== undefined;
   const day = { name: providerName, date: longDay(event.date, locale) };
   return (
     <View className="gap-3">
@@ -93,7 +112,7 @@ export function EventSummaryCard({
         </Notice>
       )}
 
-      {range ? (
+      {range && !budgetAdjusted ? (
         <View className="flex-row items-center gap-2">
           <Lock size={15} color={colors['muted-foreground']} />
           <Text size="xs" tone="muted" className="flex-1">
@@ -103,9 +122,26 @@ export function EventSummaryCard({
           </Text>
         </View>
       ) : null}
+      {changes.length ? (
+        <View className="rounded-xl bg-muted px-3.5 py-2.5" testID="request-adjustment">
+          <Text size="sm" weight="semibold">
+            {t('quote.adjusted', { changes: changes.join(' · ') })}
+          </Text>
+        </View>
+      ) : null}
       <Text size="xs" tone="muted">
-        {t('quote.fromEvent')}
+        {t(changes.length ? 'quote.adjustedRest' : 'quote.fromEvent')}
       </Text>
+      {pendingRequest ? null : (
+        <Button
+          variant="outline"
+          size="md"
+          onPress={onAdjust}
+          icon={<SlidersHorizontal size={17} color={colors.primary} />}
+        >
+          {t('quote.adjust')}
+        </Button>
+      )}
     </View>
   );
 }

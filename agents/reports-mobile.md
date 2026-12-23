@@ -160,9 +160,9 @@ Sur le site, « Demander un devis » reprend l'événement d'où l'on vient (`?e
 événements à venir ; le prestataire est ajouté à l'événement (`ApiClient.requestEventQuote`, message prérempli par
 `buildProviderQuoteDraft`, tous deux dans `@afro/common`).
 
-| #    | Report                                                                                                                                                                                                             |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M-18 | Écran de demande de devis de l'app : événement repris (résumé, disponibilité, demande déjà en cours), choix parmi les événements à venir, formules en cartes, « Ajuster pour ce prestataire », idées de précisions |
+| #    | Report                                                                                                                                                                                                                                   |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-18 | Écran de demande de devis de l'app : événement repris (résumé, disponibilité, demande déjà en cours), choix parmi les événements à venir, formules en cartes, « Ajuster pour ce prestataire », idées de précisions ✅ Fait le 23/12/2026 |
 
 ## Filtres enrichis, PR 2 (site, 21/12/2026)
 

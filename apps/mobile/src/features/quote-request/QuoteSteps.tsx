@@ -5,11 +5,11 @@ import {
   type Offering,
   type QuoteRequestFormValues,
 } from '@afro/common';
-import { Check } from 'lucide-react-native';
-import { useState } from 'react';
-import { Controller, type Control } from 'react-hook-form';
+import { Check, Plus } from 'lucide-react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Controller, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type TextInput } from 'react-native';
 import { Calendar } from '@/components/Calendar';
 import { Chip, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
@@ -234,23 +234,68 @@ export function FreeEventFields({
   );
 }
 
+/** Les précisions proposées sous le message (textes partagés avec le site). */
+const IDEAS = ['schedule', 'venue', 'mood', 'constraints'] as const;
+
 /** Étape 2 · Le message au prestataire, et qui organise. */
-export function MessageFields({ control }: { control: FormControl }) {
+export function MessageFields({
+  control,
+  onAddDetail,
+}: {
+  control: FormControl;
+  /** Ajoute « Horaires : » au message ; renvoie la position du curseur, juste après. */
+  onAddDetail(label: string): number;
+}) {
   const { t } = useTranslation();
+  const colors = useThemeColors();
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const message = useWatch({ control, name: 'message' });
+  // Une précision déjà ajoutée n'est plus proposée.
+  const ideas = IDEAS.map((id) => t(`quote.ideas.${id}`)).filter(
+    (idea) => !message.includes(`${idea} :`),
+  );
+
+  function addDetail(idea: string) {
+    const cursor = onAddDetail(idea);
+    // Le champ reçoit son nouveau texte au prochain rendu : le curseur se place juste après.
+    requestAnimationFrame(() => {
+      input.current?.focus();
+      input.current?.setSelection(cursor, cursor);
+    });
+  }
+
   return (
     <View className="gap-5">
-      <FormInput
-        control={control}
-        name="message"
-        label={t('quote.message')}
-        hint={t('quote.messageHint')}
-        placeholder={t('quote.messagePlaceholder')}
-        multiline
-        numberOfLines={6}
-        maxLength={2000}
-        className="min-h-[140px]"
-        textAlignVertical="top"
-      />
+      <View className="gap-2.5">
+        <FormInput
+          ref={input}
+          control={control}
+          name="message"
+          label={t('quote.message')}
+          hint={t('quote.messageHint')}
+          placeholder={t('quote.messagePlaceholder')}
+          multiline
+          numberOfLines={6}
+          maxLength={2000}
+          className="min-h-[140px]"
+          textAlignVertical="top"
+        />
+        {ideas.length ? (
+          <View accessibilityLabel={t('quote.ideasLabel')} className="flex-row flex-wrap gap-2">
+            {ideas.map((idea) => (
+              <Chip
+                key={idea}
+                accessibilityLabel={t('quote.ideaAdd', { idea })}
+                icon={<Plus size={14} color={colors.foreground} />}
+                hitSlop={5}
+                onPress={() => addDetail(idea)}
+              >
+                {idea}
+              </Chip>
+            ))}
+          </View>
+        ) : null}
+      </View>
       <Controller
         control={control}
         name="clientType"

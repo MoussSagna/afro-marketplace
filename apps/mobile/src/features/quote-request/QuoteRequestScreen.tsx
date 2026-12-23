@@ -1,4 +1,5 @@
 import {
+  addQuoteDraftDetail,
   ApiError,
   buildProviderQuoteDraft,
   emptyQuoteRequestForm,
@@ -12,6 +13,7 @@ import {
   useRequestEventQuote,
   type ProviderDetails,
   type QuoteRequestFormValues,
+  type RequestAdjustment,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -30,6 +32,7 @@ import { useThemeColors } from '@/theme/useTheme';
 import { FormAlert } from '../auth/components/FormAlert';
 import { ClientOnly } from '../auth/ClientOnly';
 import { conversationHref } from '../messaging/conversationHref';
+import { AdjustRequestSheet } from './AdjustRequestSheet';
 import { EventPicker, EventSummaryCard } from './EventChoice';
 import { FreeEventFields, MessageFields, OfferingChoice } from './QuoteSteps';
 import { eventQuoteSummary, quoteSummary, type QuoteSummary } from './quoteSummary';
@@ -148,6 +151,19 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
     lastDraft.current = draft;
   }, [draft, getValues, setValue]);
 
+  // Invités et budget pour cette demande seulement ; oubliés si on change d'événement.
+  const [adjustment, setAdjustment] = useState<{ eventId?: string; value: RequestAdjustment }>({
+    value: {},
+  });
+  const adjusted = event && adjustment.eventId === event.id ? adjustment.value : {};
+  const [adjusting, setAdjusting] = useState(false);
+
+  const addDetail = (label: string) => {
+    const next = addQuoteDraftDetail(getValues('message'), label);
+    setValue('message', next.message, { shouldDirty: true });
+    return next.cursor;
+  };
+
   const back = () => (step > 1 ? setStep(step - 1) : router.back());
   /** Envoi impossible pour cet événement : le résumé dit pourquoi. */
   const blocked = Boolean(event && (choice.taken || choice.pendingRequest));
@@ -200,8 +216,9 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
           ...(offeringId && { offeringId }),
           clientType,
           message: message.trim(),
+          ...adjusted,
         }),
-      eventQuoteSummary(event),
+      eventQuoteSummary(event, adjusted),
     );
   };
   const sending = formState.isSubmitting || createRequest.isPending || requestForEvent.isPending;
@@ -296,6 +313,8 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
                   providerName={profile.displayName}
                   taken={choice.taken}
                   pendingRequest={choice.pendingRequest}
+                  adjustment={adjusted}
+                  onAdjust={() => setAdjusting(true)}
                 />
               ) : (
                 <FreeEventFields control={control} providerId={profile.id} />
@@ -306,7 +325,7 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
           <>
             <Heading level={2}>{t('quote.stepRequest')}</Heading>
             <OfferingChoice offerings={offerings} value={offeringId} onChange={setOfferingId} />
-            <MessageFields control={control} />
+            <MessageFields control={control} onAddDetail={addDetail} />
             <FormAlert message={formState.errors.root?.message} />
           </>
         )}
@@ -341,6 +360,15 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
           </View>
         </View>
       </View>
+      {event ? (
+        <AdjustRequestSheet
+          visible={adjusting}
+          event={event}
+          value={adjusted}
+          onSave={(value) => setAdjustment({ eventId: event.id, value })}
+          onClose={() => setAdjusting(false)}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

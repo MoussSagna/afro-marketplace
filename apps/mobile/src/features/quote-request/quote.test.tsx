@@ -275,6 +275,60 @@ describe('Demande de devis (lot M9)', () => {
     ).toMatchObject({ quoteRequestId: request.id });
   });
 
+  it('« Ajuster pour ce prestataire » : pour cette demande seulement, l’événement ne change pas', async () => {
+    const { db } = await open({
+      userId: DEMO_CLIENT_ID,
+      url: `/prestataires/${SLUG}/demande?evenement=${BIRTHDAY}`,
+      prepare: freeOn(BIRTHDAY),
+    });
+    await fireEvent.press(
+      await screen.findByRole('button', { name: 'Ajuster pour ce prestataire' }),
+    );
+    expect(screen.getByLabelText('Invités concernés')).toHaveProp('value', '80');
+    await type('Invités concernés', '60');
+    await type('Budget min (€)', '900');
+    await type('Budget max (€)', '500');
+    await press('Valider');
+    expect(
+      await screen.findByText('Le budget maximum doit être supérieur au minimum'),
+    ).toBeOnTheScreen();
+    await type('Budget min (€)', '400');
+    await press('Valider');
+    expect(
+      await screen.findByText(/^Pour cette demande : 60 invités · budget 400\s€ à 500\s€$/),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Invités concernés')).toBeNull();
+
+    await press('Continuer');
+    await press('Envoyer ma demande');
+    expect(await screen.findByText('Demande envoyée !')).toBeOnTheScreen();
+    expect(screen.getByText(/ · 60 invités · budget 400\s€ à 500\s€$/)).toBeOnTheScreen();
+    expect(db.data.quoteRequests.at(-1)).toMatchObject({
+      guestCount: 60,
+      budgetMin: 40_000,
+      budgetMax: 50_000,
+    });
+    expect(db.data.events.find((e) => e.id === BIRTHDAY)?.guestCount).toBe(80);
+  });
+
+  it('une idée de précision s’ajoute au message, avant la phrase de fin, puis disparaît', async () => {
+    await open({
+      userId: DEMO_CLIENT_ID,
+      url: `/prestataires/${SLUG}/demande?evenement=${BIRTHDAY}`,
+      prepare: freeOn(BIRTHDAY),
+    });
+    await screen.findByTestId('event-summary');
+    await press('Continuer');
+    await press('Ajouter au message : Horaires');
+    expect(screen.getByLabelText('Ton message').props.value).toMatch(
+      /Horaires : \n\nPourriez-vous nous envoyer un devis \? Merci !$/,
+    );
+    expect(screen.queryByRole('button', { name: 'Ajouter au message : Horaires' })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Ajouter au message : Nom de la salle' }),
+    ).toBeOnTheScreen();
+  });
+
   it('demande déjà en cours pour cet événement : pas de deuxième envoi, lien vers la demande', async () => {
     const { db } = await open({
       userId: DEMO_CLIENT_ID,

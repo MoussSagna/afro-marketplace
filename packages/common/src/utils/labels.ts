@@ -121,6 +121,9 @@ export const EVENT_TYPE_HINTS: Record<PlannedEventType, string> = valeursFr.plan
 /** Des exemples sous chaque famille de prestations (étape 5), par slug de groupe du catalogue. */
 export const GROUP_EXAMPLES: Record<string, string> = valeursFr.eventGroupExamples;
 
+/** Les précisions proposées sous le message d'une demande de devis, dans l'ordre. */
+export const QUOTE_DETAIL_IDEAS: string[] = Object.values(valeursFr.quoteDetailIdeas);
+
 export const EVENT_BUDGET_LABELS: Record<EventBudget, string> = valeursFr.eventBudgets;
 
 /** La période d'un événement (`eventPeriod`) : pastilles de « Mes événements ». */

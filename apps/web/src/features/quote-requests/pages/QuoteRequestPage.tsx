@@ -7,6 +7,7 @@ import {
   canRequestEventQuote,
   emptyQuoteRequestForm,
   formatOfferingPrice,
+  QUOTE_DETAIL_IDEAS,
   quoteRequestFormSchema,
   quoteRequestMessages,
   toCreateQuoteRequestInput,
@@ -21,6 +22,7 @@ import {
   type ClientType,
   type ProviderDetails,
   type QuoteRequestFormValues,
+  type RequestAdjustment,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Plus, Send } from 'lucide-react';
@@ -45,7 +47,7 @@ import { EVENT_SEARCH_PARAM } from '@/features/events/lib/eventSearch';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
-import { AdjustRequestSheet, type RequestAdjustment } from '../components/AdjustRequest';
+import { AdjustRequestSheet } from '../components/AdjustRequest';
 import { EventPicker, EventSummaryCard, NO_EVENT } from '../components/EventChoice';
 import { FreeEventFields } from '../components/FreeEventFields';
 import { ProviderSummary, RequestRecap } from '../components/RequestAside';
@@ -396,7 +398,7 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
                       <FormItem>
                         <FormLabel className="text-[15px] font-extrabold">Ton message</FormLabel>
                         <div className="flex flex-wrap gap-2" aria-label="Précisions à ajouter">
-                          {DETAIL_IDEAS.filter((idea) => !message.includes(`${idea} :`)).map(
+                          {QUOTE_DETAIL_IDEAS.filter((idea) => !message.includes(`${idea} :`)).map(
                             (idea) => (
                               <button
                                 key={idea}
@@ -533,14 +535,6 @@ function QuoteRequestForm({ details }: { details: ProviderDetails }) {
     </>
   );
 }
-
-/** Les précisions proposées sous « Ton message » (une fois ajoutée, elle disparaît de la liste). */
-const DETAIL_IDEAS = [
-  'Horaires',
-  'Nom de la salle',
-  'Ambiance souhaitée',
-  'Contraintes particulières',
-];
 
 function Step({
   number,
