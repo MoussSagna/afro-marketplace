@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import {
   Bell,
   BriefcaseBusiness,
+  CalendarCheck,
   CircleHelp,
   Database,
   FileText,
@@ -11,6 +12,7 @@ import {
   LockKeyhole,
   LogOut,
   Moon,
+  Star,
   UserRound,
 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
@@ -36,7 +38,8 @@ import { AppearanceSheet, LanguageSheet, LegalSheet } from './AccountSheets';
  * « Mon compte », connecté (C8, lot M12b ; refonte du 28/11/2026 d'après la maquette) : l'onglet Profil d'un
  * client, ou un écran ouvert depuis l'onglet Profil d'un prestataire (/pro/compte, avec « Retour »).
  * - qui je suis (la ligne ouvre « Mes informations ») ;
- * - bloc principal : mes demandes (client), mes informations, mot de passe, notifications, apparence,
+ * - pour un client : mes demandes, mes réservations, mes avis ;
+ * - bloc principal : mes informations, mot de passe, notifications, apparence,
  *   langue, aide ;
  * - bloc secondaire : pages légales, « Réinitialiser les données de démo », « Se déconnecter ».
  * Apparence, Langue et pages légales s'ouvrent dans des panneaux du bas (@gorhom/bottom-sheet).
@@ -105,15 +108,29 @@ export function AccountScreen() {
           onPress={() => router.push('/mon-compte/informations')}
         />
 
-        <AccountSettingsGroup>
-          {/* « Mes demandes » n'est plus un onglet (27/11/2026) : on y va d'ici. */}
-          {isProvider ? null : (
+        {/* Demandes, réservations et avis ne sont pas des onglets : on y va d'ici, comme sur le site. */}
+        {isProvider ? null : (
+          <AccountSettingsGroup>
             <AccountSettingsItem
               icon={BriefcaseBusiness}
               label={t('account.myRequests')}
               onPress={() => router.push('/demandes')}
             />
-          )}
+            <AccountSettingsItem
+              icon={CalendarCheck}
+              label={t('account.myBookings')}
+              onPress={() => router.push('/reservations')}
+            />
+            <AccountSettingsItem
+              icon={Star}
+              label={t('myReviews.title')}
+              onPress={() => router.push('/avis')}
+              last
+            />
+          </AccountSettingsGroup>
+        )}
+
+        <AccountSettingsGroup>
           <AccountSettingsItem
             icon={UserRound}
             label={t('account.info')}

@@ -512,6 +512,20 @@ export const en: Translations = {
     published: 'Thank you! Your review is published.',
     seeProfile: 'See {{name}}’s profile',
   },
+  myReviews: {
+    title: 'My reviews',
+    signIn: 'Sign in to find your reviews.',
+    loading: 'Loading your reviews',
+    toReview: 'To write ({{total}})',
+    reviewed: 'Reviews written ({{total}})',
+    noneReviewed: 'You haven’t written a review yet.',
+    serviceOn: 'Service on {{date}}',
+    writtenOn: 'Reviewed on {{date}}',
+    replyFrom: 'Reply from {{name}}',
+    emptyTitle: 'No reviews yet',
+    emptyHint: 'You can review a provider once the service is done.',
+    seeBookings: 'See my bookings',
+  },
   bookingStatus: {
     confirmed: 'Confirmed',
     deposit_paid: 'Deposit paid',
@@ -597,6 +611,7 @@ export const en: Translations = {
   account: {
     screenTitle: 'My account',
     myRequests: 'My requests',
+    myBookings: 'My bookings',
     signIn: 'Sign in to find your account and details.',
     signOut: 'Sign out',
     settings: 'Account settings',

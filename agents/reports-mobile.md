@@ -123,6 +123,22 @@ création, `router.replace` vers l'événement (pas d'écran de succès) ; aprè
 prestataire fait `router.navigate(backTo + ?CREATED_EVENT_PARAM=…)`, qui devrait revenir à la fiche déjà ouverte plutôt que
 d'en empiler une seconde (comportement d'expo-router, non testé ici).
 
+## Espace prestataire refait (site sur téléphone, 16 et 17/12/2026)
+
+Mouss (17/12) : reporter toute la refonte dans l'app. Maquettes validées :
+`/mnt/project-files/maquette-espace-pro/telephone-*/` ; détail par écran dans `avancement.md` (sprints T1 à T7).
+
+| #    | Report                                                                                                                                                                                                                                                                 | Statut |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| M-24 | T1 tableau de bord · T2 demandes (recherche, filtres, tri) · T3 détail d'une demande · T4 page « Réservations » (absente de l'app) · T5 agenda (détail du jour, réglage par jour) · T6 messages (à traiter, bandeau d'état) · T7 ma page publique (partager, modifier) | ☐      |
+
+## Petits écarts
+
+| #    | Report                                                                                           | Statut |
+| ---- | ------------------------------------------------------------------------------------------------ | ------ |
+| M-23 | Partager la fiche d'un prestataire (panneau de partage du téléphone)                             | ☐      |
+| M-25 | Messages : filtre « Réservations » (Toutes, Non lus, Devis, Réservations, Archivées sur le site) | ☐      |
+
 ## Plus tard
 
 Les autres nouveautés du site déjà absentes de l'app sont suivies dans
@@ -160,6 +176,6 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Page « Mes avis » du client (site, 23/12/2026)
 
-| #    | Report                                                                                                                                                                                                                     |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-21 | Écran « Mes avis » ouvert depuis « Mon compte » : avis à laisser (vers `/avis/[id]`, déjà fait) et avis laissés avec la réponse du prestataire. Prêt dans `@afro/common` : `useBookings('client')` et `groupClientReviews` |
+| #    | Report                                                                                                                                                                                                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-21 | Écran « Mes avis » ouvert depuis « Mon compte » : avis à laisser (vers `/avis/[id]`, déjà fait) et avis laissés avec la réponse du prestataire. Prêt dans `@afro/common` : `useBookings('client')` et `groupClientReviews` ✅ Fait le 23/12/2026, avec « Mes réservations » dans « Mon compte » |

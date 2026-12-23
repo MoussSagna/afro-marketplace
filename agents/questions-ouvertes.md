@@ -116,6 +116,8 @@ mobile ajoute sa ligne ici.
       prestataire ». Avec la cliente de démo : plus de « Devenir pro ». Créer un compte : choisir « Je suis
       prestataire », taper deux mots de passe différents (refusé), puis les mêmes. Remplace les essais « Passer en
       mode pro » et « Revenir en mode client » de la ligne M13.
+- [ ] **« Mes avis » dans l'app** (23/12/2026) : avec la cliente de démo, Profil → « Mes avis ». Laisser l'avis en
+      attente, revenir : il est passé dans « Avis laissés ». Vérifier aussi « Mes réservations » dans Profil.
 
 ## Ouvertes
 

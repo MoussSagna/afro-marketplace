@@ -24,9 +24,8 @@ import {
 import { useErrorText } from '@/i18n/useErrorText';
 import { useLanguage } from '@/i18n/useLanguage';
 import { monthYear } from '@/lib/dates';
+import { SubRatings } from '../reviews/SubRatings';
 import { clientName } from './clientName';
-
-const SUB_RATINGS = ['quality', 'punctuality', 'value'] as const;
 
 /**
  * Les avis reçus (S8, lot M15b), ouverts depuis « Mon profil » : la note (règle n° 8 : les avis
@@ -104,15 +103,7 @@ function ReviewItem({ review }: { review: ReviewWithAuthor }) {
       {review.status === 'hidden' ? (
         <Badge className="self-start">{t('proReviews.hidden')}</Badge>
       ) : null}
-      {review.subRatings ? (
-        <View className="flex-row flex-wrap gap-x-3 gap-y-1">
-          {SUB_RATINGS.map((key) => (
-            <Text key={key} size="xs" tone="muted">
-              {`${t(`review.${key}`)} : ${review.subRatings![key]}/5`}
-            </Text>
-          ))}
-        </View>
-      ) : null}
+      {review.subRatings ? <SubRatings subRatings={review.subRatings} /> : null}
       {review.comment ? <Text size="sm">{review.comment}</Text> : null}
       {review.providerReply ? (
         <View className="border-l-2 border-accent pl-3">
