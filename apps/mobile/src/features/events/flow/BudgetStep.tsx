@@ -6,8 +6,8 @@ import { Input, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
 import { cn } from '@/lib/cn';
 import { AmountSlider } from './AmountSlider';
-import type { PatchDraft } from './eventFlow';
-import { CARD_SHADOW, StepTitle, Tick } from './FlowParts';
+import { CARD_SHADOW, type PatchDraft } from './eventFlow';
+import { StepTitle, Tick } from './FlowParts';
 
 /** Le budget proposé quand on n'en a pas encore choisi (en euros). */
 const DEFAULT_BUDGET = 5000;

@@ -5,7 +5,8 @@ import { Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 import { EVENT_TYPE_ICONS } from '../eventDisplay';
-import { CARD_SHADOW, IconBox, StepError, StepTitle, Tick } from './FlowParts';
+import { CARD_SHADOW } from './eventFlow';
+import { IconBox, StepError, StepTitle, Tick } from './FlowParts';
 
 /** Étape 1 · Type : six tuiles (icône, nom, précision), deux par ligne. */
 export function TypeStep({

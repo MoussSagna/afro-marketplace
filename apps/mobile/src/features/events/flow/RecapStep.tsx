@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Input, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { STEP_KEYS, useStepSummary, type PatchDraft } from './eventFlow';
-import { CARD_SHADOW, StepTitle } from './FlowParts';
+import { CARD_SHADOW, STEP_KEYS, useStepSummary, type PatchDraft } from './eventFlow';
+import { StepTitle } from './FlowParts';
 
 /** Le récapitulatif : une ligne par étape avec « Modifier » ; la description, en modification. */
 export function RecapStep({

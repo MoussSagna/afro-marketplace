@@ -7,9 +7,6 @@ import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 import { CATEGORY_ICONS } from '../../search/categoryIcons';
 
-/** L'ombre légère des cartes du parcours. */
-export const CARD_SHADOW = { boxShadow: '0 8px 24px rgba(43, 26, 18, 0.08)' };
-
 /** Le titre et la phrase d'introduction d'une étape. */
 export function StepTitle({ title, intro }: { title: string; intro?: string }) {
   return (

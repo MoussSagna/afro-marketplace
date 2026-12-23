@@ -24,6 +24,9 @@ export const RECAP_STEP = EVENT_FLOW_STEPS + 1;
 /** Le nom de chaque étape, dans l'ordre (textes `events.form.steps`). */
 export const STEP_KEYS = ['type', 'place', 'guests', 'budget', 'groups'] as const;
 
+/** L'ombre légère des cartes du parcours. */
+export const CARD_SHADOW = { boxShadow: '0 8px 24px rgba(43, 26, 18, 0.08)' };
+
 /** Une modification du brouillon : seulement les champs qui changent. */
 export type PatchDraft = (changes: Partial<EventDraft>) => void;
 

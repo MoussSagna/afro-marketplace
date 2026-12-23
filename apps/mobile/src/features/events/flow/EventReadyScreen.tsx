@@ -8,7 +8,8 @@ import { Button, Heading, Text } from '@/components/ui';
 import { useCategoryName } from '@/i18n/useCategoryName';
 import { useThemeColors } from '@/theme/useTheme';
 import { EventBottomBar } from '../EventChrome';
-import { CARD_SHADOW, GroupIcon } from './FlowParts';
+import { CARD_SHADOW } from './eventFlow';
+import { GroupIcon } from './FlowParts';
 
 /**
  * « Ton événement est prêt ! » : les prestations choisies, chacune ouvre « Ajouter un prestataire »

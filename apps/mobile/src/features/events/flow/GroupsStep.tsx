@@ -5,7 +5,8 @@ import { QueryState } from '@/components/QueryState';
 import { Badge, Text } from '@/components/ui';
 import { useCategoryName } from '@/i18n/useCategoryName';
 import { cn } from '@/lib/cn';
-import { CARD_SHADOW, GroupIcon, StepError, StepTitle, Tick } from './FlowParts';
+import { CARD_SHADOW } from './eventFlow';
+import { GroupIcon, StepError, StepTitle, Tick } from './FlowParts';
 
 /** Étape 5 · Prestations : les 8 familles, pré-cochées selon le type d'événement. */
 export function GroupsStep({
