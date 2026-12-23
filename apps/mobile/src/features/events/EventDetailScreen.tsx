@@ -291,6 +291,12 @@ function EventDetailView({ details }: { details: EventDetails }) {
           event={event}
           selection={guestSelection}
           onAdd={() => setAddingGuest(true)}
+          onImport={() =>
+            router.push({
+              pathname: '/evenements/[eventId]/importer',
+              params: { eventId: event.id },
+            })
+          }
         />
       ) : (
         <EventBottomBar>

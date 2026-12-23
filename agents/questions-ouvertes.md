@@ -150,6 +150,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Sélection et export des invités, dans l'app** (23/12/2026) : Invités → « Sélectionner », cocher deux cartes, changer
       leur réponse. Puis exporter (icône de téléchargement) : envoyer le fichier par e-mail ou l'enregistrer dans
       Fichiers, l'ouvrir dans Excel ou Numbers et vérifier les accents. Sur Android, « retour » quitte la sélection.
+- [ ] **Import des invités, dans l'app** (23/12/2026) : Invités → « Importer » → « Obtenir le modèle CSV », l'enregistrer dans
+      Fichiers, puis « Choisir un fichier » et le reprendre. Corriger une colonne, vérifier les lignes, importer. Essayer
+      aussi un fichier venu d'Excel (accents) et, sur Android, le bouton « retour » entre les étapes.
 
 ## Ouvertes
 

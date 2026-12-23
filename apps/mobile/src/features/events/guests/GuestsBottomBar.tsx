@@ -7,7 +7,7 @@ import {
   type EventGuestStatus,
   type PlannedEvent,
 } from '@afro/common';
-import { Download, Plus, Trash2, X } from 'lucide-react-native';
+import { Download, FileUp, Plus, Trash2, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -25,21 +25,32 @@ import type { GuestSelection } from './useGuestSelection';
 /** Combien de noms écrire avant « et N autres ». */
 const NAMES_SHOWN = 3;
 
-/** La barre du bas de l'onglet « Invités » : « Ajouter un invité », ou les actions sur les invités choisis. */
+/** La barre du bas de l'onglet « Invités » : « Importer » et « Ajouter un invité », ou les actions sur les invités choisis. */
 export function GuestsBottomBar({
   event,
   selection,
   onAdd,
+  onImport,
 }: {
   event: PlannedEvent;
   selection: GuestSelection;
   onAdd(): void;
+  onImport(): void;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   if (selection.active) return <SelectionBar event={event} selection={selection} />;
   return (
     <EventBottomBar>
+      <Button
+        variant="outline"
+        size="md"
+        accessibilityLabel={t('events.guestImport.title')}
+        onPress={onImport}
+        icon={<FileUp size={18} color={colors.primary} />}
+      >
+        {t('events.guestImport.open')}
+      </Button>
       <View className="flex-1">
         <Button
           size="md"

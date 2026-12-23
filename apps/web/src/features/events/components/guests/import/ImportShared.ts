@@ -1,9 +1,7 @@
-import { EVENT_GUEST_IMPORT_MAX, parseCsv } from '@afro/common';
+import { EVENT_GUEST_IMPORT_MAX, openGuestCsv, type GuestCsvFileError } from '@afro/common';
 
 /* Ce que partagent les étapes de l'import CSV des invités : lecture du fichier, étapes, classes du corps et du pied. */
 
-/** Un fichier CSV au plus de 1 Mo (une liste de 1 000 invités en fait bien moins). */
-const MAX_FILE_BYTES = 1024 * 1024;
 /** Les lignes montrées à l'étape « Vérification » (le compte, lui, porte sur tout le fichier). */
 export const PREVIEW_LINES = 100;
 
@@ -17,37 +15,29 @@ export interface LoadedFile {
   separator: string;
 }
 
-/**
- * Le texte d'un fichier CSV : UTF-8 (Google Sheets, Numbers, Excel « CSV UTF-8 »), sinon Windows-1252
- * (« CSV » d'Excel sous Windows), pour que les accents restent lisibles dans les deux cas.
- */
-async function readFileText(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer();
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-  } catch {
-    return new TextDecoder('windows-1252').decode(buffer);
-  }
-}
+const FILE_ERRORS: Record<GuestCsvFileError, (lines?: number) => string> = {
+  notCsv: () =>
+    'Ce fichier n’est pas un CSV. Dans Excel ou Google Sheets : « Enregistrer sous » ou « Télécharger » au format CSV.',
+  tooBig: () => 'Ce fichier dépasse 1 Mo. Coupe-le en plusieurs fichiers.',
+  empty: () =>
+    'Ce fichier ne contient aucun invité : la première ligne donne les titres des colonnes, les suivantes un invité chacune.',
+  tooManyLines: (lines) =>
+    `Ce fichier a ${lines} lignes : ${EVENT_GUEST_IMPORT_MAX} au maximum. Coupe-le en plusieurs fichiers.`,
+};
 
-/** Lit et contrôle le fichier choisi : sinon le message à afficher. */
+/** Lit et contrôle le fichier choisi (`openGuestCsv`, commun avec l'app) : sinon le message à afficher. */
 export async function loadFile(file: File): Promise<LoadedFile | string> {
-  if (!/\.(csv|txt)$/i.test(file.name)) {
-    return 'Ce fichier n’est pas un CSV. Dans Excel ou Google Sheets : « Enregistrer sous » ou « Télécharger » au format CSV.';
-  }
-  if (file.size > MAX_FILE_BYTES) return 'Ce fichier dépasse 1 Mo. Coupe-le en plusieurs fichiers.';
-  const { rows, separator } = parseCsv(await readFileText(file));
-  const [headers, ...data] = rows;
-  if (!headers || data.length === 0) {
-    return 'Ce fichier ne contient aucun invité : la première ligne donne les titres des colonnes, les suivantes un invité chacune.';
-  }
-  if (data.length > EVENT_GUEST_IMPORT_MAX) {
-    return `Ce fichier a ${data.length} lignes : ${EVENT_GUEST_IMPORT_MAX} au maximum. Coupe-le en plusieurs fichiers.`;
-  }
-  return {
+  const result = await openGuestCsv({
     name: file.name,
-    headers: headers.map((h, i) => h.trim() || `Colonne ${i + 1}`),
-    rows: data,
+    size: file.size,
+    read: async () => new Uint8Array(await file.arrayBuffer()),
+  });
+  if ('error' in result) return FILE_ERRORS[result.error](result.lines);
+  const { name, headers, rows, separator } = result.file;
+  return {
+    name,
+    headers: headers.map((h, i) => h || `Colonne ${i + 1}`),
+    rows,
     separator: separator === '\t' ? 'tabulation' : `« ${separator} »`,
   };
 }

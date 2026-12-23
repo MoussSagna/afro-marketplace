@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { authMessages, passwordRules } from '../schemas/auth';
+import { readGuestCsvLines } from '../rules/eventGuestCsv';
 import { eventGuestMessages } from '../schemas/eventGuest';
 import { formatPrice } from '../utils/formatPrice';
 import { en, errorKeyOf, fr, localeOf, pickLanguage } from './index';
@@ -103,5 +104,16 @@ describe('Libellés partagés site + app', () => {
     expect(EVENT_PERIOD_LABELS).toBe(fr.events.periods);
     expect(EVENT_FILTER_LABELS).toBe(fr.events.filters);
     expect(EVENT_PROVIDER_STATUS_LABELS).toBe(fr.events.providerStatus);
+  });
+
+  it('chaque erreur d’une ligne importée (invités, CSV) a sa traduction', () => {
+    const mapping = ['firstName', 'lastName', 'email', 'status', 'companions', 'children'] as const;
+    const rows = [
+      ['', '', 'x', 'bof', 'deux', 'trois'],
+      ['Awa', 'Cissé', '', '', '99', '99'],
+    ];
+    const errors = readGuestCsvLines(rows, mapping).flatMap((l) => ('errors' in l ? l.errors : []));
+    expect(errors.length).toBeGreaterThanOrEqual(7);
+    for (const error of errors) expect(errorKeyOf(error), error).not.toBeNull();
   });
 });

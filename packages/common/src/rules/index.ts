@@ -13,6 +13,7 @@ export * from './event';
 export * from './eventGuest';
 export * from './eventGuestList';
 export * from './eventGuestCsv';
+export * from './eventGuestCsvFile';
 export * from './eventGuestImport';
 export * from './providerDashboard';
 export * from './providerRequests';
