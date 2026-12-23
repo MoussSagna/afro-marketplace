@@ -7,8 +7,9 @@ import type { DynamicHeaderState } from './useDynamicHeader';
 type DynamicVendorHeaderProps = DynamicHeaderState & {
   title: string;
   onBack(): void;
-  isFavorite: boolean;
-  onToggleFavorite(): void;
+  isFavorite?: boolean;
+  /** Absent : pas de cœur (un prestataire qui regarde sa propre page). */
+  onToggleFavorite?(): void;
 };
 
 /**
@@ -16,7 +17,7 @@ type DynamicVendorHeaderProps = DynamicHeaderState & {
  * Ne connaît aucun prestataire : il reçoit un titre, l'état du favori et deux actions.
  */
 export function DynamicVendorHeader({
-  isFavorite,
+  isFavorite = false,
   onToggleFavorite,
   ...header
 }: DynamicVendorHeaderProps) {
@@ -26,19 +27,21 @@ export function DynamicVendorHeader({
     <DynamicHeader
       {...header}
       actions={
-        <HeaderButton
-          label={t(isFavorite ? 'favorites.remove' : 'favorites.add', { name: header.title })}
-          tone="dark"
-          selected={isFavorite}
-          onPress={onToggleFavorite}
-        >
-          <Heart
-            size={21}
-            strokeWidth={2}
-            color="#fff"
-            fill={isFavorite ? colors.primary : 'transparent'}
-          />
-        </HeaderButton>
+        onToggleFavorite ? (
+          <HeaderButton
+            label={t(isFavorite ? 'favorites.remove' : 'favorites.add', { name: header.title })}
+            tone="dark"
+            selected={isFavorite}
+            onPress={onToggleFavorite}
+          >
+            <Heart
+              size={21}
+              strokeWidth={2}
+              color="#fff"
+              fill={isFavorite ? colors.primary : 'transparent'}
+            />
+          </HeaderButton>
+        ) : undefined
       }
     />
   );

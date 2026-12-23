@@ -22,7 +22,7 @@ import { clientName } from './clientName';
 import { requestsToHandle, requestUrgency } from './requestUrgency';
 
 /**
- * Le tableau de bord du prestataire (S2, lot M13), premier onglet du mode pro :
+ * Le tableau de bord du prestataire (S2, lot M13), premier onglet du prestataire :
  * - « Bonjour Moussa », le nom commercial et l'état du profil (« En ligne ») ;
  * - les 3 chiffres du site : demandes à traiter, réservations à venir, note ;
  * - « À traiter » : les demandes en attente, la plus urgente d'abord (rouge avant expiration) ;

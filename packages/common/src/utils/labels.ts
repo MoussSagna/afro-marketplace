@@ -39,6 +39,9 @@ export const PROVIDER_SORT_LABELS: Record<ProviderSort, string> = valeursFr.prov
 /** Les badges d'une demande de devis (voir `requestStatusDisplay` du site). */
 export const REQUEST_STATUS_LABELS = valeursFr.requestStatuses;
 
+/** Le choix du type de compte à l'inscription : titre et précision. */
+export const ACCOUNT_TYPE_CHOICES = valeursFr.accountTypeChoices;
+
 export const EVENT_TYPE_LABELS: Record<EventType, string> = valeursFr.eventTypes;
 
 /** Qui organise l'événement (demande de devis). */

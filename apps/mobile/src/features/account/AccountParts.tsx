@@ -1,7 +1,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Avatar, Button, Card, Text } from '@/components/ui';
+import { Avatar, Card, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 
@@ -50,35 +50,6 @@ export function AccountProfile({
       </View>
       <ChevronRight size={22} color={colors['muted-foreground']} />
     </Pressable>
-  );
-}
-
-/** L'encart brun : « Tu es prestataire ? » + « Devenir pro » (ou « Mode prestataire » pour un pro). */
-export function BecomeProviderCard({
-  title,
-  hint,
-  action,
-  onPress,
-}: {
-  title: string;
-  hint: string;
-  action: string;
-  onPress(): void;
-}) {
-  return (
-    <View className="flex-row items-center gap-3 rounded-3xl bg-sidebar px-5 py-5">
-      <View className="flex-1 gap-1.5">
-        <Text weight="bold" className="text-[18px] text-white">
-          {title}
-        </Text>
-        <Text size="sm" className="text-sidebar-foreground opacity-90">
-          {hint}
-        </Text>
-      </View>
-      <Button size="sm" onPress={onPress}>
-        {action}
-      </Button>
-    </View>
   );
 }
 

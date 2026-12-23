@@ -1,6 +1,6 @@
 import type { ProviderDetails, ReviewWithAuthor } from '@afro/common';
-import { seedDemoAccounts } from '@afro/common/mocks';
-import { act, fireEvent } from '@testing-library/react-native';
+import { DEMO_PROVIDER_ID, seedDemoAccounts } from '@afro/common/mocks';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { isoDay, longDay } from '@/lib/dates';
 import { useFavoritesStore } from '@/stores/favorites';
@@ -22,6 +22,7 @@ const routes = {
   '(tabs)/compte': Empty,
   'prestataires/[slug]/index': ProviderProfileScreen,
   'prestataires/[slug]/demande': QuoteRequestScreen,
+  'pro/index': Empty,
   '(auth)/bienvenue': Empty,
 };
 
@@ -246,5 +247,31 @@ describe('Profil prestataire : header dynamique', () => {
     expect(screen.getByRole('header', { name })).toBe(heading);
     expect(screen.getByRole('button', { name: 'Retour' })).toBe(back);
     expect(screen.getByRole('button', { name: `Ajouter ${name} aux favoris` })).toBeOnTheScreen();
+  });
+});
+
+describe('Profil vu par un prestataire (comptes séparés)', () => {
+  const signInAsProvider = ({ db }: ReturnType<typeof demoApi>) => {
+    const user = db.data.users.find((u) => u.id === DEMO_PROVIDER_ID)!;
+    return act(async () => useSessionStore.getState().signIn({ user, token: `demo:${user.id}` }));
+  };
+
+  it('sa page s’ouvre en aperçu : ni favori, ni événement, ni devis, ni signalement', async () => {
+    await open(SLUG, signInAsProvider);
+    expect(await screen.findByText(/^Aperçu de ta page publique/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /favoris/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /événement/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Demander un devis' })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Infos' }));
+    expect(screen.queryByRole('button', { name: 'Signaler ce profil' })).toBeNull();
+  });
+
+  it('la page d’un autre prestataire le renvoie à son tableau de bord', async () => {
+    const { db } = demoApi();
+    const other = db.data.providers.find(
+      (p) => p.status === 'published' && p.userId !== DEMO_PROVIDER_ID,
+    )!;
+    await open(other.slug, signInAsProvider);
+    await waitFor(() => expect(screen).toHavePathname('/pro'));
   });
 });

@@ -15,6 +15,7 @@ const routes = {
   'conversations/[id]': Empty,
   'prestataires/[slug]/index': Empty,
   'prestataires/[slug]/demande': QuoteRequestScreen,
+  'pro/index': Empty,
   '(auth)/bienvenue': Empty,
 };
 
@@ -219,12 +220,8 @@ describe('Demande de devis (lot M9)', () => {
     ).toBeOnTheScreen();
   });
 
-  it('empêche un prestataire de s’envoyer une demande à lui-même', async () => {
+  it('renvoie un prestataire connecté sur son tableau de bord (comptes séparés)', async () => {
     await open({ userId: DEMO_PROVIDER_ID });
-    expect(
-      await screen.findByText(
-        'C’est ton propre profil : tu ne peux pas t’envoyer une demande à toi-même.',
-      ),
-    ).toBeOnTheScreen();
+    expect(screen).toHavePathname('/pro');
   });
 });

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Button, Heading, Text } from '@/components/ui';
 import { useSessionStore } from '@/stores/session';
+import { homeFor, PRO_HOME } from '../accountArea';
 import { HOME, useAuthFlowStore } from '../authFlowStore';
 import { AuthScreen } from '../components/AuthScreen';
 import { useFinishAuth } from '../useFinishAuth';
@@ -14,7 +15,9 @@ export function VerifiedScreen() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
-  const firstName = useSessionStore((s) => s.user?.firstName);
+  const user = useSessionStore((s) => s.user);
+  const firstName = user?.firstName;
+  const isProvider = homeFor(user) === PRO_HOME;
   const redirectTo = useAuthFlowStore((s) => s.redirectTo);
   const { leaveAuth } = useFinishAuth();
   const passwordChanged = reason === 'reset-password';
@@ -37,7 +40,13 @@ export function VerifiedScreen() {
         </Text>
       </View>
       <Button fullWidth onPress={leaveAuth}>
-        {t(redirectTo && redirectTo !== HOME ? 'auth.continue' : 'auth.discoverProviders')}
+        {t(
+          isProvider
+            ? 'auth.openDashboard'
+            : redirectTo && redirectTo !== HOME
+              ? 'auth.continue'
+              : 'auth.discoverProviders',
+        )}
       </Button>
     </AuthScreen>
   );

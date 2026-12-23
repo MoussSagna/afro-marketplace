@@ -24,10 +24,9 @@ import { WenzeeLoader } from '@/components/brand/WenzeeLoader';
 import { QueryState } from '@/components/QueryState';
 import { Button, Card, EmptyState, Heading, Photo, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
-import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
 import { FormAlert } from '../auth/components/FormAlert';
-import { SignInRequired } from '../auth/SignInRequired';
+import { ClientOnly } from '../auth/ClientOnly';
 import { conversationHref } from '../messaging/conversationHref';
 import { EventStep, MessageStep, OfferingStep } from './QuoteSteps';
 import { quoteSummary } from './quoteSummary';
@@ -47,15 +46,15 @@ const EVENT_FIELDS: FieldPath<QuoteRequestFormValues>[] = [
 /**
  * C1 : la demande de devis en 3 étapes (maquette « Demander un devis », lot M9).
  * 1. Formule · 2. Événement · 3. Message, avec une barre de progression.
- * Il faut être connecté : sinon, on se connecte et on revient ici.
+ * Il faut être connecté avec un compte client : sinon, on se connecte et on revient ici.
  * Une fois la demande envoyée : l'écran « Demande envoyée » avec le récapitulatif.
  */
 export function QuoteRequestScreen() {
   const { t } = useTranslation();
   return (
-    <SignInRequired title={t('quote.title')} reason={t('quote.signIn')}>
+    <ClientOnly title={t('quote.title')} reason={t('quote.signIn')}>
       <QuoteRequestFlow />
-    </SignInRequired>
+    </ClientOnly>
   );
 }
 
@@ -108,7 +107,6 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
   const api = useApiClient();
   const { apiError } = useErrorText();
   const { formule } = useLocalSearchParams<{ formule?: string }>();
-  const user = useSessionStore((s) => s.user);
   const createRequest = useCreateQuoteRequest();
   const { profile, offerings } = details;
 
@@ -122,7 +120,6 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
       resolver: zodResolver(quoteRequestFormSchema),
       defaultValues: emptyQuoteRequestForm,
     });
-  const isOwnProfile = user?.id === profile.userId;
 
   const back = () => (step > 1 ? setStep(step - 1) : router.back());
 
@@ -213,7 +210,6 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
             </Text>
           </View>
         </Card>
-        {isOwnProfile ? <FormAlert message={t('quote.ownProfile')} /> : null}
 
         {step === 1 ? (
           <OfferingStep offerings={offerings} value={offeringId} onChange={setOfferingId} />
@@ -236,12 +232,7 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
               {t('quote.next')}
             </Button>
           ) : (
-            <Button
-              fullWidth
-              loading={formState.isSubmitting}
-              disabled={isOwnProfile}
-              onPress={() => void send()}
-            >
+            <Button fullWidth loading={formState.isSubmitting} onPress={() => void send()}>
               {t('quote.send')}
             </Button>
           )}

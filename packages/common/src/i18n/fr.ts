@@ -55,8 +55,11 @@ export const fr = {
   /** Le mode prestataire (lots M13 à M15). */
   pro: {
     signIn: 'Connecte-toi avec ton compte prestataire.',
-    notProvider:
-      'Le mode pro est réservé aux prestataires. Crée ton profil sur le site pour y accéder.',
+    finishTitle: 'Crée ton profil prestataire',
+    finishHint:
+      'Ton compte est prêt. Remplis ton profil sur le site : tes demandes et ton agenda arriveront ensuite ici.',
+    finishOnSite: 'Créer mon profil sur le site',
+    finishDone: 'C’est fait, actualiser',
     hello: 'Bonjour {{name}} 👋',
     loading: 'Chargement du tableau de bord',
     status: {
@@ -84,7 +87,6 @@ export const fr = {
     newRequest: 'Nouveau',
     nextDates: 'Prochaines dates',
     noNextDates: 'Pas de réservation à venir.',
-    switchToClient: 'Revenir en mode client',
   },
   home: {
     categoriesStart: 'Explore nos',
@@ -629,13 +631,6 @@ export const fr = {
     myRequests: 'Mes demandes',
     signIn: 'Connecte-toi pour retrouver ton compte et tes infos.',
     signOut: 'Se déconnecter',
-    proTitle: 'Tu es prestataire ?',
-    proHint:
-      'Crée ton profil gratuitement et reçois des demandes. L’inscription se fait sur le site.',
-    becomePro: 'Devenir pro',
-    proModeTitle: 'Mode prestataire',
-    proModeHint: 'Gère tes demandes, tes devis et ton agenda.',
-    switchToPro: 'Passer en mode pro',
     settings: 'Réglages du compte',
     info: 'Mes informations',
     notifications: 'Notifications',
@@ -825,6 +820,10 @@ export const fr = {
     passwordChangedName: 'Ton mot de passe est changé. Content de te revoir, {{name}} !',
     continue: 'Continuer',
     discoverProviders: 'Découvrir les prestataires',
+    openDashboard: 'Ouvrir mon tableau de bord',
+    accountTypeTitle: 'Tu es…',
+    accountTypeHint: 'Ce choix ne se change plus ensuite.',
+    accountTypes: valeursFr.accountTypeChoices,
     demoTitle: 'Comptes de démo',
     demoSubtitle: 'Choisis un compte pour découvrir l’app, sans mot de passe.',
     demoSignInAs: 'Se connecter : {{label}}',
@@ -858,7 +857,6 @@ export const fr = {
     message: 'Ton message',
     messagePlaceholder: 'Bonjour, nous organisons… Nous aimerions…',
     messageHint: 'Pour ta sécurité, les numéros et les emails sont masqués jusqu’à la réservation.',
-    ownProfile: 'C’est ton propre profil : tu ne peux pas t’envoyer une demande à toi-même.',
     back: 'Retour',
     next: 'Continuer',
     send: 'Envoyer ma demande',
@@ -906,6 +904,7 @@ export const fr = {
   },
   /** Le profil d'un prestataire (P5, lot M8). */
   profile: {
+    previewBanner: 'Aperçu de ta page publique : c’est ce que voient tes clients.',
     loading: 'Chargement du profil',
     notFoundTitle: 'Profil introuvable',
     notFoundHint: 'Ce prestataire n’existe pas ou n’est plus en ligne.',

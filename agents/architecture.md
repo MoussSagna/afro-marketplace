@@ -350,13 +350,19 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 
 Plan complet : [`sprint-mobile.md`](sprint-mobile.md).
 
+Comptes séparés dans l'app (23/12/2026) : il n'y a plus de « mode » retenu, tout part du type du compte connecté.
+`features/auth/accountArea.ts` (`homeFor`, `landingFor`, fonctions pures) dit où arrive chaque compte ; `ClientSideOnly`
+(onglets du client) et `ClientOnly` (demandes, événements, devis…, avec connexion) renvoient un prestataire sur `/pro` ;
+`ProOnly` renvoie un client sur la Recherche, et montre « Crée ton profil prestataire » (vers le site) à un prestataire
+sans profil. Tout nouvel écran du client passe par `ClientOnly`, tout nouvel écran `/pro` par `ProOnly`.
+
 ```
 apps/mobile/
   app/                 Les écrans pour Expo Router : un fichier = une adresse
-  app/(tabs)/          Les 5 onglets du mode client (Recherche « / », Favoris, Événements, Messages, Profil = compte) ;
+  app/(tabs)/          Les 5 onglets du client (Recherche « / », Favoris, Événements, Messages, Profil = compte) ;
                        « (tabs) » ne compte pas dans l'adresse. app/demandes.tsx : « Mes demandes », hors onglets
-  app/pro/             Le mode prestataire : une pile ; dessous app/pro/(tabs)/ (les 5 onglets bruns, /pro…),
-                       par-dessus /pro/demande/[id], /pro/devis/[id] et /pro/conversations/[id] (sans barre d'onglets)
+  app/pro/             L'espace prestataire (comptes prestataire seulement) : une pile ; dessous app/pro/(tabs)/ (les 5 onglets bruns, /pro…),
+                       par-dessus /pro/demande/[id], /pro/devis/[id], /pro/conversations/[id] et /pro/compte (sans barre d'onglets)
   app/(auth)/          Les écrans de connexion (/bienvenue, /inscription, /verification, /connexion…)
   src/features/        Le code des écrans, par fonctionnalité (comme le web) ; app/ ne fait que les réexporter
   src/components/ui/   Composants de base (Button, Input, Card…), équivalents des composants shadcn du site
@@ -427,7 +433,7 @@ apps/mobile/
                        libellés sous les icônes, en fondu sur la valeur `progress` de la rétractation
   src/test/            Outils de test : demoApi (client branché sur une base de démo), faux Reanimated
                        (branché par moduleNameMapper dans jest.config.js, voir reanimatedJest*.js)
-  src/stores/          Session et mode client / pro (Zustand + AsyncStorage)
+  src/stores/          Session, favoris… (Zustand + AsyncStorage)
   src/theme/           Thème clair / sombre : palette, ThemeRoot (variables CSS), useThemeColors, themeStore
   src/i18n/            Traduction (i18next) : init (langue du téléphone), useLanguage, useErrorText, useCategoryName ;
                        les textes eux-mêmes sont dans packages/common/src/i18n/ (fr.ts, en.ts ; valeurs.ts =

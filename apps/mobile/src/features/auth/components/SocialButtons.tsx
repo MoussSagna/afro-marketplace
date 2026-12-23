@@ -1,4 +1,9 @@
-import { ApiError, useCompleteGoogleSignIn, useStartGoogleSignIn } from '@afro/common';
+import {
+  ApiError,
+  useCompleteGoogleSignIn,
+  useStartGoogleSignIn,
+  type AccountType,
+} from '@afro/common';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -20,9 +25,10 @@ const googleRedirectUrl = () => Linking.createURL('connexion/google');
  * - Google (S12) : la page Google s'ouvre dans un navigateur intégré ; au retour, le code de
  *   l'adresse est échangé contre une session. Sur les données de démo, le faux serveur revient
  *   tout de suite (pas de navigateur) avec un compte Google de démo.
+ * - `accountType` : le type choisi à l'inscription ; il ne sert que si le compte Google est nouveau (client sinon).
  * - Apple : pas encore (lot M16), un appui explique que ça arrive bientôt.
  */
-export function SocialButtons() {
+export function SocialButtons({ accountType }: { accountType?: AccountType } = {}) {
   const { t } = useTranslation();
   const { apiError } = useErrorText();
   const [tapped, setTapped] = useState<Provider | null>(null);
@@ -51,7 +57,7 @@ export function SocialButtons() {
       if (!code) {
         throw new ApiError(400, 'La connexion avec Google a échoué.', 'google_sign_in_failed');
       }
-      openSession(await complete.mutateAsync({ code }));
+      openSession(await complete.mutateAsync({ code, accountType }));
       leaveAuth();
     } catch (caught) {
       setError(caught);

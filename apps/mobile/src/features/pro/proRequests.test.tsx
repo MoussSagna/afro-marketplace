@@ -6,7 +6,6 @@ import ProRequestRoute from '../../../app/pro/demande/[id]';
 import ProRequestsTab from '../../../app/pro/(tabs)/demandes';
 import DashboardTab from '../../../app/pro/(tabs)/index';
 import ProMessagesTab from '../../../app/pro/(tabs)/messages';
-import { useModeStore } from '@/stores/mode';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { useTabBarStore } from '../navigation/tabBarStore';
@@ -26,7 +25,7 @@ const routes = {
   'pro/conversations/[id]': ProConversationRoute,
 };
 
-/** Ouvre une adresse du mode pro, connecté comme le prestataire de démo (Saveurs de Dakar). */
+/** Ouvre une adresse de l'espace pro, connecté comme le prestataire de démo (Saveurs de Dakar). */
 async function open(initialUrl: string, prepare?: (db: MockDb) => void) {
   const ctx = demoApi();
   prepare?.(ctx.db);
@@ -52,7 +51,6 @@ function received(db: MockDb) {
 
 afterEach(() => {
   useTabBarStore.setState({ collapsed: false });
-  useModeStore.setState({ mode: 'client' });
   useSessionStore.setState({ user: null, token: null });
   jest.useRealTimers();
 });

@@ -68,13 +68,11 @@ afterEach(async () => {
 });
 
 describe('Compte (lot M12b)', () => {
-  it('montre qui je suis, et « Devenir pro » ouvre le site', async () => {
+  it('montre qui je suis, sans passage côté prestataire ; l’aide ouvre le site', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const { user } = await open('/compte');
     expect(await screen.findByText(user.email)).toBeOnTheScreen();
-    expect(screen.getByText('Tu es prestataire ?')).toBeOnTheScreen();
-    await press('Devenir pro');
-    expect(openURL).toHaveBeenCalledWith(siteUrl('/devenir-prestataire'));
+    expect(screen.queryByRole('button', { name: /pro$/ })).toBeNull();
     await press('Aide et FAQ');
     expect(openURL).toHaveBeenLastCalledWith(siteUrl('/faq'));
   });
