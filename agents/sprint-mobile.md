@@ -292,7 +292,7 @@ la fois ; l'ordre est une proposition.
 | 7      | Comptes et avis         | Comptes séparés (M-9, M-22, #247) · « Mes avis » et « Mes réservations » dans « Mon compte » (M-21)                          |
 | 8      | Créer un événement      | Les 5 étapes, récapitulatif, modification (M-11, fait le 23/12) · villes proposées pendant la frappe (M-15, fait le 23/12)   |
 | 9      | Suivre ses événements   | « Mon événement » : vue d'ensemble, prestataires · onglet Budget et jauge (M-12) · liste « Mes événements » (M-16)           |
-| 10     | Demander un devis       | Reprise de l'événement (M-18) · « Ajuster pour ce prestataire », idées de précisions                                         |
+| 10     | Demander un devis       | Reprise de l'événement · « Ajuster pour ce prestataire », idées de précisions (M-18, fait le 23/12)                          |
 | 11     | Rechercher              | Filtres prestations, langues, déplacement, type d'événement (M-19, M-20) · partager une fiche (M-23)                         |
 | 12     | Invités                 | Liste et réponses · ajout et modification · sélection, import et export CSV (M-17)                                           |
 | 13     | Espace prestataire      | Tableau de bord · demandes · détail · réservations · agenda · messages · page publique (M-24)                                |

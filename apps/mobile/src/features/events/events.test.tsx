@@ -398,6 +398,14 @@ describe('Détail d’un événement', () => {
     expect(await screen.findByText(/ · aujourd’hui$/)).toBeOnTheScreen();
   });
 
+  it('ouvre la fiche d’un prestataire en gardant l’événement (pour la demande de devis)', async () => {
+    await open(`/evenements/${WEDDING}`);
+    const card = within(await screen.findByTestId('event-provider-prov-saveurs-de-dakar'));
+    await fireEvent.press(card.getByRole('link'));
+    expect(screen).toHavePathname('/prestataires/saveurs-de-dakar');
+    expect(screen).toHaveSearchParams({ slug: 'saveurs-de-dakar', evenement: WEDDING });
+  });
+
   it('« À trouver » : une prestation souhaitée sans prestataire ouvre l’ajout, déjà filtré', async () => {
     await open(`/evenements/${WEDDING}`);
     await fireEvent.press(await screen.findByRole('link', { name: 'Trouver : Beauté & soins' }));

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adjustmentFormValues,
   emptyQuoteRequestForm,
   quoteRequestFormSchema,
+  requestAdjustmentFormSchema,
   toCreateQuoteRequestInput,
+  toRequestAdjustment,
   type QuoteRequestFormValues,
+  type RequestAdjustmentFormValues,
 } from './quoteRequestForm';
 
 const filled: QuoteRequestFormValues = {
@@ -68,5 +72,28 @@ describe('formulaire de demande de devis', () => {
     );
     expect(minimal.guestCount).toBeUndefined();
     expect(minimal.budgetMax).toBeUndefined();
+  });
+});
+
+describe('« Ajuster pour ce prestataire »', () => {
+  const errors = (values: RequestAdjustmentFormValues) =>
+    requestAdjustmentFormSchema.safeParse(values).error?.issues.map((issue) => issue.message);
+
+  it('ne garde que ce qui change, budget en centimes', () => {
+    const start = adjustmentFormValues(150, {});
+    expect(start).toEqual({ guestCount: '150', budgetMin: '', budgetMax: '' });
+    expect(toRequestAdjustment(start, 150)).toEqual({});
+    const changed = { guestCount: '60', budgetMin: '', budgetMax: '500' };
+    expect(toRequestAdjustment(changed, 150)).toEqual({ guestCount: 60, budgetMax: 50_000 });
+    expect(adjustmentFormValues(150, { guestCount: 60, budgetMax: 50_000 })).toEqual(changed);
+    expect(toRequestAdjustment({ ...start, guestCount: '' }, 150)).toEqual({});
+  });
+
+  it('refuse un nombre d’invités ou un budget impossibles', () => {
+    expect(errors({ guestCount: '0', budgetMin: '', budgetMax: '' })).toHaveLength(1);
+    expect(errors({ guestCount: '10', budgetMin: '12,5', budgetMax: '' })).toHaveLength(1);
+    expect(errors({ guestCount: '10', budgetMin: '900', budgetMax: '500' })).toEqual([
+      'Le budget maximum doit être supérieur au minimum',
+    ]);
   });
 });

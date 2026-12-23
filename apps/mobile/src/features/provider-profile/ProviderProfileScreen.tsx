@@ -131,13 +131,17 @@ function ProfileContent({
     .filter((name) => name !== undefined);
 
   /** Sans compte : on ouvre la connexion, en retenant ce profil pour y revenir. */
+  const { evenement } = useLocalSearchParams<{ evenement?: string }>();
   const signInFirst = () => {
     startAuth(pathname);
     router.push('/bienvenue');
   };
   const requestQuote = () => {
     if (!user) return signInFirst();
-    router.push({ pathname: '/prestataires/[slug]/demande', params: { slug: profile.slug } });
+    router.push({
+      pathname: '/prestataires/[slug]/demande',
+      params: { slug: profile.slug, ...(evenement && { evenement }) },
+    });
   };
   const report = () => (user ? setReporting(true) : signInFirst());
   const isFavorite = useIsFavorite(profile.id);

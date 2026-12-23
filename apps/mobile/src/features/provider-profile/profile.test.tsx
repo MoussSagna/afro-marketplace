@@ -153,7 +153,14 @@ describe('Profil prestataire (lot M8)', () => {
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: 'Demander un devis' }));
     expect(screen).toHavePathname(`/prestataires/${SLUG}/demande`);
-    expect(await screen.findByRole('progressbar', { name: 'Étape 1 sur 3' })).toBeOnTheScreen();
+    expect(await screen.findByRole('progressbar', { name: 'Étape 1 sur 2' })).toBeOnTheScreen();
+  });
+
+  it('ouverte depuis un événement, transmet l’événement à la demande de devis', async () => {
+    await signInAsClient();
+    await open(`${SLUG}?evenement=evt-anniversaire-30-ans`);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Demander un devis' }));
+    expect(screen).toHaveSearchParams({ slug: SLUG, evenement: 'evt-anniversaire-30-ans' });
   });
 
   it('signale le profil : motif, détails, envoi, puis confirmation', async () => {

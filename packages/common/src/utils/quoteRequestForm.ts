@@ -6,7 +6,7 @@ import {
   eventTypeSchema,
   quoteRequestMessages as m,
 } from '../schemas/quoteRequest';
-import type { CreateQuoteRequestInput } from '../types';
+import type { CreateQuoteRequestInput, RequestEventQuoteInput } from '../types';
 
 /** Un champ nombre facultatif : vide = pas de valeur ; sinon un entier dans les bornes. */
 const optionalInteger = (min: number, max: number, message: string) =>
@@ -19,6 +19,11 @@ const optionalInteger = (min: number, max: number, message: string) =>
       (value) => !/^\d+$/.test(value) || (Number(value) >= min && Number(value) <= max),
       message,
     );
+
+/** Le budget maximum n'est pas sous le minimum (l'un des deux peut manquer). */
+const budgetInOrder = ({ budgetMin, budgetMax }: { budgetMin: string; budgetMax: string }) =>
+  budgetMin === '' || budgetMax === '' || Number(budgetMax) >= Number(budgetMin);
+const budgetOrderError = { message: m.budgetOrder, path: ['budgetMax'] };
 
 /**
  * Le formulaire C1, tel que l'utilisateur le remplit (site et app).
@@ -43,11 +48,7 @@ export const quoteRequestFormSchema = z
     budgetMax: optionalInteger(0, 1_000_000, m.budgetInvalid),
     message: z.string().trim().min(20, m.messageTooShort).max(2000, '2000 caractères maximum'),
   })
-  .refine(
-    ({ budgetMin, budgetMax }) =>
-      budgetMin === '' || budgetMax === '' || Number(budgetMax) >= Number(budgetMin),
-    { message: m.budgetOrder, path: ['budgetMax'] },
-  );
+  .refine(budgetInOrder, budgetOrderError);
 
 export type QuoteRequestFormValues = z.input<typeof quoteRequestFormSchema>;
 
@@ -86,4 +87,50 @@ export function toCreateQuoteRequestInput(
     budgetMax: eurosToCents(values.budgetMax),
     message: values.message.trim(),
   });
+}
+
+/** Ce qu'on change pour UNE demande liée à un événement (l'événement, lui, ne change pas). Budget en centimes. */
+export type RequestAdjustment = Pick<
+  RequestEventQuoteInput,
+  'guestCount' | 'budgetMin' | 'budgetMax'
+>;
+
+/** « Ajuster pour ce prestataire » (site et app) : invités et budget, mêmes règles que le formulaire C1. */
+export const requestAdjustmentFormSchema = z
+  .object({
+    guestCount: optionalInteger(1, 5000, m.guestRange),
+    budgetMin: optionalInteger(0, 1_000_000, m.budgetInvalid),
+    budgetMax: optionalInteger(0, 1_000_000, m.budgetInvalid),
+  })
+  .refine(budgetInOrder, budgetOrderError);
+
+export type RequestAdjustmentFormValues = z.input<typeof requestAdjustmentFormSchema>;
+
+const centsToEuros = (cents?: number) => (cents === undefined ? '' : String(cents / 100));
+
+/** Les champs de départ : les invités de l'événement, et ce qu'on a déjà ajusté. */
+export function adjustmentFormValues(
+  eventGuestCount: number,
+  current: RequestAdjustment,
+): RequestAdjustmentFormValues {
+  return {
+    guestCount: String(current.guestCount ?? eventGuestCount),
+    budgetMin: centsToEuros(current.budgetMin),
+    budgetMax: centsToEuros(current.budgetMax),
+  };
+}
+
+/** Seulement ce qui change : un champ vide, ou les invités de l'événement, n'ajuste rien. */
+export function toRequestAdjustment(
+  values: RequestAdjustmentFormValues,
+  eventGuestCount: number,
+): RequestAdjustment {
+  const guestCount = toNumber(values.guestCount);
+  const budgetMin = eurosToCents(values.budgetMin);
+  const budgetMax = eurosToCents(values.budgetMax);
+  return {
+    ...(guestCount !== undefined && guestCount !== eventGuestCount && { guestCount }),
+    ...(budgetMin !== undefined && { budgetMin }),
+    ...(budgetMax !== undefined && { budgetMax }),
+  };
 }
