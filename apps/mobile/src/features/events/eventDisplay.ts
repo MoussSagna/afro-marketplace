@@ -1,4 +1,4 @@
-import type { EventProviderStatus, EventStatus, PlannedEventType } from '@afro/common';
+import type { EventProviderStatus, PlannedEventType } from '@afro/common';
 import {
   Briefcase,
   Cake,
@@ -45,13 +45,6 @@ export const EVENT_TYPE_PHOTOS: Record<PlannedEventType, number> = {
   birthday: anniversaire,
   conference: conference,
   other: autre,
-};
-
-/** La variante de pastille (Badge) de chaque statut d'événement. */
-export const EVENT_STATUS_BADGE: Record<EventStatus, 'warning' | 'sun' | 'muted'> = {
-  preparation: 'warning',
-  quotes: 'sun',
-  past: 'muted',
 };
 
 /** Statut d'un prestataire dans l'événement : pastille + icône + texte (jamais la couleur seule). */

@@ -15,6 +15,7 @@ export * from './profileForms';
 export * from './summarize';
 export * from './authForms';
 export * from './eventForm';
+export * from './eventList';
 export * from './eventPlanning';
 export * from './adminViews';
 export * from './tabBar';

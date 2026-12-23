@@ -1,29 +1,15 @@
-import {
-  budgetPercent,
-  daysBetween,
-  eventPeriod,
-  type EventPeriod,
-  type EventSummary,
-} from '@afro/common';
+import { budgetPercent, eventPeriod } from '../rules/event';
+import type { EventPeriod, EventSummary } from '../types';
+import { daysBetween } from './dates';
 
 /**
  * « Mes événements » : filtres par période, recherche et tri. Fonctions pures (le jour est passé en
- * paramètre), testées dans `eventList.test.ts`.
+ * paramètre), partagées site + app.
  */
 
-/** Les filtres, dans l'ordre des puces. `tous` n'est pas écrit dans l'adresse. */
+/** Les filtres, dans l'ordre des puces (aussi les valeurs de `?filtre=` sur le site). */
 export const EVENT_FILTERS = ['tous', 'a-venir', 'en-cours', 'passes'] as const;
 export type EventFilter = (typeof EVENT_FILTERS)[number];
-
-export const EVENT_FILTER_LABELS: Record<EventFilter, string> = {
-  tous: 'Tous',
-  'a-venir': 'À venir',
-  'en-cours': 'En cours',
-  passes: 'Passés',
-};
-
-/** Le paramètre d'adresse du filtre : `?filtre=a-venir|en-cours|passes`. */
-export const EVENT_FILTER_PARAM = 'filtre';
 
 const FILTER_PERIODS: Record<Exclude<EventFilter, 'tous'>, EventPeriod> = {
   'a-venir': 'upcoming',
@@ -31,22 +17,17 @@ const FILTER_PERIODS: Record<Exclude<EventFilter, 'tous'>, EventPeriod> = {
   passes: 'past',
 };
 
-/** Le filtre lu dans l'adresse ; une valeur inconnue (ou absente) revient à « Tous ». */
-export function filterFromParam(value: string | null): EventFilter {
-  return EVENT_FILTERS.includes(value as EventFilter) ? (value as EventFilter) : 'tous';
-}
-
 /** Minuscules, sans accents ni espaces autour : « Soirée » et « soiree » se trouvent. */
-export function normalizeSearch(text: string): string {
+function normalizeSearch(text: string): string {
   return text
     .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
 }
 
 /** La recherche porte sur le nom et la ville ; vide, tout correspond. */
-export function matchesSearch(summary: EventSummary, query: string): boolean {
+function matchesSearch(summary: EventSummary, query: string): boolean {
   const wanted = normalizeSearch(query);
   if (!wanted) return true;
   const { name, city } = summary.event;
@@ -59,7 +40,7 @@ const PERIOD_ORDER: Record<EventPeriod, number> = { ongoing: 0, upcoming: 1, pas
  * L'ordre d'affichage : en cours, puis à venir (le plus proche d'abord), puis passés (le plus récent
  * d'abord).
  */
-export function sortEvents(events: readonly EventSummary[], today: string): EventSummary[] {
+function sortEvents(events: readonly EventSummary[], today: string): EventSummary[] {
   return [...events].sort((a, b) => {
     const periodA = eventPeriod(a.event.date, today);
     const periodB = eventPeriod(b.event.date, today);

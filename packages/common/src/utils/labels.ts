@@ -5,7 +5,6 @@ import type {
   EventGuestStatus,
   EventProviderStatus,
   EventPeriod,
-  EventStatus,
   EventType,
   PlannedEventType,
   LegalType,
@@ -18,13 +17,14 @@ import type {
   AccountType,
   UserStatus,
 } from '../types';
+import type { EventFilter } from './eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from './tabBar';
 
 /*
  * Les libellés français des valeurs codées en anglais, pour le site.
  * Les textes eux-mêmes sont écrits une seule fois dans `i18n/valeurs.ts`, que l'app lit aussi
  * (via i18next, en français ou en anglais) : site et app affichent exactement la même chose.
- * Les listes qui n'existent que sur le site (administration, période d'un événement…) restent ici.
+ * Les listes qui n'existent que sur le site (administration…) restent ici.
  */
 
 /** Les onglets du bas côté client (site sur téléphone), mêmes mots que l'app (`fr.tabs`). */
@@ -123,14 +123,11 @@ export const GROUP_EXAMPLES: Record<string, string> = valeursFr.eventGroupExampl
 
 export const EVENT_BUDGET_LABELS: Record<EventBudget, string> = valeursFr.eventBudgets;
 
-export const EVENT_STATUS_LABELS: Record<EventStatus, string> = valeursFr.eventStatuses;
+/** La période d'un événement (`eventPeriod`) : pastilles de « Mes événements ». */
+export const EVENT_PERIOD_LABELS: Record<EventPeriod, string> = valeursFr.eventPeriods;
 
-/** La période d'un événement (`eventPeriod`) : pastilles et filtres de « Mes événements ». */
-export const EVENT_PERIOD_LABELS: Record<EventPeriod, string> = {
-  upcoming: 'À venir',
-  ongoing: 'En cours',
-  past: 'Passé',
-};
+/** Les puces de « Mes événements ». */
+export const EVENT_FILTER_LABELS: Record<EventFilter, string> = valeursFr.eventFilters;
 
 /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
 export const EVENT_PROVIDER_STATUS_LABELS: Record<EventProviderStatus, string> =

@@ -3,8 +3,8 @@ import type {
   ClientType,
   EventBudget,
   EventGuestStatus,
+  EventPeriod,
   EventProviderStatus,
-  EventStatus,
   EventType,
   LegalType,
   PlannedEventType,
@@ -12,6 +12,7 @@ import type {
   ProviderSort,
   ReportReason,
 } from '../types';
+import type { EventFilter } from '../utils/eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from '../utils/tabBar';
 
 /*
@@ -96,7 +97,8 @@ interface Valeurs {
   /** Des exemples sous chaque famille de prestations (étape 5 du parcours), par slug de groupe. */
   eventGroupExamples: Record<EventGroupSlug, string>;
   eventBudgets: Record<EventBudget, string>;
-  eventStatuses: Record<EventStatus, string>;
+  eventPeriods: Record<EventPeriod, string>;
+  eventFilters: Record<EventFilter, string>;
   /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
   eventProviderStatuses: Record<EventProviderStatus, string>;
   /** La réponse d'un invité (onglet « Invités »). */
@@ -227,11 +229,8 @@ export const valeursFr = {
     over_20000: 'Plus de 20 000 €',
     undecided: 'À définir',
   },
-  eventStatuses: {
-    preparation: 'En préparation',
-    quotes: 'Devis en cours',
-    past: 'Passé',
-  },
+  eventPeriods: { upcoming: 'À venir', ongoing: 'En cours', past: 'Passé' },
+  eventFilters: { tous: 'Tous', 'a-venir': 'À venir', 'en-cours': 'En cours', passes: 'Passés' },
   eventProviderStatuses: {
     added: 'Ajouté',
     requested: 'Devis demandé',
@@ -371,11 +370,8 @@ export const valeursEn: Valeurs = {
     over_20000: 'Over €20,000',
     undecided: 'To be decided',
   },
-  eventStatuses: {
-    preparation: 'In preparation',
-    quotes: 'Quotes in progress',
-    past: 'Past',
-  },
+  eventPeriods: { upcoming: 'Upcoming', ongoing: 'Today', past: 'Past' },
+  eventFilters: { tous: 'All', 'a-venir': 'Upcoming', 'en-cours': 'Today', passes: 'Past' },
   eventProviderStatuses: {
     added: 'Added',
     requested: 'Quote requested',

@@ -3,29 +3,18 @@ import {
   canRequestEventQuote,
   groupsToFind,
   useCategories,
-  useDeleteEvent,
   useEvent,
   useRemoveEventProvider,
-  useRestoreEvent,
   useSetEventProviderRetained,
   type EventDetails,
 } from '@afro/common';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  EllipsisVertical,
-  Pencil,
-  Plus,
-  Send,
-  Trash2,
-  TriangleAlert,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { EllipsisVertical, Plus, Send, Trash2, UserRound } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { AppBottomSheet, type AppBottomSheetRef } from '@/components/AppBottomSheet';
+import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import {
   DynamicHeader,
@@ -39,7 +28,9 @@ import { useErrorText } from '@/i18n/useErrorText';
 import { toast } from '@/stores/toasts';
 import { palettes } from '@/theme/palette';
 import { useThemeColors } from '@/theme/useTheme';
+import { DeleteEventModal } from './DeleteEventModal';
 import { EventBottomBar } from './EventChrome';
+import { EventOptionsSheet } from './EventOptionsSheet';
 import { EventBanner } from './detail/EventBanner';
 import { EventBudgetCard } from './detail/EventBudgetCard';
 import { EventProviderCard, type ProviderEntry } from './detail/EventProviderCard';
@@ -104,8 +95,6 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const remove = useRemoveEventProvider(event.id);
-  const del = useDeleteEvent();
-  const restore = useRestoreEvent();
   const retain = useSetEventProviderRetained(event.id);
   const toFind = groupsToFind(
     event.desiredGroups,
@@ -127,34 +116,6 @@ function EventDetailView({ details }: { details: EventDetails }) {
         toast({
           title: t('events.detail.removed'),
           description: t('events.detail.removedHint', { name }),
-        });
-      },
-    });
-  }
-
-  function confirmDelete() {
-    del.mutate(event.id, {
-      onSuccess: () => {
-        setDeleting(false);
-        // Retour à « Mes événements » (l'onglet), en refermant les écrans de l'événement.
-        router.dismissTo('/evenements');
-        toast({
-          title: t('events.detail.deleted'),
-          description: t('events.detail.deletedHint'),
-          action: {
-            label: t('events.detail.undo'),
-            // L'écran du détail n'est plus affiché : `mutateAsync`, pas un `onSuccess` de `mutate`.
-            onPress: () =>
-              void restore
-                .mutateAsync(event.id)
-                .then(() =>
-                  toast({
-                    title: t('events.detail.restored'),
-                    description: t('events.detail.restoredHint', { name: event.name }),
-                  }),
-                )
-                .catch(() => toast({ tone: 'info', title: t('events.detail.restoreFailed') })),
-          },
         });
       },
     });
@@ -331,35 +292,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
         </View>
       </EventBottomBar>
 
-      <AppBottomSheet
-        ref={options}
-        title={t('events.detail.options')}
-        variant="settings"
-        fitContent
-      >
-        <View className="px-3">
-          <OptionRow
-            icon={Pencil}
-            label={t('events.detail.edit')}
-            onPress={() => {
-              options.current?.dismiss();
-              router.push({
-                pathname: '/evenements/[eventId]/modifier',
-                params: { eventId: event.id },
-              });
-            }}
-          />
-          <OptionRow
-            icon={Trash2}
-            label={t('events.detail.delete')}
-            danger
-            onPress={() => {
-              options.current?.dismiss();
-              setDeleting(true);
-            }}
-          />
-        </View>
-      </AppBottomSheet>
+      <EventOptionsSheet ref={options} eventId={event.id} onDelete={() => setDeleting(true)} />
 
       <ConfirmModal
         visible={!!removing}
@@ -373,45 +306,12 @@ function EventDetailView({ details }: { details: EventDetails }) {
         pending={remove.isPending}
         error={remove.isError ? t('events.detail.removeError') : null}
       />
-      <ConfirmModal
-        visible={deleting}
-        onCancel={() => setDeleting(false)}
-        onConfirm={confirmDelete}
-        icon={TriangleAlert}
-        tone="warning"
-        title={t('events.detail.deleteTitle')}
-        message={t('events.detail.deleteMessage', { name: event.name })}
-        confirmLabel={t('events.detail.deleteConfirm')}
-        pending={del.isPending}
-        error={del.isError ? t('events.detail.deleteError') : null}
+      <DeleteEventModal
+        event={deleting ? event : null}
+        onClose={() => setDeleting(false)}
+        // Retour à « Mes événements » (l'onglet), en refermant les écrans de l'événement.
+        onDeleted={() => router.dismissTo('/evenements')}
       />
     </>
-  );
-}
-
-/** Une ligne du menu « ⋮ ». */
-function OptionRow({
-  icon: Icon,
-  label,
-  danger = false,
-  onPress,
-}: {
-  icon: LucideIcon;
-  label: string;
-  danger?: boolean;
-  onPress(): void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      className="min-h-[52px] flex-row items-center gap-3 rounded-xl px-3 active:bg-muted"
-    >
-      <Icon size={20} color={danger ? colors.destructive : colors.foreground} />
-      <Text weight="semibold" tone={danger ? 'destructive' : 'default'}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }

@@ -1,14 +1,7 @@
-import type { EventSummary } from '@afro/common';
-import { mockDb } from '@afro/common/mocks';
 import { describe, expect, it } from 'vitest';
-import {
-  cardBudget,
-  eventListView,
-  filterFromParam,
-  matchesSearch,
-  normalizeSearch,
-  sortEvents,
-} from './eventList';
+import { mockDb } from '../mocks';
+import type { EventSummary } from '../types';
+import { cardBudget, eventListView } from './eventList';
 
 const TODAY = '2027-03-10';
 
@@ -35,31 +28,23 @@ function summary(
 
 const names = (events: EventSummary[]) => events.map((e) => e.event.id);
 
-describe('filterFromParam', () => {
-  it('lit ?filtre= ; inconnu ou absent : « Tous »', () => {
-    expect(filterFromParam('a-venir')).toBe('a-venir');
-    expect(filterFromParam('en-cours')).toBe('en-cours');
-    expect(filterFromParam('passes')).toBe('passes');
-    expect(filterFromParam(null)).toBe('tous');
-    expect(filterFromParam('n-importe-quoi')).toBe('tous');
-  });
-});
+/** Les événements affichés sous « Tous », pour cette recherche. */
+const shown = (events: EventSummary[], query = '') =>
+  names(eventListView(events, { filter: 'tous', query, today: TODAY }).events);
 
 describe('recherche', () => {
-  it('sans accents ni majuscules, espaces autour ignorés', () => {
-    expect(normalizeSearch('  Soirée À Évry ')).toBe('soiree a evry');
-  });
-
-  it('porte sur le nom et la ville', () => {
-    const party = summary('a', { date: TODAY, name: 'Soirée entre amies', city: 'Saint-Ouen' });
-    expect(matchesSearch(party, 'SOIREE')).toBe(true);
-    expect(matchesSearch(party, 'ouen')).toBe(true);
-    expect(matchesSearch(party, 'mariage')).toBe(false);
-    expect(matchesSearch(party, '   ')).toBe(true);
+  it('sur le nom et la ville, sans accents ni majuscules, espaces autour ignorés', () => {
+    const party = [
+      summary('soiree', { date: TODAY, name: 'Soirée entre amies', city: 'Saint-Ouen' }),
+    ];
+    expect(shown(party, '  SOIREE ')).toEqual(['soiree']);
+    expect(shown(party, 'ouen')).toEqual(['soiree']);
+    expect(shown(party, 'mariage')).toEqual([]);
+    expect(shown(party, '   ')).toEqual(['soiree']);
   });
 });
 
-describe('sortEvents', () => {
+describe('ordre d’affichage', () => {
   it('en cours, puis à venir (le plus proche d’abord), puis passés (le plus récent d’abord)', () => {
     const events = [
       summary('passe-loin', { date: '2026-01-01' }),
@@ -68,7 +53,7 @@ describe('sortEvents', () => {
       summary('passe-proche', { date: '2027-03-01' }),
       summary('a-venir-proche', { date: '2027-03-11' }),
     ];
-    expect(names(sortEvents(events, TODAY))).toEqual([
+    expect(shown(events)).toEqual([
       'aujourdhui',
       'a-venir-proche',
       'a-venir-loin',

@@ -1,8 +1,10 @@
 import {
+  cardBudget,
   daysBetween,
   EVENT_PERIOD_LABELS,
   eventPeriod,
   formatPrice,
+  type CardBudget,
   type EventPeriod,
   type EventSummary,
 } from '@afro/common';
@@ -25,7 +27,6 @@ import {
   TONE_CLASSES,
   type StatusTone,
 } from '../lib/eventDisplay';
-import { cardBudget, type CardBudget } from '../lib/eventList';
 
 /** La pastille de période : du texte, jamais la couleur seule. */
 const PERIOD_TONES: Record<EventPeriod, StatusTone> = {
