@@ -146,7 +146,7 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   (« Devis reçu ») ; demande sans devis → `waiting` (« En attente ») ; sinon pas de ligne (pas contacté, devis
   refusé ou expiré).
 - `groupsToFind` (« À trouver ») : les `desiredGroups` sans aucun prestataire de cette famille dans l'événement, dans
-  l'ordre du catalogue. Remplace `missingGroups` sur le site.
+  l'ordre du catalogue..
 - `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
   `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
 

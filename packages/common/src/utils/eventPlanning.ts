@@ -1,27 +1,6 @@
 import type { Category, PlannedEventType } from '../types';
 
 /**
- * Les familles de prestataires conseillées par type d'événement (« Complétez votre événement »),
- * dans l'ordre d'importance. Identifiants des 8 groupes du catalogue. Partagé site + app.
- */
-const RECOMMENDED_GROUPS: Record<PlannedEventType, string[]> = {
-  wedding: [
-    'cat-food',
-    'cat-show',
-    'cat-deco',
-    'cat-media',
-    'cat-beauty',
-    'cat-fashion',
-    'cat-planning',
-  ],
-  party: ['cat-show', 'cat-food', 'cat-deco', 'cat-media'],
-  baptism: ['cat-food', 'cat-deco', 'cat-media', 'cat-planning'],
-  birthday: ['cat-food', 'cat-show', 'cat-deco', 'cat-media'],
-  conference: ['cat-planning', 'cat-food', 'cat-media', 'cat-services'],
-  other: ['cat-food', 'cat-show', 'cat-deco', 'cat-media'],
-};
-
-/**
  * Les prestations pré-cochées à l'étape « Prestations » du parcours, selon le type (maquette
  * « Créer un événement »). Rangées par SLUG de groupe, stable partout : les identifiants, eux,
  * diffèrent entre la démo (« cat-food ») et Supabase (UUID).
@@ -66,16 +45,9 @@ export function providerGroupId(categoryIds: string[], categories: Category[]): 
   return first ? (first.parentId ?? first.id) : undefined;
 }
 
-/** Les familles conseillées qui manquent encore (3 au plus). */
-export function missingGroups(type: PlannedEventType, presentGroupIds: Iterable<string>, max = 3) {
-  const present = new Set(presentGroupIds);
-  return RECOMMENDED_GROUPS[type].filter((id) => !present.has(id)).slice(0, max);
-}
-
 /**
  * « À trouver » (page « Mon événement ») : les prestations souhaitées (`desiredGroups`) qui n'ont encore
- * aucun prestataire dans l'événement, dans l'ordre du catalogue. Remplace `missingGroups` sur le site
- * (identifiants de la démo écrits en dur, faux avec Supabase : question n° 82).
+ * aucun prestataire dans l'événement, dans l'ordre du catalogue (site et app).
  */
 export function groupsToFind(
   desiredGroups: string[],

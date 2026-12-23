@@ -377,7 +377,7 @@ apps/mobile/
   app/evenements/      Les écrans d'un événement, PAR-DESSUS les onglets (sans la barre) : nouveau, [eventId]/index,
                        modifier, ajouter, devis ; mêmes adresses que le site ; connexion exigée (_layout)
   src/features/events/ Planificateur (repris du site) : EventsListScreen, EventFormScreen (+ flow/ : une étape par fichier),
-                       EventDetailScreen, AddProviderScreen, RequestQuotesScreen, AddToEventButton (fiche),
+                       EventDetailScreen (+ detail/ : bandeau, onglets, jauge), AddProviderScreen, RequestQuotesScreen, AddToEventButton (fiche),
                        eventDisplay (icônes, photos, statuts), EventChrome (en-tête, barre d'actions)
   src/components/      ConfirmModal (confirmation centrée), Toaster + src/stores/toasts.ts (toasts avec action)
   src/components/AppBottomSheet.tsx Le panneau du bas réutilisable (@gorhom/bottom-sheet : fond, poignée, glissement,

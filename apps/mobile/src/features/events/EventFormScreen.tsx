@@ -47,6 +47,9 @@ import { RecapStep } from './flow/RecapStep';
 import { TypeStep } from './flow/TypeStep';
 import { RECAP_STEP, sameGroups, type PatchDraft } from './flow/eventFlow';
 
+/** Les étapes auxquelles on peut arriver directement : 1 à 5. */
+const EVENT_STEPS = Array.from({ length: EVENT_FLOW_STEPS }, (_, i) => i + 1);
+
 /**
  * Créer un événement (/evenements/nouveau) ou le modifier (/evenements/:id/modifier) : le MÊME parcours
  * que le site, en 5 étapes + récapitulatif. Chaque étape est validée avec le schéma partagé
@@ -71,11 +74,19 @@ function EventFlow({
   const router = useRouter();
   const colors = useThemeColors();
   const { apiError, fieldError } = useErrorText();
-  const params = useLocalSearchParams<{ prestataire?: string; retour?: string }>();
+  const params = useLocalSearchParams<{
+    prestataire?: string;
+    retour?: string;
+    etape?: string;
+  }>();
   const fromProviderId = existing ? '' : (params.prestataire ?? '');
   const backTo = params.retour?.startsWith('/prestataires/') ? params.retour : '';
 
-  const [step, setStep] = useState(1);
+  // « Ajouter un budget » ouvre la modification à l'étape 4 (`?etape=4`), comme sur le site.
+  const [step, setStep] = useState(() => {
+    const asked = Number(params.etape);
+    return existing && EVENT_STEPS.includes(asked) ? asked : 1;
+  });
   // « Modifier » depuis le récapitulatif : « Continuer » y ramène directement.
   const [fromRecap, setFromRecap] = useState(false);
   const [initial] = useState<EventDraft>(() =>
