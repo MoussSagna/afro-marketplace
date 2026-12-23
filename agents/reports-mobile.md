@@ -134,10 +134,10 @@ Mouss (17/12) : reporter toute la refonte dans l'app. Maquettes validées :
 
 ## Petits écarts
 
-| #    | Report                                                                                           | Statut |
-| ---- | ------------------------------------------------------------------------------------------------ | ------ |
-| M-23 | Partager la fiche d'un prestataire (panneau de partage du téléphone)                             | ☐      |
-| M-25 | Messages : filtre « Réservations » (Toutes, Non lus, Devis, Réservations, Archivées sur le site) | ☐      |
+| #    | Report                                                                                           | Statut        |
+| ---- | ------------------------------------------------------------------------------------------------ | ------------- |
+| M-23 | Partager la fiche d'un prestataire (panneau de partage du téléphone)                             | ✅ 23/12/2026 |
+| M-25 | Messages : filtre « Réservations » (Toutes, Non lus, Devis, Réservations, Archivées sur le site) | ☐             |
 
 ## Plus tard
 
@@ -172,7 +172,7 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | #    | Report                                                                                                                                                                                                                                                                                                                               |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | M-19 | Panneau Filtres de l'app : sections « Prestations » (après une catégorie) et « Langues », case « Se déplace jusqu'à … » dans Lieu (`findCityCenter`, `travelTo`, PR 3) ; ajouter `subcategories`, `languages` et `travelTo` à `PANEL_DRAFT_KEYS` et aux paramètres de l'écran (`useSearchFilters.ts` de l'app) ✅ Fait le 23/12/2026 |
-| M-20 | Type d'événement (PR 4 des filtres, 21/12/2026) : section « Événement » du panneau Filtres de l'app (`eventTypes` dans `PANEL_DRAFT_KEYS`) et choix des types dans le profil prestataire de l'app (`eventTypes`, sans « Autre ») ; filtre ✅ fait le 23/12/2026, profil à faire                                                      |
+| M-20 | Type d'événement (PR 4 des filtres, 21/12/2026) : section « Événement » du panneau Filtres de l'app (`eventTypes` dans `PANEL_DRAFT_KEYS`) et choix des types dans le profil prestataire de l'app (`eventTypes`, sans « Autre ») ; ✅ Fait le 23/12/2026                                                                             |
 
 ## Page « Mes avis » du client (site, 23/12/2026)
 

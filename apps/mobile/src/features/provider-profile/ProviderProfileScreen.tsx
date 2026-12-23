@@ -28,6 +28,7 @@ import { AddToEventButton } from '../events/AddToEventButton';
 import { ProfileGallery } from './ProfileGallery';
 import { AvailabilityTab, InfoTab, OfferingsTab, ReviewsTab } from './ProfileTabs';
 import { ReportSheet } from './ReportSheet';
+import { shareProvider } from './shareProvider';
 
 const PROFILE_TABS = ['offerings', 'reviews', 'availability', 'info'] as const;
 type Tab = (typeof PROFILE_TABS)[number];
@@ -41,7 +42,7 @@ const TAB_LABELS = {
 /**
  * Le profil d'un prestataire (P5, maquette « Découvrir »), ouvert depuis une carte.
  * - En haut : la galerie qu'on fait glisser (et qu'on agrandit au toucher), sous le header dynamique
- *   (Retour, Favori, et le nom qui remonte dans la barre quand on fait défiler : DynamicVendorHeader).
+ *   (Retour, Partager, Favori, et le nom qui remonte dans la barre quand on fait défiler : DynamicVendorHeader).
  * - Puis : badges, nom, note, ville, et quatre onglets Formules / Avis / Dispos / Infos.
  * - En bas, toujours visible : le prix de départ et « Demander un devis ».
  *   Sans compte, le bouton ouvre la connexion et revient ici ensuite.
@@ -257,6 +258,7 @@ function ProfileContent({
         {...header.headerProps}
         title={profile.displayName}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        onShare={() => void shareProvider(profile)}
         isFavorite={isFavorite}
         onToggleFavorite={preview ? undefined : () => toggleFavorite(profile.id)}
       />

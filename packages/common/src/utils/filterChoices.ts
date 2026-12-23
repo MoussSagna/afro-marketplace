@@ -75,7 +75,7 @@ export const FILTER_LANGUAGES: string[] = Object.keys(LANGUAGE_LABELS).filter(
   (code) => code !== 'fr',
 );
 
-/** Les types du filtre « Événement » (« Autre » ne filtre rien : il n'y est pas). */
+/** Les types du filtre « Événement » et du profil prestataire (« Autre » ne filtre rien : il n'y est pas). */
 export const FILTER_EVENT_TYPES: EventType[] = eventTypeSchema.options.filter(
   (type) => type !== 'other',
 );

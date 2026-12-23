@@ -287,17 +287,17 @@ Voir `avancement.md`.
 Demandé par Mouss le 23/12/2026. Les numéros M-xx renvoient à [`reports-mobile.md`](reports-mobile.md). Une petite PR à
 la fois ; l'ordre est une proposition.
 
-| Sprint | Sujet                   | PR (environ)                                                                                                                                   |
-| ------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7      | Comptes et avis         | Comptes séparés (M-9, M-22, #247) · « Mes avis » et « Mes réservations » dans « Mon compte » (M-21)                                            |
-| 8      | Créer un événement      | Les 5 étapes, récapitulatif, modification (M-11, fait le 23/12) · villes proposées pendant la frappe (M-15, fait le 23/12)                     |
-| 9      | Suivre ses événements   | « Mon événement » : vue d'ensemble, prestataires · onglet Budget et jauge (M-12) · liste « Mes événements » (M-16)                             |
-| 10     | Demander un devis       | Reprise de l'événement · « Ajuster pour ce prestataire », idées de précisions (M-18, fait le 23/12)                                            |
-| 11     | Rechercher              | Filtres prestations, langues, déplacement, type d'événement (M-19, M-20, fait le 23/12 sauf le profil prestataire) · partager une fiche (M-23) |
-| 12     | Invités                 | Liste et réponses · ajout et modification · sélection, import et export CSV (M-17)                                                             |
-| 13     | Espace prestataire      | Tableau de bord · demandes · détail · réservations · agenda · messages · page publique (M-24)                                                  |
-| 14     | Finitions               | Barre au défilement (M-14), filtre « Réservations » des Messages (M-25) · hors ligne, accessibilité, animations                                |
-| 15     | Préparer la publication | Profil prestataire et photos dans l'app · notifications push · connexion Apple · build de test, puis App Store et Play Store                   |
+| Sprint | Sujet                   | PR (environ)                                                                                                                       |
+| ------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 7      | Comptes et avis         | Comptes séparés (M-9, M-22, #247) · « Mes avis » et « Mes réservations » dans « Mon compte » (M-21)                                |
+| 8      | Créer un événement      | Les 5 étapes, récapitulatif, modification (M-11, fait le 23/12) · villes proposées pendant la frappe (M-15, fait le 23/12)         |
+| 9      | Suivre ses événements   | « Mon événement » : vue d'ensemble, prestataires · onglet Budget et jauge (M-12) · liste « Mes événements » (M-16)                 |
+| 10     | Demander un devis       | Reprise de l'événement · « Ajuster pour ce prestataire », idées de précisions (M-18, fait le 23/12)                                |
+| 11     | Rechercher              | Filtres prestations, langues, déplacement, type d'événement (M-19, M-20, fait le 23/12) · partager une fiche (M-23, fait le 23/12) |
+| 12     | Invités                 | Liste et réponses · ajout et modification · sélection, import et export CSV (M-17)                                                 |
+| 13     | Espace prestataire      | Tableau de bord · demandes · détail · réservations · agenda · messages · page publique (M-24)                                      |
+| 14     | Finitions               | Barre au défilement (M-14), filtre « Réservations » des Messages (M-25) · hors ligne, accessibilité, animations                    |
+| 15     | Préparer la publication | Profil prestataire et photos dans l'app · notifications push · connexion Apple · build de test, puis App Store et Play Store       |
 
 À décider par Mouss : feed de photos (M-8), affichage grille / liste (M-7), recherche « pour un événement » (M-13).
 

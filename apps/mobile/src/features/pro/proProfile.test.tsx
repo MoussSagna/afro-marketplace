@@ -5,6 +5,7 @@ import { Linking } from 'react-native';
 import ProReviewsRoute from '../../../app/pro/avis';
 import ProProfileTab from '../../../app/pro/(tabs)/profil';
 import { useSessionStore } from '@/stores/session';
+import { siteUrl } from '@/lib/site';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { useTabBarStore } from '../navigation/tabBarStore';
 import { ProTabsLayout } from './ProTabsLayout';
@@ -59,7 +60,7 @@ describe('Profil pro (lot M15b)', () => {
       await screen.findByRole('button', { name: /^Formules et prix, \d+$/ }),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('link', { name: /^Photos, \d+, sur le site$/ }));
-    expect(openURL).toHaveBeenCalledWith('https://wenzee.example/pro/profil');
+    expect(openURL).toHaveBeenCalledWith(siteUrl('/pro/profil'));
   });
 
   it('met le profil en pause, puis le réactive', async () => {
