@@ -12,6 +12,7 @@ import type {
   ProviderSort,
   ReportReason,
 } from '../types';
+import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
 import type { EventFilter } from '../utils/eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from '../utils/tabBar';
 
@@ -104,6 +105,9 @@ interface Valeurs {
   eventProviderStatuses: Record<EventProviderStatus, string>;
   /** La réponse d'un invité (onglet « Invités »). */
   eventGuestStatuses: Record<EventGuestStatus, string>;
+  /** Les filtres et les tris de la liste des invités. */
+  eventGuestFilters: Record<GuestStatusFilter, string>;
+  eventGuestSorts: Record<GuestSort, string>;
 }
 
 export const valeursFr = {
@@ -251,6 +255,17 @@ export const valeursFr = {
     confirmed: 'Confirmé',
     declined: 'Décliné',
   },
+  eventGuestFilters: {
+    all: 'Tous',
+    pending: 'En attente',
+    confirmed: 'Confirmés',
+    declined: 'Déclinés',
+  },
+  eventGuestSorts: {
+    name: 'Nom (A → Z)',
+    recent: 'Ajoutés récemment',
+    status: 'Réponse',
+  },
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
@@ -397,5 +412,16 @@ export const valeursEn: Valeurs = {
     pending: 'Pending',
     confirmed: 'Confirmed',
     declined: 'Declined',
+  },
+  eventGuestFilters: {
+    all: 'All',
+    pending: 'Pending',
+    confirmed: 'Confirmed',
+    declined: 'Declined',
+  },
+  eventGuestSorts: {
+    name: 'Name (A → Z)',
+    recent: 'Recently added',
+    status: 'Reply',
   },
 };

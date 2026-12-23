@@ -1,15 +1,14 @@
-import type { EventGuestSummary } from '@afro/common';
+import {
+  type EventGuestSummary,
+  hasGuestFilters,
+  type GuestFilters,
+  type GuestSort,
+} from '@afro/common';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { plural } from '../../lib/eventDisplay';
-import {
-  GUEST_SORTS,
-  GUEST_STATUS_FILTERS,
-  hasGuestFilters,
-  type GuestFilters,
-  type GuestSort,
-} from '../../lib/guestList';
+import { GUEST_SORTS, GUEST_STATUS_FILTERS } from '../../lib/guestList';
 
 /**
  * La recherche de l'onglet « Invités » sur téléphone (maquette `telephone`) : le champ, le bouton

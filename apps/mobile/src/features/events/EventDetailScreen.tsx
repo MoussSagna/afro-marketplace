@@ -36,10 +36,11 @@ import { EventBudgetCard } from './detail/EventBudgetCard';
 import { EventProviderCard, type ProviderEntry } from './detail/EventProviderCard';
 import { EventTabs, type EventTab } from './detail/EventTabs';
 import { GroupsToFind } from './detail/GroupsToFind';
+import { GuestsTab } from './guests/GuestsTab';
 
 /**
  * « Mon événement » (/evenements/:id, par-dessus les onglets de l'app), comme sur le site : bandeau, onglets
- * Vue d'ensemble / Budget / Prestataires, jauge du budget, prestataires avec leur devis, « À trouver »
+ * Vue d'ensemble / Budget / Prestataires / Invités, jauge du budget, prestataires avec leur devis, « À trouver »
  * d'après les prestations souhaitées ; en bas « + » et « Demander les devis ». Modifier et Supprimer sont
  * dans le menu « ⋮ » du header dynamique.
  */
@@ -210,6 +211,9 @@ function EventDetailView({ details }: { details: EventDetails }) {
         className="flex-1"
         contentContainerClassName="pb-6"
         testID="event-detail"
+        // La recherche des invités : le champ reste au-dessus du clavier, un toucher sur une carte suffit.
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         {...header.scrollProps}
       >
         <View {...header.contentProps}>
@@ -237,7 +241,8 @@ function EventDetailView({ details }: { details: EventDetails }) {
               <EventBudgetCard details={details} categories={categories} detailed />
             ) : null}
             {tab === 'prestataires' ? providersSection() : null}
-            {tab !== 'budget' ? (
+            {tab === 'invites' ? <GuestsTab event={event} /> : null}
+            {tab === 'apercu' || tab === 'prestataires' ? (
               <>
                 <GroupsToFind eventId={event.id} groups={toFind} />
                 <Text size="xs" tone="muted" className="text-center">
@@ -264,33 +269,36 @@ function EventDetailView({ details }: { details: EventDetails }) {
         }
       />
 
-      <EventBottomBar>
-        <Button
-          variant="outline"
-          size="md"
-          accessibilityLabel={t('events.detail.addProvider')}
-          onPress={() => router.push(addHref)}
-        >
-          <Plus size={20} color={colors.primary} />
-        </Button>
-        <View className="flex-1">
+      {/* « + » et « Demander les devis » concernent les prestataires : pas sur l'onglet « Invités ». */}
+      {tab !== 'invites' ? (
+        <EventBottomBar>
           <Button
+            variant="outline"
             size="md"
-            fullWidth
-            disabled={!canRequest}
-            accessibilityHint={canRequest ? undefined : t('events.detail.requestQuotesDisabled')}
-            onPress={() =>
-              router.push({
-                pathname: '/evenements/[eventId]/devis',
-                params: { eventId: event.id },
-              })
-            }
-            icon={<Send size={18} color={colors['cta-foreground']} />}
+            accessibilityLabel={t('events.detail.addProvider')}
+            onPress={() => router.push(addHref)}
           >
-            {t('events.detail.requestQuotes')}
+            <Plus size={20} color={colors.primary} />
           </Button>
-        </View>
-      </EventBottomBar>
+          <View className="flex-1">
+            <Button
+              size="md"
+              fullWidth
+              disabled={!canRequest}
+              accessibilityHint={canRequest ? undefined : t('events.detail.requestQuotesDisabled')}
+              onPress={() =>
+                router.push({
+                  pathname: '/evenements/[eventId]/devis',
+                  params: { eventId: event.id },
+                })
+              }
+              icon={<Send size={18} color={colors['cta-foreground']} />}
+            >
+              {t('events.detail.requestQuotes')}
+            </Button>
+          </View>
+        </EventBottomBar>
+      ) : null}
 
       <EventOptionsSheet ref={options} eventId={event.id} onDelete={() => setDeleting(true)} />
 

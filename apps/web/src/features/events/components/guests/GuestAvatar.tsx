@@ -1,6 +1,5 @@
-import type { EventGuest } from '@afro/common';
+import { type EventGuest, guestInitials } from '@afro/common';
 import { cn } from '@/lib/utils';
-import { guestInitials } from '../../lib/guestList';
 
 /** Les couleurs des initiales, tirées de la palette (une par invité, stable). */
 const AVATAR_TONES = [

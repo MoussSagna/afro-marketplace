@@ -1,4 +1,5 @@
 import { valeursFr } from '../i18n/valeurs';
+import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
 import type {
   ClientType,
   EventBudget,
@@ -139,3 +140,8 @@ export const EVENT_PROVIDER_STATUS_LABELS: Record<EventProviderStatus, string> =
 /** La réponse d'un invité : « En attente », « Confirmé », « Décliné ». */
 export const EVENT_GUEST_STATUS_LABELS: Record<EventGuestStatus, string> =
   valeursFr.eventGuestStatuses;
+
+/** Les filtres par réponse (« Tous », « Confirmés »…) et les tris de la liste des invités. */
+export const EVENT_GUEST_FILTER_LABELS: Record<GuestStatusFilter, string> =
+  valeursFr.eventGuestFilters;
+export const EVENT_GUEST_SORT_LABELS: Record<GuestSort, string> = valeursFr.eventGuestSorts;

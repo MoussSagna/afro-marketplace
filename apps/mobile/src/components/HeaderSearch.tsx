@@ -16,18 +16,23 @@ export function SearchField({
   onChange,
   placeholder,
   clearLabel,
+  autoFocus = true,
+  className = 'mt-2 h-11',
 }: {
   value: string;
   onChange(value: string): void;
   placeholder: string;
   clearLabel: string;
+  /** Ouvre le clavier dès l'affichage (non : un champ toujours visible dans la page). */
+  autoFocus?: boolean;
+  className?: string;
 }) {
   const colors = useThemeColors();
   return (
     <Animated.View
       entering={FadeIn.duration(180)}
       exiting={FadeOut.duration(120)}
-      className="mt-2 h-11 flex-row items-center gap-2 rounded-full bg-muted px-4"
+      className={cn('flex-row items-center gap-2 rounded-full bg-muted px-4', className)}
     >
       <Search size={18} color={colors['muted-foreground']} />
       <TextInput
@@ -36,7 +41,7 @@ export function SearchField({
         placeholder={placeholder}
         placeholderTextColor={colors['muted-foreground']}
         accessibilityLabel={placeholder}
-        autoFocus
+        autoFocus={autoFocus}
         autoCorrect={false}
         autoCapitalize="none"
         returnKeyType="search"

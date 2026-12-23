@@ -1,15 +1,16 @@
-import { Euro, LayoutGrid, Users } from 'lucide-react-native';
+import { Euro, LayoutGrid, UserCheck, Users } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView } from 'react-native';
 import { Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 
-/** Les onglets de « Mon événement », comme sur le site. « Invités » viendra avec M-17. */
+/** Les onglets de « Mon événement », comme sur le site. */
 const TABS = [
   { id: 'apercu', label: 'events.detail.tabOverview', icon: LayoutGrid },
   { id: 'budget', label: 'events.detail.tabBudget', icon: Euro },
   { id: 'prestataires', label: 'events.detail.tabProviders', icon: Users },
+  { id: 'invites', label: 'events.detail.tabGuests', icon: UserCheck },
 ] as const;
 export type EventTab = (typeof TABS)[number]['id'];
 

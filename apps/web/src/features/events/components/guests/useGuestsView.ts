@@ -13,22 +13,18 @@ import {
   type EventGuestInput,
   type EventGuestStatus,
   type PlannedEvent,
+  NO_GUEST_FILTERS,
+  filterGuests,
+  guestGroups,
+  sortGuests,
+  type GuestFilters,
+  type GuestSort,
 } from '@afro/common';
 import { useMemo, useRef, useState } from 'react';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { toast } from '@/stores/toasts';
 import { plural } from '../../lib/eventDisplay';
-import {
-  NO_GUEST_FILTERS,
-  filterGuests,
-  guestGroups,
-  guestsPage,
-  namesList,
-  pageCount,
-  sortGuests,
-  type GuestFilters,
-  type GuestSort,
-} from '../../lib/guestList';
+import { guestsPage, namesList, pageCount } from '../../lib/guestList';
 
 /** Sur téléphone, les cartes arrivent par paquets de 30 (« Voir plus »). */
 export const PHONE_PAGE_SIZE = 30;
