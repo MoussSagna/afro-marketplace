@@ -1,10 +1,13 @@
 import {
   acceptedThisMonth,
-  addDays,
+  daysToNextBooking,
   EVENT_TYPE_LABELS,
   expiringSoonCount,
   formatPrice,
+  LAST_PROVIDER_WEEK,
   providerPerformance,
+  providerWeek,
+  providerWeekDays,
   reviewsAwaitingReply,
   toIsoDate,
   useBookings,
@@ -146,17 +149,7 @@ export function DashboardStats({
     bookings.map((s) => s.booking),
     now,
   );
-  const nextBooking = bookings
-    .map((s) => s.booking)
-    .filter((b) => b.status === 'confirmed' && b.eventDate >= toIsoDate(now))
-    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))[0];
-  const daysToNext = nextBooking
-    ? Math.round(
-        (new Date(`${nextBooking.eventDate}T00:00:00Z`).getTime() -
-          new Date(`${toIsoDate(now)}T00:00:00Z`).getTime()) /
-          86_400_000,
-      )
-    : null;
+  const daysToNext = daysToNextBooking(bookings, toIsoDate(now));
 
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
@@ -348,19 +341,16 @@ export function RecentRequestRow({ summary }: { summary: QuoteRequestSummary }) 
 export function NextDates({ bookings, now }: { bookings: BookingSummary[]; now: Date }) {
   const [week, setWeek] = useState(0);
   const today = toIsoDate(now);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, week * 7 + i));
-  const blocked = useMyUnavailabilities({ from: days[0]!, to: days[6]! }).data ?? [];
+  const dates = providerWeekDays(today, week);
+  const blocked = useMyUnavailabilities({ from: dates[0]!, to: dates[6]! }).data ?? [];
   // Toutes les réservations (pas seulement les 5 du tableau de bord) : les semaines suivantes en ont besoin.
   const all = useBookings('provider').data ?? bookings;
-  const active = all.filter((s) => s.booking.status !== 'cancelled');
-  const booked = new Set([...bookings, ...active].map((s) => s.booking.eventDate));
-  const blockedDays = new Set(blocked.map((u) => u.date));
-  const next =
-    week === 0
-      ? bookings[0]
-      : active
-          .filter((s) => s.booking.eventDate >= days[0]! && s.booking.eventDate <= days[6]!)
-          .sort((a, b) => a.booking.eventDate.localeCompare(b.booking.eventDate))[0];
+  const { days, next } = providerWeek({
+    today,
+    week,
+    bookings: all,
+    blockedDates: blocked.map((u) => u.date),
+  });
 
   return (
     <>
@@ -378,13 +368,13 @@ export function NextDates({ bookings, now }: { bookings: BookingSummary[]; now: 
           <ChevronLeft className="size-5" aria-hidden />
         </button>
         <p className="text-[15px] font-black" aria-live="polite">
-          Du {formatDayMonth(days[0]!).replace('.', '')} au{' '}
-          {formatDayMonth(days[6]!).replace('.', '')}
+          Du {formatDayMonth(dates[0]!).replace('.', '')} au{' '}
+          {formatDayMonth(dates[6]!).replace('.', '')}
         </p>
         <button
           type="button"
           onClick={() => setWeek((w) => w + 1)}
-          disabled={week >= 7}
+          disabled={week >= LAST_PROVIDER_WEEK}
           aria-label="7 jours suivants"
           className="flex size-9 items-center justify-center rounded-full outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-30"
         >
@@ -392,18 +382,18 @@ export function NextDates({ bookings, now }: { bookings: BookingSummary[]; now: 
         </button>
       </div>
       <ol className="grid grid-cols-7 gap-1 text-center" aria-label="Les 7 prochains jours">
-        {days.map((day) => {
+        {days.map(({ date: day, state }) => {
           const date = new Date(`${day}T00:00:00Z`);
-          const isBooked = booked.has(day);
-          const isBlocked = blockedDays.has(day);
-          const state = isBooked ? 'réservé' : isBlocked ? 'bloqué' : 'libre';
+          const isBooked = state === 'booked';
+          const isBlocked = blocked.some((u) => u.date === day);
+          const label = isBooked ? 'réservé' : isBlocked ? 'bloqué' : 'libre';
           return (
             <li key={day} className="flex flex-col items-center gap-1.5">
               <span className="text-[13px] font-bold text-muted-foreground first-letter:uppercase">
                 {formatWeekdayShort(day).replace('.', '')}
               </span>
               <span
-                aria-label={`${date.getUTCDate()} : ${state}`}
+                aria-label={`${date.getUTCDate()} : ${label}`}
                 className={cn(
                   'relative flex size-11 items-center max-md:size-10 justify-center rounded-full text-base font-extrabold',
                   day === today && 'bg-foreground text-background',

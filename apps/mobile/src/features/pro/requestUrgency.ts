@@ -28,12 +28,3 @@ export function requestUrgency(
   }
   return { label: i18n.t('pro.newRequest'), tone: 'sun' };
 }
-
-/** Les demandes à traiter (en attente), la plus urgente d'abord. */
-export function requestsToHandle<T extends { request: Pick<QuoteRequest, 'status' | 'expiresAt'> }>(
-  summaries: readonly T[],
-): T[] {
-  return summaries
-    .filter((s) => s.request.status === 'pending')
-    .sort((a, b) => a.request.expiresAt.localeCompare(b.request.expiresAt));
-}
