@@ -13,6 +13,7 @@ import type {
   ReportReason,
 } from '../types';
 import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
+import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
 import type { EventFilter } from '../utils/eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from '../utils/tabBar';
 
@@ -108,6 +109,11 @@ interface Valeurs {
   /** Les filtres et les tris de la liste des invités. */
   eventGuestFilters: Record<GuestStatusFilter, string>;
   eventGuestSorts: Record<GuestSort, string>;
+  /** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
+  providerRequestTabs: Record<ProviderRequestTab, string>;
+  providerRequestEmpty: Record<ProviderRequestTab, string>;
+  requestDateFilters: Record<RequestDateFilter, string>;
+  requestSorts: Record<RequestSort, string>;
 }
 
 export const valeursFr = {
@@ -266,6 +272,31 @@ export const valeursFr = {
     recent: 'Ajoutés récemment',
     status: 'Réponse',
   },
+  providerRequestTabs: {
+    toHandle: 'À traiter',
+    quoted: 'Devis envoyés',
+    accepted: 'Acceptées',
+    done: 'Terminées',
+    closed: 'Refusées ou expirées',
+  },
+  providerRequestEmpty: {
+    toHandle: 'Aucune demande à traiter.',
+    quoted: 'Aucun devis en attente.',
+    accepted: 'Pas encore de devis accepté.',
+    done: 'Aucune prestation terminée.',
+    closed: 'Aucune demande refusée ou expirée.',
+  },
+  requestDateFilters: {
+    all: 'Toutes les dates',
+    next30: 'Dans les 30 jours',
+    next90: 'Dans les 3 mois',
+    later: 'Dans plus de 3 mois',
+  },
+  requestSorts: {
+    deadline: 'Délai le plus court',
+    recent: 'Plus récentes',
+    eventDate: 'Événement le plus proche',
+  },
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
@@ -423,5 +454,30 @@ export const valeursEn: Valeurs = {
     name: 'Name (A → Z)',
     recent: 'Recently added',
     status: 'Reply',
+  },
+  providerRequestTabs: {
+    toHandle: 'To handle',
+    quoted: 'Quotes sent',
+    accepted: 'Accepted',
+    done: 'Done',
+    closed: 'Declined or expired',
+  },
+  providerRequestEmpty: {
+    toHandle: 'No request to handle.',
+    quoted: 'No quote waiting for an answer.',
+    accepted: 'No accepted quote yet.',
+    done: 'No completed service.',
+    closed: 'No declined or expired request.',
+  },
+  requestDateFilters: {
+    all: 'Any date',
+    next30: 'Within 30 days',
+    next90: 'Within 3 months',
+    later: 'In more than 3 months',
+  },
+  requestSorts: {
+    deadline: 'Shortest deadline',
+    recent: 'Most recent',
+    eventDate: 'Closest event',
   },
 };

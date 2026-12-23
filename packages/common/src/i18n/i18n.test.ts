@@ -7,7 +7,9 @@ import { en, errorKeyOf, fr, localeOf, pickLanguage } from './index';
 import {
   CLIENT_TAB_LABELS,
   CLIENT_TYPE_LABELS,
+  PROVIDER_REQUEST_TAB_LABELS,
   PROVIDER_SORT_LABELS,
+  REQUEST_SORT_LABELS,
   REQUEST_STATUS_LABELS,
   EVENT_BUDGET_LABELS,
   EVENT_PROVIDER_STATUS_LABELS,
@@ -104,6 +106,8 @@ describe('Libellés partagés site + app', () => {
     expect(EVENT_PERIOD_LABELS).toBe(fr.events.periods);
     expect(EVENT_FILTER_LABELS).toBe(fr.events.filters);
     expect(EVENT_PROVIDER_STATUS_LABELS).toBe(fr.events.providerStatus);
+    expect(PROVIDER_REQUEST_TAB_LABELS).toBe(fr.proRequests.tabNames);
+    expect(REQUEST_SORT_LABELS).toBe(fr.proRequests.sorts);
   });
 
   it('chaque erreur d’une ligne importée (invités, CSV) a sa traduction', () => {

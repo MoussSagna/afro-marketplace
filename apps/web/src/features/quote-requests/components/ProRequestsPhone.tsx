@@ -1,5 +1,7 @@
 import {
   EVENT_TYPE_LABELS,
+  PROVIDER_REQUEST_EMPTY_LABELS,
+  PROVIDER_REQUEST_TAB_LABELS,
   PROVIDER_REQUEST_TABS,
   REQUEST_DATE_FILTER_LABELS,
   REQUEST_SORT_LABELS,
@@ -41,7 +43,6 @@ import { RequestStatusBadge } from './RequestStatusBadge';
 const PATHS = SPACE_PATHS.provider;
 
 export interface ProRequestsPhoneProps {
-  tabs: Record<ProviderRequestTab, { label: string; empty: string }>;
   byTab: Record<ProviderRequestTab, QuoteRequestSummary[]>;
   current: ProviderRequestTab;
   onTabChange: (tab: ProviderRequestTab) => void;
@@ -72,7 +73,7 @@ const SEARCH_ROW = 68;
  * « Faire un devis » et « Message » ; la date et le tri dans un panneau du bas.
  */
 export function ProRequestsPhone(props: ProRequestsPhoneProps) {
-  const { tabs, byTab, current, onTabChange, visible, query, onQueryChange, filtering } = props;
+  const { byTab, current, onTabChange, visible, query, onQueryChange, filtering } = props;
   const { collapsed: scrolledDown, expand } = useTabBarCollapse(current);
   const scrolled = useScrolled();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -153,7 +154,7 @@ export function ProRequestsPhone(props: ProRequestsPhoneProps) {
                   value={tab}
                   className="h-9 flex-none gap-1.5 rounded-full border-0 bg-card px-3.5 text-[13.5px] font-extrabold text-foreground shadow-[inset_0_0_0_1.5px_var(--color-border)] data-[state=active]:bg-sidebar data-[state=active]:text-sidebar-foreground data-[state=active]:shadow-none"
                 >
-                  {tabs[tab].label}
+                  {PROVIDER_REQUEST_TAB_LABELS[tab]}
                   {byTab[tab].length > 0 && (
                     <span
                       className={cn(
@@ -201,7 +202,9 @@ export function ProRequestsPhone(props: ProRequestsPhoneProps) {
             <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card/60 px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden />
               <p className="text-muted-foreground">
-                {filtering ? 'Aucune demande ne correspond à ta recherche.' : tabs[tab].empty}
+                {filtering
+                  ? 'Aucune demande ne correspond à ta recherche.'
+                  : PROVIDER_REQUEST_EMPTY_LABELS[tab]}
               </p>
               {filtering && (
                 <Button variant="outline" className="rounded-full" onClick={props.onReset}>

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { en } from '../i18n/en';
 import type { QuoteRequestSummary } from '../types';
 import {
+  defaultRequestSort,
+  groupProviderRequests,
   matchesRequestDate,
   matchesRequestSearch,
   pendingRequestFlag,
@@ -25,6 +28,22 @@ describe('demandes reçues : les onglets', () => {
     expect(tab('expired')).toBe('closed');
     expect(tab('cancelled')).toBe('closed');
   });
+
+  it('range une liste par onglet, avec un tri par défaut pour chacun', () => {
+    const item = (id: string, status: string, eventDate = '2027-01-10') =>
+      ({ request: { id, status, eventDate } }) as unknown as QuoteRequestSummary;
+    const groups = groupProviderRequests(
+      [item('a', 'pending'), item('b', 'expired'), item('c', 'accepted', '2026-12-01')],
+      now,
+    );
+    expect(groups.toHandle.map((s) => s.request.id)).toEqual(['a']);
+    expect(groups.done.map((s) => s.request.id)).toEqual(['c']);
+    expect(groups.closed.map((s) => s.request.id)).toEqual(['b']);
+    expect(groups.quoted).toEqual([]);
+    expect(defaultRequestSort('toHandle')).toBe('deadline');
+    expect(defaultRequestSort('closed')).toBe('recent');
+    expect(defaultRequestSort('quoted')).toBe('eventDate');
+  });
 });
 
 describe('demandes reçues : la pastille d’une demande à traiter', () => {
@@ -35,8 +54,18 @@ describe('demandes reçues : la pastille d’une demande à traiter', () => {
     );
 
   it('annonce l’expiration à moins de 48 h, en jours ou en heures', () => {
-    expect(pending(47, 100)).toEqual({ kind: 'expiring', label: 'Expire dans 1 j' });
-    expect(pending(5, 100)).toEqual({ kind: 'expiring', label: 'Expire dans 5 h' });
+    expect(pending(47, 100)).toEqual({
+      kind: 'expiring',
+      label: 'Expire dans 1 j',
+      unit: 'day',
+      count: 1,
+    });
+    expect(pending(5, 100)).toEqual({
+      kind: 'expiring',
+      label: 'Expire dans 5 h',
+      unit: 'hour',
+      count: 5,
+    });
   });
 
   it('signale une demande reçue il y a moins de 48 h, sinon rien', () => {
@@ -68,6 +97,9 @@ describe('demandes reçues : budget, recherche, date, tri', () => {
     expect(matchesRequestSearch(summary, 'saint denis')).toBe(true);
     expect(matchesRequestSearch(summary, 'mariage')).toBe(true);
     expect(matchesRequestSearch(summary, 'anniversaire')).toBe(false);
+    // Dans l'app en anglais, on cherche avec les mots affichés.
+    expect(matchesRequestSearch(summary, 'wedding', en.eventTypes)).toBe(true);
+    expect(matchesRequestSearch(summary, 'mariage', en.eventTypes)).toBe(false);
   });
 
   it('filtre par date de l’événement', () => {

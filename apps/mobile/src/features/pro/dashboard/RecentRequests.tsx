@@ -1,4 +1,4 @@
-import type { EventType, QuoteRequestSummary } from '@afro/common';
+import type { QuoteRequestSummary } from '@afro/common';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
@@ -9,21 +9,12 @@ import { useLanguage } from '@/i18n/useLanguage';
 import { cn } from '@/lib/cn';
 import { eventDay } from '@/lib/dates';
 import { useThemeColors } from '@/theme/useTheme';
-import { EVENT_TYPE_PHOTOS } from '../../events/eventDisplay';
 import { requestHref } from '../../requests/requestHref';
 import { clientName } from '../clientName';
+import { REQUEST_PHOTOS } from '../requestPhotos';
 import { requestUrgency } from '../requestUrgency';
 import { DashboardSection } from './DashboardSection';
 
-/** La photo d'ambiance d'une demande (ses types ne sont pas tout à fait ceux des événements planifiés). */
-const REQUEST_PHOTOS: Record<EventType, number> = {
-  wedding: EVENT_TYPE_PHOTOS.wedding,
-  birthday: EVENT_TYPE_PHOTOS.birthday,
-  baptism: EVENT_TYPE_PHOTOS.baptism,
-  corporate: EVENT_TYPE_PHOTOS.conference,
-  funeral: EVENT_TYPE_PHOTOS.other,
-  other: EVENT_TYPE_PHOTOS.other,
-};
 const SHOWN = 4;
 
 /** Les 4 dernières demandes, quel que soit leur état ; « Tout voir » ouvre l'onglet Demandes. */
