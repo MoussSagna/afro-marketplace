@@ -1,11 +1,13 @@
 import { GUEST_SORT_ORDER, type GuestSort } from '@afro/common';
+import { Download } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { BottomSheet } from '@/components/BottomSheet';
-import { Button, Chip, Heading } from '@/components/ui';
+import { Button, Chip, Heading, Text } from '@/components/ui';
+import { useThemeColors } from '@/theme/useTheme';
 
-/** « Trier et filtrer » : l'ordre de la liste et le groupe (les réponses se filtrent par les chiffres du haut). */
+/** « Trier et filtrer » : l'ordre de la liste, le groupe (les réponses se filtrent par les chiffres du haut) et l'export. */
 export function GuestFiltersSheet({
   visible,
   onClose,
@@ -14,6 +16,10 @@ export function GuestFiltersSheet({
   groups,
   group,
   onGroupChange,
+  exportLabel,
+  exporting,
+  exportFailed,
+  onExport,
 }: {
   visible: boolean;
   onClose(): void;
@@ -23,8 +29,14 @@ export function GuestFiltersSheet({
   /** Le groupe choisi (« » : tous). */
   group: string;
   onGroupChange(group: string): void;
+  /** « Exporter les 14 invités en CSV » ; `null` : aucun invité à exporter. */
+  exportLabel: string | null;
+  exporting: boolean;
+  exportFailed: boolean;
+  onExport(): void;
 }) {
   const { t } = useTranslation();
+  const colors = useThemeColors();
   return (
     <BottomSheet
       visible={visible}
@@ -62,6 +74,23 @@ export function GuestFiltersSheet({
             </Chip>
           ))}
         </Choices>
+      ) : null}
+      {exportLabel ? (
+        <Button
+          variant="outline"
+          size="md"
+          fullWidth
+          loading={exporting}
+          onPress={onExport}
+          icon={<Download size={18} color={colors.primary} />}
+        >
+          {exportLabel}
+        </Button>
+      ) : null}
+      {exportFailed ? (
+        <Text size="sm" tone="destructive" accessibilityRole="alert">
+          {t('events.guestList.exportFailedHint')}
+        </Text>
       ) : null}
     </BottomSheet>
   );

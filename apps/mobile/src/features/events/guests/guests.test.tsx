@@ -7,6 +7,11 @@ import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toasts';
 import { demoApi, testProviders } from '@/test/demoApi';
 
+const mockShareCsv = jest.fn(() => Promise.resolve());
+jest.mock('@/lib/shareCsv', () => ({
+  shareCsv: (...args: unknown[]) => (mockShareCsv as jest.Mock)(...args),
+}));
+
 /*
  * L'onglet « Invités » de « Mon événement » (M-17), sur les 14 invités de démo du mariage.
  */
@@ -242,5 +247,75 @@ describe('Onglet Invités', () => {
     await waitFor(() => expect(lastToast()?.title).toBe('Invité supprimé'));
     expect(db.data.eventGuests).toHaveLength(13);
     expect(cards()).not.toContain('Didier Zoungrana');
+  });
+
+  it('sélection : cocher, changer la réponse de plusieurs invités, puis les supprimer', async () => {
+    const { api, db } = await openGuests();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sélectionner' }));
+    expect(screen.getByText('Touche les invités à sélectionner')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Changer la réponse' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('checkbox', { name: /^Fatou Sow/ }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: /^Rokhaya Sy/ }));
+    expect(screen.getByRole('checkbox', { name: /^Fatou Sow/ })).toBeChecked();
+    expect(screen.getByText('2 sélectionnés')).toBeOnTheScreen();
+
+    await press('Changer la réponse');
+    jest.spyOn(api, 'setEventGuestsStatus').mockRejectedValueOnce(new Error('réseau'));
+    await press('Confirmé');
+    expect(await screen.findByText(/^Réponse non enregistrée\./)).toBeOnTheScreen();
+    await press('Confirmé');
+    await waitFor(() => expect(lastToast()?.title).toBe('Réponses enregistrées'));
+    expect(lastToast()?.description).toBe('2 invités : « Confirmé ».');
+    const statusOf = (name: string) => db.data.eventGuests.find((g) => g.lastName === name)!.status;
+    expect([statusOf('Sow'), statusOf('Sy')]).toEqual(['confirmed', 'confirmed']);
+
+    await press('Supprimer');
+    expect(screen.getByText('Supprimer 2 invités ?')).toBeOnTheScreen();
+    expect(screen.getByText(/Fatou Sow, Rokhaya Sy\.$/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Supprimer' }).at(-1)!);
+    await waitFor(() => expect(lastToast()?.title).toBe('2 invités supprimés'));
+    expect(db.data.eventGuests).toHaveLength(12);
+    // La liste est revenue à la normale.
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Ajouter un invité' })).toBeOnTheScreen();
+  });
+
+  it('« Tout sélectionner » suit les filtres ; filtrer ou changer d’onglet décoche', async () => {
+    await openGuests();
+    await fireEvent.changeText(await screen.findByLabelText('Rechercher un invité'), 'gmail');
+    await press('Sélectionner');
+    await press('Tout sélectionner');
+    const count = cards().length;
+    expect(screen.getByText(`${count} sélectionnés`)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tout désélectionner' })).toBeOnTheScreen();
+    await press('Effacer la recherche');
+    expect(screen.getByText('Touche les invités à sélectionner')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Budget' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Invités' }));
+    expect(await screen.findByRole('button', { name: 'Sélectionner' })).toBeOnTheScreen();
+  });
+
+  it('export CSV : la liste affichée, ou la sélection ; un échec est dit', async () => {
+    await openGuests();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Trier et filtrer' }));
+    await press('Collègues');
+    await press('Exporter les 2 invités en CSV');
+    expect(mockShareCsv).toHaveBeenCalledWith(
+      'invites-mariage-de-aissatou.csv',
+      expect.stringMatching(/^Prénom;Nom;.*\r?\nIbrahim;Traoré;.*\r?\nDidier;Zoungrana;/),
+    );
+    mockShareCsv.mockRejectedValueOnce(new Error('indisponible'));
+    await press('Exporter les 2 invités en CSV');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/n’a pas pu être partagé/);
+    await press('Voir la liste');
+
+    await press('Sélectionner');
+    await fireEvent.press(screen.getByRole('checkbox', { name: /^Didier/ }));
+    await press('Exporter la sélection en CSV');
+    expect(mockShareCsv).toHaveBeenLastCalledWith(
+      'invites-mariage-de-aissatou-selection.csv',
+      expect.not.stringContaining('Ibrahim'),
+    );
   });
 });

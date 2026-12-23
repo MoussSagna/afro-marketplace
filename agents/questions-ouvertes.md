@@ -147,6 +147,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Ajouter un invité, dans l'app** (23/12/2026) : Invités → « Ajouter un invité ». Le clavier ne doit pas cacher le
       champ « Alimentation ou commentaire » ni le bouton. Ajouter une deuxième « Fatou Sow » : l'app prévient, puis
       « Ajouter quand même ». Ouvrir sa fiche, la modifier, puis la supprimer.
+- [ ] **Sélection et export des invités, dans l'app** (23/12/2026) : Invités → « Sélectionner », cocher deux cartes, changer
+      leur réponse. Puis exporter (icône de téléchargement) : envoyer le fichier par e-mail ou l'enregistrer dans
+      Fichiers, l'ouvrir dans Excel ou Numbers et vérifier les accents. Sur Android, « retour » quitte la sélection.
 
 ## Ouvertes
 

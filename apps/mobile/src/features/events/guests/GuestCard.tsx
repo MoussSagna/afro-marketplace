@@ -1,5 +1,5 @@
 import { guestFullName, type EventGuest } from '@afro/common';
-import { Mail, Phone, Utensils } from 'lucide-react-native';
+import { Check, Mail, Phone, Utensils } from 'lucide-react-native';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -12,13 +12,16 @@ import { GUEST_STATUS_DISPLAY, useGuestParty } from './guestDisplay';
 /**
  * La carte d'un invité : initiales, nom (barré s'il a décliné), groupe, accompagnants et enfants, une icône
  * par information renseignée, et sa réponse. Toute la carte ouvre la fiche, où l'on change la réponse.
+ * Avec `selected` (vrai ou faux), la liste est en mode sélection : la carte a une case, la toucher la coche.
  */
 export const GuestCard = memo(function GuestCard({
   guest,
-  onOpen,
+  onPress,
+  selected,
 }: {
   guest: EventGuest;
-  onOpen(id: string): void;
+  onPress(id: string): void;
+  selected?: boolean;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -26,6 +29,7 @@ export const GuestCard = memo(function GuestCard({
   const name = guestFullName(guest);
   const { icon: StatusIcon, badge, color } = GUEST_STATUS_DISPLAY[guest.status];
   const status = t(`events.guestList.statuses.${guest.status}`);
+  const selecting = selected !== undefined;
   const infos = [
     { icon: Utensils, label: t('events.guestList.hasNotes'), on: !!guest.notes },
     { icon: Phone, label: t('events.guestList.hasPhone'), on: !!guest.phone },
@@ -35,14 +39,30 @@ export const GuestCard = memo(function GuestCard({
   return (
     <Pressable
       testID="guest-card"
-      accessibilityRole="button"
+      accessibilityRole={selecting ? 'checkbox' : 'button'}
+      accessibilityState={selecting ? { checked: selected } : undefined}
       accessibilityLabel={[name, status, guest.group, party, ...infos.map((i) => i.label)]
         .filter(Boolean)
         .join(', ')}
-      accessibilityHint={t('events.guestList.openHint')}
-      onPress={() => onOpen(guest.id)}
-      className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-3 active:opacity-80"
+      accessibilityHint={selecting ? undefined : t('events.guestList.openHint')}
+      onPress={() => onPress(guest.id)}
+      className={cn(
+        'flex-row items-center gap-3 rounded-xl border bg-card p-3 active:opacity-80',
+        selected ? 'border-primary' : 'border-border',
+      )}
     >
+      {selecting ? (
+        <View
+          className={cn(
+            'h-6 w-6 items-center justify-center rounded-md border-[1.5px]',
+            selected ? 'border-primary bg-primary' : 'border-input',
+          )}
+        >
+          {selected ? (
+            <Check size={16} color={colors['primary-foreground']} strokeWidth={3} />
+          ) : null}
+        </View>
+      ) : null}
       <GuestAvatar guest={guest} />
       <View className="flex-1 gap-0.5">
         <Text
