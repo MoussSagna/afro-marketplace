@@ -14,9 +14,8 @@ Report M-23 et fin de M-20, sprint 11, PR 2 : le sprint 11 est complet.
 - **Partager** : un rond à côté du cœur, dans l'en-tête de la fiche. Il ouvre le panneau de partage du téléphone avec
   « … sur Wenzee » et le lien de la page **sur le site** (`providerPageUrl`, `shareProvider.ts`). Le prestataire qui
   regarde sa propre page peut aussi la partager.
-- **À savoir** : en attendant le domaine, les liens de l'app vont vers la production actuelle
-  (`afromarket-delta.vercel.app`), réglée à un seul endroit (`apps/mobile/src/lib/site.ts`, question n° 14). Une fiche
-  de démo n'existe pas en production : son lien partagé affiche « introuvable ».
+- **À savoir** : le lien mène à l'adresse fictive `wenzee.example` tant que la question n° 14 n'est pas tranchée. L'adresse
+  se règle à un seul endroit (`apps/mobile/src/lib/site.ts`).
 - **Profil prestataire** (« Présentation et catégorie ») : « Les événements que tu acceptes », facultatif. Le champ est
   dans le schéma commun (`categoriesFormSchema`), le site n'a plus sa version à part.
 - **Tests** : `profile.test.tsx` (partage iPhone et Android), `dynamicHeader.test.tsx`, `profileEdit.test.tsx`.
