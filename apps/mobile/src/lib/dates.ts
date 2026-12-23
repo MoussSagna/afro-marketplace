@@ -148,6 +148,25 @@ export function shortDate(iso: string, locale: string): string {
   }).format(noonUtc(iso));
 }
 
+/** « 14 déc. à 22:00 » / « 14 Dec, 22:00 » : le jour et l'heure (heure du téléphone). */
+export function dayAndTime(isoDateTime: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(isoDateTime));
+}
+
+/** « 14 déc. 2026 » / « 14 Dec 2026 » : le jour d'un moment passé (heure du téléphone). */
+export function dayMonthYear(isoDateTime: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(isoDateTime));
+}
+
 /** Le mois abrégé en capitales et le jour, pour une pastille de date : « DÉC. » et « 7 ». */
 export function dateBlock(iso: string, locale: string): { month: string; day: string } {
   const date = new Date(`${iso}T00:00:00Z`);

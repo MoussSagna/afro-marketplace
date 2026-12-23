@@ -2,6 +2,7 @@ import {
   ApiError,
   CLIENT_TYPE_LABELS,
   dayAvailability,
+  daysToReply,
   formatDateTime,
   formatEventDate,
   isQuoteRequestOpen,
@@ -57,7 +58,6 @@ import { SPACE_PATHS } from '../lib/spacePaths';
 
 const CARD = 'rounded-[20px] border bg-card shadow-card';
 const PATHS = SPACE_PATHS.provider;
-const DAY_MS = 86_400_000;
 
 /** « 10 déc. 2026 » */
 /**
@@ -372,8 +372,8 @@ function Actions({ details, now }: { details: QuoteRequestDetails; now: Date }) 
 
 /** « Plus que 5 jours pour répondre » (demande en attente seulement). */
 function Deadline({ request, now }: { request: QuoteRequestDetails['request']; now: Date }) {
-  const daysLeft = Math.ceil((new Date(request.expiresAt).getTime() - now.getTime()) / DAY_MS);
-  if (request.status !== 'pending' || daysLeft <= 0) return null;
+  const daysLeft = daysToReply(request, now);
+  if (daysLeft === null) return null;
   return (
     <p
       className={cn(

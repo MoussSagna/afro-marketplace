@@ -13,7 +13,7 @@ import { requestHref } from '../../requests/requestHref';
 import { clientName } from '../clientName';
 import { REQUEST_PHOTOS } from '../requestPhotos';
 import { requestUrgency } from '../requestUrgency';
-import { useBudgetLabel } from './useBudgetLabel';
+import { useBudgetLabel } from '../../requests/useBudgetLabel';
 
 /** Une demande reçue : photo, « type · client », date, ville et invités, état, budget ; à traiter, ses 2 actions. */
 export function ProRequestCard({ summary, now }: { summary: QuoteRequestSummary; now: Date }) {

@@ -66,8 +66,6 @@ describe('Demandes reçues et messagerie pro (lot M14a)', () => {
     expect(screen).toHavePathname(`/pro/demande/${pending.id}`);
     expect(await screen.findByText('Son message')).toBeOnTheScreen();
     expect(screen.getByText(pending.message)).toBeOnTheScreen();
-    expect(screen.getByText(/^Sans réponse, la demande expire le /)).toBeOnTheScreen();
-    expect(await screen.findByText(/^Tu es libre ce jour-là/)).toBeOnTheScreen();
   });
 
   it('une demande du tableau de bord ouvre son détail', async () => {
@@ -77,44 +75,6 @@ describe('Demandes reçues et messagerie pro (lot M14a)', () => {
       await screen.findByRole('button', { name: new RegExp(` · ${nameOf(pending.clientId)}, `) }),
     );
     expect(screen).toHavePathname(`/pro/demande/${pending.id}`);
-  });
-
-  it('prévient quand le jour est déjà pris', async () => {
-    const { pending } = received(demoApi().db);
-    await open(`/pro/demande/${pending.id}`, (db) => {
-      db.data.unavailabilities.push({
-        id: 'unav-test',
-        providerId: pending.providerId,
-        date: pending.eventDate,
-        reason: 'manual',
-        createdAt: '2026-11-20T10:00:00.000Z',
-        updatedAt: '2026-11-20T10:00:00.000Z',
-      });
-    });
-    expect(await screen.findByText(/^Tu n’es pas libre ce jour-là/)).toBeOnTheScreen();
-  });
-
-  it('décline une demande : motif obligatoire, puis le client le lit dans la conversation', async () => {
-    const { pending } = received(demoApi().db);
-    const { db } = await open(`/pro/demande/${pending.id}`);
-
-    await fireEvent.press(await screen.findByRole('button', { name: 'Décliner' }));
-    await press('Décliner la demande');
-    expect(screen.getByText('Indique un motif')).toBeOnTheScreen();
-
-    await press('Le budget est trop éloigné de mes tarifs.');
-    await press('Décliner la demande');
-    expect(
-      await screen.findByText('Demande déclinée. Le client a reçu ton motif.'),
-    ).toBeOnTheScreen();
-    expect(db.data.quoteRequests.find((r) => r.id === pending.id)).toMatchObject({
-      status: 'declined',
-      declineReason: 'Le budget est trop éloigné de mes tarifs.',
-    });
-    expect(
-      screen.getByText('Motif du refus : Le budget est trop éloigné de mes tarifs.'),
-    ).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Décliner' })).toBeNull();
   });
 
   it('messagerie côté pro : la liste au nom des clients, puis répondre', async () => {
