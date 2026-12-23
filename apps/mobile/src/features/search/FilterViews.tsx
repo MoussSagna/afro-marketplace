@@ -22,7 +22,7 @@ import { BudgetSlider } from './BudgetSlider';
 import { CATEGORY_ICONS } from './categoryIcons';
 import { weekendDates, type FiltersDraft } from './filterDraft';
 import { useRatingText } from './useRatingText';
-import { useCityCounts } from './useCityCounts';
+import { useCitySuggestions } from './useCitySuggestions';
 
 type ViewProps = { draft: FiltersDraft; change(changes: FiltersDraft): void };
 
@@ -115,11 +115,11 @@ export function CategoryView({ draft, change }: ViewProps) {
   );
 }
 
-/** Lieu : un champ de ville, et les vraies villes des prestataires (avec leur nombre). */
+/** Lieu : un champ de ville, et les villes proposées (`useCitySuggestions`). */
 export function WhereView({ draft, change }: ViewProps) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const cities = useCityCounts(draft.city);
+  const cities = useCitySuggestions(draft.city);
   return (
     <View>
       <Intro hint={t('search.sheet.whereHint')} />
@@ -138,14 +138,14 @@ export function WhereView({ draft, change }: ViewProps) {
         />
       </View>
       <View className="mt-3 gap-1">
-        {cities.map(([city, count]) => {
+        {cities.map(({ key, city, hint }) => {
           const selected = draft.city === city;
           return (
             <Pressable
-              key={city}
+              key={key}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`${city}, ${t('search.results', { count })}`}
+              accessibilityLabel={`${city}, ${hint}`}
               onPress={() => change({ city: selected ? undefined : city })}
               className="flex-row items-center gap-3 rounded-xl py-1.5 active:opacity-70"
             >
@@ -162,7 +162,7 @@ export function WhereView({ draft, change }: ViewProps) {
                   {city}
                 </Text>
                 <Text size="xs" tone="muted">
-                  {t('search.results', { count })}
+                  {hint}
                 </Text>
               </View>
               {selected ? <Check size={18} color={colors.primary} strokeWidth={2.6} /> : null}

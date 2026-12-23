@@ -988,6 +988,12 @@ export const fr = {
   },
   /** Les langues parlées, par leur code (les langues inconnues s'affichent telles quelles). */
   languages: valeursFr.languages,
+  /** Le champ « Ville » et ses communes proposées pendant la frappe. */
+  cityField: {
+    suggestions: 'Communes proposées',
+    none: 'Aucune commune trouvée. Tu peux garder ce que tu as tapé.',
+    unavailable: 'Suggestions indisponibles pour l’instant : tape simplement ta ville.',
+  },
   events: {
     listTitle: 'Mes événements',
     listSubtitle: 'Planifie tes événements et gère tes prestataires.',

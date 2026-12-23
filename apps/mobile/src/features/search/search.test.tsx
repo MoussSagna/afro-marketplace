@@ -1,7 +1,7 @@
 import type { ProviderSearchFilters } from '@afro/common';
 import { act, fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { demoApi, testProviders } from '@/test/demoApi';
+import { demoApi, mockGeoApi, testProviders } from '@/test/demoApi';
 import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
 import { useTabBarStore } from '../navigation/tabBarStore';
 import { isoDay, longDay } from '@/lib/dates';
@@ -134,6 +134,25 @@ describe('Recherche (lot M7)', () => {
     } else {
       expect(await screen.findByText('Aucun prestataire pour l’instant')).toBeOnTheScreen();
     }
+  });
+
+  it('« Où ? » : les communes de France pendant la frappe, avec le nombre de prestataires', async () => {
+    mockGeoApi();
+    await open('/?categorie=beaute-soins&ville=Paris');
+    await fireEvent.press(
+      await screen.findByRole('search', { name: /^Recherche en cours, Beauté & soins · Paris/ }),
+    );
+    await press('Où : Paris');
+    const input = screen.getByLabelText('Où ?');
+    await fireEvent.changeText(input, 'par');
+    expect(
+      await screen.findByRole('button', { name: /^Paris, Paris \(75\) · \d+ prestataires?$/ }),
+    ).toBeOnTheScreen();
+    await fireEvent.changeText(input, 'versa');
+    await fireEvent.press(
+      await screen.findByRole('button', { name: /^Versailles, Yvelines \(78\)/ }),
+    );
+    expect(screen.getByRole('button', { name: 'Où : Versailles' })).toBeOnTheScreen();
   });
 
   it('« Tout effacer » vide la recherche plein écran, la croix la ferme sans rien changer', async () => {

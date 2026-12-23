@@ -1,10 +1,11 @@
-import type { EventDraft, EventFlowErrors } from '@afro/common';
-import { CalendarDays, MapPin } from 'lucide-react-native';
+import { singlePostalCode, type EventDraft, type EventFlowErrors } from '@afro/common';
+import { CalendarDays } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, View } from 'react-native';
 import { AppBottomSheet, type AppBottomSheetRef } from '@/components/AppBottomSheet';
 import { Calendar } from '@/components/Calendar';
+import { CityField } from '@/components/CityField';
 import { Button, Input, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -98,7 +99,6 @@ export function PlaceStep({
 }) {
   const { t } = useTranslation();
   const { fieldError } = useErrorText();
-  const colors = useThemeColors();
   return (
     <View>
       <StepTitle title={t('events.form.placeQuestion')} intro={t('events.form.placeIntro')} />
@@ -116,13 +116,16 @@ export function PlaceStep({
           onChange={(date) => patch({ date })}
           error={fieldError(errors.date)}
         />
-        <Input
+        <CityField
           label={t('events.form.city')}
           value={draft.city}
-          onChangeText={(city) => patch({ city })}
+          onChange={(city) => patch({ city })}
+          // Un seul code postal possible : on le remplit ; sinon (Paris…), on laisse choisir.
+          onCommuneSelect={(commune) => {
+            const postalCode = singlePostalCode(commune);
+            if (postalCode) patch({ postalCode });
+          }}
           placeholder={t('events.form.cityPlaceholder')}
-          autoComplete="postal-address-locality"
-          icon={<MapPin size={18} color={colors['muted-foreground']} />}
           error={fieldError(errors.city)}
         />
         <Input

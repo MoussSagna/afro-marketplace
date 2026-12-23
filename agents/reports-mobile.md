@@ -99,9 +99,9 @@ ne sert qu'à la fiche prestataire et au détail d'un événement.
 
 ## Autocomplétion des villes (site, 10/12/2026)
 
-| #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ |
-| M-15 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ☐      |
+| #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------- |
+| M-15 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ✅ 23/12 |
 
 ## Refonte de « Mes événements » (site, 11/12/2026)
 
