@@ -1,4 +1,4 @@
-import { daysBetween, type PlannedEvent } from '@afro/common';
+import type { PlannedEvent } from '@afro/common';
 import { useRouter } from 'expo-router';
 import { CalendarDays, MapPin, Pencil, Users, type LucideIcon } from 'lucide-react-native';
 import type { ComponentProps } from 'react';
@@ -9,26 +9,13 @@ import { Circle, Defs, G, RadialGradient, Rect, Stop, Svg } from 'react-native-s
 import { HEADER_BAR_HEIGHT } from '@/components/dynamic-header';
 import { Button, Heading, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
-import { eventDay, todayIso } from '@/lib/dates';
+import { eventDay } from '@/lib/dates';
 import { palettes } from '@/theme/palette';
 import { EVENT_TYPE_ICONS } from '../eventDisplay';
+import { useWhen } from '../useWhen';
 
 /** Le bandeau reste brun dans les deux thèmes : son texte garde le crème du thème clair. */
 const CREAM = palettes.light['primary-foreground'];
-
-/** « aujourd'hui », « demain », « dans 185 jours », « il y a 3 jours ». */
-function useWhen() {
-  const { t } = useTranslation();
-  return (date: string) => {
-    const days = daysBetween(todayIso(), date);
-    if (days === 0) return t('events.detail.whenToday');
-    if (days === 1) return t('events.detail.whenTomorrow');
-    if (days === -1) return t('events.detail.whenYesterday');
-    return days > 0
-      ? t('events.detail.whenIn', { days })
-      : t('events.detail.whenAgo', { days: -days });
-  };
-}
 
 /**
  * Le bandeau de « Mon événement » (comme sur le site) : type, nom, date et jours restants, lieu, invités

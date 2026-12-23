@@ -109,9 +109,9 @@ Sur le site, la liste a des puces Tous / À venir / En cours / Passés (filtre d
 ville, sans accents), un tri par période, une carte avec pastille de période, barre du budget engagé et menu ⋮
 (Modifier, Supprimer). L'app garde sa liste actuelle (statuts `computeEventStatus`).
 
-| #    | Report                                                                                                                                                         | Déjà prêt dans `@afro/common` / le site                                                                                                                                           | Statut |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| M-16 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ☐      |
+| #    | Report                                                                                                                                                         | Déjà prêt dans `@afro/common` / le site                                                                                                                                           | Statut   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| M-16 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ✅ 23/12 |
 
 ## Retour après la création ou la modification d'un événement (site, 11/12/2026)
 

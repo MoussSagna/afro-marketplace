@@ -9,7 +9,8 @@ import {
   REQUEST_STATUS_LABELS,
   EVENT_BUDGET_LABELS,
   EVENT_PROVIDER_STATUS_LABELS,
-  EVENT_STATUS_LABELS,
+  EVENT_FILTER_LABELS,
+  EVENT_PERIOD_LABELS,
   EVENT_TYPE_LABELS,
   LANGUAGE_LABELS,
   LEGAL_TYPE_LABELS,
@@ -97,7 +98,8 @@ describe('Libellés partagés site + app', () => {
     expect(PRICING_TYPE_LABELS).toBe(fr.proEdit.pricing);
     expect(PLANNED_EVENT_TYPE_LABELS).toBe(fr.events.types);
     expect(EVENT_BUDGET_LABELS).toBe(fr.events.budgets);
-    expect(EVENT_STATUS_LABELS).toBe(fr.events.status);
+    expect(EVENT_PERIOD_LABELS).toBe(fr.events.periods);
+    expect(EVENT_FILTER_LABELS).toBe(fr.events.filters);
     expect(EVENT_PROVIDER_STATUS_LABELS).toBe(fr.events.providerStatus);
   });
 });

@@ -163,7 +163,7 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   `committed > total` ; pas de barre pour un événement passé (« Budget final » si `committed > 0`).
 - Liste du site : filtres par période (`?filtre=a-venir|en-cours|passes`), recherche sans accents ni majuscules
   sur le nom et la ville (les nombres des puces en tiennent compte), ordre en cours → à venir (plus proche
-  d'abord) → passés (plus récent d'abord) : `apps/web/src/features/events/lib/eventList.ts`.
+  d'abord) → passés (plus récent d'abord) : `packages/common/src/utils/eventList.ts`.
 
 ## Parcours « Créer un événement » en 5 étapes (site, refonte PR 2, 10/12/2026)
 

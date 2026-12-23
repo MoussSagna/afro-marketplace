@@ -21,6 +21,7 @@ import { useTabBarStore } from '../navigation/tabBarStore';
 const WEDDING = 'evt-mariage-aissatou';
 const BIRTHDAY = 'evt-anniversaire-30-ans';
 const PAST = 'evt-anniversaire-maman';
+const PARTY = 'evt-soiree-amies';
 
 /** La pile racine, comme app/_layout.tsx (la fiche prestataire s'ouvre par-dessus les onglets). */
 function RootStack() {
@@ -56,6 +57,15 @@ async function open(initialUrl: string, userId = DEMO_CLIENT_ID, prepare?: (db: 
   return ctx;
 }
 
+/** « Mes événements », avec des dates sûres quel que soit le jour du test : un événement aujourd'hui. */
+const openList = (change?: (data: MockDb['data']) => void) =>
+  open('/evenements', DEMO_CLIENT_ID, (db) =>
+    db.update((data) => {
+      data.events.find((e) => e.id === PARTY)!.date = todayIso();
+      change?.(data);
+    }),
+  );
+
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
 const lastToast = () => useToastStore.getState().toasts[0];
 
@@ -79,8 +89,8 @@ describe('Mes événements', () => {
     expect(await screen.findByRole('header', { name: 'Mes événements' })).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: 'Événements' })).toBeSelected();
     expect(screen.getByTestId('glass-tab-bar')).toBeOnTheScreen();
-    const wedding = screen.getByRole('link', { name: /^Mariage de Aïssatou, / });
-    expect(wedding.props.accessibilityLabel).toMatch(/150 invités, 4 prestataires/);
+    const wedding = await screen.findByRole('link', { name: /^Mariage de Aïssatou, / });
+    expect(wedding.props.accessibilityLabel).toMatch(/À venir, .*150 invités, Budget : 0\s€/);
     expect(screen.getByRole('link', { name: /^Anniversaire 30 ans, / })).toBeOnTheScreen();
 
     await fireEvent.press(wedding);
@@ -91,6 +101,65 @@ describe('Mes événements', () => {
     await press('Retour');
     expect(screen).toHavePathname('/evenements');
     expect(screen.getByTestId('glass-tab-bar')).toBeOnTheScreen();
+  });
+
+  it('puces par période avec leur nombre, et tri : en cours, à venir, passés', async () => {
+    await openList();
+    const order = () =>
+      screen.getAllByTestId(/^event-card-/).map((card) => card.props.testID as string);
+    expect(await screen.findByRole('tab', { name: 'Tous (4)' })).toBeSelected();
+    expect(order()).toEqual([PARTY, WEDDING, BIRTHDAY, PAST].map((id) => `event-card-${id}`));
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Passés (1)' }));
+    expect(order()).toEqual([`event-card-${PAST}`]);
+    expect(screen.getByText(/^Budget final : /)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'En cours (1)' }));
+    expect(order()).toEqual([`event-card-${PARTY}`]);
+    expect(screen.getByRole('tab', { name: 'À venir (2)' })).not.toBeSelected();
+  });
+
+  it('recherche par nom ou ville, sans accents ; la fermer l’efface', async () => {
+    await openList();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Rechercher un événement' }));
+    const field = screen.getByLabelText('Rechercher un événement');
+    await fireEvent.changeText(field, 'aissatou');
+    expect(screen.getAllByTestId(/^event-card-/)).toHaveLength(1);
+    expect(screen.getByRole('tab', { name: 'Tous (1)' })).toBeOnTheScreen();
+
+    await fireEvent.changeText(field, 'zzz');
+    expect(screen.getByText('Aucun événement trouvé')).toBeOnTheScreen();
+    await press('Fermer la recherche');
+    expect(screen.getAllByTestId(/^event-card-/)).toHaveLength(4);
+  });
+
+  it('budget d’une carte : dépassé, ou « Ajouter un budget » à l’étape Budget', async () => {
+    await openList((data) => {
+      const past = data.events.find((e) => e.id === PAST)!;
+      past.date = isoDay(new Date().getFullYear() + 1, 0, 15);
+      past.budgetAmount = 10_000;
+    });
+    expect(await screen.findByText(/^Dépassé · /)).toBeOnTheScreen();
+    await fireEvent.press(
+      screen.getByRole('link', { name: 'Ajouter un budget, Anniversaire 30 ans' }),
+    );
+    expect(await screen.findByText('Étape 4 sur 5')).toBeOnTheScreen();
+  });
+
+  it('menu « ⋮ » d’une carte : modifier, ou supprimer sans quitter la liste', async () => {
+    const { db } = await openList();
+    await fireEvent.press(
+      await screen.findByRole('button', { name: 'Options : Anniversaire 30 ans' }),
+    );
+    await press('Supprimer l’événement');
+    expect(screen.getByText(/L’événement « Anniversaire 30 ans »/)).toBeOnTheScreen();
+    await press('Supprimer');
+    await waitFor(() => expect(screen.queryByTestId(`event-card-${BIRTHDAY}`)).toBeNull());
+    expect(db.data.events.find((e) => e.id === BIRTHDAY)?.deletedAt).toBeDefined();
+    expect(screen.getByRole('tab', { name: 'Tous (3)' })).toBeOnTheScreen();
+
+    await press('Options : Mariage de Aïssatou');
+    await press('Modifier l’événement');
+    expect(screen).toHavePathname(`/evenements/${WEDDING}/modifier`);
   });
 
   it('sans événement : l’état vide illustré, puis « Créer mon événement »', async () => {

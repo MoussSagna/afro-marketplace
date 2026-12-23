@@ -1,10 +1,9 @@
 import { useRouter } from 'expo-router';
-import { Search, SquarePen, X } from 'lucide-react-native';
+import { Search, SquarePen } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { View } from 'react-native';
+import { HeaderIconButton, SearchField } from '@/components/HeaderSearch';
 import { Heading } from '@/components/ui';
-import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 
 type MessagesHeaderProps = {
@@ -44,90 +43,34 @@ export function MessagesHeader({
       <View className="flex-row items-center justify-between">
         <Heading>{t('messages.title')}</Heading>
         <View className="-mr-2 flex-row items-center gap-1">
-          <IconButton
+          <HeaderIconButton
             label={t(searching ? 'messages.closeSearch' : 'messages.search')}
             active={searching}
             onPress={onToggleSearch}
           >
             <Search size={24} color={colors.foreground} strokeWidth={2} />
-          </IconButton>
+          </HeaderIconButton>
           {canCompose ? (
-            <IconButton
+            <HeaderIconButton
               label={t('messages.newConversation')}
               hint={t('messages.newConversationHint')}
               onPress={() => router.navigate('/')}
             >
               <SquarePen size={24} color={colors.foreground} strokeWidth={2} />
-            </IconButton>
+            </HeaderIconButton>
           ) : null}
           {options}
         </View>
       </View>
 
       {searching ? (
-        <Animated.View
-          entering={FadeIn.duration(180)}
-          exiting={FadeOut.duration(120)}
-          className="mt-2 h-11 flex-row items-center gap-2 rounded-full bg-muted px-4"
-        >
-          <Search size={18} color={colors['muted-foreground']} />
-          <TextInput
-            value={query}
-            onChangeText={onChangeQuery}
-            placeholder={placeholder}
-            placeholderTextColor={colors['muted-foreground']}
-            accessibilityLabel={placeholder}
-            autoFocus
-            autoCorrect={false}
-            autoCapitalize="none"
-            returnKeyType="search"
-            clearButtonMode="never"
-            className="flex-1 font-sans text-body text-foreground"
-            style={{ paddingVertical: 0 }}
-          />
-          {query ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('messages.clearSearch')}
-              onPress={() => onChangeQuery('')}
-              hitSlop={10}
-              className="h-6 w-6 items-center justify-center rounded-full bg-clay/40 active:opacity-70"
-            >
-              <X size={14} color={colors.foreground} strokeWidth={2.5} />
-            </Pressable>
-          ) : null}
-        </Animated.View>
+        <SearchField
+          value={query}
+          onChange={onChangeQuery}
+          placeholder={placeholder}
+          clearLabel={t('messages.clearSearch')}
+        />
       ) : null}
     </View>
-  );
-}
-
-function IconButton({
-  label,
-  hint,
-  active = false,
-  onPress,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  active?: boolean;
-  onPress(): void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={hint}
-      accessibilityState={{ expanded: active }}
-      onPress={onPress}
-      className={cn(
-        'h-11 w-11 items-center justify-center rounded-full active:bg-muted',
-        active && 'bg-muted',
-      )}
-    >
-      {children}
-    </Pressable>
   );
 }
