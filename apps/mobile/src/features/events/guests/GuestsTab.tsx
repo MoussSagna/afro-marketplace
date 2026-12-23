@@ -23,6 +23,8 @@ import { GuestCard } from './GuestCard';
 import { GuestFiltersSheet } from './GuestFiltersSheet';
 import { GuestSheet } from './GuestSheet';
 import { GuestStats } from './GuestStats';
+import { useExportGuests } from './useExportGuests';
+import type { GuestSelection } from './useGuestSelection';
 
 /** Les cartes arrivent par paquets (« Voir 30 de plus »), comme sur le site au téléphone. */
 const PAGE_SIZE = 30;
@@ -36,10 +38,13 @@ export function GuestsTab({
   event,
   adding,
   onAddingChange,
+  selection,
 }: {
   event: PlannedEvent;
   adding: boolean;
   onAddingChange(adding: boolean): void;
+  /** Les invités cochés ; les actions sont dans la barre du bas de l'écran. */
+  selection: GuestSelection;
 }) {
   const { t } = useTranslation();
   const guests = useEventGuests(event.id);
@@ -57,7 +62,13 @@ export function GuestsTab({
         loadingLabel={t('events.guestList.loading')}
       >
         {list.length > 0 ? (
-          <GuestList guests={list} groups={groups} planned={event.guestCount} onOpen={setOpenId} />
+          <GuestList
+            event={event}
+            guests={list}
+            groups={groups}
+            selection={selection}
+            onOpen={setOpenId}
+          />
         ) : (
           <EmptyState
             className="py-6"
@@ -85,14 +96,16 @@ export function GuestsTab({
 }
 
 function GuestList({
+  event,
   guests,
   groups,
-  planned,
+  selection,
   onOpen,
 }: {
+  event: PlannedEvent;
   guests: EventGuest[];
   groups: string[];
-  planned: number;
+  selection: GuestSelection;
   onOpen(id: string): void;
 }) {
   const { t } = useTranslation();
@@ -101,6 +114,7 @@ function GuestList({
   const [sort, setSort] = useState<GuestSort>('name');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const { exportGuests, exporting, failed: exportFailed } = useExportGuests(event);
 
   const summary = useMemo(() => summarizeEventGuests(guests), [guests]);
   const visible = useMemo(
@@ -109,18 +123,21 @@ function GuestList({
   );
   const cards = visible.slice(0, limit);
   const rest = visible.length - cards.length;
+  const allSelected = visible.length > 0 && visible.every((g) => selection.ids.has(g.id));
   const sheetActive = filters.group !== '' || sort !== 'name';
 
   function change(patch: Partial<GuestFilters>) {
     setFilters({ ...filters, ...patch });
     setLimit(PAGE_SIZE);
+    // Tout se décoche : on n'agit jamais sur des invités qu'on ne voit plus.
+    selection.select([]);
   }
 
   return (
     <>
       <GuestStats
         summary={summary}
-        planned={planned}
+        planned={event.guestCount}
         active={filters.status}
         onSelect={(status) => change({ status })}
       />
@@ -153,20 +170,53 @@ function GuestList({
             ) : null}
           </Pressable>
         </View>
-        <Text size="sm" weight="medium" tone="muted" accessibilityLiveRegion="polite">
-          {[
-            hasGuestFilters(filters)
-              ? t('events.guestList.countOf', { count: visible.length, total: guests.length })
-              : t('events.guestList.count', { count: guests.length }),
-            filters.group,
-            t(`events.guestList.sorts.${sort}`),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
+        <View className="flex-row items-center gap-3">
+          <Text
+            size="sm"
+            weight="medium"
+            tone="muted"
+            className="flex-1"
+            accessibilityLiveRegion="polite"
+          >
+            {[
+              hasGuestFilters(filters)
+                ? t('events.guestList.countOf', { count: visible.length, total: guests.length })
+                : t('events.guestList.count', { count: guests.length }),
+              filters.group,
+              t(`events.guestList.sorts.${sort}`),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          {visible.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                if (!selection.active) selection.start();
+                else selection.select(allSelected ? [] : visible.map((g) => g.id));
+              }}
+              className="min-h-touch justify-center active:opacity-70"
+            >
+              <Text size="sm" weight="bold" tone="primary">
+                {t(
+                  !selection.active
+                    ? 'events.guestList.select'
+                    : allSelected
+                      ? 'events.guestList.selectNone'
+                      : 'events.guestList.selectAll',
+                )}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
 
         {cards.map((guest) => (
-          <GuestCard key={guest.id} guest={guest} onOpen={onOpen} />
+          <GuestCard
+            key={guest.id}
+            guest={guest}
+            selected={selection.active ? selection.ids.has(guest.id) : undefined}
+            onPress={selection.active ? selection.toggle : onOpen}
+          />
         ))}
         {visible.length === 0 ? (
           <EmptyState
@@ -195,6 +245,12 @@ function GuestList({
         groups={groups}
         group={filters.group}
         onGroupChange={(group) => change({ group })}
+        exportLabel={
+          visible.length > 0 ? t('events.guestList.exportAll', { count: visible.length }) : null
+        }
+        exporting={exporting}
+        exportFailed={exportFailed}
+        onExport={() => void exportGuests(visible)}
       />
     </>
   );

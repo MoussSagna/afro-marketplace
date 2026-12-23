@@ -36,7 +36,9 @@ import { EventBudgetCard } from './detail/EventBudgetCard';
 import { EventProviderCard, type ProviderEntry } from './detail/EventProviderCard';
 import { EventTabs, type EventTab } from './detail/EventTabs';
 import { GroupsToFind } from './detail/GroupsToFind';
+import { GuestsBottomBar } from './guests/GuestsBottomBar';
 import { GuestsTab } from './guests/GuestsTab';
+import { useGuestSelection } from './guests/useGuestSelection';
 
 /**
  * « Mon événement » (/evenements/:id, par-dessus les onglets de l'app), comme sur le site : bandeau, onglets
@@ -96,6 +98,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [addingGuest, setAddingGuest] = useState(false);
+  const guestSelection = useGuestSelection();
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
   const toFind = groupsToFind(
@@ -108,6 +111,12 @@ function EventDetailView({ details }: { details: EventDetails }) {
     pathname: '/evenements/[eventId]/ajouter',
     params: { eventId: event.id },
   } as const;
+
+  function changeTab(next: EventTab) {
+    // Quitter l'onglet « Invités » abandonne la sélection en cours.
+    guestSelection.stop();
+    setTab(next);
+  }
 
   function confirmRemove() {
     if (!removing) return;
@@ -220,7 +229,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
         <View {...header.contentProps}>
           <EventBanner event={event} titleProps={header.titleProps} />
           <View className="pt-4">
-            <EventTabs value={tab} onChange={setTab} />
+            <EventTabs value={tab} onChange={changeTab} />
           </View>
           <View className="gap-5 px-5 pt-4">
             {tab === 'apercu' ? (
@@ -243,7 +252,12 @@ function EventDetailView({ details }: { details: EventDetails }) {
             ) : null}
             {tab === 'prestataires' ? providersSection() : null}
             {tab === 'invites' ? (
-              <GuestsTab event={event} adding={addingGuest} onAddingChange={setAddingGuest} />
+              <GuestsTab
+                event={event}
+                adding={addingGuest}
+                onAddingChange={setAddingGuest}
+                selection={guestSelection}
+              />
             ) : null}
             {tab === 'apercu' || tab === 'prestataires' ? (
               <>
@@ -273,18 +287,11 @@ function EventDetailView({ details }: { details: EventDetails }) {
       />
 
       {tab === 'invites' ? (
-        <EventBottomBar>
-          <View className="flex-1">
-            <Button
-              size="md"
-              fullWidth
-              onPress={() => setAddingGuest(true)}
-              icon={<Plus size={18} color={colors['cta-foreground']} />}
-            >
-              {t('events.guestList.add')}
-            </Button>
-          </View>
-        </EventBottomBar>
+        <GuestsBottomBar
+          event={event}
+          selection={guestSelection}
+          onAdd={() => setAddingGuest(true)}
+        />
       ) : (
         <EventBottomBar>
           <Button

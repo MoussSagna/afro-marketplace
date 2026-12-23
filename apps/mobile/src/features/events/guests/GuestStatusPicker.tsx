@@ -12,7 +12,8 @@ export function GuestStatusPicker({
   onChange,
   disabled = false,
 }: {
-  value: EventGuestStatus;
+  /** `null` : aucune réponse choisie (action sur plusieurs invités). */
+  value: EventGuestStatus | null;
   /** Appelé seulement quand la réponse change. */
   onChange(status: EventGuestStatus): void;
   disabled?: boolean;
