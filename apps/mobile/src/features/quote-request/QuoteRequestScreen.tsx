@@ -1,5 +1,6 @@
 import {
   ApiError,
+  buildProviderQuoteDraft,
   emptyQuoteRequestForm,
   QUOTE_REQUEST_TTL_DAYS,
   quoteRequestFormSchema,
@@ -8,13 +9,14 @@ import {
   useApiClient,
   useCreateQuoteRequest,
   useProvider,
+  useRequestEventQuote,
   type ProviderDetails,
   type QuoteRequestFormValues,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, ChevronLeft } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -28,11 +30,13 @@ import { useThemeColors } from '@/theme/useTheme';
 import { FormAlert } from '../auth/components/FormAlert';
 import { ClientOnly } from '../auth/ClientOnly';
 import { conversationHref } from '../messaging/conversationHref';
-import { EventStep, MessageStep, OfferingStep } from './QuoteSteps';
-import { quoteSummary } from './quoteSummary';
+import { EventPicker, EventSummaryCard } from './EventChoice';
+import { FreeEventFields, MessageFields, OfferingChoice } from './QuoteSteps';
+import { eventQuoteSummary, quoteSummary, type QuoteSummary } from './quoteSummary';
+import { useQuoteEvent } from './useQuoteEvent';
 
-const STEPS = 3;
-/** Les champs vérifiés en quittant l'étape 2 (« Événement »). */
+const STEPS = 2;
+/** Les champs vérifiés en quittant l'étape 1, « Sans événement ». */
 const EVENT_FIELDS: FieldPath<QuoteRequestFormValues>[] = [
   'eventType',
   'eventDate',
@@ -44,8 +48,10 @@ const EVENT_FIELDS: FieldPath<QuoteRequestFormValues>[] = [
 ];
 
 /**
- * C1 : la demande de devis en 3 étapes (maquette « Demander un devis », lot M9).
- * 1. Formule · 2. Événement · 3. Message, avec une barre de progression.
+ * C1 : demander un devis (comme sur le site, refonte du 20/12/2026), en 2 étapes.
+ * 1. L'événement : celui d'où l'on vient (`?evenement=`), un de ses événements à venir, ou « Sans événement »
+ *    et les champs à remplir. Avec un événement, rien à ressaisir, et le prestataire y est ajouté.
+ * 2. La demande : formule, message (prérempli pour un événement), qui organise.
  * Il faut être connecté avec un compte client : sinon, on se connecte et on revient ici.
  * Une fois la demande envoyée : l'écran « Demande envoyée » avec le récapitulatif.
  */
@@ -106,25 +112,48 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
   const router = useRouter();
   const api = useApiClient();
   const { apiError } = useErrorText();
-  const { formule } = useLocalSearchParams<{ formule?: string }>();
+  const { formule, evenement = '' } = useLocalSearchParams<{
+    formule?: string;
+    evenement?: string;
+  }>();
   const createRequest = useCreateQuoteRequest();
+  const requestForEvent = useRequestEventQuote();
   const { profile, offerings } = details;
+  const choice = useQuoteEvent(profile.id, evenement);
+  const { event } = choice;
 
   const [step, setStep] = useState(1);
   const [offeringId, setOfferingId] = useState<string | undefined>(() =>
     offerings.some((o) => o.id === formule && o.isActive) ? formule : undefined,
   );
-  const [sent, setSent] = useState<{ values: QuoteRequestFormValues; conversationId: string }>();
-  const { control, trigger, setError, getValues, handleSubmit, formState } =
+  const [sent, setSent] = useState<{ summary: QuoteSummary; conversationId: string }>();
+  const { control, trigger, setError, clearErrors, getValues, setValue, handleSubmit, formState } =
     useForm<QuoteRequestFormValues>({
       resolver: zodResolver(quoteRequestFormSchema),
       defaultValues: emptyQuoteRequestForm,
     });
 
+  // Message prérempli d'après l'événement et la formule, tant que la personne ne l'a pas réécrit.
+  const draft = event
+    ? buildProviderQuoteDraft({
+        event,
+        providerName: profile.displayName,
+        offeringTitle: offerings.find((o) => o.id === offeringId)?.title,
+      })
+    : '';
+  const lastDraft = useRef('');
+  useEffect(() => {
+    const current = getValues('message');
+    if (current === '' || current === lastDraft.current) setValue('message', draft);
+    lastDraft.current = draft;
+  }, [draft, getValues, setValue]);
+
   const back = () => (step > 1 ? setStep(step - 1) : router.back());
+  /** Envoi impossible pour cet événement : le résumé dit pourquoi. */
+  const blocked = Boolean(event && (choice.taken || choice.pendingRequest));
 
   const next = async () => {
-    if (step === 2) {
+    if (!event) {
       if (!(await trigger(EVENT_FIELDS))) return;
       // Règle n° 3 : on prévient tout de suite si le jour est déjà pris.
       const date = getValues('eventDate');
@@ -134,27 +163,54 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
         return;
       }
     }
-    setStep(step + 1);
+    setStep(2);
   };
 
-  const send = handleSubmit(async (values) => {
+  /** Envoie la demande, puis garde l'adresse de la conversation que le serveur a ouverte. */
+  const submit = async (create: () => Promise<{ id: string }>, summary: QuoteSummary) => {
+    clearErrors('root');
     try {
-      const created = await createRequest.mutateAsync(
-        toCreateQuoteRequestInput(values, { providerId: profile.id, offeringId }),
-      );
-      // Le serveur a ouvert la conversation avec le prestataire : on garde son adresse.
-      const request = await api.getQuoteRequest(created.id);
-      setSent({ values, conversationId: request.conversationId });
+      const request = await api.getQuoteRequest((await create()).id);
+      setSent({ summary, conversationId: request.conversationId });
     } catch (error) {
       setError('root', { message: apiError(error) });
     }
-  });
+  };
+
+  const sendWithoutEvent = handleSubmit((values) =>
+    submit(
+      () =>
+        createRequest.mutateAsync(
+          toCreateQuoteRequestInput(values, { providerId: profile.id, offeringId }),
+        ),
+      quoteSummary(values),
+    ),
+  );
+
+  const send = async () => {
+    if (!event) return sendWithoutEvent();
+    // Date, lieu, invités et budget viennent de l'événement : seul le message est à vérifier.
+    if (!(await trigger('message'))) return;
+    const { message, clientType } = getValues();
+    await submit(
+      () =>
+        requestForEvent.mutateAsync({
+          eventId: event.id,
+          providerId: profile.id,
+          ...(offeringId && { offeringId }),
+          clientType,
+          message: message.trim(),
+        }),
+      eventQuoteSummary(event),
+    );
+  };
+  const sending = formState.isSubmitting || createRequest.isPending || requestForEvent.isPending;
 
   if (sent) {
     return (
       <QuoteSent
         name={profile.displayName}
-        values={sent.values}
+        summary={sent.summary}
         conversationId={sent.conversationId}
       />
     );
@@ -212,30 +268,77 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
         </Card>
 
         {step === 1 ? (
-          <OfferingStep offerings={offerings} value={offeringId} onChange={setOfferingId} />
-        ) : null}
-        {step === 2 ? <EventStep control={control} providerId={profile.id} /> : null}
-        {step === 3 ? <MessageStep control={control} /> : null}
-
-        {step === 3 ? <FormAlert message={formState.errors.root?.message} /> : null}
+          <>
+            <Heading level={2}>
+              {t(choice.isFixed ? 'quote.stepEvent' : 'quote.whichEvent')}
+            </Heading>
+            {!choice.isFixed && choice.upcoming.length > 0 ? (
+              <EventPicker
+                events={choice.upcoming}
+                value={choice.choice}
+                onChange={(value) => {
+                  choice.pick(value);
+                  clearErrors();
+                }}
+                providerId={profile.id}
+                takenDates={choice.takenDates}
+              />
+            ) : null}
+            <QueryState
+              isPending={choice.isPending}
+              isError={choice.isError}
+              onRetry={choice.retry}
+              loadingLabel={t('events.loading')}
+            >
+              {event ? (
+                <EventSummaryCard
+                  event={event}
+                  providerName={profile.displayName}
+                  taken={choice.taken}
+                  pendingRequest={choice.pendingRequest}
+                />
+              ) : (
+                <FreeEventFields control={control} providerId={profile.id} />
+              )}
+            </QueryState>
+          </>
+        ) : (
+          <>
+            <Heading level={2}>{t('quote.stepRequest')}</Heading>
+            <OfferingChoice offerings={offerings} value={offeringId} onChange={setOfferingId} />
+            <MessageFields control={control} />
+            <FormAlert message={formState.errors.root?.message} />
+          </>
+        )}
       </ScrollView>
 
-      <View className="flex-row gap-3 border-t border-border bg-card px-5 pb-2 pt-3">
-        {step > 1 ? (
-          <Button variant="ghost" onPress={back}>
-            {t('quote.back')}
-          </Button>
+      <View className="gap-2 border-t border-border bg-card px-5 pb-2 pt-3">
+        {step === 2 ? (
+          <Text size="xs" tone="muted" numberOfLines={1}>
+            {event ? t('quote.forEvent', { event: event.name }) : t('quote.noEvent')}
+          </Text>
         ) : null}
-        <View className="flex-1">
-          {step < STEPS ? (
-            <Button fullWidth onPress={() => void next()}>
-              {t('quote.next')}
+        <View className="flex-row gap-3">
+          {step > 1 ? (
+            <Button variant="ghost" onPress={back}>
+              {t('quote.back')}
             </Button>
-          ) : (
-            <Button fullWidth loading={formState.isSubmitting} onPress={() => void send()}>
-              {t('quote.send')}
-            </Button>
-          )}
+          ) : null}
+          <View className="flex-1">
+            {step < STEPS ? (
+              <Button
+                fullWidth
+                disabled={blocked || choice.isPending || choice.isError}
+                onPress={() => void next()}
+              >
+                {t('quote.next')}
+              </Button>
+            ) : (
+              <Button fullWidth loading={sending} onPress={() => void send()}>
+                {t('quote.send')}
+              </Button>
+            )}
+          </View>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -245,17 +348,16 @@ function QuoteForm({ details }: { details: ProviderDetails }) {
 /** « Demande envoyée ! » : le délai de réponse, le récapitulatif, et la suite. */
 function QuoteSent({
   name,
-  values,
+  summary,
   conversationId,
 }: {
   name: string;
-  values: QuoteRequestFormValues;
+  summary: QuoteSummary;
   conversationId: string;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const router = useRouter();
-  const summary = quoteSummary(values);
   return (
     <View className="flex-1">
       <ScrollView contentContainerClassName="grow items-center justify-center px-8 py-10">

@@ -177,7 +177,7 @@ export function AddProviderScreen() {
                     accessibilityLabel={[item.displayName, categoryOf(item), item.city]
                       .filter(Boolean)
                       .join(', ')}
-                    onPress={() => router.push(profileHref(item.slug))}
+                    onPress={() => router.push(profileHref(item.slug, eventId))}
                     className="flex-1 flex-row items-center gap-3"
                   >
                     <Photo uri={item.coverUrl} className="h-16 w-16 rounded-xl" />

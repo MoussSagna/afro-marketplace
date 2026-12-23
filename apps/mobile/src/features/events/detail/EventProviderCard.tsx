@@ -47,7 +47,7 @@ export function EventProviderCard({
       <View className="flex-row items-start gap-2">
         <Pressable
           accessibilityRole="link"
-          onPress={() => router.push(profileHref(provider.slug))}
+          onPress={() => router.push(profileHref(provider.slug, link.eventId))}
           className="flex-1 flex-row items-center gap-3 active:opacity-70"
         >
           <Photo uri={provider.coverUrl} className="h-[58px] w-[58px] rounded-xl" />

@@ -11,7 +11,7 @@ import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Calendar } from '@/components/Calendar';
-import { Chip, Heading, Text } from '@/components/ui';
+import { Chip, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { cn } from '@/lib/cn';
 import { monthRange, tomorrowIso } from '@/lib/dates';
@@ -76,20 +76,22 @@ function ChoiceCard({
   );
 }
 
-type OfferingStepProps = {
+type OfferingChoiceProps = {
   offerings: Offering[];
   /** La formule choisie, ou undefined pour « Je ne sais pas encore ». */
   value: string | undefined;
   onChange(offeringId: string | undefined): void;
 };
 
-/** Étape 1 · Formule : une des formules actives du prestataire, ou « Je ne sais pas encore ». */
-export function OfferingStep({ offerings, value, onChange }: OfferingStepProps) {
+/** Étape 2 · La formule : une des formules actives du prestataire, ou « Je ne sais pas encore ». */
+export function OfferingChoice({ offerings, value, onChange }: OfferingChoiceProps) {
   const { t } = useTranslation();
   return (
     <View className="gap-2.5">
-      <Heading level={2}>{t('quote.stepOffering')}</Heading>
-      <Text size="sm" tone="muted" className="mb-1">
+      <Text size="sm" weight="semibold">
+        {t('quote.stepOffering')}
+      </Text>
+      <Text size="xs" tone="muted" className="mb-1">
         {t('quote.stepOfferingHint')}
       </Text>
       <View accessibilityRole="radiogroup" className="gap-2.5">
@@ -117,10 +119,16 @@ export function OfferingStep({ offerings, value, onChange }: OfferingStepProps) 
 }
 
 /**
- * Étape 2 · Événement : type, date (jours pris barrés), invités, budget, ville et code postal.
+ * Étape 1, « Sans événement » : les informations à remplir soi-même : type, date (jours pris barrés), invités, budget, ville et code postal.
  * La date est vérifiée en passant à l'étape suivante (règle n° 3) ; le serveur revérifie à l'envoi.
  */
-export function EventStep({ control, providerId }: { control: FormControl; providerId: string }) {
+export function FreeEventFields({
+  control,
+  providerId,
+}: {
+  control: FormControl;
+  providerId: string;
+}) {
   const { t } = useTranslation();
   const { fieldError } = useErrorText();
   const [range, setRange] = useState(() => {
@@ -131,8 +139,6 @@ export function EventStep({ control, providerId }: { control: FormControl; provi
 
   return (
     <View className="gap-5">
-      <Heading level={2}>{t('quote.stepEvent')}</Heading>
-
       <Controller
         control={control}
         name="eventType"
@@ -228,12 +234,23 @@ export function EventStep({ control, providerId }: { control: FormControl; provi
   );
 }
 
-/** Étape 3 · Message : qui organise, puis le message au prestataire. */
-export function MessageStep({ control }: { control: FormControl }) {
+/** Étape 2 · Le message au prestataire, et qui organise. */
+export function MessageFields({ control }: { control: FormControl }) {
   const { t } = useTranslation();
   return (
     <View className="gap-5">
-      <Heading level={2}>{t('quote.stepMessage')}</Heading>
+      <FormInput
+        control={control}
+        name="message"
+        label={t('quote.message')}
+        hint={t('quote.messageHint')}
+        placeholder={t('quote.messagePlaceholder')}
+        multiline
+        numberOfLines={6}
+        maxLength={2000}
+        className="min-h-[140px]"
+        textAlignVertical="top"
+      />
       <Controller
         control={control}
         name="clientType"
@@ -254,18 +271,6 @@ export function MessageStep({ control }: { control: FormControl }) {
             </View>
           </View>
         )}
-      />
-      <FormInput
-        control={control}
-        name="message"
-        label={t('quote.message')}
-        hint={t('quote.messageHint')}
-        placeholder={t('quote.messagePlaceholder')}
-        multiline
-        numberOfLines={6}
-        maxLength={2000}
-        className="min-h-[140px]"
-        textAlignVertical="top"
       />
     </View>
   );
