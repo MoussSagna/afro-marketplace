@@ -169,7 +169,7 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
 
 `utils/eventForm.ts` (partagé) : `validateEventFlowStep` valide une étape (1 Type ; 2 nom, date, ville, code postal ;
 3 invités, 1 à 5 000 ; 4 budget exact facultatif, 0 à 100 000 € ; 5 au moins une prestation), avec les messages du
-schéma et la même règle de date que `validateEventStep` (l'app garde ce dernier, en 3 étapes).
+schéma et la même règle de date que l'API, sur le site et dans l'app.
 
 - On ne saute pas une étape incomplète (`?etape=` dans l'adresse) ; le récapitulatif est l'étape 6.
 - Changer d'étape remplace l'adresse (une seule entrée dans l'historique) ; une fois enregistré, le parcours est

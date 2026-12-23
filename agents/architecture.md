@@ -376,7 +376,7 @@ apps/mobile/
   app/(tabs)/evenements.tsx L'onglet Événements : « Mes événements » (avec la barre d'onglets)
   app/evenements/      Les écrans d'un événement, PAR-DESSUS les onglets (sans la barre) : nouveau, [eventId]/index,
                        modifier, ajouter, devis ; mêmes adresses que le site ; connexion exigée (_layout)
-  src/features/events/ Planificateur (repris du site) : EventsListScreen, EventFormScreen (+ EventStepper),
+  src/features/events/ Planificateur (repris du site) : EventsListScreen, EventFormScreen (+ flow/ : une étape par fichier),
                        EventDetailScreen, AddProviderScreen, RequestQuotesScreen, AddToEventButton (fiche),
                        eventDisplay (icônes, photos, statuts), EventChrome (en-tête, barre d'actions)
   src/components/      ConfirmModal (confirmation centrée), Toaster + src/stores/toasts.ts (toasts avec action)

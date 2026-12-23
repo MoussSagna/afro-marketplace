@@ -1,259 +1,72 @@
 import {
-  draftFromEvent,
-  emptyEventDraft,
-  eventBudgetSchema,
-  plannedEventTypeSchema,
+  EVENT_FLOW_STEPS,
+  categoryGroups,
+  emptyEventFlowDraft,
+  flowDraftFromEvent,
+  suggestedGroups,
   toEventInput,
   useAddEventProvider,
+  useCategories,
   useCreateEvent,
   useUpdateEvent,
-  validateEventStep,
+  validateEventFlowStep,
   type EventDraft,
-  type EventErrors,
+  type EventFlowErrors,
   type PlannedEvent,
+  type PlannedEventType,
 } from '@afro/common';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, MapPin, Users } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { ArrowRight, Check } from 'lucide-react-native';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppBottomSheet, type AppBottomSheetRef } from '@/components/AppBottomSheet';
-import { Calendar } from '@/components/Calendar';
-import { Button, Chip, Input, Text } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
-import { useLanguage } from '@/i18n/useLanguage';
-import { cn } from '@/lib/cn';
-import { eventDay, todayIso } from '@/lib/dates';
+import { todayIso } from '@/lib/dates';
 import { toast } from '@/stores/toasts';
 import { useThemeColors } from '@/theme/useTheme';
+import { useLeaveGuard } from '../account/useLeaveGuard';
 import { FormAlert } from '../auth/components/FormAlert';
 import { CREATED_EVENT_PARAM } from './AddToEventButton';
-import { EventBottomBar, EventHeader } from './EventChrome';
-import { EVENT_TYPE_ICONS } from './eventDisplay';
-import { EventStepper } from './EventStepper';
-
-type SetField = (field: keyof EventDraft) => (value: string) => void;
-
-/** Étape 1 · Type : six grandes tuiles (icône + nom), deux par ligne. */
-function TypeStep({
-  value,
-  onChange,
-  error,
-}: {
-  value: string;
-  onChange(type: string): void;
-  error?: string;
-}) {
-  const { t } = useTranslation();
-  const colors = useThemeColors();
-  return (
-    <View className="gap-4">
-      <Text weight="bold">{t('events.form.typeQuestion')}</Text>
-      <View accessibilityRole="radiogroup" className="flex-row flex-wrap justify-between gap-y-3">
-        {plannedEventTypeSchema.options.map((type) => {
-          const Icon = EVENT_TYPE_ICONS[type];
-          const selected = value === type;
-          return (
-            <Pressable
-              key={type}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              accessibilityLabel={t(`events.types.${type}`)}
-              onPress={() => onChange(type)}
-              className={cn(
-                'h-[92px] w-[48.5%] items-center justify-center gap-2 rounded-2xl border bg-card active:opacity-80',
-                selected ? 'border-[1.5px] border-cta bg-secondary' : 'border-border',
-              )}
-            >
-              <Icon size={28} color={colors.primary} strokeWidth={1.8} />
-              <Text weight="semibold">{t(`events.types.${type}`)}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {error ? (
-        <Text size="sm" tone="destructive" accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-/** Étape 2 · Informations : nom, date (calendrier dans un panneau du bas, @gorhom/bottom-sheet), ville, code postal, invités. */
-function InfoStep({
-  draft,
-  set,
-  errors,
-}: {
-  draft: EventDraft;
-  set: SetField;
-  errors: EventErrors;
-}) {
-  const { t } = useTranslation();
-  const { locale } = useLanguage();
-  const { fieldError } = useErrorText();
-  const colors = useThemeColors();
-  const dateSheet = useRef<AppBottomSheetRef>(null);
-  // Le jour touché dans le calendrier : gardé seulement avec « Valider la date ».
-  const [day, setDay] = useState(draft.date);
-  const dateError = fieldError(errors.date);
-  return (
-    <View className="gap-4">
-      <Input
-        label={t('events.form.name')}
-        value={draft.name}
-        onChangeText={set('name')}
-        placeholder={t('events.form.namePlaceholder')}
-        maxLength={80}
-        error={fieldError(errors.name)}
-      />
-      <View className="gap-1.5">
-        <Text size="sm" weight="semibold">
-          {t('events.form.date')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t('events.form.date')}, ${
-            draft.date ? eventDay(draft.date, locale) : t('events.form.datePlaceholder')
-          }`}
-          accessibilityHint={dateError}
-          onPress={() => {
-            Keyboard.dismiss();
-            setDay(draft.date);
-            dateSheet.current?.present();
-          }}
-          className={cn(
-            'min-h-[50px] flex-row items-center gap-3 rounded-xl border bg-card px-4',
-            dateError ? 'border-destructive' : 'border-input',
-          )}
-        >
-          <CalendarDays size={20} color={colors['muted-foreground']} />
-          <Text tone={draft.date ? 'default' : 'muted'}>
-            {draft.date ? eventDay(draft.date, locale) : t('events.form.datePlaceholder')}
-          </Text>
-        </Pressable>
-        {dateError ? (
-          <Text size="xs" tone="destructive">
-            {dateError}
-          </Text>
-        ) : null}
-      </View>
-      <View className="flex-row gap-3">
-        <View className="flex-[1.6]">
-          <Input
-            label={t('events.form.city')}
-            value={draft.city}
-            onChangeText={set('city')}
-            placeholder={t('events.form.cityPlaceholder')}
-            autoComplete="postal-address-locality"
-            icon={<MapPin size={18} color={colors['muted-foreground']} />}
-            error={fieldError(errors.city)}
-          />
-        </View>
-        <View className="flex-1">
-          <Input
-            label={t('events.form.postalCode')}
-            value={draft.postalCode}
-            onChangeText={set('postalCode')}
-            placeholder="75011"
-            keyboardType="number-pad"
-            autoComplete="postal-code"
-            maxLength={5}
-            error={fieldError(errors.postalCode)}
-          />
-        </View>
-      </View>
-      <Input
-        label={t('events.form.guests')}
-        value={draft.guestCount}
-        onChangeText={(text) => set('guestCount')(text.replace(/\D/g, ''))}
-        placeholder="150"
-        keyboardType="number-pad"
-        maxLength={4}
-        icon={<Users size={18} color={colors['muted-foreground']} />}
-        error={fieldError(errors.guestCount)}
-      />
-
-      <AppBottomSheet
-        ref={dateSheet}
-        variant="settings"
-        fitContent
-        title={t('events.form.dateSheet')}
-        subtitle={day ? eventDay(day, locale) : t('events.form.datePlaceholder')}
-        footer={
-          <Button
-            fullWidth
-            disabled={!day}
-            onPress={() => {
-              set('date')(day);
-              dateSheet.current?.dismiss();
-            }}
-          >
-            {t('events.form.dateConfirm')}
-          </Button>
-        }
-      >
-        <View className="px-5">
-          <Calendar value={day || undefined} onChange={setDay} firstDay={todayIso()} />
-        </View>
-      </AppBottomSheet>
-    </View>
-  );
-}
-
-/** Étape 3 · Détails : budget indicatif (fourchettes) et description, tous deux facultatifs. */
-function DetailsStep({ draft, set }: { draft: EventDraft; set: SetField }) {
-  const { t } = useTranslation();
-  return (
-    <View className="gap-5">
-      <View className="gap-2">
-        <Text size="sm" weight="semibold">
-          {t('events.form.budget')}
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
-          {eventBudgetSchema.options.map((budget) => (
-            <Chip
-              key={budget}
-              selected={draft.budget === budget}
-              // Toucher la fourchette choisie la retire (le budget est facultatif).
-              onPress={() => set('budget')(draft.budget === budget ? '' : budget)}
-            >
-              {t(`events.budgets.${budget}`)}
-            </Chip>
-          ))}
-        </View>
-      </View>
-      <Input
-        label={t('events.form.description')}
-        value={draft.description}
-        onChangeText={set('description')}
-        placeholder={t('events.form.descriptionPlaceholder')}
-        hint={t('events.form.descriptionHint')}
-        multiline
-        maxLength={600}
-        className="min-h-[120px]"
-        textAlignVertical="top"
-      />
-    </View>
-  );
-}
+import { EventBottomBar } from './EventChrome';
+import { BudgetStep } from './flow/BudgetStep';
+import { EventFlowHeader } from './flow/EventFlowHeader';
+import { EventReadyScreen } from './flow/EventReadyScreen';
+import { GroupsStep } from './flow/GroupsStep';
+import { GuestsStep } from './flow/GuestsStep';
+import { PlaceStep } from './flow/PlaceStep';
+import { RecapStep } from './flow/RecapStep';
+import { TypeStep } from './flow/TypeStep';
+import { RECAP_STEP, sameGroups, type PatchDraft } from './flow/eventFlow';
 
 /**
- * Créer un événement (/evenements/nouveau) ou le modifier (/evenements/:id/modifier) : le MÊME
- * formulaire en 3 étapes, comme sur le site. Chaque étape est validée avec le schéma partagé
- * (`validateEventStep`) ; le brouillon reste dans l'écran, « Précédent » ne fait rien perdre.
- * Création depuis une fiche prestataire (`?prestataire=…&retour=…`) : on l'ajoute, puis on y revient.
+ * Créer un événement (/evenements/nouveau) ou le modifier (/evenements/:id/modifier) : le MÊME parcours
+ * que le site, en 5 étapes + récapitulatif. Chaque étape est validée avec le schéma partagé
+ * (`validateEventFlowStep`) ; le brouillon reste dans l'écran, revenir en arrière ne fait rien perdre.
+ * Création depuis une fiche prestataire (`?prestataire=…&retour=…`) : on l'ajoute, puis on y revient ;
+ * sinon, l'écran « Ton événement est prêt ! ».
  */
 export function EventFormScreen({ existing }: { existing?: PlannedEvent }) {
+  const [created, setCreated] = useState<PlannedEvent | null>(null);
+  if (created) return <EventReadyScreen event={created} />;
+  return <EventFlow existing={existing} onReady={setCreated} />;
+}
+
+function EventFlow({
+  existing,
+  onReady,
+}: {
+  existing?: PlannedEvent;
+  onReady(event: PlannedEvent): void;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const colors = useThemeColors();
@@ -261,29 +74,94 @@ export function EventFormScreen({ existing }: { existing?: PlannedEvent }) {
   const params = useLocalSearchParams<{ prestataire?: string; retour?: string }>();
   const fromProviderId = existing ? '' : (params.prestataire ?? '');
   const backTo = params.retour?.startsWith('/prestataires/') ? params.retour : '';
+
   const [step, setStep] = useState(1);
-  const [draft, setDraft] = useState<EventDraft>(() =>
-    existing ? draftFromEvent(existing) : emptyEventDraft(),
+  // « Modifier » depuis le récapitulatif : « Continuer » y ramène directement.
+  const [fromRecap, setFromRecap] = useState(false);
+  const [initial] = useState<EventDraft>(() =>
+    existing ? flowDraftFromEvent(existing) : emptyEventFlowDraft(),
   );
-  const [errors, setErrors] = useState<EventErrors>({});
+  const [answers, setAnswers] = useState(initial);
+  /** Les prestations cochées à la main ; `null` = celles suggérées pour le type. */
+  const [pickedGroups, setPickedGroups] = useState<string[] | null>(
+    existing?.desiredGroups ?? null,
+  );
+  const [errors, setErrors] = useState<EventFlowErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  /** Où aller une fois l'événement enregistré (la garde « Quitter ? » doit d'abord se lever). */
+  const [exit, setExit] = useState<(() => void) | null>(null);
+
+  const categories = useCategories();
+  const groups = useMemo(
+    () => (categories.data ? categoryGroups(categories.data) : undefined),
+    [categories.data],
+  );
+  const suggestionsFor = (type: string) =>
+    type && categories.data ? suggestedGroups(type as PlannedEventType, categories.data) : [];
+  const suggested = suggestionsFor(answers.type);
+  const draft: EventDraft = { ...answers, desiredGroups: pickedGroups ?? suggested };
+
   const create = useCreateEvent();
   const update = useUpdateEvent(existing?.id ?? '');
   const addProvider = useAddEventProvider();
-  const pending = create.isPending || update.isPending || addProvider.isPending;
+  const pending = create.isPending || update.isPending || addProvider.isPending || exit !== null;
 
-  const set: SetField = (field) => (value) => {
-    setDraft((d) => ({ ...d, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: undefined }));
+  const dirty =
+    JSON.stringify(answers) !== JSON.stringify(initial) ||
+    (pickedGroups !== null && !sameGroups(pickedGroups, initial.desiredGroups ?? []));
+  useLeaveGuard(
+    dirty && exit === null,
+    existing
+      ? { title: t('events.form.quitEditTitle'), hint: t('events.form.quitEditHint') }
+      : { title: t('events.form.quitTitle'), hint: t('events.form.quitHint') },
+  );
+  useEffect(() => exit?.(), [exit]);
+
+  // Le bouton « retour » d'Android recule d'une étape ; à la première, il quitte le parcours.
+  useEffect(() => {
+    if (step === 1) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      goTo(step - 1);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [step]);
+
+  function goTo(next: number, options: { fromRecap?: boolean } = {}) {
+    Keyboard.dismiss();
+    setErrors({});
+    setServerError(null);
+    setStep(next);
+    setFromRecap(options.fromRecap ?? false);
+  }
+
+  const patch: PatchDraft = (changes) => {
+    setAnswers((current) => ({ ...current, ...changes }));
+    setErrors((current) => ({
+      ...current,
+      ...Object.fromEntries(Object.keys(changes).map((field) => [field, undefined])),
+    }));
   };
 
-  async function next() {
-    setServerError(null);
-    const found = validateEventStep(step, draft, todayIso(), existing?.date);
-    if (Object.keys(found).length) return setErrors(found);
-    setErrors({});
-    if (step < 3) return setStep(step + 1);
+  function pickType(type: PlannedEventType) {
+    const previous = answers.type as PlannedEventType | '';
+    // Nom proposé (« Mon mariage »), sauf s'il a été écrit à la main.
+    const keepsName =
+      answers.name.trim() !== '' && !(previous && answers.name === t(`events.names.${previous}`));
+    patch({ type, ...(!keepsName && { name: t(`events.names.${type}`) }) });
+    // Prestations : la suggestion du nouveau type, sauf si on les a déjà choisies à la main.
+    if (pickedGroups && (!pickedGroups.length || sameGroups(pickedGroups, suggested)))
+      setPickedGroups(null);
+  }
 
+  function toggleGroup(id: string) {
+    const current = draft.desiredGroups ?? [];
+    setPickedGroups(current.includes(id) ? current.filter((g) => g !== id) : [...current, id]);
+    setErrors({});
+  }
+
+  async function save() {
+    setServerError(null);
     const input = toEventInput(draft);
     try {
       if (existing) {
@@ -292,99 +170,134 @@ export function EventFormScreen({ existing }: { existing?: PlannedEvent }) {
           title: t('events.form.saved'),
           description: t('events.form.savedHint', { name: input.name }),
         });
-        if (router.canGoBack()) router.back();
-        else
-          router.replace({ pathname: '/evenements/[eventId]', params: { eventId: existing.id } });
-        return;
+        return setExit(() => () => {
+          if (router.canGoBack()) router.back();
+          else
+            router.replace({
+              pathname: '/evenements/[eventId]',
+              params: { eventId: existing.id },
+            });
+        });
       }
-      const created = await create.mutateAsync(input);
-      if (fromProviderId) {
-        await addProvider
-          .mutateAsync({ eventId: created.id, providerId: fromProviderId })
-          .catch(() => undefined);
-      }
+      const event = await create.mutateAsync(input);
+      if (!fromProviderId) return onReady(event);
+      await addProvider
+        .mutateAsync({ eventId: event.id, providerId: fromProviderId })
+        .catch(() => undefined);
       toast({
         title: t('events.form.created'),
-        description: fromProviderId
-          ? t('events.form.createdWithProvider', { name: created.name })
-          : t('events.form.createdHint'),
+        description: t('events.form.createdWithProvider', { name: event.name }),
       });
-      // Retour sur la fiche : le panneau « Ajouter à un événement » s'y rouvre sur ce nouvel événement.
-      if (backTo)
-        router.navigate(
-          `${backTo}?${CREATED_EVENT_PARAM}=${encodeURIComponent(created.id)}` as Href,
-        );
-      else router.replace({ pathname: '/evenements/[eventId]', params: { eventId: created.id } });
+      setExit(() => () => {
+        // Retour sur la fiche : le panneau « Ajouter à un événement » s'y rouvre sur ce nouvel événement.
+        if (backTo)
+          router.navigate(
+            `${backTo}?${CREATED_EVENT_PARAM}=${encodeURIComponent(event.id)}` as Href,
+          );
+        else router.replace({ pathname: '/evenements/[eventId]', params: { eventId: event.id } });
+      });
     } catch (error) {
       setServerError(apiError(error) ?? t('events.form.saveError'));
     }
   }
 
-  const last = step === 3;
+  const recap = step === RECAP_STEP;
+  const stepErrors = recap ? {} : validateEventFlowStep(step, draft, todayIso(), existing?.date);
+  const valid = Object.keys(stepErrors).length === 0;
+  const afterStep = fromRecap || step === EVENT_FLOW_STEPS ? RECAP_STEP : step + 1;
+
+  function next() {
+    if (recap) return void save();
+    // Le bouton est grisé tant que l'étape n'est pas valable ; le toucher montre ce qui manque.
+    if (!valid) return setErrors(stepErrors);
+    goTo(afterStep);
+  }
+
+  function quit() {
+    if (router.canGoBack()) router.back();
+    else
+      router.replace(
+        existing
+          ? { pathname: '/evenements/[eventId]', params: { eventId: existing.id } }
+          : '/evenements',
+      );
+  }
+
+  const Icon = recap ? Check : ArrowRight;
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <EventHeader
-        title={existing ? t('events.form.editTitle') : t('events.form.createTitle')}
-        fallback={
-          existing
-            ? { pathname: '/evenements/[eventId]', params: { eventId: existing.id } }
-            : '/evenements'
-        }
-      />
-      <EventStepper step={step} />
+      <EventFlowHeader step={step} onBack={() => goTo(step - 1)} onQuit={quit} />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        {/* `key` : chaque étape s'ouvre en haut. */}
         <ScrollView
+          key={step}
           className="flex-1"
-          contentContainerClassName="gap-4 px-5 pb-6 pt-2"
+          contentContainerClassName="px-5 py-6"
           keyboardShouldPersistTaps="handled"
           testID="event-form"
         >
           {step === 1 ? (
-            <TypeStep value={draft.type} onChange={set('type')} error={fieldError(errors.type)} />
+            <TypeStep value={draft.type} onPick={pickType} error={fieldError(errors.type)} />
           ) : null}
-          {step === 2 ? <InfoStep draft={draft} set={set} errors={errors} /> : null}
-          {step === 3 ? <DetailsStep draft={draft} set={set} /> : null}
+          {step === 2 ? <PlaceStep draft={draft} patch={patch} errors={errors} /> : null}
+          {step === 3 ? (
+            <GuestsStep
+              value={draft.guestCount}
+              onChange={(guestCount) => patch({ guestCount })}
+              error={fieldError(errors.guestCount)}
+            />
+          ) : null}
+          {step === 4 ? (
+            <BudgetStep draft={draft} patch={patch} error={fieldError(errors.budgetAmount)} />
+          ) : null}
+          {step === 5 ? (
+            <GroupsStep
+              groups={groups}
+              isError={categories.isError}
+              onRetry={() => void categories.refetch()}
+              selected={draft.desiredGroups ?? []}
+              suggested={suggested}
+              type={draft.type as PlannedEventType}
+              onToggle={toggleGroup}
+              error={fieldError(errors.desiredGroups)}
+            />
+          ) : null}
+          {recap ? (
+            <RecapStep
+              draft={draft}
+              groups={groups ?? []}
+              editing={Boolean(existing)}
+              onEdit={(n) => goTo(n, { fromRecap: true })}
+              patch={patch}
+            />
+          ) : null}
           <FormAlert message={serverError} />
         </ScrollView>
       </KeyboardAvoidingView>
       <EventBottomBar>
-        {step > 1 ? (
-          <View className="flex-1">
-            <Button
-              variant="outline"
-              size="md"
-              fullWidth
-              disabled={pending}
-              onPress={() => {
-                setErrors({});
-                setStep(step - 1);
-              }}
-              icon={<ArrowLeft size={18} color={colors.primary} />}
-            >
-              {t('events.form.previous')}
-            </Button>
-          </View>
-        ) : (
-          <View className="flex-1" />
-        )}
-        <View className={last ? 'flex-[1.6]' : 'flex-1'}>
+        {step === 4 ? (
           <Button
-            size="md"
+            variant="ghost"
+            onPress={() => {
+              patch({ budgetAmount: '' });
+              goTo(afterStep);
+            }}
+          >
+            {t('events.form.skip')}
+          </Button>
+        ) : null}
+        <View className="flex-1">
+          <Button
             fullWidth
             loading={pending}
-            onPress={() => void next()}
-            icon={
-              last ? (
-                <Check size={18} color={colors['cta-foreground']} />
-              ) : (
-                <ArrowRight size={18} color={colors['cta-foreground']} />
-              )
-            }
+            onPress={next}
+            className={valid ? undefined : 'opacity-50'}
+            icon={<Icon size={18} color={colors['cta-foreground']} />}
           >
-            {last
+            {recap
               ? existing
                 ? t('events.form.save')
                 : t('events.form.create')

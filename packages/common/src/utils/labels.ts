@@ -115,6 +115,12 @@ export const MODERATION_ACTION_LABELS: Record<ModerationActionType, string> = {
 export const PLANNED_EVENT_TYPE_LABELS: Record<PlannedEventType, string> =
   valeursFr.plannedEventTypes;
 
+/** Le sous-titre de chaque type (étape 1 du parcours « Créer un événement »). */
+export const EVENT_TYPE_HINTS: Record<PlannedEventType, string> = valeursFr.plannedEventTypeHints;
+
+/** Des exemples sous chaque famille de prestations (étape 5), par slug de groupe du catalogue. */
+export const GROUP_EXAMPLES: Record<string, string> = valeursFr.eventGroupExamples;
+
 export const EVENT_BUDGET_LABELS: Record<EventBudget, string> = valeursFr.eventBudgets;
 
 export const EVENT_STATUS_LABELS: Record<EventStatus, string> = valeursFr.eventStatuses;

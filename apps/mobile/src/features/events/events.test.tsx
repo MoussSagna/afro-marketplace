@@ -2,6 +2,7 @@ import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import { Alert } from 'react-native';
 import EventsTab from '../../../app/(tabs)/evenements';
 import EventScreensLayout from '../../../app/evenements/_layout';
 import EventDetailRoute from '../../../app/evenements/[eventId]/index';
@@ -101,7 +102,7 @@ describe('Mes événements', () => {
     await press('Créer mon événement');
     expect(screen).toHavePathname('/evenements/nouveau');
     // Créer un événement : sans la barre d'onglets.
-    expect(await screen.findByRole('progressbar', { name: /Étape 1 sur 3/ })).toBeOnTheScreen();
+    expect(await screen.findByText('Étape 1 sur 5')).toBeOnTheScreen();
     expect(screen.queryByTestId('glass-tab-bar')).toBeNull();
   });
 
@@ -114,64 +115,169 @@ describe('Mes événements', () => {
   });
 });
 
+/** Étape 2 : la date du 14 du mois prochain, dans le calendrier. */
+async function pickDate(date: string) {
+  await press(/^Date, /);
+  await press('Mois suivant');
+  await press(longDay(date, 'fr-FR'));
+  await press('Valider la date');
+}
+
+/** Parcours complet jusqu'au récapitulatif (mariage à Lyon, 150 invités, budget passé). */
+async function fillToRecap(date: string) {
+  await fireEvent.press(await screen.findByRole('radio', { name: 'Mariage' }));
+  await press('Continuer');
+  await pickDate(date);
+  await fireEvent.changeText(screen.getByLabelText('Ville'), 'Lyon');
+  await fireEvent.changeText(screen.getByLabelText('Code postal'), '69001');
+  await press('Continuer');
+  await press('150');
+  await press('Continuer');
+  await press('Passer');
+  await screen.findByRole('checkbox', { name: 'Traiteur & boissons', checked: true });
+  await press('Continuer');
+  await screen.findByRole('header', { name: 'Tout est bon ?' });
+}
+
 describe('Créer un événement', () => {
-  it('valide chaque étape, garde les valeurs, puis crée l’événement', async () => {
+  it('5 étapes, récapitulatif, création, puis « Ton événement est prêt ! »', async () => {
     const { db } = await open('/evenements/nouveau');
     const date = nextMonth14();
-    expect(
-      await screen.findByRole('progressbar', { name: 'Étape 1 sur 3 : Type' }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('Étape 1 sur 5')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Étape précédente' })).toBeNull();
 
     // Étape 1 : un type est obligatoire.
-    await press('Suivant');
+    await press('Continuer');
     expect(screen.getByText('Choisis un type d’événement')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('radio', { name: 'Mariage' }));
-    await press('Suivant');
+    expect(screen.queryByText('Choisis un type d’événement')).toBeNull();
+    await press('Continuer');
 
-    // Étape 2 : un message sous chaque champ incomplet.
-    expect(screen.getByRole('progressbar', { name: /Étape 2 sur 3/ })).toBeOnTheScreen();
-    await press('Suivant');
-    expect(
-      screen.getByText('Donne un nom à ton événement (3 caractères minimum)'),
-    ).toBeOnTheScreen();
+    // Étape 2 : le nom est proposé ; un message sous chaque champ incomplet.
+    expect(screen.getByLabelText('Nom de l’événement')).toHaveProp('value', 'Mon mariage');
+    await press('Continuer');
     expect(screen.getByText('Choisis la date de l’événement')).toBeOnTheScreen();
-    expect(screen.getByText('Entre 1 et 5 000 invités')).toBeOnTheScreen();
-
+    expect(screen.getByText('Indique la ville de l’événement')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Nom de l’événement'), 'Mariage de Awa');
-    await press(/^Date, /);
-    await press('Mois suivant');
-    await press(longDay(date, 'fr-FR'));
-    await press('Valider la date');
+    await pickDate(date);
     await fireEvent.changeText(screen.getByLabelText('Ville'), 'Lyon');
     await fireEvent.changeText(screen.getByLabelText('Code postal'), '69001');
-    await fireEvent.changeText(screen.getByLabelText('Nombre d’invités'), '120');
-    await press('Suivant');
+    await press('Continuer');
 
-    // Étape 3, puis « Précédent » : rien n'est perdu.
-    expect(screen.getByRole('progressbar', { name: /Étape 3 sur 3/ })).toBeOnTheScreen();
-    await press('Précédent');
+    // Étape 3 : raccourci, puis + 10. « Étape précédente » ne fait rien perdre.
+    await press('100');
+    await press('Plus 10 invités');
+    expect(screen.getByLabelText('Nombre d’invités')).toHaveProp('value', '110');
+    await press('Étape précédente');
     expect(screen.getByLabelText('Nom de l’événement')).toHaveProp('value', 'Mariage de Awa');
-    await press('Suivant');
-    await press('10 000 – 20 000 €');
-    await fireEvent.changeText(screen.getByLabelText('Description (facultative)'), 'Afro-chic');
-    await press('Créer l’événement');
+    await press('Continuer');
+    await press('Continuer');
 
-    const created = await (async () => {
-      await screen.findByRole('header', { name: 'Mariage de Awa' });
-      return db.data.events.find((e) => e.name === 'Mariage de Awa')!;
-    })();
+    // Étape 4 : le montant exact, et la fourchette vue par les prestataires.
+    expect(screen.getByText('Étape 4 sur 5')).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Je ne sais pas encore' })).toBeChecked();
+    await fireEvent.changeText(screen.getByLabelText(/^Montant précis/), '200000');
+    await press('Continuer');
+    expect(screen.getByText('Indique un budget entre 0 et 100 000 €')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText(/^Montant précis/), '11000');
+    expect(screen.getByText('10 000 – 20 000 €')).toBeOnTheScreen();
+    expect(screen.getByText(/soit environ 100\s€ par invité/)).toBeOnTheScreen();
+    await press('Continuer');
+
+    // Étape 5 : les familles conseillées pour un mariage sont pré-cochées.
+    expect(
+      await screen.findByRole('checkbox', { name: 'Traiteur & boissons', checked: true }),
+    ).toBeOnTheScreen();
+    const services = screen.getByRole('checkbox', { name: 'Services événementiels' });
+    expect(services).not.toBeChecked();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Mode & tenues' }));
+    await press('Continuer');
+
+    // Récapitulatif : « Modifier » ouvre l'étape, « Continuer » y revient directement.
+    expect(screen.getByText('Récapitulatif')).toBeOnTheScreen();
+    expect(screen.getByText('Prestations (6)')).toBeOnTheScreen();
+    await press('Modifier : Invités');
+    await press('Plus 10 invités');
+    await press('Continuer');
+    expect(screen.getByText('120 invités')).toBeOnTheScreen();
+    await press('Créer mon événement');
+
+    expect(
+      await screen.findByRole('header', { name: 'Ton événement est prêt !' }),
+    ).toBeOnTheScreen();
+    const created = db.data.events.find((e) => e.name === 'Mariage de Awa')!;
     expect(created).toMatchObject({
       type: 'wedding',
       date,
       city: 'Lyon',
       postalCode: '69001',
       guestCount: 120,
-      budget: '10000_20000',
-      description: 'Afro-chic',
+      budgetAmount: 1_100_000,
       clientId: DEMO_CLIENT_ID,
     });
+    expect(created.desiredGroups).toHaveLength(6);
+    expect(created.desiredGroups).not.toContain('cat-fashion');
+
+    // « Trouver » ouvre l'ajout filtré sur la famille ; le retour revient ici.
+    await press('Trouver : Traiteur & boissons');
+    expect(screen).toHavePathname(`/evenements/${created.id}/ajouter`);
+    await press('Retour');
+    await press('Voir mon événement');
+    expect(await screen.findByRole('header', { name: 'Mariage de Awa' })).toBeOnTheScreen();
     expect(screen).toHavePathname(`/evenements/${created.id}`);
-    expect(lastToast()?.title).toBe('Événement créé');
+  });
+
+  it('changer de type change le nom et les prestations proposés, sauf s’ils ont été choisis', async () => {
+    await open('/evenements/nouveau');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Mariage' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Soirée' }));
+    await press('Continuer');
+    expect(screen.getByLabelText('Nom de l’événement')).toHaveProp('value', 'Ma soirée');
+    await fireEvent.changeText(screen.getByLabelText('Nom de l’événement'), 'La fête à Awa');
+    await press('Étape précédente');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Anniversaire' }));
+    await press('Continuer');
+    expect(screen.getByLabelText('Nom de l’événement')).toHaveProp('value', 'La fête à Awa');
+  });
+
+  it('budget : le curseur s’ajuste, « Je ne sais pas encore » efface puis retrouve le montant', async () => {
+    await open('/evenements/nouveau');
+    await fillToRecap(nextMonth14());
+    expect(screen.getByText('Pas encore défini')).toBeOnTheScreen();
+    await press('Modifier : Budget');
+    const amount = () => screen.getByLabelText(/^Montant précis/);
+    await fireEvent(screen.getByLabelText('Budget total'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'increment' },
+    });
+    expect(amount()).toHaveProp('value', '5500');
+    // Au doigt : le milieu de la barre.
+    const slider = screen.getByTestId('event-budget-slider');
+    await fireEvent(slider, 'layout', { nativeEvent: { layout: { width: 295 } } });
+    await fireEvent(slider, 'responderGrant', { nativeEvent: { locationX: 95 } });
+    expect(amount()).toHaveProp('value', '10000');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Je ne sais pas encore' }));
+    expect(amount()).toHaveProp('value', '');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Je ne sais pas encore' }));
+    expect(amount()).toHaveProp('value', '10000');
+  });
+
+  it('quitter en cours de route demande confirmation ; sans réponse donnée, non', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await open('/evenements');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Créer mon événement' }));
+    await screen.findByText('Étape 1 sur 5');
+    await press('Quitter');
+    expect(alert).not.toHaveBeenCalled();
+    expect(screen).toHavePathname('/evenements');
+
+    await press('Créer mon événement');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Mariage' }));
+    await press('Quitter');
+    expect(alert.mock.calls[0]?.[0]).toBe('Quitter la création ?');
+    expect(screen).toHavePathname('/evenements/nouveau');
+    await act(async () => alert.mock.calls[0]?.[2]?.find((b) => b.text === 'Quitter')?.onPress?.());
+    expect(screen).toHavePathname('/evenements');
+    alert.mockRestore();
   });
 });
 
@@ -265,7 +371,7 @@ describe('La date d’un événement (panneau du bas)', () => {
     const date = nextMonth14();
     await open('/evenements/nouveau');
     await fireEvent.press(await screen.findByRole('radio', { name: 'Mariage' }));
-    await press('Suivant');
+    await press('Continuer');
     await press('Date, Choisir une date');
     expect(screen.getByTestId('bottom-sheet-modal')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Date de l’événement' })).toBeOnTheScreen();
@@ -290,20 +396,34 @@ describe('La date d’un événement (panneau du bas)', () => {
 });
 
 describe('Modifier un événement', () => {
-  it('reprend le formulaire prérempli et enregistre', async () => {
-    const { db } = await open(`/evenements/${BIRTHDAY}/modifier`);
-    expect(await screen.findByRole('header', { name: 'Modifier l’événement' })).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Anniversaire', checked: true })).toBeOnTheScreen();
-    await press('Suivant');
+  it('reprend le parcours prérempli, avec la description, et enregistre', async () => {
+    const { db } = await open(`/evenements/${BIRTHDAY}`);
+    const before = db.data.events.find((e) => e.id === BIRTHDAY)!;
+    await fireEvent.press(await screen.findByRole('button', { name: 'Modifier l’événement' }));
+    expect(
+      await screen.findByRole('radio', { name: 'Anniversaire', checked: true }),
+    ).toBeOnTheScreen();
+    await press('Continuer');
     expect(screen.getByLabelText('Nom de l’événement')).toHaveProp('value', 'Anniversaire 30 ans');
     await fireEvent.changeText(screen.getByLabelText('Nom de l’événement'), 'Mes 30 ans');
-    await press('Suivant');
+    await press('Continuer');
+    await press('Continuer');
+    await press('Continuer');
+    await screen.findByRole('checkbox', { name: 'Traiteur & boissons' });
+    await press('Continuer');
+    await fireEvent.changeText(screen.getByLabelText('Description (facultative)'), 'Afro-chic');
     await press('Enregistrer les modifications');
 
     await waitFor(() =>
-      expect(db.data.events.find((e) => e.id === BIRTHDAY)?.name).toBe('Mes 30 ans'),
+      expect(db.data.events.find((e) => e.id === BIRTHDAY)).toMatchObject({
+        name: 'Mes 30 ans',
+        description: 'Afro-chic',
+        budgetAmount: before.budgetAmount,
+        desiredGroups: before.desiredGroups,
+      }),
     );
     expect(lastToast()?.title).toBe('Modifications enregistrées');
+    await waitFor(() => expect(screen).toHavePathname(`/evenements/${BIRTHDAY}`));
   });
 });
 
@@ -491,17 +611,18 @@ describe('Ajouter à un événement (fiche prestataire)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Ajouter à un événement' }));
     await press('Nouvel événement');
     await fireEvent.press(await screen.findByRole('radio', { name: 'Soirée' }));
-    await press('Suivant');
+    await press('Continuer');
     await fireEvent.changeText(screen.getByLabelText('Nom de l’événement'), 'Soirée de gala');
-    await press(/^Date, /);
-    await press('Mois suivant');
-    await press(longDay(date, 'fr-FR'));
-    await press('Valider la date');
+    await pickDate(date);
     await fireEvent.changeText(screen.getByLabelText('Ville'), 'Paris');
     await fireEvent.changeText(screen.getByLabelText('Code postal'), '75011');
+    await press('Continuer');
     await fireEvent.changeText(screen.getByLabelText('Nombre d’invités'), '80');
-    await press('Suivant');
-    await press('Créer l’événement');
+    await press('Continuer');
+    await press('Passer');
+    await screen.findByRole('checkbox', { name: 'Traiteur & boissons', checked: true });
+    await press('Continuer');
+    await press('Créer mon événement');
 
     expect(
       await screen.findByText('« Soirée de gala » est créé, et Saveurs de Dakar y est ajouté.'),
