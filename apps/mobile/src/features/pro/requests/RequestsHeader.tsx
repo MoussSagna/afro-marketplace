@@ -8,9 +8,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { CountPill } from '@/components/CountPill';
 import { SearchField } from '@/components/HeaderSearch';
-import { Text } from '@/components/ui';
-import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 import { useTabBarStore } from '../../navigation/tabBarStore';
 
@@ -98,10 +97,15 @@ export function RequestsHeader({
           className="flex-1"
         >
           {PROVIDER_REQUEST_TABS.map((id) => (
-            <TabPill
+            <CountPill
               key={id}
-              id={id}
+              name={t(`proRequests.tabNames.${id}`)}
               count={counts[id].length}
+              label={t('proRequests.tabLabel', {
+                name: t(`proRequests.tabNames.${id}`),
+                count: counts[id].length,
+              })}
+              highlight={id === 'toHandle'}
               selected={id === tab}
               onPress={() => onTabChange(id)}
             />
@@ -123,53 +127,6 @@ export function RequestsHeader({
         ) : null}
       </View>
     </Animated.View>
-  );
-}
-
-function TabPill({
-  id,
-  count,
-  selected,
-  onPress,
-}: {
-  id: ProviderRequestTab;
-  count: number;
-  selected: boolean;
-  onPress(): void;
-}) {
-  const { t } = useTranslation();
-  const name = t(`proRequests.tabNames.${id}`);
-  return (
-    <Pressable
-      accessibilityRole="tab"
-      accessibilityLabel={t('proRequests.tabLabel', { name, count })}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      className={cn(
-        'h-11 flex-row items-center gap-1.5 rounded-full border px-4 active:opacity-80',
-        selected ? 'border-sidebar bg-sidebar' : 'border-border bg-card',
-      )}
-    >
-      <Text size="sm" weight="bold" className={selected ? 'text-sidebar-foreground' : undefined}>
-        {name}
-      </Text>
-      {count > 0 ? (
-        <View
-          className={cn(
-            'min-w-5 items-center rounded-full px-1.5',
-            id === 'toHandle' ? 'bg-accent' : 'bg-muted',
-          )}
-        >
-          <Text
-            size="caption"
-            weight="bold"
-            className={id === 'toHandle' ? 'text-accent-foreground' : 'text-muted-foreground'}
-          >
-            {count}
-          </Text>
-        </View>
-      ) : null}
-    </Pressable>
   );
 }
 

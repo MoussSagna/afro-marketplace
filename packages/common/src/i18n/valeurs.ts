@@ -13,6 +13,7 @@ import type {
   ReportReason,
 } from '../types';
 import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
+import type { ProviderBookingTab } from '../rules/providerBookings';
 import type { DayAvailability, RequestStepId } from '../rules/providerRequestDetail';
 import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
 import type { EventFilter } from '../utils/eventList';
@@ -115,6 +116,9 @@ interface Valeurs {
   providerRequestEmpty: Record<ProviderRequestTab, string>;
   requestDateFilters: Record<RequestDateFilter, string>;
   requestSorts: Record<RequestSort, string>;
+  /** « Réservations » du prestataire : les onglets, et leur message quand ils sont vides. */
+  providerBookingTabs: Record<ProviderBookingTab, string>;
+  providerBookingEmpty: Record<ProviderBookingTab, string>;
   /** Le détail d'une demande reçue : « Ce jour-là » (sans « Déjà 2 réservations », accordé à part) et le suivi. */
   dayAvailability: Record<Exclude<DayAvailability['kind'], 'partly'>, string>;
   requestSteps: Record<RequestStepId, string>;
@@ -300,6 +304,12 @@ export const valeursFr = {
     deadline: 'Délai le plus court',
     recent: 'Plus récentes',
     eventDate: 'Événement le plus proche',
+  },
+  providerBookingTabs: { upcoming: 'À venir', past: 'Passées', cancelled: 'Annulées' },
+  providerBookingEmpty: {
+    upcoming: 'Aucune réservation à venir.',
+    past: 'Aucune réservation passée.',
+    cancelled: 'Aucune réservation annulée.',
   },
   dayAvailability: {
     free: 'Tu es libre',
@@ -502,6 +512,12 @@ export const valeursEn: Valeurs = {
     deadline: 'Shortest deadline',
     recent: 'Most recent',
     eventDate: 'Closest event',
+  },
+  providerBookingTabs: { upcoming: 'Upcoming', past: 'Past', cancelled: 'Cancelled' },
+  providerBookingEmpty: {
+    upcoming: 'No upcoming booking.',
+    past: 'No past booking.',
+    cancelled: 'No cancelled booking.',
   },
   dayAvailability: {
     free: 'You’re free',
