@@ -12,6 +12,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -22,6 +23,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
+import { createFooterStore, SheetFooterContent } from './sheetFooter';
+import { InBottomSheetContext } from './inBottomSheet';
 
 export type AppBottomSheetRef = {
   /** Ouvre le panneau. */
@@ -99,6 +102,9 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
     const { height: screenHeight } = useWindowDimensions();
     const modal = useRef<BottomSheetModal>(null);
     const [open, setOpen] = useState(false);
+    const [footerStore] = useState(createFooterStore);
+    const [footerHeight, setFooterHeight] = useState<number>();
+    useLayoutEffect(() => footerStore.set(footer), [footerStore, footer]);
 
     // Android : le bouton « retour » ferme d'abord le panneau (sans quitter l'écran en dessous),
     // comme le faisait l'ancien panneau (Modal). BottomSheetModal ne le fait pas tout seul.
@@ -138,12 +144,13 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
               variant === 'default' && 'border-t border-border',
             )}
             style={{ paddingBottom: Math.max(insets.bottom, 12) + 4 }}
+            onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
           >
-            {footer}
+            <SheetFooterContent store={footerStore} />
           </View>
         </BottomSheetFooter>
       ),
-      [footer, insets.bottom, variant],
+      [footerStore, insets.bottom, variant],
     );
 
     /**
@@ -272,11 +279,17 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
       >
         <BottomSheetScrollView
           keyboardShouldPersistTaps="handled"
-          // Juste la place du pied (bouton + marges + zone sûre), plus un peu d'air : pas de vide en trop.
-          contentContainerStyle={{ paddingBottom: (footer ? 92 : 24) + insets.bottom }}
+          // La place du pied (mesurée ; avant la mesure : un bouton et ses marges), plus un peu d'air.
+          contentContainerStyle={{
+            paddingBottom: footer
+              ? footerHeight === undefined
+                ? 92 + insets.bottom
+                : footerHeight + 16
+              : 24 + insets.bottom,
+          }}
           testID={testID}
         >
-          {children}
+          <InBottomSheetContext.Provider value>{children}</InBottomSheetContext.Provider>
         </BottomSheetScrollView>
       </BottomSheetModal>
     );
