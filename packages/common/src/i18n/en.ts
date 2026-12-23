@@ -357,6 +357,9 @@ export const en: Translations = {
     categories: 'What you offer (5 maximum)',
     origins: 'Your cultures and specialities (optional)',
     languages: 'Languages spoken',
+    eventTypes: 'Events you accept (optional)',
+    eventTypesHint:
+      'Clients can filter their search by type of event. If you choose none, you appear in every search.',
     city: 'City',
     postalCode: 'Postcode',
     travelRadius: 'How far do you travel? (in km)',
@@ -851,6 +854,9 @@ export const en: Translations = {
   },
   profile: {
     previewBanner: 'Preview of your public page: this is what clients see.',
+    share: 'Share {{name}}',
+    /** Le texte qui accompagne le lien partagé. */
+    shareMessage: '{{name}} on Wenzee',
     loading: 'Loading profile',
     notFoundTitle: 'Profile not found',
     notFoundHint: 'This provider doesn’t exist or is no longer online.',

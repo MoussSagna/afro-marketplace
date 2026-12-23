@@ -2,6 +2,7 @@ import type { ProviderDetails, ReviewWithAuthor } from '@afro/common';
 import { DEMO_PROVIDER_ID, seedDemoAccounts } from '@afro/common/mocks';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import { Platform, Share } from 'react-native';
 import { isoDay, longDay } from '@/lib/dates';
 import { useFavoritesStore } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
@@ -242,6 +243,33 @@ describe('Profil prestataire : header dynamique', () => {
     expect(useFavoritesStore.getState().ids).toEqual([]);
   });
 
+  describe('« Partager » ouvre le panneau du téléphone, avec le lien de la page sur le site', () => {
+    const URL = `https://wenzee.example/prestataires/${SLUG}`;
+    const system = Platform.OS;
+    afterEach(() => {
+      Platform.OS = system;
+      jest.restoreAllMocks();
+    });
+
+    it.each([
+      ['ios', (name: string) => ({ message: `${name} sur Wenzee`, url: URL })],
+      [
+        'android',
+        (name: string) => ({ message: `${name} sur Wenzee ${URL}`, title: `${name} sur Wenzee` }),
+      ],
+    ] as const)('%s', async (os, content) => {
+      const share = jest
+        .spyOn(Share, 'share')
+        .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+      const { prepared } = await open(SLUG, ({ api }) => api.getProviderBySlug(SLUG));
+      const name = (prepared as ProviderDetails).profile.displayName;
+      const button = await screen.findByRole('button', { name: `Partager ${name}` });
+      Platform.OS = os;
+      await fireEvent.press(button);
+      expect(share).toHaveBeenCalledWith(content(name));
+    });
+  });
+
   it('le défilement ne re-rend pas la fiche et garde les boutons en place', async () => {
     const { prepared } = await open(SLUG, ({ api }) => api.getProviderBySlug(SLUG));
     const name = (prepared as ProviderDetails).profile.displayName;
@@ -267,6 +295,7 @@ describe('Profil vu par un prestataire (comptes séparés)', () => {
     await open(SLUG, signInAsProvider);
     expect(await screen.findByText(/^Aperçu de ta page publique/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /favoris/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Partager/ })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /événement/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Demander un devis' })).toBeNull();
     await fireEvent.press(screen.getByRole('tab', { name: 'Infos' }));

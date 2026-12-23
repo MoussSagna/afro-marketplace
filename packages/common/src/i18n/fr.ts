@@ -380,6 +380,9 @@ export const fr = {
     categories: 'Ce que tu proposes (5 maximum)',
     origins: 'Tes cultures et spécialités (facultatif)',
     languages: 'Langues parlées',
+    eventTypes: 'Les événements que tu acceptes (facultatif)',
+    eventTypesHint:
+      'Les clients peuvent filtrer la recherche par type d’événement. Sans choix, tu apparais dans toutes les recherches.',
     city: 'Ville',
     postalCode: 'Code postal',
     travelRadius: 'Jusqu’où te déplaces-tu ? (en km)',
@@ -963,6 +966,9 @@ export const fr = {
   /** Le profil d'un prestataire (P5, lot M8). */
   profile: {
     previewBanner: 'Aperçu de ta page publique : c’est ce que voient tes clients.',
+    share: 'Partager {{name}}',
+    /** Le texte qui accompagne le lien partagé. */
+    shareMessage: '{{name}} sur Wenzee',
     loading: 'Chargement du profil',
     notFoundTitle: 'Profil introuvable',
     notFoundHint: 'Ce prestataire n’existe pas ou n’est plus en ligne.',

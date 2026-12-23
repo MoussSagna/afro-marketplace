@@ -1,5 +1,6 @@
-import { Heart } from 'lucide-react-native';
+import { Heart, Share } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 import { useThemeColors } from '@/theme/useTheme';
 import { DynamicHeader, HeaderButton } from './DynamicHeader';
 import type { DynamicHeaderState } from './useDynamicHeader';
@@ -7,16 +8,18 @@ import type { DynamicHeaderState } from './useDynamicHeader';
 type DynamicVendorHeaderProps = DynamicHeaderState & {
   title: string;
   onBack(): void;
+  onShare(): void;
   isFavorite?: boolean;
   /** Absent : pas de cœur (un prestataire qui regarde sa propre page). */
   onToggleFavorite?(): void;
 };
 
 /**
- * Le header dynamique des fiches prestataires : Retour et Favori (le cœur).
- * Ne connaît aucun prestataire : il reçoit un titre, l'état du favori et deux actions.
+ * Le header dynamique des fiches prestataires : Retour, Partager et Favori (le cœur).
+ * Ne connaît aucun prestataire : il reçoit un titre, l'état du favori et ses actions.
  */
 export function DynamicVendorHeader({
+  onShare,
   isFavorite = false,
   onToggleFavorite,
   ...header
@@ -27,21 +30,30 @@ export function DynamicVendorHeader({
     <DynamicHeader
       {...header}
       actions={
-        onToggleFavorite ? (
+        <View className="flex-row gap-2">
           <HeaderButton
-            label={t(isFavorite ? 'favorites.remove' : 'favorites.add', { name: header.title })}
+            label={t('profile.share', { name: header.title })}
             tone="dark"
-            selected={isFavorite}
-            onPress={onToggleFavorite}
+            onPress={onShare}
           >
-            <Heart
-              size={21}
-              strokeWidth={2}
-              color="#fff"
-              fill={isFavorite ? colors.primary : 'transparent'}
-            />
+            <Share size={20} strokeWidth={2} color="#fff" />
           </HeaderButton>
-        ) : undefined
+          {onToggleFavorite ? (
+            <HeaderButton
+              label={t(isFavorite ? 'favorites.remove' : 'favorites.add', { name: header.title })}
+              tone="dark"
+              selected={isFavorite}
+              onPress={onToggleFavorite}
+            >
+              <Heart
+                size={21}
+                strokeWidth={2}
+                color="#fff"
+                fill={isFavorite ? colors.primary : 'transparent'}
+              />
+            </HeaderButton>
+          ) : null}
+        </View>
       }
     />
   );

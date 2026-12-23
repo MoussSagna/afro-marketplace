@@ -20,6 +20,9 @@ export const SITE_PAGES = {
   terms: '/cgu',
 } as const;
 
+/** La page publique d'un prestataire sur le site : le lien qu'on partage. */
+export const providerPageUrl = (slug: string) => siteUrl(`/prestataires/${slug}`);
+
 export function siteUrl(path: string) {
   return `${SITE_URL}${path}`;
 }

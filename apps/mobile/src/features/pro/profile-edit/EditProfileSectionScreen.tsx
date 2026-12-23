@@ -6,11 +6,13 @@ import {
   categoriesDefaults,
   categoriesFormSchema,
   identityDefaults,
+  FILTER_EVENT_TYPES,
   identityFormSchema,
   LANGUAGE_LABELS,
   legalTypeSchema,
   presentationFormSchema,
   toAreaInput,
+  toggleInList,
   toIdentityInput,
   useCategories,
   useCulturalOrigins,
@@ -180,6 +182,22 @@ function PresentationForm({ details }: { details: MyProviderDetails }) {
           </Chip>
         ))}
       </ChipField>
+      <View className="gap-2">
+        <ChipField label={t('proEdit.eventTypes')} error={fieldError(errors.eventTypes)}>
+          {FILTER_EVENT_TYPES.map((type) => (
+            <Chip
+              key={type}
+              selected={values.eventTypes.includes(type)}
+              onPress={() => set({ eventTypes: toggleInList(values.eventTypes, type) ?? [] })}
+            >
+              {t(`eventTypes.${type}`)}
+            </Chip>
+          ))}
+        </ChipField>
+        <Text size="xs" tone="muted">
+          {t('proEdit.eventTypesHint')}
+        </Text>
+      </View>
     </SectionForm>
   );
 }

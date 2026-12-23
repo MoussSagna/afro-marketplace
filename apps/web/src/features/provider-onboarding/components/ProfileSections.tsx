@@ -6,7 +6,7 @@ import {
   LEGAL_TYPE_LABELS,
   cancellationPolicySchema,
   describeCancellationPolicy,
-  eventTypeSchema,
+  FILTER_EVENT_TYPES,
   legalTypeSchema,
   useCategories,
   useCulturalOrigins,
@@ -33,7 +33,7 @@ import {
   type Resolver,
   type UseFormReturn,
 } from 'react-hook-form';
-import { z } from 'zod';
+import type { z } from 'zod';
 import {
   Form,
   FormControl,
@@ -177,25 +177,15 @@ export function IdentitySection({ details, onSave, actions }: SectionProps) {
 
 // ------------------------------------------------------ Catégories et origines
 
-/**
- * Le site ajoute aux catégories les types d'événements acceptés (filtre « Type d'événement » de la
- * recherche). Pas encore dans l'app : le schéma commun ne change pas, on l'étend ici.
- */
-const categoriesWithEventsSchema = categoriesFormSchema.extend({
-  eventTypes: z.array(eventTypeSchema),
-});
-/** « Autre » n'a pas de sens pour un prestataire : il ne se coche pas. */
-const eventTypeOptions = eventTypeSchema.options
-  .filter((type) => type !== 'other')
-  .map((value) => ({ value, label: EVENT_TYPE_LABELS[value] }));
+const eventTypeOptions = FILTER_EVENT_TYPES.map((value) => ({
+  value,
+  label: EVENT_TYPE_LABELS[value],
+}));
 
 export function CategoriesSection({ details, onSave, actions }: SectionProps) {
   const categories = useCategories();
   const origins = useCulturalOrigins();
-  const form = useSectionForm(categoriesWithEventsSchema, {
-    ...categoriesDefaults(details.profile),
-    eventTypes: details.profile.eventTypes,
-  });
+  const form = useSectionForm(categoriesFormSchema, categoriesDefaults(details.profile));
   const languageOptions = Object.entries(LANGUAGE_LABELS).map(([value, label]) => ({
     value,
     label,
