@@ -37,8 +37,7 @@ type GuestSheetProps = {
 
 /**
  * Le panneau du bas de l'onglet « Invités » : ajouter un invité, ou la fiche d'un invité avec « Modifier » et
- * « Supprimer ». Un seul panneau dont le contenu change : sur iPhone, une fenêtre ne s'ouvre pas de façon fiable
- * pendant qu'une autre se ferme.
+ * « Supprimer ». Un seul panneau dont le contenu change, plutôt que des panneaux qui se succèdent.
  */
 export function GuestSheet({ eventId, guest, adding, guests, groups, onClose }: GuestSheetProps) {
   const { t } = useTranslation();

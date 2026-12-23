@@ -421,8 +421,8 @@ apps/mobile/
   src/features/providers/ ProviderCard (carte prestataire), priceLabel, profileHref (adresse d'un profil)
   src/components/Calendar.tsx Calendrier d'un mois : pour choisir un jour (recherche) ou lire des dispos (profil)
   src/components/FullScreenModal.tsx Fenêtre plein écran (Modal) qui respecte l'encoche : à utiliser pour tout plein écran
-  src/components/BottomSheet.tsx Ancien panneau du bas (Modal), ex. « Accepter le devis » : à migrer vers AppBottomSheet
-                       puis supprimer (audit : docs/mobile-bottom-sheet-audit.md)
+  src/components/BottomSheet.tsx Le même panneau (AppBottomSheet), ouvert par `visible` au lieu d'une ref
+  src/components/SheetAwareTextInput.tsx Le champ de texte à utiliser dans un panneau ; sheetFooter.ts : le contenu de son pied
   src/components/StarRatingInput.tsx Choisir une note de 1 à 5 étoiles (grandes ou petites)
   src/components/Checkbox.tsx Case à cocher avec son texte (conditions d'inscription, d'un devis…)
   src/lib/dates.ts     Dates des calendriers (isoDay, longDay, monthGrid, monthRange…)

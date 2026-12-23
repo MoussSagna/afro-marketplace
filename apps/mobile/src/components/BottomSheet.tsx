@@ -1,15 +1,13 @@
-import { X } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Heading } from '@/components/ui';
-import { useThemeColors } from '@/theme/useTheme';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
+import { AppBottomSheet, type AppBottomSheetRef } from './AppBottomSheet';
 
 type BottomSheetProps = {
   visible: boolean;
+  /** Le panneau a été fermé par la croix, un glissement, le fond ou le bouton « retour » d'Android. */
   onClose(): void;
   title: string;
-  /** Le texte du bouton de fermeture (lu par VoiceOver). */
+  /** Lu par VoiceOver sur la croix. */
   closeLabel: string;
   /** Ce qui reste collé en bas du panneau (le bouton principal). */
   footer?: ReactNode;
@@ -17,8 +15,8 @@ type BottomSheetProps = {
 };
 
 /**
- * Un panneau qui monte du bas de l'écran, par-dessus un fond assombri (maquette C3).
- * On le ferme en touchant le fond, la croix, ou le bouton « retour » d'Android.
+ * Le panneau du bas de l'app (`AppBottomSheet`, celui de « Langue »), piloté par `visible` plutôt que par une ref :
+ * pratique quand l'ouverture dépend d'un état (l'invité choisi, une demande à décliner…).
  * Le contenu n'est monté que pendant l'ouverture : il repart à neuf à chaque fois.
  */
 export function BottomSheet({
@@ -29,54 +27,42 @@ export function BottomSheet({
   footer,
   children,
 }: BottomSheetProps) {
-  const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
+  const sheet = useRef<AppBottomSheetRef>(null);
+  /** Fermer un panneau déjà fermé empêcherait @gorhom/bottom-sheet de le rouvrir. */
+  const presented = useRef(false);
+  // Pendant la fermeture, on garde le dernier contenu : l'écran l'a souvent déjà vidé (plus d'invité choisi).
+  const [shown, setShown] = useState({ title, footer, children });
+  if (
+    visible &&
+    (shown.title !== title || shown.footer !== footer || shown.children !== children)
+  ) {
+    setShown({ title, footer, children });
+  }
+
+  useEffect(() => {
+    if (visible) {
+      presented.current = true;
+      sheet.current?.present();
+    } else if (presented.current) {
+      sheet.current?.dismiss();
+    }
+  }, [visible]);
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      statusBarTranslucent
+    <AppBottomSheet
+      ref={sheet}
+      variant="settings"
+      fitContent
+      title={shown.title}
+      closeLabel={closeLabel}
+      footer={shown.footer}
+      onDismiss={() => {
+        presented.current = false;
+        // Fermé par l'écran lui-même (`visible` déjà faux) : il n'y a rien à lui dire.
+        if (visible) onClose();
+      }}
     >
-      {visible ? (
-        <KeyboardAvoidingView
-          className="flex-1 justify-end"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
-          <Pressable
-            className="absolute inset-0 bg-black/40"
-            accessibilityLabel={closeLabel}
-            onPress={onClose}
-          />
-          <View
-            className="max-h-[88%] rounded-t-3xl bg-background"
-            style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-          >
-            <View className="items-center pt-2.5">
-              <View className="h-1 w-10 rounded-full bg-border" />
-            </View>
-            <View className="flex-row items-center justify-between px-5 pb-1 pt-2">
-              <Heading level={2}>{title}</Heading>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={closeLabel}
-                onPress={onClose}
-                className="h-10 w-10 items-center justify-center"
-              >
-                <X size={20} color={colors.foreground} />
-              </Pressable>
-            </View>
-            <ScrollView
-              contentContainerClassName="gap-4 px-5 pb-4"
-              keyboardShouldPersistTaps="handled"
-            >
-              {children}
-            </ScrollView>
-            {footer ? <View className="px-5 pt-1">{footer}</View> : null}
-          </View>
-        </KeyboardAvoidingView>
-      ) : null}
-    </Modal>
+      <View className="gap-4 px-5 pt-1">{shown.children}</View>
+    </AppBottomSheet>
   );
 }

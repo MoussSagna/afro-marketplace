@@ -159,6 +159,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Demandes reçues du prestataire, dans l'app** (23/12/2026) : onglet Demandes. Faire défiler les 5 onglets, descendre
       dans une longue liste (l'en-tête se réduit), toucher la loupe (le clavier s'ouvre), filtrer et trier, puis « Faire un
       devis » et « Message » depuis une carte.
+- [ ] **Le même panneau du bas partout, dans l'app** (23/12/2026) : « Ajouter un invité » (le panneau remonte avec le
+      clavier, tous les champs restent accessibles), la fiche d'un invité, « Accepter le devis », « Décliner » une demande
+      et « Signaler ce profil ». Fermer en glissant, avec la croix, en touchant le fond, puis rouvrir.
 
 ## Ouvertes
 
