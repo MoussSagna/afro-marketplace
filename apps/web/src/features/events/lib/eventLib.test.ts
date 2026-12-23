@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyDraft, toEventInput } from './eventDraft';
-import {
-  daysUntilLabel,
-  formatEventDay,
-  missingGroups,
-  plural,
-  providerGroupId,
-} from './eventDisplay';
+import { daysUntilLabel, formatEventDay, plural } from './eventDisplay';
 import {
   budgetSummary,
   firstIncompleteStep,
@@ -109,25 +103,6 @@ describe('affichage', () => {
   it('le jour de la semaine est calculé', () => {
     expect(formatEventDay('2027-02-10')).toBe('Mer. 10 févr. 2027');
     expect(formatEventDay('2027-02-13')).toBe('Sam. 13 févr. 2027');
-  });
-
-  it('familles conseillées qui manquent, 3 au plus', () => {
-    expect(missingGroups('wedding', ['cat-food', 'cat-show', 'cat-deco', 'cat-media'])).toEqual([
-      'cat-beauty',
-      'cat-fashion',
-      'cat-planning',
-    ]);
-    expect(missingGroups('party', ['cat-show', 'cat-food', 'cat-deco', 'cat-media'])).toEqual([]);
-  });
-
-  it('famille d’un prestataire (via sa première catégorie)', () => {
-    const categories = [
-      { id: 'cat-food', parentId: undefined },
-      { id: 'cat-caterer', parentId: 'cat-food' },
-    ] as Parameters<typeof providerGroupId>[1];
-    expect(providerGroupId(['cat-caterer'], categories)).toBe('cat-food');
-    expect(providerGroupId(['cat-food'], categories)).toBe('cat-food');
-    expect(providerGroupId(['inconnue'], categories)).toBeUndefined();
   });
 
   it('pluriel', () => {

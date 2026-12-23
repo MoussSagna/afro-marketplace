@@ -11,7 +11,7 @@ import RequestQuotesRoute from '../../../app/evenements/[eventId]/devis';
 import EditEventRoute from '../../../app/evenements/[eventId]/modifier';
 import NewEventRoute from '../../../app/evenements/nouveau';
 import ProviderProfileRoute from '../../../app/prestataires/[slug]/index';
-import { isoDay, longDay } from '@/lib/dates';
+import { isoDay, longDay, todayIso } from '@/lib/dates';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toasts';
 import { demoApi, mockGeoApi, testProviders } from '@/test/demoApi';
@@ -20,6 +20,7 @@ import { useTabBarStore } from '../navigation/tabBarStore';
 
 const WEDDING = 'evt-mariage-aissatou';
 const BIRTHDAY = 'evt-anniversaire-30-ans';
+const PAST = 'evt-anniversaire-maman';
 
 /** La pile racine, comme app/_layout.tsx (la fiche prestataire s'ouvre par-dessus les onglets). */
 function RootStack() {
@@ -297,20 +298,73 @@ describe('Créer un événement', () => {
 });
 
 describe('Détail d’un événement', () => {
-  it('montre les infos, les prestataires par famille et « Complète ton événement »', async () => {
+  it('bandeau, budget et 3 premiers prestataires dans la vue d’ensemble', async () => {
     await open(`/evenements/${WEDDING}`);
     expect(await screen.findByRole('header', { name: 'Mariage de Aïssatou' })).toBeOnTheScreen();
+    expect(screen.getByText(/ · dans \d+ jours$/)).toBeOnTheScreen();
     expect(screen.getByText('Paris (75011)')).toBeOnTheScreen();
-    expect(screen.getByText('150 invités')).toBeOnTheScreen();
+    expect(screen.getByText('150 invités prévus')).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Vue d’ensemble' })).toBeSelected();
     expect(
-      screen.getByRole('header', { name: 'Prestataires de l’événement (4)' }),
+      screen.getByRole('image', { name: /^Budget engagé : 0\s%, 0\s€ sur 15\s000\s€$/ }),
     ).toBeOnTheScreen();
-    expect(screen.getByText('Saveurs de Dakar')).toBeOnTheScreen();
-    // Une demande a été envoyée à Saveurs de Dakar : son statut n'est plus « Ajouté ».
-    expect(screen.getAllByText(/Devis demandé|Devis reçu/).length).toBeGreaterThan(0);
-    // La section attend les catégories (familles conseillées).
-    expect(await screen.findByRole('header', { name: 'Complète ton événement' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Mes prestataires (4)' })).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^event-provider-/)).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'Demander les devis' })).toBeEnabled();
+
+    await press('Voir tous les prestataires');
+    expect(screen.getByRole('tab', { name: 'Prestataires' })).toBeSelected();
+    expect(screen.getAllByTestId(/^event-provider-/)).toHaveLength(4);
+    // « Ajouté » n'a pas de badge ; une demande envoyée en a un.
+    expect(screen.queryByText('Ajouté')).toBeNull();
+    expect(screen.getAllByText(/^Devis (demandé|reçu)$/).length).toBeGreaterThan(0);
+  });
+
+  it('le jour même : « aujourd’hui » dans le bandeau', async () => {
+    await open(`/evenements/${BIRTHDAY}`, DEMO_CLIENT_ID, (db) =>
+      db.update((data) => {
+        data.events.find((e) => e.id === BIRTHDAY)!.date = todayIso();
+      }),
+    );
+    expect(await screen.findByText(/ · aujourd’hui$/)).toBeOnTheScreen();
+  });
+
+  it('« À trouver » : une prestation souhaitée sans prestataire ouvre l’ajout, déjà filtré', async () => {
+    await open(`/evenements/${WEDDING}`);
+    await fireEvent.press(await screen.findByRole('link', { name: 'Trouver : Beauté & soins' }));
+    expect(screen).toHavePathname(`/evenements/${WEDDING}/ajouter`);
+    expect(screen).toHaveSearchParams({ eventId: WEDDING, categorie: 'beaute-soins' });
+  });
+
+  it('onglet Budget : devis accepté engagé, reste, détail et fourchette vue par les prestataires', async () => {
+    await open(`/evenements/${PAST}`);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Voir le détail du budget' }));
+    expect(screen.getByRole('tab', { name: 'Budget' })).toBeSelected();
+    expect(screen.getByText('Reste')).toBeOnTheScreen();
+    const line = within(await screen.findByTestId(/^budget-line-/));
+    expect(line.getByText('Douceurs Créoles')).toBeOnTheScreen();
+    expect(line.getByText('Engagé')).toBeOnTheScreen();
+    expect(screen.getByText(/ne voient que la fourchette .*jamais ton montant/)).toBeOnTheScreen();
+    expect(screen.queryByTestId(/^event-provider-/)).toBeNull();
+  });
+
+  it('budget dépassé : la jauge et le montant du dépassement', async () => {
+    await open(`/evenements/${PAST}`, DEMO_CLIENT_ID, (db) =>
+      db.update((data) => {
+        data.events.find((e) => e.id === PAST)!.budgetAmount = 10_000;
+      }),
+    );
+    expect(await screen.findByRole('image', { name: /, budget dépassé$/ })).toBeOnTheScreen();
+    expect(screen.getByText('Dépassement')).toBeOnTheScreen();
+    expect(screen.queryByText('Reste')).toBeNull();
+  });
+
+  it('sans montant : « Ajouter un budget » ouvre la modification à l’étape Budget', async () => {
+    await open(`/evenements/${BIRTHDAY}`);
+    expect(await screen.findByText('Pas encore de budget')).toBeOnTheScreen();
+    await press('Ajouter un budget');
+    expect(screen).toHavePathname(`/evenements/${BIRTHDAY}/modifier`);
+    expect(await screen.findByText('Étape 4 sur 5')).toBeOnTheScreen();
   });
 
   it('retire un prestataire après confirmation', async () => {
@@ -320,14 +374,12 @@ describe('Détail d’un événement', () => {
     expect(screen.getByText('Retirer le prestataire ?')).toBeOnTheScreen();
     await press('Retirer');
 
-    expect(
-      await screen.findByRole('header', { name: 'Prestataires de l’événement (2)' }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Mes prestataires (2)' })).toBeOnTheScreen();
     expect(db.data.eventProviders.filter((l) => l.eventId === BIRTHDAY)).toHaveLength(before - 1);
     expect(lastToast()?.title).toBe('Prestataire retiré');
   });
 
-  it('header dynamique : nom de l’événement, et Retour / Modifier / Supprimer toujours là', async () => {
+  it('header dynamique : nom de l’événement, et Retour / Options toujours là', async () => {
     await open(`/evenements/${BIRTHDAY}`);
     expect(await screen.findByRole('header', { name: 'Anniversaire 30 ans' })).toBeOnTheScreen();
     expect(
@@ -337,20 +389,26 @@ describe('Détail d’un événement', () => {
       ),
     ).toBeTruthy();
     const header = within(screen.getByTestId('dynamic-header'));
-    for (const name of ['Retour', 'Modifier l’événement', 'Supprimer l’événement'])
+    for (const name of ['Retour', 'Options'])
       expect(header.getByRole('button', { name })).toBeOnTheScreen();
     // Le défilement ne casse rien, et les boutons agissent toujours.
     await fireEvent.scroll(screen.getByTestId('event-detail'), {
       nativeEvent: { contentOffset: { y: 400 } },
     });
-    await fireEvent.press(header.getByRole('button', { name: 'Modifier l’événement' }));
+    await fireEvent.press(header.getByRole('button', { name: 'Options' }));
+    await fireEvent.press(
+      within(screen.getByTestId('bottom-sheet-modal')).getByRole('button', {
+        name: 'Modifier l’événement',
+      }),
+    );
     expect(screen).toHavePathname(`/evenements/${BIRTHDAY}/modifier`);
   });
 
   it('supprime l’événement, revient à la liste, et « Annuler » le restaure', async () => {
     const { db } = await open('/evenements');
     await fireEvent.press(await screen.findByRole('link', { name: /^Anniversaire 30 ans, / }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Supprimer l’événement' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Options' }));
+    await press('Supprimer l’événement');
     expect(screen.getByText('Supprimer l’événement ?')).toBeOnTheScreen();
     expect(screen.getByText(/Cette action est définitive/)).toBeOnTheScreen();
     await press('Supprimer');
@@ -466,7 +524,7 @@ describe('Ajouter un prestataire', () => {
     expect(lastToast()?.title).toBe('Prestataire ajouté');
   });
 
-  it('filtre par catégorie depuis « Complète ton événement »', async () => {
+  it('filtre par catégorie depuis « À trouver »', async () => {
     await open(`/evenements/${BIRTHDAY}/ajouter?categorie=traiteur-boissons`);
     expect(
       await screen.findByRole('button', { name: 'Traiteur & boissons', selected: true }),

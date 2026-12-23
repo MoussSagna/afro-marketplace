@@ -35,7 +35,7 @@ function useDebounced(value: string, ms = 300) {
 /**
  * Ajouter un prestataire à un événement (/evenements/:id/ajouter), comme sur le site : la recherche
  * existante (texte, famille, ville) et un bouton « Ajouter » par résultat ; un prestataire déjà dans
- * l'événement affiche « Ajouté ». `?categorie=` (depuis « Complète ton événement ») préfiltre.
+ * l'événement affiche « Ajouté ». `?categorie=` (depuis « À trouver ») préfiltre.
  */
 export function AddProviderScreen() {
   const { eventId = '', categorie } = useLocalSearchParams<{

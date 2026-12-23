@@ -58,9 +58,6 @@ export const TONE_CLASSES: Record<StatusTone, string> = {
   closed: 'bg-secondary text-muted-foreground',
 };
 
-// Familles conseillées (« Complétez votre événement ») : partagées avec l'app (@afro/common).
-export { missingGroups, providerGroupId } from '@afro/common';
-
 /** « 2027-02-10 » → « Mer. 10 févr. 2027 » (jour calculé, pas écrit à la main). */
 export function formatEventDay(isoDate: string): string {
   return capitalize(formatDayShortWithYear(isoDate));

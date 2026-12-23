@@ -10,7 +10,7 @@ import {
   toEventInput,
   validateEventFlowStep,
 } from './eventForm';
-import { missingGroups, providerGroupId } from './eventPlanning';
+import { providerGroupId } from './eventPlanning';
 
 const today = '2026-11-27';
 const filled = {
@@ -52,11 +52,6 @@ describe('familles conseillées (« Complète ton événement »)', () => {
   it('la famille d’un prestataire est celle de sa première catégorie', () => {
     expect(providerGroupId(['sub-traiteur'], categories)).toBe('cat-food');
     expect(providerGroupId(['inconnue'], categories)).toBeUndefined();
-  });
-
-  it('propose au plus 3 familles absentes, dans l’ordre d’importance', () => {
-    expect(missingGroups('wedding', [])).toEqual(['cat-food', 'cat-show', 'cat-deco']);
-    expect(missingGroups('wedding', ['cat-food'])).toEqual(['cat-show', 'cat-deco', 'cat-media']);
   });
 });
 
