@@ -8,7 +8,7 @@ import {
 } from '@afro/common';
 import { eventTypeName } from './eventTypes';
 import { languageName } from './languages';
-import { travelLabel } from './useTravelZone';
+import { travelLabel } from './travelZone';
 
 /** Une puce « filtre actif » au-dessus des résultats : son texte, et ce que fait sa ✕. */
 interface ActiveFilter {

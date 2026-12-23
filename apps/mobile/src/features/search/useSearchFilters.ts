@@ -7,8 +7,12 @@ import { RESULTS_VIEW, searchMode } from './searchState';
 const PARAM_NAMES = [
   'q',
   'categorie',
+  'sous-categories',
+  'langues',
+  'types-evenement',
   'origines',
   'ville',
+  'deplacement',
   'date',
   'budget-min',
   'budget',
@@ -61,7 +65,15 @@ export function useSearchFilters() {
     [router],
   );
   const update = useCallback(
-    (changes: Partial<ProviderSearchFilters>) => replace({ ...filters, ...changes }),
+    (changes: Partial<ProviderSearchFilters>) => {
+      const next = { ...filters, ...changes };
+      // Autre catégorie : les prestations de l'ancienne n'ont plus de sens. Autre ville : la zone de
+      // déplacement était calculée pour l'ancienne.
+      if (next.category !== filters.category && !('subcategories' in changes))
+        next.subcategories = undefined;
+      if (next.city !== filters.city && !('travelTo' in changes)) next.travelTo = undefined;
+      replace(next);
+    },
     [filters, replace],
   );
   const showAll = useCallback(() => replace({}), [replace]);

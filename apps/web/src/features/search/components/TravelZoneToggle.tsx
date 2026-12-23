@@ -1,6 +1,6 @@
-import type { Location } from '@afro/common';
+import { useTravelZone, type Location } from '@afro/common';
 import { useId } from 'react';
-import { travelLabel, useTravelZone } from '../lib/useTravelZone';
+import { TRAVEL_ZONE_ERROR, travelLabel } from '../lib/travelZone';
 
 interface TravelZoneToggleProps {
   /** La ville cherchée : la case n'apparaît qu'avec une ville. */
@@ -16,15 +16,14 @@ interface TravelZoneToggleProps {
  */
 export function TravelZoneToggle({ city, value, onChange }: TravelZoneToggleProps) {
   const id = useId();
-  const zone = useTravelZone();
+  const zone = useTravelZone(city);
 
   async function toggle(checked: boolean) {
     if (!checked) {
-      zone.clearError();
       onChange(undefined);
       return;
     }
-    const center = await zone.locate(city);
+    const center = await zone.locate();
     if (center) onChange(center);
   }
 
@@ -45,9 +44,9 @@ export function TravelZoneToggle({ city, value, onChange }: TravelZoneToggleProp
         Ajoute les prestataires d’ailleurs qui viennent jusqu’à {city}, selon leur rayon de
         déplacement.
       </p>
-      {zone.error && (
+      {zone.failed && (
         <p role="alert" className="text-sm font-semibold text-destructive">
-          {zone.error}
+          {TRAVEL_ZONE_ERROR}
         </p>
       )}
     </div>

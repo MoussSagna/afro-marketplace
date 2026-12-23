@@ -7,8 +7,8 @@ import {
 } from '@afro/common';
 
 /**
- * Ce que règle le panneau des filtres : les filtres QUE LE MOTEUR CONNAÎT (une catégorie, une ville,
- * une date, un budget, une note minimale, des origines, le tri, les profils vérifiés). Le texte (q) et
+ * Ce que règle le panneau des filtres : catégorie et prestations, type d'événement, ville et déplacements,
+ * date, budget, note minimale, origines, langues, tri, profils vérifiés. Le texte (q) et
  * les invités restent dans la recherche plein écran (la pilule).
  * La logique du brouillon est partagée avec le site (`@afro/common`, `utils/filterDraft.ts`).
  */

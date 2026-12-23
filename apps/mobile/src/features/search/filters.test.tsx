@@ -1,7 +1,7 @@
 import type { ProviderSearchFilters } from '@afro/common';
 import { fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { demoApi, testProviders } from '@/test/demoApi';
+import { demoApi, mockGeoApi, testProviders } from '@/test/demoApi';
 import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
 import { useTabBarStore } from '../navigation/tabBarStore';
 import { draftChanges, draftFrom, weekendDates } from './filterDraft';
@@ -223,6 +223,102 @@ describe('Panneau des filtres : sections repliables, étoiles, budget à deux po
   });
 });
 
+describe('Panneau des filtres : prestations, événement, langues, déplacements', () => {
+  const apply = async (total: number) =>
+    fireEvent.press(await screen.findByRole('button', { name: `Afficher ${plural(total)}` }));
+
+  it('prestations : seulement après une catégorie, plusieurs à la fois, oubliées si on en change', async () => {
+    const chosen = {
+      category: 'traiteur-boissons',
+      subcategories: ['traiteurs', 'patisserie'],
+    };
+    const { totals } = await open('/?vue=resultats', [chosen]);
+    await press(/^Filtres/);
+    await press('Catégorie, Toutes les catégories');
+    await screen.findByRole('radio', { name: 'Beauté & soins' });
+    expect(screen.queryByRole('button', { name: /^Prestations/ })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Traiteur & boissons' }));
+    await press('Prestations, Toutes les prestations');
+    await press('Traiteurs');
+    await press(/^(Gâteaux & )?[Pp]âtisserie$/);
+    expect(screen.getByRole('button', { name: /^Prestations, .+, .+$/ })).toBeOnTheScreen();
+    await apply(totals[0]!);
+    expect(screen).toHaveSearchParams({
+      categorie: 'traiteur-boissons',
+      'sous-categories': 'traiteurs,patisserie',
+      vue: 'resultats',
+    });
+    expect(screen.getByRole('button', { name: 'Filtres, 1 actif' })).toBeOnTheScreen();
+
+    // Une autre catégorie, depuis la rangée du haut : les prestations cochées partent.
+    await press('Beauté & soins');
+    expect(screen).toHaveSearchParams({ categorie: 'beaute-soins', vue: 'resultats' });
+  });
+
+  it('événement et langues : à cocher, puis appliqués à la recherche', async () => {
+    const chosen: ProviderSearchFilters = { eventTypes: ['wedding'], languages: ['wolof', 'en'] };
+    const { totals } = await open('/?vue=resultats', [chosen]);
+    await press(/^Filtres/);
+    await press('Événement, Tous les événements');
+    await press('Mariage');
+    expect(screen.queryByRole('button', { name: 'Autre' })).toBeNull();
+    await press('Langues, Toutes les langues');
+    expect(screen.queryByRole('button', { name: 'Français' })).toBeNull();
+    await press('Wolof');
+    await press('Anglais');
+    expect(screen.getByRole('button', { name: 'Événement, Mariage' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Langues, Wolof, Anglais' })).toBeOnTheScreen();
+    await apply(totals[0]!);
+    expect(screen).toHaveSearchParams({
+      'types-evenement': 'mariage',
+      langues: 'wolof,en',
+      vue: 'resultats',
+    });
+    expect(screen.getByRole('button', { name: 'Filtres, 2 actifs' })).toBeOnTheScreen();
+  });
+
+  describe('déplacements', () => {
+    const realFetch = globalThis.fetch;
+    beforeEach(mockGeoApi);
+    afterEach(() => {
+      globalThis.fetch = realFetch;
+    });
+
+    it('« Se déplace jusqu’à Paris » ajoute les prestataires d’ailleurs ; changer de ville l’enlève', async () => {
+      const travelTo = { lat: 48.8534, lng: 2.3488 };
+      const { totals } = await open('/?ville=Paris', [{ city: 'Paris', travelTo }]);
+      await press(/^Filtres/);
+      const toggle = await screen.findByRole('switch', { name: 'Se déplace jusqu’à Paris' });
+      await fireEvent(toggle, 'valueChange', true);
+      expect(
+        await screen.findByRole('button', { name: 'Lieu, Paris + déplacements' }),
+      ).toBeOnTheScreen();
+      await apply(totals[0]!);
+      expect(screen).toHaveSearchParams({
+        ville: 'Paris',
+        deplacement: '48.8534,2.3488',
+        vue: 'resultats',
+      });
+
+      await press(/^Filtres/);
+      await fireEvent.changeText(screen.getByLabelText('Où ?'), 'Lyon');
+      expect(screen.getByRole('button', { name: 'Lieu, Lyon' })).toBeOnTheScreen();
+    });
+
+    it('ville introuvable : un message, l’interrupteur reste éteint', async () => {
+      await open('/?ville=Atlantide');
+      await press(/^Filtres/);
+      const name = 'Se déplace jusqu’à Atlantide';
+      await fireEvent(await screen.findByRole('switch', { name }), 'valueChange', true);
+      expect(
+        await screen.findByText('Ville introuvable : impossible de calculer les déplacements.'),
+      ).toBeOnTheScreen();
+      expect(screen.getByRole('switch', { name })).not.toBeChecked();
+    });
+  });
+});
+
 describe('Brouillon des filtres', () => {
   it('copie seulement les filtres du panneau, et retire ceux qu’on a enlevés', () => {
     expect(draftFrom({ q: 'dj', category: 'beaute-soins', guests: 80, minRating: 4 })).toEqual({
@@ -237,6 +333,10 @@ describe('Brouillon des filtres', () => {
       budgetMax: undefined,
       minRating: undefined,
       origins: undefined,
+      subcategories: undefined,
+      eventTypes: undefined,
+      languages: undefined,
+      travelTo: undefined,
       sort: undefined,
       verifiedOnly: undefined,
     });

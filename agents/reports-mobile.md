@@ -169,10 +169,10 @@ Sur le site, « Demander un devis » reprend l'événement d'où l'on vient (`?e
 Sur le site, les filtres de recherche proposent plusieurs sous-catégories à la fois (« Type de prestation ») et les
 langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seul l'écran de l'app manque.
 
-| #    | Report                                                                                                                                                                                                                                                                                                         |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-19 | Panneau Filtres de l'app : sections « Prestations » (après une catégorie) et « Langues », case « Se déplace jusqu'à … » dans Lieu (`findCityCenter`, `travelTo`, PR 3) ; ajouter `subcategories`, `languages` et `travelTo` à `PANEL_DRAFT_KEYS` et aux paramètres de l'écran (`useSearchFilters.ts` de l'app) |
-| M-20 | Type d'événement (PR 4 des filtres, 21/12/2026) : section « Événement » du panneau Filtres de l'app (`eventTypes` dans `PANEL_DRAFT_KEYS`) et choix des types dans le profil prestataire de l'app (`eventTypes`, sans « Autre »)                                                                               |
+| #    | Report                                                                                                                                                                                                                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M-19 | Panneau Filtres de l'app : sections « Prestations » (après une catégorie) et « Langues », case « Se déplace jusqu'à … » dans Lieu (`findCityCenter`, `travelTo`, PR 3) ; ajouter `subcategories`, `languages` et `travelTo` à `PANEL_DRAFT_KEYS` et aux paramètres de l'écran (`useSearchFilters.ts` de l'app) ✅ Fait le 23/12/2026 |
+| M-20 | Type d'événement (PR 4 des filtres, 21/12/2026) : section « Événement » du panneau Filtres de l'app (`eventTypes` dans `PANEL_DRAFT_KEYS`) et choix des types dans le profil prestataire de l'app (`eventTypes`, sans « Autre ») ; filtre ✅ fait le 23/12/2026, profil à faire                                                      |
 
 ## Page « Mes avis » du client (site, 23/12/2026)
 

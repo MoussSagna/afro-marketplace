@@ -1,10 +1,15 @@
-import { useCategories, useCulturalOrigins, type ProviderSearchFilters } from '@afro/common';
+import {
+  useCategories,
+  useCulturalOrigins,
+  type ProviderSearchFilters,
+  toggleInList,
+  useTravelZone,
+} from '@afro/common';
 import { BadgeCheck, Car, Check, Gem, Star, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { activeFilters } from '../lib/activeFilters';
-import { toggleInList } from '../lib/languages';
-import { travelLabel, useTravelZone } from '../lib/useTravelZone';
+import { TRAVEL_ZONE_ERROR, travelLabel } from '../lib/travelZone';
 
 interface FilterChipsProps {
   filters: ProviderSearchFilters;
@@ -56,7 +61,7 @@ function QuickChip({
  */
 export function FilterChips({ filters, onChange, onReset, lockedCategory }: FilterChipsProps) {
   const id = useId();
-  const travel = useTravelZone();
+  const travel = useTravelZone(filters.city);
   const categories = useCategories();
   const origins = useCulturalOrigins();
   const active = activeFilters(filters, {
@@ -100,7 +105,7 @@ export function FilterChips({ filters, onChange, onReset, lockedCategory }: Filt
                 onChange({ travelTo: undefined });
                 return;
               }
-              const center = await travel.locate(filters.city!);
+              const center = await travel.locate();
               if (center) onChange({ travelTo: center });
             }}
             icon={<Car className="size-4" aria-hidden />}
@@ -108,9 +113,9 @@ export function FilterChips({ filters, onChange, onReset, lockedCategory }: Filt
             {travelLabel(filters.city)}
           </QuickChip>
         )}
-        {travel.error && (
+        {travel.failed && (
           <p role="alert" className="text-sm font-semibold text-destructive">
-            {travel.error}
+            {TRAVEL_ZONE_ERROR}
           </p>
         )}
       </div>
