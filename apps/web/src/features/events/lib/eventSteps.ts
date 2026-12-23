@@ -2,8 +2,8 @@ import {
   EVENT_BUDGET_LABELS,
   EVENT_FLOW_STEPS,
   PLANNED_EVENT_TYPE_LABELS,
-  budgetRangeFromAmount,
-  draftBudgetAmount,
+  draftBudgetRange,
+  draftCents,
   formatPrice,
   validateEventFlowStep,
   type Category,
@@ -49,48 +49,9 @@ export function firstIncompleteStep(
   return step;
 }
 
-/** Le sous-titre de chaque type (tuiles de l'étape 1, d'après la maquette). */
-export const EVENT_TYPE_HINTS: Record<PlannedEventType, string> = {
-  wedding: 'Civil, religieux, coutumier',
-  party: 'Fête, gala, dot',
-  baptism: 'Ou présentation',
-  birthday: 'Enfant ou adulte',
-  conference: 'Ou événement pro',
-  other: 'Deuil, retraite…',
-};
-
-/** Des exemples sous chaque famille de prestations (étape 5), par slug de groupe du catalogue. */
-export const GROUP_EXAMPLES: Record<string, string> = {
-  'organisation-lieux': 'Salle, wedding planner',
-  'traiteur-boissons': 'Buffet, gâteau, bar',
-  'musique-animation': 'DJ, groupe, danseurs',
-  'deco-location': 'Décoration, mobilier, vaisselle',
-  'photo-video': 'Photographe, vidéaste, drone',
-  'mode-tenues': 'Tenues, couture, wax',
-  'beaute-soins': 'Maquillage, coiffure, henné',
-  'services-evenementiels': 'Animateur, sécurité, hôtesses',
-};
-
-/** Les raccourcis du nombre d'invités. */
-export const GUEST_SHORTCUTS = [30, 50, 100, 150, 200, 300];
-export const GUEST_STEP = 10;
-export const GUEST_MAX = 5000;
-
-/** Le curseur du budget (en euros) ; au-delà, la saisie au clavier (jusqu'à 100 000 €). */
-export const BUDGET_SLIDER = { min: 500, max: 30_000, step: 500 };
-
-/** Le montant du brouillon en centimes, s'il est valable (sinon null). */
-export function draftCents(draft: EventDraft): number | null {
-  const cents = draftBudgetAmount(draft.budgetAmount ?? '');
-  return cents === null || Number.isNaN(cents) ? null : cents;
-}
-
 /** « Fourchette vue par les prestataires » : celle du montant, l'ancienne fourchette, ou « À définir ». */
 export function visibleRangeLabel(draft: EventDraft): string {
-  const cents = draftCents(draft);
-  if (cents !== null) return EVENT_BUDGET_LABELS[budgetRangeFromAmount(cents)];
-  if (draft.budget) return EVENT_BUDGET_LABELS[draft.budget as keyof typeof EVENT_BUDGET_LABELS];
-  return EVENT_BUDGET_LABELS.undecided;
+  return EVENT_BUDGET_LABELS[draftBudgetRange(draft)];
 }
 
 /** Le budget en clair : « 15 000 € », « Fourchette 5 000 – 10 000 € » ou « Pas encore défini ». */

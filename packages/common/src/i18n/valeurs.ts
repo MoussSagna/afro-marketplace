@@ -53,6 +53,17 @@ type RequestStatusText =
   | 'expired'
   | 'cancelled';
 
+/** Les 8 familles du catalogue (slugs des catégories sans parent). */
+type EventGroupSlug =
+  | 'organisation-lieux'
+  | 'traiteur-boissons'
+  | 'musique-animation'
+  | 'deco-location'
+  | 'photo-video'
+  | 'mode-tenues'
+  | 'beaute-soins'
+  | 'services-evenementiels';
+
 interface Valeurs {
   /** Le choix du type de compte à l'inscription (V2-1a) : le titre et une précision. */
   accountTypeChoices: Record<AccountType, { label: string; hint: string }>;
@@ -78,6 +89,12 @@ interface Valeurs {
   pricingTypes: Record<PricingType, string>;
   /** Le type d'un événement du planificateur (« Mes événements »). */
   plannedEventTypes: Record<PlannedEventType, string>;
+  /** Le nom proposé quand on choisit un type (« Mon mariage »), modifiable. */
+  plannedEventNames: Record<PlannedEventType, string>;
+  /** Le sous-titre de chaque type, dans le parcours de création. */
+  plannedEventTypeHints: Record<PlannedEventType, string>;
+  /** Des exemples sous chaque famille de prestations (étape 5 du parcours), par slug de groupe. */
+  eventGroupExamples: Record<EventGroupSlug, string>;
   eventBudgets: Record<EventBudget, string>;
   eventStatuses: Record<EventStatus, string>;
   /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
@@ -174,6 +191,32 @@ export const valeursFr = {
     birthday: 'Anniversaire',
     conference: 'Conférence',
     other: 'Autre',
+  },
+  plannedEventNames: {
+    wedding: 'Mon mariage',
+    party: 'Ma soirée',
+    baptism: 'Mon baptême',
+    birthday: 'Mon anniversaire',
+    conference: 'Ma conférence',
+    other: 'Mon événement',
+  },
+  plannedEventTypeHints: {
+    wedding: 'Civil, religieux, coutumier',
+    party: 'Fête, gala, dot',
+    baptism: 'Ou présentation',
+    birthday: 'Enfant ou adulte',
+    conference: 'Ou événement pro',
+    other: 'Deuil, retraite…',
+  },
+  eventGroupExamples: {
+    'organisation-lieux': 'Salle, wedding planner',
+    'traiteur-boissons': 'Buffet, gâteau, bar',
+    'musique-animation': 'DJ, groupe, danseurs',
+    'deco-location': 'Décoration, mobilier, vaisselle',
+    'photo-video': 'Photographe, vidéaste, drone',
+    'mode-tenues': 'Tenues, couture, wax',
+    'beaute-soins': 'Maquillage, coiffure, henné',
+    'services-evenementiels': 'Animateur, sécurité, hôtesses',
   },
   eventBudgets: {
     under_1000: 'Moins de 1 000 €',
@@ -292,6 +335,32 @@ export const valeursEn: Valeurs = {
     birthday: 'Birthday',
     conference: 'Conference',
     other: 'Other',
+  },
+  plannedEventNames: {
+    wedding: 'My wedding',
+    party: 'My party',
+    baptism: 'My christening',
+    birthday: 'My birthday',
+    conference: 'My conference',
+    other: 'My event',
+  },
+  plannedEventTypeHints: {
+    wedding: 'Civil, religious, traditional',
+    party: 'Party, gala, dowry',
+    baptism: 'Or naming ceremony',
+    birthday: 'Child or adult',
+    conference: 'Or business event',
+    other: 'Funeral, retirement…',
+  },
+  eventGroupExamples: {
+    'organisation-lieux': 'Venue, wedding planner',
+    'traiteur-boissons': 'Buffet, cake, bar',
+    'musique-animation': 'DJ, band, dancers',
+    'deco-location': 'Decor, furniture, tableware',
+    'photo-video': 'Photographer, videographer, drone',
+    'mode-tenues': 'Outfits, tailoring, wax prints',
+    'beaute-soins': 'Make-up, hair, henna',
+    'services-evenementiels': 'Host, security, hostesses',
   },
   eventBudgets: {
     under_1000: 'Under €1,000',

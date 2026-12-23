@@ -1,5 +1,12 @@
 import {
+  BUDGET_SLIDER,
+  EVENT_TYPE_HINTS,
+  GROUP_EXAMPLES,
+  GUEST_MAX,
+  GUEST_SHORTCUTS,
+  GUEST_STEP,
   PLANNED_EVENT_TYPE_LABELS,
+  draftCents,
   formatPrice,
   plannedEventTypeSchema,
   singlePostalCode,
@@ -26,14 +33,7 @@ import { cn } from '@/lib/utils';
 import { groupIcon } from '@/features/search/lib/searchDraft';
 import { EVENT_TYPE_ICONS } from '../../lib/eventDisplay';
 import {
-  BUDGET_SLIDER,
   EVENT_STEP_LABELS,
-  EVENT_TYPE_HINTS,
-  GROUP_EXAMPLES,
-  GUEST_MAX,
-  GUEST_SHORTCUTS,
-  GUEST_STEP,
-  draftCents,
   stepSummary,
   visibleRangeLabel,
   type EventFlowErrors,
