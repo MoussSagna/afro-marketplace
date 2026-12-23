@@ -295,7 +295,7 @@ la fois ; l'ordre est une proposition.
 | 10     | Demander un devis       | Reprise de l'événement · « Ajuster pour ce prestataire », idées de précisions (M-18, fait le 23/12)                                                    |
 | 11     | Rechercher              | Filtres prestations, langues, déplacement, type d'événement (M-19, M-20, fait le 23/12) · partager une fiche (M-23, fait le 23/12)                     |
 | 12     | Invités                 | Liste et réponses (fait le 23/12) · ajout et modification (fait le 23/12) · sélection et export CSV (fait le 23/12) · import CSV (M-17, fait le 23/12) |
-| 13     | Espace prestataire      | Tableau de bord · demandes · détail · réservations · agenda · messages · page publique (M-24)                                                          |
+| 13     | Espace prestataire      | Tableau de bord (fait le 23/12) · demandes · détail · réservations · agenda · messages · page publique (M-24)                                          |
 | 14     | Finitions               | Barre au défilement (M-14), filtre « Réservations » des Messages (M-25) · hors ligne, accessibilité, animations                                        |
 | 15     | Préparer la publication | Profil prestataire et photos dans l'app · notifications push · connexion Apple · build de test, puis App Store et Play Store                           |
 

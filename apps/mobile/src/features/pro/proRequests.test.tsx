@@ -11,7 +11,6 @@ import { demoApi, testProviders } from '@/test/demoApi';
 import { useTabBarStore } from '../navigation/tabBarStore';
 import { clientName } from './clientName';
 import { ProTabsLayout } from './ProTabsLayout';
-import { requestsToHandle } from './requestUrgency';
 
 const Empty = () => null;
 const routes = {
@@ -41,7 +40,9 @@ const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('butto
 function received(db: MockDb) {
   const provider = db.data.providers.find((p) => p.userId === DEMO_PROVIDER_ID)!;
   const requests = db.data.quoteRequests.filter((r) => r.providerId === provider.id);
-  const pending = requestsToHandle(requests.map((request) => ({ request })))[0]!.request;
+  const pending = requests
+    .filter((r) => r.status === 'pending')
+    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0]!;
   const nameOf = (clientId: string) => {
     const user = db.data.users.find((u) => u.id === clientId)!;
     return clientName({ firstName: user.firstName, lastNameInitial: `${user.lastName[0]}.` });
@@ -80,7 +81,7 @@ describe('Demandes reçues et messagerie pro (lot M14a)', () => {
     const { db } = await open('/pro');
     const { pending, nameOf } = received(db);
     await fireEvent.press(
-      await screen.findByRole('button', { name: new RegExp(`^${nameOf(pending.clientId)} · `) }),
+      await screen.findByRole('button', { name: new RegExp(` · ${nameOf(pending.clientId)}, `) }),
     );
     expect(screen).toHavePathname(`/pro/demande/${pending.id}`);
   });

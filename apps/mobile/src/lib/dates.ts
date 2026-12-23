@@ -45,6 +45,14 @@ export function eventDay(iso: string, locale: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** « Sam. » / « Sat » : le jour de la semaine, au-dessus d'une date. */
+export function shortWeekday(iso: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+    noonUtc(iso),
+  );
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** « samedi 14 décembre 2026 » : ce que lit VoiceOver sur un jour du calendrier. */
 export function longDay(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {

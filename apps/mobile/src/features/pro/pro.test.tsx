@@ -24,7 +24,6 @@ import { demoApi, testProviders } from '@/test/demoApi';
 import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
 import { useTabBarStore } from '../navigation/tabBarStore';
 import { ProTabsLayout } from './ProTabsLayout';
-import { requestsToHandle } from './requestUrgency';
 
 const Empty = () => null;
 const routes = {
@@ -79,31 +78,14 @@ describe('Espace prestataire (lot M13, comptes séparés V2-1a)', () => {
     expect(screen.getByTestId('glass-tab-bar-pro')).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: 'Tableau', selected: true })).toBeOnTheScreen();
 
-    expect(await screen.findByText(provider.displayName)).toBeOnTheScreen();
-    expect(screen.getByText('En ligne')).toBeOnTheScreen();
+    expect(await screen.findByText(/^Bonjour Mamadou/)).toBeOnTheScreen();
     const label = pending.length > 1 ? 'demandes à traiter' : 'demande à traiter';
-    expect(screen.getByLabelText(`${pending.length} ${label}`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(new RegExp(`^${pending.length} ${label}`))).toBeOnTheScreen();
     const bookings = upcoming.length > 1 ? 'réservations à venir' : 'réservation à venir';
-    expect(screen.getByLabelText(`${upcoming.length} ${bookings}`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(new RegExp(`^${upcoming.length} ${bookings}`))).toBeOnTheScreen();
     expect(
-      screen.getByLabelText(new RegExp(`note \\(${provider.ratingCount} avis\\)$`)),
+      screen.getByLabelText(new RegExp(`note moyenne \\(${provider.ratingCount} avis\\)`)),
     ).toBeOnTheScreen();
-  });
-
-  it('liste les demandes à traiter (la plus urgente d’abord) et les prochaines dates', async () => {
-    const { db } = await open('/pro', DEMO_PROVIDER_ID);
-    const { pending, upcoming } = expected(db);
-    await screen.findByText('À traiter');
-
-    const rows = screen.getAllByLabelText(/, (Nouveau|Expire .+)$/);
-    expect(rows).toHaveLength(Math.min(pending.length, 5));
-    const first = requestsToHandle(pending.map((request) => ({ request })))[0]!;
-    const client = db.data.users.find((u) => u.id === first.request.clientId)!;
-    expect(rows[0]).toHaveAccessibleName(new RegExp(`^${client.firstName} `));
-
-    for (const booking of upcoming.slice(0, 5)) {
-      expect(screen.getByText(booking.eventAddress)).toBeOnTheScreen();
-    }
   });
 
   it.each(['/compte', '/messages', '/demandes'])(

@@ -16,6 +16,7 @@ export * from './eventGuestCsv';
 export * from './eventGuestCsvFile';
 export * from './eventGuestImport';
 export * from './providerDashboard';
+export * from './providerWeek';
 export * from './providerRequests';
 export * from './providerRequestDetail';
 export * from './providerBookings';
