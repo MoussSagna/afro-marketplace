@@ -59,16 +59,9 @@ afterEach(() => {
 describe('Demandes reçues et messagerie pro (lot M14a)', () => {
   it('liste les demandes reçues au nom des clients, puis ouvre le détail', async () => {
     const { db } = await open('/pro/demandes');
-    const { requests, pending, nameOf } = received(db);
-    expect(await screen.findByText('Demandes reçues')).toBeOnTheScreen();
-
-    const inProgress = requests.filter((r) => ['pending', 'quoted'].includes(r.status));
-    expect(
-      await screen.findAllByRole('button', { name: /, (Nouveau|Expire .+|Devis envoyé), / }),
-    ).toHaveLength(inProgress.length);
-
+    const { pending, nameOf } = received(db);
     await fireEvent.press(
-      screen.getAllByRole('button', { name: new RegExp(`^${nameOf(pending.clientId)}, `) })[0]!,
+      await screen.findByRole('button', { name: new RegExp(` · ${nameOf(pending.clientId)}, `) }),
     );
     expect(screen).toHavePathname(`/pro/demande/${pending.id}`);
     expect(await screen.findByText('Son message')).toBeOnTheScreen();

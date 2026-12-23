@@ -18,6 +18,7 @@ import type {
   AccountType,
   UserStatus,
 } from '../types';
+import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
 import type { EventFilter } from './eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from './tabBar';
 
@@ -145,3 +146,12 @@ export const EVENT_GUEST_STATUS_LABELS: Record<EventGuestStatus, string> =
 export const EVENT_GUEST_FILTER_LABELS: Record<GuestStatusFilter, string> =
   valeursFr.eventGuestFilters;
 export const EVENT_GUEST_SORT_LABELS: Record<GuestSort, string> = valeursFr.eventGuestSorts;
+
+/** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
+export const PROVIDER_REQUEST_TAB_LABELS: Record<ProviderRequestTab, string> =
+  valeursFr.providerRequestTabs;
+export const PROVIDER_REQUEST_EMPTY_LABELS: Record<ProviderRequestTab, string> =
+  valeursFr.providerRequestEmpty;
+export const REQUEST_DATE_FILTER_LABELS: Record<RequestDateFilter, string> =
+  valeursFr.requestDateFilters;
+export const REQUEST_SORT_LABELS: Record<RequestSort, string> = valeursFr.requestSorts;

@@ -1,4 +1,4 @@
-import { formatPrice, useQuoteRequests, type QuoteRequestSummary, type Side } from '@afro/common';
+import { formatPrice, useQuoteRequests, type QuoteRequestSummary } from '@afro/common';
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
@@ -7,68 +7,39 @@ import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import emptyImage from '../../../assets/images/aucun-resultat.webp';
 import { QueryState } from '@/components/QueryState';
-import { Avatar, Badge, Button, EmptyState, Heading, Photo, Text } from '@/components/ui';
+import { Badge, Button, EmptyState, Heading, Photo, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
 import { cn } from '@/lib/cn';
 import { shortDay } from '@/lib/dates';
 import { requestStatus } from '../messaging/requestStatus';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
-import { clientName } from '../pro/clientName';
-import { requestUrgency } from '../pro/requestUrgency';
 import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
 import { requestHref } from './requestHref';
 import { REQUEST_TABS, requestTab, type RequestTab } from './requestTab';
 import { useThemeColors } from '@/theme/useTheme';
 
-/** Les textes de chaque côté : « Mes demandes » (client) ou « Demandes reçues » (prestataire). */
+/** Le texte de chaque onglet, et celui de sa liste vide. */
 const TEXTS = {
-  client: {
-    title: 'requests.title',
-    tabs: { open: 'requests.tabOpen', booked: 'requests.tabBooked', closed: 'requests.tabClosed' },
-    empty: {
-      open: 'requests.emptyOpen',
-      booked: 'requests.emptyBooked',
-      closed: 'requests.emptyClosed',
-    },
-    emptyHint: 'requests.emptyHint',
-  },
-  provider: {
-    title: 'proRequests.title',
-    tabs: {
-      open: 'requests.tabOpen',
-      booked: 'requests.tabBooked',
-      closed: 'proRequests.tabClosed',
-    },
-    empty: {
-      open: 'proRequests.emptyOpen',
-      booked: 'proRequests.emptyBooked',
-      closed: 'proRequests.emptyClosed',
-    },
-    emptyHint: 'proRequests.emptyHint',
-  },
+  open: { tab: 'requests.tabOpen', empty: 'requests.emptyOpen' },
+  booked: { tab: 'requests.tabBooked', empty: 'requests.emptyBooked' },
+  closed: { tab: 'requests.tabClosed', empty: 'requests.emptyClosed' },
 } as const;
 
 /**
- * L'onglet Demandes, des deux côtés, comme sur le site :
- * - client (C2, « Mes demandes ») : une carte par prestataire ; en haut à droite,
- *   « Mes réservations » (C5, lot M11) ;
- * - prestataire (S3, « Demandes reçues », lot M14) : une carte par client, avec le badge
- *   d'urgence du tableau de bord (rouge avant expiration).
- * Trois onglets : en cours, réservées, terminées (« archivées » côté prestataire).
+ * « Mes demandes » du client (C2), comme sur le site : une carte par prestataire, en trois onglets (en cours,
+ * réservées, terminées) ; en haut à droite, « Mes réservations » (C5, lot M11).
+ * Côté prestataire, voir `features/pro/requests/ProRequestsScreen.tsx`.
  */
 export function RequestsScreen({
-  side = 'client',
   withBack = false,
 }: {
-  side?: Side;
   /** Ouvert par-dessus les onglets (client, depuis Profil) : un bouton « Retour » avant le titre. */
   withBack?: boolean;
 }) {
   const colors = useThemeColors();
   const { t } = useTranslation();
   const router = useRouter();
-  const requests = useQuoteRequests(side);
-  const texts = TEXTS[side];
+  const requests = useQuoteRequests('client');
   const onScroll = useCollapseOnScroll();
   const [tab, setTab] = useState<RequestTab>('open');
 
@@ -92,13 +63,11 @@ export function RequestsScreen({
                 <ChevronLeft size={22} color={colors.foreground} />
               </Pressable>
             ) : null}
-            <Heading className="shrink">{t(texts.title)}</Heading>
+            <Heading className="shrink">{t('requests.title')}</Heading>
           </View>
-          {side === 'client' ? (
-            <Button variant="secondary" size="sm" onPress={() => router.push('/reservations')}>
-              {t('requests.myBookings')}
-            </Button>
-          ) : null}
+          <Button variant="secondary" size="sm" onPress={() => router.push('/reservations')}>
+            {t('requests.myBookings')}
+          </Button>
         </View>
         <View
           accessibilityRole="tablist"
@@ -108,7 +77,7 @@ export function RequestsScreen({
           {REQUEST_TABS.map((value) => {
             const on = tab === value;
             const n = count(value);
-            const label = t(texts.tabs[value]);
+            const label = t(TEXTS[value].tab);
             return (
               <Pressable
                 key={value}
@@ -135,7 +104,7 @@ export function RequestsScreen({
           data={shown}
           keyExtractor={(item) => item.request.id}
           accessibilityLabel={t('requests.list')}
-          renderItem={({ item }) => <RequestCard summary={item} side={side} />}
+          renderItem={({ item }) => <RequestCard summary={item} />}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerClassName="gap-2.5 px-5 pt-3.5"
@@ -150,14 +119,12 @@ export function RequestsScreen({
             <EmptyState
               className="flex-1"
               image={emptyImage}
-              title={t(texts.empty[tab])}
-              description={t(texts.emptyHint)}
+              title={t(TEXTS[tab].empty)}
+              description={t('requests.emptyHint')}
               action={
-                side === 'client' ? (
-                  <Button size="md" onPress={() => router.navigate('/')}>
-                    {t('requests.findProvider')}
-                  </Button>
-                ) : undefined
+                <Button size="md" onPress={() => router.navigate('/')}>
+                  {t('requests.findProvider')}
+                </Button>
               }
             />
           }
@@ -167,14 +134,13 @@ export function RequestsScreen({
   );
 }
 
-function RequestCard({ summary, side }: { summary: QuoteRequestSummary; side: Side }) {
+function RequestCard({ summary }: { summary: QuoteRequestSummary }) {
   const { t } = useTranslation();
   const { locale } = useLanguage();
   const router = useRouter();
-  const { request, provider, client, latestQuote } = summary;
-  const isClient = side === 'client';
-  const name = isClient ? provider.displayName : clientName(client);
-  const status = isClient ? requestStatus(request, 'client') : requestUrgency(request);
+  const { request, provider, latestQuote } = summary;
+  const name = provider.displayName;
+  const status = requestStatus(request, 'client');
   const event = [
     t(`eventTypes.${request.eventType}`),
     shortDay(request.eventDate, locale),
@@ -191,16 +157,10 @@ function RequestCard({ summary, side }: { summary: QuoteRequestSummary; side: Si
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[name, status.label, event, quote].filter(Boolean).join(', ')}
-      onPress={() => router.push(requestHref(request.id, side))}
+      onPress={() => router.push(requestHref(request.id))}
       className="flex-row gap-3 rounded-2xl border border-border bg-card p-2.5 active:opacity-80"
     >
-      {isClient ? (
-        <Photo uri={provider.coverUrl} className="h-[72px] w-[72px] rounded-xl" />
-      ) : (
-        <View className="h-[72px] w-[60px] items-center justify-center">
-          <Avatar name={name} uri={client.avatarUrl} />
-        </View>
-      )}
+      <Photo uri={provider.coverUrl} className="h-[72px] w-[72px] rounded-xl" />
       <View className="min-w-0 flex-1 justify-center gap-1">
         <View className="flex-row items-start justify-between gap-2">
           <Text size="sm" weight="bold" numberOfLines={1} className="shrink">
