@@ -1,10 +1,14 @@
-import { eventGuestCsvTemplate, type EventGuest, type PlannedEvent } from '@afro/common';
+import {
+  eventGuestCsvTemplate,
+  type EventGuest,
+  type PlannedEvent,
+  NO_GUEST_FILTERS,
+} from '@afro/common';
 import { Download, FileUp, Plus, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { cn } from '@/lib/utils';
-import { NO_GUEST_FILTERS } from '../../lib/guestList';
 import { GuestCards } from './GuestCards';
 import {
   GuestFiltersSheet,

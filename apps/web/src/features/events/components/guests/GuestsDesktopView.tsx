@@ -1,9 +1,14 @@
-import { guestFullName, type EventGuest, type PlannedEvent } from '@afro/common';
+import {
+  guestFullName,
+  type EventGuest,
+  type PlannedEvent,
+  NO_GUEST_FILTERS,
+  hasGuestFilters,
+} from '@afro/common';
 import { ChevronLeft, ChevronRight, FileUp, Pencil, Trash2, UserPlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatInstantDayMonth } from '@/lib/dates';
 import { plural } from '../../lib/eventDisplay';
-import { NO_GUEST_FILTERS, hasGuestFilters } from '../../lib/guestList';
 import { GuestBulkBar } from './GuestBulkBar';
 import { GuestForm } from './GuestForm';
 import { GuestStats } from './GuestStats';
