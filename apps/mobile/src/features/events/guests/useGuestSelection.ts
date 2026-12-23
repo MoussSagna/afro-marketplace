@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler } from 'react-native';
+import { useCallback, useState } from 'react';
+import { useHardwareBack } from '@/lib/useHardwareBack';
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -25,14 +25,7 @@ export function useGuestSelection() {
   }, []);
   const select = useCallback((list: readonly string[]) => setIds(new Set(list)), []);
 
-  useEffect(() => {
-    if (!active) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      stop();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [active, stop]);
+  useHardwareBack(active, stop);
 
   return { active, ids, start, stop, toggle, select };
 }
