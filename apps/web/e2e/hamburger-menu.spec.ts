@@ -163,7 +163,7 @@ test('connecté : l’avatar mène directement au profil', async ({ page }) => {
 
 /**
  * « Messages » dans le menu (20/12/2026, choix de Mouss) : la pastille des non-lus, puis la messagerie,
- * page à part sans les grands onglets de l'espace client (qui gardent Mes demandes, Réservations, Mon compte).
+ * page à part sans les grands onglets de l'espace client (qui gardent Mes demandes, Réservations, Mes avis, Mon compte).
  */
 test('menu connecté : « Messages » ouvre la messagerie, sortie des onglets de l’espace', async ({
   page,
@@ -173,7 +173,7 @@ test('menu connecté : « Messages » ouvre la messagerie, sortie des onglets de
   await expect(page).toHaveURL('/espace/demandes');
   await expect(
     page.getByRole('navigation', { name: 'Espace client' }).getByRole('link'),
-  ).toHaveText(['Mes demandes', 'Réservations', 'Mon compte']);
+  ).toHaveText(['Mes demandes', 'Réservations', 'Mes avis', 'Mon compte']);
 
   await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu' });

@@ -151,3 +151,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-19 | Panneau Filtres de l'app : sections « Prestations » (après une catégorie) et « Langues », case « Se déplace jusqu'à … » dans Lieu (`findCityCenter`, `travelTo`, PR 3) ; ajouter `subcategories`, `languages` et `travelTo` à `PANEL_DRAFT_KEYS` et aux paramètres de l'écran (`useSearchFilters.ts` de l'app) |
 | M-20 | Type d'événement (PR 4 des filtres, 21/12/2026) : section « Événement » du panneau Filtres de l'app (`eventTypes` dans `PANEL_DRAFT_KEYS`) et choix des types dans le profil prestataire de l'app (`eventTypes`, sans « Autre »)                                                                               |
+
+## Page « Mes avis » du client (site, 23/12/2026)
+
+| #    | Report                                                                                                                                                                                                                     |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-21 | Écran « Mes avis » ouvert depuis « Mon compte » : avis à laisser (vers `/avis/[id]`, déjà fait) et avis laissés avec la réponse du prestataire. Prêt dans `@afro/common` : `useBookings('client')` et `groupClientReviews` |

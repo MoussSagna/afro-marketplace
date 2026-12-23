@@ -9,12 +9,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { formatInstantLong } from '@/lib/dates';
 import { ReplyForm } from '../components/ReplyForm';
-
-const SUB_RATING_LABELS = {
-  quality: 'Qualité',
-  punctuality: 'Ponctualité',
-  value: 'Rapport qualité-prix',
-} as const;
+import { SubRatingList } from '../components/SubRatingList';
 
 /** S8 : les avis reçus par le prestataire, avec réponse publique et signalement. */
 export function ReceivedReviewsPage() {
@@ -96,16 +91,7 @@ function ReviewItem({ review }: { review: ReviewWithAuthor }) {
         </div>
       </div>
       <p className="text-xs text-muted-foreground">{formatInstantLong(review.createdAt)}</p>
-      {review.subRatings && (
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          {(Object.keys(SUB_RATING_LABELS) as Array<keyof typeof SUB_RATING_LABELS>).map((key) => (
-            <li key={key}>
-              {SUB_RATING_LABELS[key]} :{' '}
-              <span className="font-medium text-foreground">{review.subRatings![key]}/5</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {review.subRatings && <SubRatingList subRatings={review.subRatings} />}
       {review.comment && <p className="mt-3">{review.comment}</p>}
       {review.providerReply ? (
         <blockquote className="mt-3 border-l-2 border-ochre pl-3 text-sm text-muted-foreground">

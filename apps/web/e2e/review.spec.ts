@@ -51,3 +51,38 @@ test('parcours 4 : la cliente laisse un avis, la note du prestataire change', as
   await expect(card.getByRole('img', { name: 'Note : 1,0 sur 5' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Laisser un avis' })).toHaveCount(0);
 });
+
+test('« Mes avis » : l’avis à laisser, puis l’avis écrit', async ({ page, isMobile }) => {
+  await signInAs(page, 'Aïssatou, cliente', '/espace/compte');
+  if (isMobile) {
+    await page
+      .getByTestId('account-home')
+      .getByRole('link', { name: /^Mes avis/ })
+      .click();
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Espace client' })
+      .getByRole('link', { name: 'Mes avis' })
+      .click();
+  }
+  await expect(page).toHaveURL('/espace/avis');
+  await expect(page.getByRole('heading', { level: 1, name: 'Mes avis' })).toBeVisible();
+
+  await page
+    .getByRole('region', { name: 'À laisser (1)' })
+    .getByRole('link', { name: 'Laisser un avis' })
+    .click();
+  await page
+    .getByRole('radiogroup', { name: 'Note générale' })
+    .getByRole('radio', { name: '4 étoiles' })
+    .check({ force: true });
+  await page.getByLabel('Ton commentaire (facultatif)').fill('Un gâteau délicieux.');
+  await page.getByRole('button', { name: 'Publier mon avis' }).click();
+  await expect(page.getByText('Merci ! Ton avis est publié.')).toBeVisible();
+
+  await page.goto('/espace/avis');
+  const review = page.getByRole('article', { name: 'Ton avis sur Douceurs Créoles' });
+  await expect(review.getByText('Un gâteau délicieux.')).toBeVisible();
+  await expect(review.getByRole('img', { name: 'Note : 4,0 sur 5' })).toBeVisible();
+  await expect(page.getByRole('region', { name: /^À laisser/ })).toHaveCount(0);
+});

@@ -72,7 +72,7 @@ const MATCH: Record<ClientTab['route'], RegExp> = {
   favoris: /^\/favoris(\/|$)/,
   evenements: /^\/evenements$/,
   messages: /^\/espace\/messages$/,
-  // « Mes demandes », « Mes réservations » et « Laisser un avis » s'ouvrent depuis le Profil (19/12/2026).
+  // « Mes demandes », « Mes réservations », « Mes avis » et « Laisser un avis » s'ouvrent depuis le Profil (19/12/2026).
   compte: /^\/espace\/(compte|demandes|reservations|avis)(\/|$)/,
 };
 

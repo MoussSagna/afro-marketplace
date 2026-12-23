@@ -47,7 +47,7 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
 /**
  * Les cartes de l'accueil « Mon compte » sur téléphone, selon le type de compte :
  * - « Demandes et réservations » (client seulement, 19/12/2026) : le chemin direct vers « Mes demandes » (demandes
- *   envoyées, devis reçus) et « Mes réservations », qui n'ont pas d'onglet dans la barre du bas. Comme l'app, où
+ *   envoyées, devis reçus), « Mes réservations » et « Mes avis » (23/12/2026), qui n'ont pas d'onglet dans la barre du bas. Comme l'app, où
  *   « Mes demandes » est la première ligne de « Mon compte » (question n° 80) ;
  * - « Mon espace pro » (prestataire seulement, 15/12/2026) : sa page publique (sprint T7, seulement si sa fiche est
  *   publiée : `publishedPage`), ses réservations (sprint T4), sa fiche et ses avis, qui n'ont pas d'onglet dans la
@@ -56,7 +56,7 @@ export function accountSectionScreenHref(id: AccountSectionId, base: string): st
  * - « Aide » : les pages d'aide du site.
  * Pas de raccourcis chiffrés (Favoris, Événements…) : ils sont déjà dans la barre d'onglets du bas. Plus de carte
  * « Mon activité » (Mes réservations, Mes avis) depuis le 11/12/2026, à la demande de Mouss ;
- * « Demandes et réservations » (sans « Mes avis ») la remplace le 19/12/2026.
+ * « Demandes et réservations » la remplace le 19/12/2026.
  */
 export function accountHomeGroups(
   accountType: AccountType,
@@ -119,6 +119,13 @@ export function accountHomeGroups(
           description: 'Les devis acceptés : à venir, passées',
           href: '/espace/reservations',
           icon: CalendarCheck,
+        },
+        {
+          id: 'avis',
+          label: 'Mes avis',
+          description: 'Avis à laisser, avis déjà donnés',
+          href: '/espace/avis',
+          icon: Star,
         },
       ],
     };

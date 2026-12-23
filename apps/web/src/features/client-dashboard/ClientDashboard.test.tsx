@@ -142,7 +142,7 @@ describe('Tableau de bord client (C2)', () => {
     );
   });
 
-  it('la navigation de l’espace a 3 onglets : « Messages » est passé dans le menu (20/12/2026)', async () => {
+  it('la navigation de l’espace a 4 onglets : « Messages » est passé dans le menu (20/12/2026)', async () => {
     renderRoute('/espace/demandes', { as: CLIENT });
 
     const nav = await screen.findByRole('navigation', { name: 'Espace client' });
@@ -150,6 +150,7 @@ describe('Tableau de bord client (C2)', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/espace/demandes',
       '/espace/reservations',
+      '/espace/avis',
       '/espace/compte',
     ]);
     expect(links[0]).toHaveAttribute('aria-current', 'page');
