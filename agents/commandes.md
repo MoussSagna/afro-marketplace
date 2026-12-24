@@ -160,6 +160,19 @@ where name = 'envoi_emails_secret';`.
 valeurs du coffre-fort ci-dessus. En cas de doute, table `notifications` : `push_status` et `push_error`. Seulement si
 « Enhanced push security » est activé dans le compte Expo : poser aussi le secret `EXPO_ACCESS_TOKEN`.
 
+### Essayer les notifications push sur un iPhone, avec Expo Go (24/12/2026)
+
+Selon la doc d'Expo, Expo Go reçoit encore les notifications push sur iPhone (plus sur Android). Pas encore essayé.
+
+1. Une seule fois, dans `apps/mobile` : `pnpm dlx eas-cli@latest login`, puis `pnpm dlx eas-cli@latest init`. La commande ajoute `extra.eas.projectId`
+   dans `app.json` (à commiter, ce n'est pas un secret).
+2. `apps/mobile/.env.local` : `EXPO_PUBLIC_USE_MOCKS=false`, avec l'adresse et la clé **publique** de `wenzee-staging` (voir
+   `.env.example`). En démo, les notifications sont éteintes.
+3. `pnpm exec expo start --clear`, ouvrir l'app dans Expo Go, se connecter, puis Mon compte → Notifications → allumer
+   « Notification » pour « Nouveaux messages », accepter la question de l'iPhone, « Enregistrer ».
+4. Fermer l'app, puis envoyer un message à ce compte depuis le site de dev avec l'autre compte. La notification arrive en une
+   minute environ. Le premier message d'une demande n'en envoie pas : c'est la demande elle-même qui prévient.
+
 Production : les mêmes étapes sur `wenzee-prod` (avec `SITE_URL` = l'adresse de production) ; le workflow « Base
 production » met la fonction en ligne à la fusion dans `main`.
 

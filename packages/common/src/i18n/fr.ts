@@ -950,6 +950,12 @@ export const fr = {
     deleteKeep: 'Garder mon compte',
     notificationsTitle: 'Notifications',
     notificationsHint: 'Choisis comment être prévenu. En démo, rien n’est envoyé.',
+    pushBlockedTitle: 'Notifications pas autorisées sur ce téléphone',
+    pushAskHint: 'Ton téléphone doit donner son accord pour que Wenzee puisse te prévenir.',
+    pushSettingsHint:
+      'Pour en recevoir, autorise les notifications de Wenzee dans les réglages du téléphone.',
+    pushAllow: 'Autoriser les notifications',
+    pushOpenSettings: 'Ouvrir les réglages',
     password: 'Mot de passe',
     passwordTitle: 'Mot de passe',
     passwordHint: 'Choisis un mot de passe que tu n’utilises nulle part ailleurs.',

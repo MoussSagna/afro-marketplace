@@ -38,7 +38,8 @@
           "microphonePermission": false
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      ["expo-notifications", { "color": "#7A1F0E" }]
     ],
     "experiments": {
       "typedRoutes": true

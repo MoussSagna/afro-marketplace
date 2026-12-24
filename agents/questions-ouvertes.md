@@ -197,6 +197,7 @@ mobile ajoute sa ligne ici.
       aussi sur le site que les photos sont là.
 - [ ] **Avertissement Reanimated** (24/12/2026) : après `pnpm install`, relancer avec `--clear` et ouvrir le filtre : plus
       d'avertissement, et le panneau s'ouvre, glisse et se ferme comme avant.
+- [ ] **Notifications push** (24/12/2026) : sur iPhone avec Expo Go et la base de test, la question du téléphone s'affiche, un message reçu s'annonce app fermée, et le toucher ouvre la conversation (guide dans `commandes.md`).
 
 ## Ouvertes
 
