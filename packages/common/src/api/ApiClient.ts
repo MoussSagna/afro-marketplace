@@ -5,6 +5,10 @@ import type {
   EventGuestImportResult,
   EventGuestInput,
   EventInput,
+  EventNeedInput,
+  EventNeedSummary,
+  EventProposal,
+  EventProposalInput,
   EventProvider,
   EventSummary,
   PlannedEvent,
@@ -45,6 +49,7 @@ import type {
   ModerateProviderInput,
   Offering,
   OfferingInput,
+  Opportunity,
   ProviderCard,
   ProviderDashboard,
   ProviderDetails,
@@ -57,6 +62,7 @@ import type {
   QuoteRequest,
   QuoteRequestDetails,
   QuoteRequestSummary,
+  ReceivedProposal,
   ReplyToReviewInput,
   ResendOtpInput,
   ResetPasswordInput,
@@ -276,6 +282,35 @@ export interface ApiClient {
     eventId: string,
     input: ImportEventGuestsInput,
   ): Promise<EventGuestImportResult>;
+
+  // --- Besoins publiés pour un événement (24/12/2026), côté client. Seul l'organisateur y a accès.
+  /** Les besoins de l'événement (ouverts et fermés), du premier publié au dernier. */
+  listEventNeeds(eventId: string): Promise<EventNeedSummary[]>;
+  /** Publie un besoin : il devient visible des prestataires concernés (`canSeeNeed`). */
+  createEventNeed(eventId: string, input: EventNeedInput): Promise<EventNeedSummary>;
+  /** Remplace toutes les informations d'un besoin ouvert (409 `need_closed` sinon). */
+  updateEventNeed(
+    eventId: string,
+    needId: string,
+    input: EventNeedInput,
+  ): Promise<EventNeedSummary>;
+  /** « J'ai trouvé » : le besoin n'est plus proposé à personne. */
+  closeEventNeed(eventId: string, needId: string): Promise<EventNeedSummary>;
+  /** Les propositions à lire, de la plus récente à la plus ancienne. */
+  listNeedProposals(eventId: string, needId: string): Promise<ReceivedProposal[]>;
+  /** Décline une proposition : elle quitte la liste, le prestataire ne peut pas la renvoyer. */
+  declineEventProposal(eventId: string, needId: string, proposalId: string): Promise<void>;
+
+  // --- Opportunités (24/12/2026), côté prestataire
+  /** Les besoins qui me concernent, du plus récent au plus ancien (vide si mon profil n'est pas publié). */
+  listOpportunities(): Promise<Opportunity[]>;
+  /** Un besoin qui me concerne, ou auquel j'ai répondu. 404 `need_not_found` sinon. */
+  getOpportunity(needId: string): Promise<Opportunity>;
+  /** Les besoins auxquels j'ai répondu (`myProposal` toujours présent), même fermés. */
+  listMyProposals(): Promise<Opportunity[]>;
+  sendEventProposal(needId: string, input: EventProposalInput): Promise<EventProposal>;
+  /** Retire ma proposition ; je peux la renvoyer tant que le besoin est ouvert. */
+  withdrawEventProposal(needId: string): Promise<void>;
 
   // --- Administration (lot 8)
   getAdminOverview(): Promise<AdminOverview>;

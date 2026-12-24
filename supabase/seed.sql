@@ -3669,4 +3669,22 @@ alter table public.event_guests enable trigger event_guests_check;
 
 alter table public.event_guests enable trigger event_guests_client_only;
 
+-- ------------------------------------------------------------ Besoins publiés et propositions
+
+alter table public.event_needs disable trigger event_needs_check;
+
+alter table public.event_needs disable trigger event_needs_client_only;
+
+insert into public.event_needs (id, event_id, category_id, title, description, budget_min, budget_max, show_budget, closes_on, lat, lng, status, created_at, updated_at) values
+  ('28a14d7e-d768-4b1e-b1c0-d9c3b65bcdfc', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'ad690ce9-1aaf-43b1-92a5-eeec3cfcc99f', 'DJ afro pour notre soirée de mariage', 'On cherche un DJ qui sait passer de l’afrobeats au zouk et au mbalax, pour le dîner et la soirée (19 h à 2 h). La salle n’a pas de sono.', 40000, 70000, true, current_date + 20, 48.8589, 2.347, 'open', now() - interval '349200 seconds', now() - interval '349200 seconds'),
+  ('ebd84035-d9c2-46cd-bddf-6048c462769b', '72047550-16c2-4838-b52c-761d505e2e52', 'af969b47-e88c-43bb-bc5c-d21aca4502e1', 'Buffet sénégalais pour un anniversaire', 'Thiéboudienne, yassa et pastels pour un buffet debout. Il faudrait aussi une option végétarienne et le service sur place.', 100000, 160000, false, current_date + 40, 48.9356, 2.3539, 'open', now() - interval '151200 seconds', now() - interval '151200 seconds');
+
+alter table public.event_needs enable trigger event_needs_check;
+
+alter table public.event_needs enable trigger event_needs_client_only;
+
+insert into public.event_proposals (id, need_id, provider_id, message, price_from, status, sent_at, created_at, updated_at) values
+  ('5a182fd3-6554-400b-84c0-ea7edd9066ad', '28a14d7e-d768-4b1e-b1c0-d9c3b65bcdfc', '5e9871a4-357f-4a48-82d4-bf69ba832a06', 'Félicitations ! Mbalax, zouk et afrobeats, c’est ma base. Je viens avec sono et lumières, et j’anime aussi au micro.', 55000, 'sent', now() - interval '266400 seconds', now() - interval '266400 seconds', now() - interval '266400 seconds'),
+  ('5bced468-54ba-41c0-bec8-d56d8e122baa', '28a14d7e-d768-4b1e-b1c0-d9c3b65bcdfc', 'ab015584-2535-4d9c-93b1-d5890957ab26', 'Dispo ce jour-là. Set afrobeats, amapiano et highlife, avec votre playlist pour l’ouverture du bal.', 45000, 'sent', now() - interval '54000 seconds', now() - interval '54000 seconds', now() - interval '54000 seconds');
+
 alter table public.profiles enable trigger profiles_set_updated_at;

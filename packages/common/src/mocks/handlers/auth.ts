@@ -278,6 +278,14 @@ export function authHandlers(db: MockDb) {
           data.events.filter((e) => e.clientId === user.id).map((e) => e.id),
         );
         data.eventGuests = data.eventGuests.filter((g) => !myEvents.has(g.eventId));
+        // Ses besoins publiés (et leurs propositions), et les propositions qu'il a envoyées.
+        const myNeeds = new Set(
+          data.eventNeeds.filter((n) => myEvents.has(n.eventId)).map((n) => n.id),
+        );
+        data.eventNeeds = data.eventNeeds.filter((n) => !myNeeds.has(n.id));
+        data.eventProposals = data.eventProposals.filter(
+          (p) => !myNeeds.has(p.needId) && p.providerId !== provider?.id,
+        );
         // Les demandes encore ouvertes sont annulées.
         for (const request of data.quoteRequests) {
           const mine = request.clientId === user.id || request.providerId === provider?.id;

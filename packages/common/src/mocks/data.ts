@@ -7,6 +7,8 @@ import {
   conversationStateSchema,
   culturalOriginSchema,
   eventGuestSchema,
+  eventNeedSchema,
+  eventProposalSchema,
   eventProviderSchema,
   eventSchema,
   mediaSchema,
@@ -58,6 +60,9 @@ export const mockDataSchema = z.object({
   eventProviders: z.array(eventProviderSchema).default([]),
   /** Invités des événements (17/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
   eventGuests: z.array(eventGuestSchema).default([]),
+  /** Besoins publiés et propositions (24/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
+  eventNeeds: z.array(eventNeedSchema).default([]),
+  eventProposals: z.array(eventProposalSchema).default([]),
   /** Favoris liés au compte (S10b). `.default([])` : une ancienne sauvegarde reste lisible. */
   favorites: z
     .array(z.object({ userId: z.string(), providerId: z.string(), createdAt: z.string() }))

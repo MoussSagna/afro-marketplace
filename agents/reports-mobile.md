@@ -179,3 +179,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | #    | Report                                                                                                                                                                                                                                                                                          |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-21 | Écran « Mes avis » ouvert depuis « Mon compte » : avis à laisser (vers `/avis/[id]`, déjà fait) et avis laissés avec la réponse du prestataire. Prêt dans `@afro/common` : `useBookings('client')` et `groupClientReviews` ✅ Fait le 23/12/2026, avec « Mes réservations » dans « Mon compte » |
+
+## Publier un besoin (site, 24/12/2026)
+
+| #    | Report                                                                                                                                                                                                                           |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-26 | Écrans « Publier un besoin » (client) et « Opportunités » (prestataire), une fois faits sur le site. Les données et l'API sont prêtes dans `@afro/common` (`useEventNeeds.ts`, `useOpportunities.ts`). App en pause (24/12/2026) |

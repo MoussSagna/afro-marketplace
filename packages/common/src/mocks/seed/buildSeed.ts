@@ -81,6 +81,8 @@ export function buildSeed(now: Date): MockData {
     events: [],
     eventProviders: [],
     eventGuests: [],
+    eventNeeds: [],
+    eventProposals: [],
     favorites: [],
     pushDevices: [],
     conversationStates: [],
@@ -1048,6 +1050,68 @@ export function buildSeed(now: Date): MockData {
       at(-3, 18),
       [{ slug: 'dj-makossa-vibes' }, { slug: 'douceurs-creoles' }, { slug: 'selfie-box-ambiance' }],
     );
+    // Les besoins publiés : un DJ pour le mariage (2 propositions reçues), et un buffet pour
+    // l'anniversaire, sans proposition : c'est l'opportunité que voit Saveurs de Dakar.
+    data.eventNeeds.push(
+      {
+        id: 'need-dj-mariage',
+        eventId: 'evt-mariage-aissatou',
+        categoryId: 'cat-dj',
+        title: 'DJ afro pour notre soirée de mariage',
+        description:
+          'On cherche un DJ qui sait passer de l’afrobeats au zouk et au mbalax, pour le dîner et la soirée (19 h à 2 h). La salle n’a pas de sono.',
+        budgetMin: 40_000,
+        budgetMax: 70_000,
+        showBudget: true,
+        closesOn: day(20),
+        location: { lat: 48.8589, lng: 2.347 },
+        status: 'open',
+        createdAt: at(-4, 11),
+        updatedAt: at(-4, 11),
+      },
+      {
+        id: 'need-buffet-anniversaire',
+        eventId: 'evt-anniversaire-30-ans',
+        categoryId: 'cat-caterer',
+        title: 'Buffet sénégalais pour un anniversaire',
+        description:
+          'Thiéboudienne, yassa et pastels pour un buffet debout. Il faudrait aussi une option végétarienne et le service sur place.',
+        budgetMin: 100_000,
+        budgetMax: 160_000,
+        showBudget: false,
+        closesOn: day(40),
+        location: { lat: 48.9356, lng: 2.3539 },
+        status: 'open',
+        createdAt: at(-2, 18),
+        updatedAt: at(-2, 18),
+      },
+    );
+    for (const [slug, message, priceFrom, sentAt] of [
+      [
+        'dj-makossa-vibes',
+        'Félicitations ! Mbalax, zouk et afrobeats, c’est ma base. Je viens avec sono et lumières, et j’anime aussi au micro.',
+        55_000,
+        at(-3, 10),
+      ],
+      [
+        'afro-beats-by-kofi',
+        'Dispo ce jour-là. Set afrobeats, amapiano et highlife, avec votre playlist pour l’ouverture du bal.',
+        45_000,
+        at(-1, 21),
+      ],
+    ] as const) {
+      data.eventProposals.push({
+        id: nextId('prop'),
+        needId: 'need-dj-mariage',
+        providerId: provider(slug).id,
+        message,
+        priceFrom,
+        status: 'sent',
+        sentAt,
+        createdAt: sentAt,
+        updatedAt: sentAt,
+      });
+    }
     // « Mes événements » a trois filtres (À venir, En cours, Passés) : un événement aujourd'hui, et un
     // événement passé, celui de la réservation terminée du scénario 4 (Douceurs Créoles, il y a 10 jours),
     // dont le devis accepté donne le « Budget final ».
