@@ -7,6 +7,13 @@ Dernière mise à jour : 24/12/2026 (site : suivi des erreurs, newsletter retir�
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
 
+## Projet Sentry créé et essayé (24/12/2026)
+
+Projet `wenzee-web` (organisation `mouss-rg`, Francfort), **erreurs seulement** (choix de Mouss). Le site construit en mode
+production a envoyé une erreur d'essai : elle est arrivée sans compte, adresse IP ni paramètres d'adresse. Sentry garde le
+**pays**, déduit à la réception : ajouté à la politique de confidentialité. **Reste** : poser `VITE_SENTRY_DSN` sur Vercel
+(Production), guide dans `commandes.md`.
+
 ## Vers la version 1 du site : suivi des erreurs, newsletter retirée (24/12/2026)
 
 Accord de Mouss du 24/12/2026.

@@ -207,11 +207,12 @@ variables Vercel de Production et redéployer (`.env.production` garde `VITE_USE
 
 ## Suivi des erreurs du site avec Sentry (24/12/2026)
 
-Le code est prêt et **éteint** tant que la variable ci-dessous n'existe pas. À faire une fois, par Mouss :
+Le code est prêt et **éteint** tant que la variable ci-dessous n'existe pas. Compte et projet créés le 24/12/2026, et une
+erreur d'essai envoyée par le site construit en mode production est bien arrivée. Il reste les étapes 4 et 5, par Mouss :
 
 1. **sentry.io** : créer un compte et une organisation. **Data Storage Location : European Union (Francfort)**. Ce choix ne
    se change plus ensuite, et la politique de confidentialité annonce l'Allemagne.
-2. Créer un projet de type **Browser JavaScript** ou **React**, nommé `wenzee-web`. Ignorer le code d'installation proposé.
+2. Créer un projet de type **React**, nommé `wenzee-web`. **Fait le 24/12/2026** : organisation `mouss-rg`, en Europe, erreurs seulement.
 3. Copier le **DSN** (Project Settings → Client Keys). Il contient `.de.sentry.io`. C'est une adresse publique, pas un secret.
 4. **Vercel** → Settings → Environment Variables : `VITE_SENTRY_DSN` = le DSN, environnement **Production** seulement, puis
    **Redeploy** de la production.
