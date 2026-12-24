@@ -19,6 +19,7 @@ export type User = z.infer<typeof s.userSchema>;
 export type PublicUser = z.infer<typeof s.publicUserSchema>;
 export type DemoAccount = z.infer<typeof s.demoAccountSchema>;
 export type Session = z.infer<typeof s.sessionSchema>;
+export type PushDeviceInput = z.input<typeof s.pushDeviceInputSchema>;
 
 // Connexion et inscription (simulées jusqu'au back-end)
 export type OtpPurpose = z.infer<typeof s.otpPurposeSchema>;

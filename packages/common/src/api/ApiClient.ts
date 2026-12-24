@@ -52,6 +52,7 @@ import type {
   ProviderSearchFilters,
   ProviderSearchResult,
   PriceHistogram,
+  PushDeviceInput,
   Quote,
   QuoteRequest,
   QuoteRequestDetails,
@@ -219,6 +220,12 @@ export interface ApiClient {
   addFavorite(providerId: string): Promise<void>;
   /** Retire un prestataire des favoris (sans effet s'il n'y est pas). */
   removeFavorite(providerId: string): Promise<void>;
+
+  // --- Notifications push (sprint 15, app mobile seulement)
+  /** Ce téléphone préviendra le compte connecté (et plus celui qui s'y était connecté avant). */
+  registerPushDevice(input: PushDeviceInput): Promise<void>;
+  /** Ce téléphone ne prévient plus le compte connecté. À appeler AVANT la déconnexion. */
+  unregisterPushDevice(token: string): Promise<void>;
 
   // --- Planificateur d'événements (page « Événements », 27/11/2026)
   listEvents(): Promise<EventSummary[]>;

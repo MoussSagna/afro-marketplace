@@ -16,3 +16,4 @@ export * from './eventGuest';
 export * from './views';
 export * from './auth';
 export * from './geo';
+export * from './pushDevice';

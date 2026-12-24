@@ -241,6 +241,10 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     addFavorite: (providerId) => request('PUT', `/me/favorites/${id(providerId)}`, noContent),
     removeFavorite: (providerId) => request('DELETE', `/me/favorites/${id(providerId)}`, noContent),
 
+    // Notifications push
+    registerPushDevice: (input) => request('POST', '/me/push-devices', noContent, input),
+    unregisterPushDevice: (token) => request('DELETE', `/me/push-devices/${id(token)}`, noContent),
+
     // Planificateur d'événements
     listEvents: () => get('/events', z.array(eventSummarySchema)),
     getEvent: (eventId) => get(`/events/${id(eventId)}`, eventDetailsSchema),

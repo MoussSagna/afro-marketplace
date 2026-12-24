@@ -7,6 +7,7 @@ import { catalogueApi } from './catalogue';
 import { eventsApi } from './events';
 import { eventGuestsApi } from './eventGuests';
 import { favoritesApi } from './favorites';
+import { pushDevicesApi } from './pushDevices';
 import { myProviderApi } from './myProvider';
 import { requestsApi } from './requests';
 import { reviewsApi } from './reviews';
@@ -66,6 +67,7 @@ export function supabaseOperations(supabase: SupabaseClient): Partial<ApiClient>
     ...adminApi(supabase), // S9 : administration
     ...favoritesApi(supabase), // S10b : favoris du compte
     ...eventGuestsApi(supabase), // Invités d'un événement (17/12/2026)
+    ...pushDevicesApi(supabase), // Téléphones prévenus par notification push (24/12/2026)
   };
 }
 
