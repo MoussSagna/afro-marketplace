@@ -16,6 +16,8 @@ export function Chip({ selected = false, icon, className, children, ...props }: 
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      // 34 pt de haut : la zone qui répond au doigt en fait 44.
+      hitSlop={5}
       className={cn(
         'min-h-[34px] flex-row items-center gap-1.5 self-start rounded-full border px-3.5 active:opacity-80',
         selected ? 'border-primary bg-primary' : 'border-input bg-card',

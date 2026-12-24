@@ -109,7 +109,7 @@ function WizardBody({ filters, onClose, onSubmit }: Omit<SearchWizardProps, 'vis
             accessibilityRole="button"
             accessibilityLabel={t('search.close')}
             onPress={onClose}
-            className="absolute left-4 h-10 w-10 items-center justify-center rounded-full border border-border bg-card"
+            className="absolute left-4 h-11 w-11 items-center justify-center rounded-full border border-border bg-card"
           >
             <X size={18} color={colors.foreground} />
           </Pressable>
@@ -246,6 +246,7 @@ function WizardBody({ filters, onClose, onSubmit }: Omit<SearchWizardProps, 'vis
                   change({ date: undefined });
                   nextStep();
                 }}
+                className="min-h-touch justify-center"
               >
                 <Text weight="semibold" className="underline">
                   {t('search.skip')}
@@ -257,7 +258,11 @@ function WizardBody({ filters, onClose, onSubmit }: Omit<SearchWizardProps, 'vis
             </>
           ) : (
             <>
-              <Pressable accessibilityRole="button" onPress={() => setDraft({})}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setDraft({})}
+                className="min-h-touch justify-center"
+              >
                 <Text weight="semibold" className="underline">
                   {t('search.clearAll')}
                 </Text>

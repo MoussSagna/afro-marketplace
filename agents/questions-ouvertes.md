@@ -180,6 +180,9 @@ mobile ajoute sa ligne ici.
       « Réservations » puis « Devis » : un devis accepté n'est plus que dans « Réservations ».
 - [ ] **Hors ligne, dans l'app** (24/12/2026) : couper le réseau (mode avion) puis le remettre : les deux toasts apparaissent. Avec
       Supabase seulement : ouvrir hors ligne un écran jamais ouvert, puis remettre le réseau sans rien toucher.
+- [ ] **Accessibilité, dans l'app** (24/12/2026) : avec VoiceOver ou TalkBack, supprimer un événement : le toast est lu, et
+      « Annuler » reste le temps de le toucher. Puis agrandir le texte du téléphone au maximum et parcourir les onglets : noter
+      les textes coupés.
 
 ## Ouvertes
 

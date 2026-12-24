@@ -58,7 +58,7 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
             disabled={isCurrentMonth}
             onPress={() => move(-1)}
             className={cn(
-              'h-9 w-9 items-center justify-center rounded-full border border-border',
+              'h-11 w-11 items-center justify-center rounded-full border border-border',
               isCurrentMonth && 'opacity-40',
             )}
           >
@@ -68,7 +68,7 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
             accessibilityRole="button"
             accessibilityLabel={t('calendar.nextMonth')}
             onPress={() => move(1)}
-            className="h-9 w-9 items-center justify-center rounded-full border border-border"
+            className="h-11 w-11 items-center justify-center rounded-full border border-border"
           >
             <ChevronRight size={18} color={colors.foreground} />
           </Pressable>
@@ -89,7 +89,7 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
       </View>
       <View className="mt-1 flex-row flex-wrap">
         {monthGrid(month.year, month.month).map((day, index) => {
-          if (day === null) return <View key={`blank-${index}`} className="h-10 w-[14.28%]" />;
+          if (day === null) return <View key={`blank-${index}`} className="h-11 w-[14.28%]" />;
           const iso = isoDay(month.year, month.month, day);
           const past = iso < today;
           const selected = iso === value;
@@ -100,7 +100,7 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
               size="sm"
               weight={selected ? 'bold' : 'medium'}
               tone={selected ? 'inverse' : past ? 'muted' : busy ? 'destructive' : 'default'}
-              className={past || (busy && !selected) ? 'line-through opacity-60' : undefined}
+              className={cn((past || (busy && !selected)) && 'line-through', past && 'opacity-60')}
             >
               {String(day)}
             </Text>
@@ -109,7 +109,7 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
             return (
               <View
                 key={iso}
-                className="h-10 w-[14.28%] items-center justify-center"
+                className="h-11 w-[14.28%] items-center justify-center"
                 accessible
                 accessibilityLabel={
                   past
@@ -127,7 +127,7 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
                     size="sm"
                     weight="medium"
                     tone={past ? 'muted' : busy ? 'destructive' : 'default'}
-                    className={past || busy ? 'line-through opacity-60' : undefined}
+                    className={cn((past || busy) && 'line-through', past && 'opacity-60')}
                   >
                     {String(day)}
                   </Text>
@@ -136,13 +136,14 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
             );
           }
           return (
-            <View key={iso} className="h-10 w-[14.28%] items-center justify-center">
+            <View key={iso} className="h-11 w-[14.28%] items-center justify-center">
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={busy ? `${label}, ${t('calendar.unavailable')}` : label}
                 accessibilityState={{ selected, disabled: past }}
                 disabled={past}
                 onPress={() => onChange(iso)}
+                hitSlop={2}
                 className={cn(
                   'h-10 w-10 items-center justify-center rounded-full',
                   selected && 'bg-primary',

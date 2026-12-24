@@ -136,7 +136,7 @@ function WeekDay({ day, isToday }: { day: ProviderWeekDay; isToday: boolean }) {
           className={cn(
             isToday && 'text-background',
             blocked && 'line-through',
-            blocked && !isToday && 'text-clay',
+            blocked && !isToday && 'text-muted-foreground',
           )}
         >
           {Number(day.date.slice(8))}

@@ -70,7 +70,7 @@ export function MessagesFilters({
             accessibilityLabel={label}
             onPress={() => onChange(filter)}
             className={cn(
-              'h-10 flex-row items-center gap-2 rounded-full px-4 active:opacity-80',
+              'h-11 flex-row items-center gap-2 rounded-full px-4 active:opacity-80',
               selected ? 'bg-cta/25' : 'bg-muted',
             )}
           >

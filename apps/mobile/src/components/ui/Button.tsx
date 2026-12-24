@@ -74,6 +74,8 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
+      // La petite taille fait 38 pt de haut : la zone qui répond au doigt en fait 44.
+      hitSlop={size === 'sm' ? 3 : undefined}
       className={cn(
         buttonVariants({ variant, size, fullWidth }),
         isDisabled && 'opacity-50',
