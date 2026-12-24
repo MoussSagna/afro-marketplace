@@ -8,6 +8,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanim
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
 import { WenzeeLoader } from '@/components/brand/WenzeeLoader';
+import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
 import { QueryState } from '@/components/QueryState';
 import { Button, Chip, Heading, Text } from '@/components/ui';
 import { useCategoryName } from '@/i18n/useCategoryName';
@@ -36,18 +37,24 @@ export function FavoritesScreen() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const favorites = useFavoriteProviders(selected);
-  const onScroll = useCollapseOnScroll();
+  const header = useTabRootHeader(useCollapseOnScroll());
+  const showsList = favorites.hasFavorites && favorites.cards.isSuccess && favorites.total > 0;
+
+  /** Le grand titre : dans la liste (il défile avec elle), ou au-dessus des autres états. */
+  const title = (
+    <View {...header.titleProps} className="gap-1 px-5 pb-2 pt-4">
+      <Heading>{t('favorites.title')}</Heading>
+      {favorites.total > 0 ? (
+        <Text size="sm" tone="muted">
+          {t('favorites.count', { count: favorites.total })}
+        </Text>
+      ) : null}
+    </View>
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <View className="gap-1 px-5 pb-2 pt-4">
-        <Heading>{t('favorites.title')}</Heading>
-        {favorites.total > 0 ? (
-          <Text size="sm" tone="muted">
-            {t('favorites.count', { count: favorites.total })}
-          </Text>
-        ) : null}
-      </View>
+      {showsList ? null : title}
 
       {!favorites.hasFavorites ? (
         <EmptyFavorites />
@@ -69,11 +76,11 @@ export function FavoritesScreen() {
           ) : (
             <ScrollView
               className="flex-1"
-              onScroll={onScroll}
-              scrollEventThrottle={16}
+              {...header.scrollProps}
               contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
               testID="favorites-list"
             >
+              {title}
               {favorites.chips.length > 1 ? (
                 <CategoryFilter
                   chips={favorites.chips}
@@ -87,6 +94,7 @@ export function FavoritesScreen() {
           )}
         </QueryState>
       )}
+      {showsList ? <TabRootHeader {...header.barProps} title={t('favorites.title')} /> : null}
     </SafeAreaView>
   );
 }

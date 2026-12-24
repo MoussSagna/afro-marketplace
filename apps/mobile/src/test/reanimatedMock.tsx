@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, type ComponentType } from 'react';
+import { forwardRef, useEffect, useState, type ComponentType } from 'react';
 import { ScrollView, View } from 'react-native';
 
 /**
@@ -69,9 +69,20 @@ export const reanimatedMock = {
   ZoomOut: layoutAnimation(),
   LinearTransition: layoutAnimation(),
   ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
-  useSharedValue: <T,>(value: T) => ({ value }),
+  // Gardée d'un rendu à l'autre, comme la vraie ; la changer ne re-rend rien.
+  useSharedValue: <T,>(initial: T) =>
+    useState(() => ({
+      value: initial,
+      set(next: T) {
+        this.value = next;
+      },
+    }))[0],
   useAnimatedStyle: (factory: () => object) => factory(),
-  useDerivedValue: <T,>(factory: () => T) => ({ value: factory() }),
+  useDerivedValue: <T,>(factory: () => T) => ({
+    get value() {
+      return factory();
+    },
+  }),
   // Après chaque rendu, avec la valeur du moment (les fausses valeurs partagées ne préviennent pas).
   useAnimatedReaction: (prepare: () => unknown, react: (now: unknown, before: unknown) => void) =>
     useEffect(() => react(prepare(), null)),

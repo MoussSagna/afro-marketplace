@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
 import { useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
@@ -57,7 +58,7 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
   const router = useRouter();
   const colors = useThemeColors();
   const list = useConversationList(side);
-  const onScroll = useCollapseOnScroll();
+  const header = useTabRootHeader(useCollapseOnScroll());
   const [filter, setFilter] = useState<ConversationFilter>('all');
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -155,6 +156,42 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
     );
   };
 
+  const Filters = side === 'client' ? MessagesFilters : ProMessagesFilters;
+  const options =
+    list.entries.length > 0 ? <MessagesOptionsMenu onChoose={() => startSelecting()} /> : null;
+
+  // Client : le grand titre et les pastilles défilent avec la liste, puis la barre fine prend le relais. Pendant
+  // un chargement ou une erreur (pas de liste), ils restent au-dessus. Prestataire : une recherche toujours
+  // visible à la place du titre, donc tout reste en haut.
+  const showsList = !list.isPending && !list.isError;
+  const scrollsTitle = side === 'client' && showsList;
+  const top = (
+    <>
+      {selection.active ? null : (
+        <Animated.View
+          {...header.titleProps}
+          entering={selectedOnce ? FadeIn.duration(180) : undefined}
+        >
+          {side === 'client' ? (
+            <MessagesHeader
+              searching={searching}
+              onToggleSearch={toggleSearch}
+              query={query}
+              onChangeQuery={setQuery}
+              placeholder={t('messages.searchPlaceholder')}
+              options={options}
+            />
+          ) : (
+            <ProMessagesHeader query={query} onChangeQuery={setQuery} options={options} />
+          )}
+        </Animated.View>
+      )}
+      {list.entries.length > 0 ? (
+        <Filters value={filter} onChange={setFilter} counts={counts} />
+      ) : null}
+    </>
+  );
+
   const body = () => {
     if (list.isPending) return <ConversationSkeleton />;
     if (list.isError) {
@@ -185,8 +222,9 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
           />
         )}
         ItemSeparatorComponent={Separator}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
+        {...header.scrollProps}
+        testID="conversations-list"
+        ListHeaderComponent={scrollsTitle ? top : undefined}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE, flexGrow: 1 }}
@@ -198,10 +236,6 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
     );
   };
 
-  const Filters = side === 'client' ? MessagesFilters : ProMessagesFilters;
-  const options =
-    list.entries.length > 0 ? <MessagesOptionsMenu onChoose={() => startSelecting()} /> : null;
-
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       {selection.active ? (
@@ -212,26 +246,16 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
           onCancel={selection.stop}
           onToggleAll={selection.toggleAll}
         />
-      ) : (
-        <Animated.View entering={selectedOnce ? FadeIn.duration(180) : undefined}>
-          {side === 'client' ? (
-            <MessagesHeader
-              searching={searching}
-              onToggleSearch={toggleSearch}
-              query={query}
-              onChangeQuery={setQuery}
-              placeholder={t('messages.searchPlaceholder')}
-              options={options}
-            />
-          ) : (
-            <ProMessagesHeader query={query} onChangeQuery={setQuery} options={options} />
-          )}
-        </Animated.View>
-      )}
-      {list.entries.length > 0 ? (
-        <Filters value={filter} onChange={setFilter} counts={counts} />
       ) : null}
+      {scrollsTitle ? null : top}
       <View className="flex-1 pt-1">{body()}</View>
+      {scrollsTitle ? (
+        <TabRootHeader
+          {...header.barProps}
+          title={t('messages.title')}
+          enabled={!selection.active}
+        />
+      ) : null}
 
       {selection.active ? (
         <SelectionActionBar
