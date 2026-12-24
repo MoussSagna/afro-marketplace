@@ -5,7 +5,7 @@
     "scheme": "wenzee",
     "version": "0.6.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#FDF7F0",
     "ios": {
       "supportsTablet": false,
