@@ -7,6 +7,13 @@ Dernière mise à jour : 24/12/2026 (site : suivi des erreurs, newsletter retir�
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
 
+## Rapports d'erreur lisibles (24/12/2026)
+
+Demande de Mouss. Le build envoie les « source maps » à Sentry quand `SENTRY_AUTH_TOKEN` existe (`vite.config.ts`, plugin
+`@sentry/bundler-plugins`) et n'en garde aucune dans `dist`. Essayé pour de vrai : une erreur de l'API affiche le bon fichier, la
+bonne ligne et le code d'origine. Essayé aussi sans jeton, avec un faux jeton et sans réseau : le site se construit quand même.
+**Reste** : Mouss pose le jeton sur Vercel (guide dans `commandes.md`).
+
 ## Projet Sentry créé et essayé (24/12/2026)
 
 Projet `wenzee-web` (organisation `mouss-rg`, Francfort), **erreurs seulement** (choix de Mouss). Le site construit en mode
@@ -28,7 +35,6 @@ Accord de Mouss du 24/12/2026.
 - **Page d'erreur** (`apps/web/src/app/ErrorPage.tsx`, demande de Mouss) : « Un problème est survenu », en français, avec
   « Recharger la page » et « Retour à l'accueil ». Elle remplace l'écran en anglais du routeur quand une page plante ou ne se
   télécharge pas (après une mise en ligne), et la page blanche quand le site ne démarre pas.
-- **Reste** : les rapports montrent du code compressé (pas de « source maps », question n° 132).
 
 ## Mise en production 0.7.0 (24/12/2026)
 

@@ -44,6 +44,7 @@
     "@afro/config": "workspace:*",
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "1.63.0",
+    "@sentry/bundler-plugins": "^11.29.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^8.0.0",

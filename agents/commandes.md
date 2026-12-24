@@ -222,6 +222,16 @@ erreur d'essai envoyée par le site construit en mode production est bien arriv�
 
 Pour l'éteindre : supprimer la variable et redéployer.
 
+**Rapports lisibles (« source maps »).** Le site en ligne est compressé : sans aide, Sentry montre des noms d'une lettre. Avec
+un jeton, `vite.config.ts` envoie à Sentry la correspondance avec le code d'origine à chaque build, puis la retire de `dist`.
+Sans jeton, le build est inchangé ; si l'envoi échoue, il prévient et continue.
+
+1. Sentry → Settings → Developer Settings → **Organization Tokens** → _Create New Token_, nom `vercel-wenzee-web`. Il commence par
+   `sntrys_` et ne s'affiche qu'une fois. C'est un **secret** : jamais dans un message ni dans le dépôt.
+2. Vercel → Settings → Environment Variables : `SENTRY_AUTH_TOKEN`, environnement **Production** seulement, option _Sensitive_.
+   **Sans** préfixe `VITE_`, sinon il serait visible dans le site.
+3. À la mise en production suivante, le journal du build affiche « Successfully uploaded source maps to Sentry ».
+
 ## Connexion avec Google (S12, 03/12/2026)
 
 À faire une fois par Mouss, après « Mettre `dev` sur Supabase staging ». **Jamais** le secret Google dans le dépôt
