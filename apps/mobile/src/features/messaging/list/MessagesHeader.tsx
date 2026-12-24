@@ -12,15 +12,13 @@ type MessagesHeaderProps = {
   onToggleSearch(): void;
   query: string;
   onChangeQuery(query: string): void;
-  /** « Nouvelle conversation » : côté client seulement (un prestataire ne démarre pas d'échange). */
-  canCompose: boolean;
   placeholder: string;
   /** Le bouton « ⋮ » (« Choisir des discussions »), tout à droite. */
   options?: React.ReactNode;
 };
 
 /**
- * Le haut de l'onglet Messages : le titre, la loupe, « Nouvelle conversation » et « ⋮ ».
+ * Le haut de l'onglet Messages du client (prestataire : `ProMessagesHeader`) : le titre, la loupe, « Nouvelle conversation » et « ⋮ ».
  * La loupe ouvre un champ sous le titre ; la liste se filtre à chaque lettre.
  * « Nouvelle conversation » reprend le parcours existant : on contacte un prestataire
  * depuis la Recherche (fiche → demande de devis), ce qui ouvre la conversation.
@@ -30,7 +28,6 @@ export function MessagesHeader({
   onToggleSearch,
   query,
   onChangeQuery,
-  canCompose,
   placeholder,
   options,
 }: MessagesHeaderProps) {
@@ -50,15 +47,13 @@ export function MessagesHeader({
           >
             <Search size={24} color={colors.foreground} strokeWidth={2} />
           </HeaderIconButton>
-          {canCompose ? (
-            <HeaderIconButton
-              label={t('messages.newConversation')}
-              hint={t('messages.newConversationHint')}
-              onPress={() => router.navigate('/')}
-            >
-              <SquarePen size={24} color={colors.foreground} strokeWidth={2} />
-            </HeaderIconButton>
-          ) : null}
+          <HeaderIconButton
+            label={t('messages.newConversation')}
+            hint={t('messages.newConversationHint')}
+            onPress={() => router.navigate('/')}
+          >
+            <SquarePen size={24} color={colors.foreground} strokeWidth={2} />
+          </HeaderIconButton>
           {options}
         </View>
       </View>

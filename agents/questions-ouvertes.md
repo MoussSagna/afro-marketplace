@@ -169,6 +169,8 @@ mobile ajoute sa ligne ici.
       bord, passer d'un onglet à l'autre, puis « Message » et « Détails » depuis une carte.
 - [ ] **Agenda du prestataire, dans l'app** (24/12/2026) : lire les points et les hachures (clair et sombre), bloquer puis
       débloquer un jour, ouvrir une réservation, changer « N max. par jour ».
+- [ ] **Messages du prestataire, dans l'app** (24/12/2026) : filtrer « Demandes », ouvrir une conversation à traiter, « Faire un
+      devis », puis le menu « ⋮ » (non lue, archiver) ; vérifier que le bandeau laisse assez de place au clavier ouvert.
 
 ## Ouvertes
 

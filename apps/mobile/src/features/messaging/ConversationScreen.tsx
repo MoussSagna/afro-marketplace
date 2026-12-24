@@ -4,43 +4,53 @@ import {
   useMarkConversationRead,
   useMessages,
   useQuoteRequest,
+  type ConversationAction,
   type Message,
   type QuoteRequestDetails,
   type Side,
 } from '@afro/common';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
-import { useEffect, useRef, type ComponentRef } from 'react';
+import { Fragment, useEffect, useRef, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WenzeeLoader } from '@/components/brand/WenzeeLoader';
 import { QueryState } from '@/components/QueryState';
 import { Badge, EmptyState, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
-import { shortDay } from '@/lib/dates';
+import { shortDate, shortDay, todayIso } from '@/lib/dates';
 import { useBottomInset } from '@/lib/useBottomInset';
 import { useSessionStore } from '@/stores/session';
-import { useThemeColors } from '@/theme/useTheme';
 import { QuoteActions } from '../bookings/QuoteActions';
 import { clientName } from '../pro/clientName';
+import { requestHref } from '../requests/requestHref';
 import { MessageBubble } from './MessageBubble';
 import { MessageComposer } from './MessageComposer';
+import { PersonAvatar } from './PersonAvatar';
 import { QuoteCard } from './QuoteCard';
 import { requestStatus } from './requestStatus';
+import { DaySeparator } from './thread/DaySeparator';
+import { RequestMessageCard } from './thread/RequestMessageCard';
+import { RequestStatusStrip } from './thread/RequestStatusStrip';
+import { ThreadHeader } from './thread/ThreadHeader';
+import { ThreadMenu } from './thread/ThreadMenu';
+import { useConversationAction } from './useConversationAction';
 
 type Quote = QuoteRequestDetails['quotes'][number];
-type ThreadItem = { kind: 'message'; message: Message } | { kind: 'quote'; quote: Quote };
+type ThreadItem = { at: string } & (
+  { kind: 'message'; message: Message } | { kind: 'quote'; quote: Quote }
+);
 
 /** Les messages et les devis, dans l'ordre où ils sont arrivés (le devis s'affiche dans le fil). */
 function threadItems(messages: Message[], quotes: Quote[]): ThreadItem[] {
   return [
     ...messages.map((message) => ({ kind: 'message' as const, message, at: message.createdAt })),
     ...quotes.map((quote) => ({ kind: 'quote' as const, quote, at: quote.createdAt })),
-  ]
-    .sort((a, b) => a.at.localeCompare(b.at))
-    .map(({ at: _at, ...item }) => item);
+  ].sort((a, b) => a.at.localeCompare(b.at));
 }
+
+/** Le jour (sur le téléphone) d'un moment du fil : « 2026-11-23 ». */
+const localDay = (isoDateTime: string) => todayIso(new Date(isoDateTime));
 
 /**
  * Le fil d'une conversation (C4, maquette « Conversation avec devis »), par-dessus les onglets.
@@ -48,12 +58,13 @@ function threadItems(messages: Message[], quotes: Quote[]): ThreadItem[] {
  * - Le fil : messages, messages automatiques et devis. Il se rafraîchit toutes les 7 s.
  * - En bas : la zone d'écriture, jusqu'au bord de l'écran (elle porte la marge sûre), collée au clavier ; une demande close ferme la conversation.
  * À l'ouverture, la conversation est marquée comme lue (la pastille de l'onglet baisse).
- * Côté prestataire (S5, lot M14) : le nom du client en haut, et pas de boutons sous les devis.
+ * Côté prestataire (S5, puis sprint T6 comme le site) : le client et son événement en haut avec le menu « ⋮ », le
+ * bandeau d'état de la demande, les jours, ce que le client demande sous son premier message, et pas de boutons
+ * sous les devis.
  */
 export function ConversationScreen({ side = 'client' }: { side?: Side }) {
   const { t } = useTranslation();
   const { locale } = useLanguage();
-  const colors = useThemeColors();
   const router = useRouter();
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const userId = useSessionStore((s) => s.user?.id);
@@ -67,9 +78,27 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
   // À l'ouverture, et dès qu'un message arrive : la conversation est lue.
   const unread = summary?.unreadCount ?? 0;
   const { mutate: markRead } = useMarkConversationRead();
+  // … sauf si on vient de la marquer « non lue » : on repart vers la liste, elle doit le rester.
+  const leaving = useRef(false);
   useEffect(() => {
-    if (unread > 0) markRead(id);
+    if (unread > 0 && !leaving.current) markRead(id);
   }, [id, unread, markRead]);
+
+  const goBack = () =>
+    router.canGoBack()
+      ? router.back()
+      : router.replace(side === 'client' ? '/messages' : '/pro/messages');
+  const seeRequest = (requestId: string) => router.push(requestHref(requestId, side));
+  const action = useConversationAction();
+  const runAndLeave = (name: ConversationAction) => {
+    leaving.current = true;
+    action.run(name, [id], {
+      onDone: goBack,
+      onFailed: () => {
+        leaving.current = false;
+      },
+    });
+  };
 
   const request = details.data?.request;
   const closed =
@@ -80,6 +109,8 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
     : side === 'client'
       ? summary.providerName
       : clientName(summary.otherParticipant);
+
+  const items = threadItems(messages.data ?? [], details.data?.quotes ?? []);
 
   if (conversations.isSuccess && !summary) {
     return (
@@ -95,34 +126,61 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View
-          className="flex-row items-center gap-3 border-b border-border px-4 py-2"
-          accessibilityLabel={name ? t('messages.conversationWith', { name }) : undefined}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('messages.back')}
-            onPress={() =>
-              router.canGoBack()
-                ? router.back()
-                : router.replace(side === 'client' ? '/messages' : '/pro/messages')
+        {side === 'client' ? (
+          <ThreadHeader
+            name={name}
+            onBack={goBack}
+            subtitle={
+              request &&
+              `${t(`eventTypes.${request.eventType}`)} · ${shortDay(request.eventDate, locale)}`
             }
-            className="min-h-touch min-w-touch items-center justify-center rounded-full border border-border bg-card"
           >
-            <ChevronLeft size={22} color={colors.foreground} />
-          </Pressable>
-          <View className="min-w-0 flex-1">
-            <Text weight="bold" numberOfLines={1} accessibilityRole="header">
-              {name}
-            </Text>
-            {request ? (
-              <Text size="xs" tone="muted" numberOfLines={1}>
-                {`${t(`eventTypes.${request.eventType}`)} · ${shortDay(request.eventDate, locale)}`}
-              </Text>
-            ) : null}
-          </View>
-          {status ? <Badge variant={status.tone}>{status.label}</Badge> : null}
-        </View>
+            {status ? <Badge variant={status.tone}>{status.label}</Badge> : null}
+          </ThreadHeader>
+        ) : (
+          <ThreadHeader
+            name={name}
+            onBack={goBack}
+            avatar={
+              summary ? (
+                <PersonAvatar
+                  name={name}
+                  uri={summary.otherParticipant.avatarUrl}
+                  size={40}
+                  colorId={summary.otherParticipant.id}
+                />
+              ) : null
+            }
+            subtitle={
+              request &&
+              [
+                t(`eventTypes.${request.eventType}`),
+                shortDate(request.eventDate, locale),
+                request.guestCount ? t('search.guests', { count: request.guestCount }) : undefined,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            }
+          >
+            <ThreadMenu
+              archived={summary?.archived ?? false}
+              disabled={!summary || action.pending}
+              onSeeRequest={request && (() => seeRequest(request.id))}
+              onUnread={() => runAndLeave('unread')}
+              onArchive={() => runAndLeave(summary?.archived ? 'unarchive' : 'archive')}
+            />
+          </ThreadHeader>
+        )}
+        {side === 'provider' && request ? (
+          <RequestStatusStrip
+            request={request}
+            quoteAmount={details.data?.latestQuote?.totalAmount}
+            onMakeQuote={() =>
+              router.push({ pathname: '/pro/devis/[id]', params: { id: request.id } })
+            }
+            onSeeRequest={() => seeRequest(request.id)}
+          />
+        ) : null}
 
         <QueryState
           isPending={messages.isPending}
@@ -144,21 +202,32 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
             onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
             keyboardShouldPersistTaps="handled"
           >
-            {threadItems(messages.data ?? [], details.data?.quotes ?? []).map((item) =>
-              item.kind === 'message' ? (
-                <MessageBubble
-                  key={item.message.id}
-                  message={item.message}
-                  isMine={item.message.senderId === userId}
-                />
-              ) : (
-                <QuoteCard key={item.quote.id} quote={item.quote}>
-                  {details.data && side === 'client' ? (
-                    <QuoteActions details={details.data} quote={item.quote} />
+            {items.map((item, index) => {
+              const day = localDay(item.at);
+              const newDay =
+                side === 'provider' && (index === 0 || localDay(items[index - 1]!.at) !== day);
+              return (
+                <Fragment key={item.kind === 'message' ? item.message.id : item.quote.id}>
+                  {newDay ? <DaySeparator day={day} /> : null}
+                  {item.kind === 'message' ? (
+                    <MessageBubble
+                      message={item.message}
+                      isMine={item.message.senderId === userId}
+                      pro={side === 'provider'}
+                    />
+                  ) : (
+                    <QuoteCard quote={item.quote}>
+                      {details.data && side === 'client' ? (
+                        <QuoteActions details={details.data} quote={item.quote} />
+                      ) : null}
+                    </QuoteCard>
+                  )}
+                  {side === 'provider' && index === 0 && request ? (
+                    <RequestMessageCard request={request} onPress={() => seeRequest(request.id)} />
                   ) : null}
-                </QuoteCard>
-              ),
-            )}
+                </Fragment>
+              );
+            })}
           </ScrollView>
         </QueryState>
 
@@ -173,7 +242,7 @@ export function ConversationScreen({ side = 'client' }: { side?: Side }) {
             </Text>
           </View>
         ) : (
-          <MessageComposer conversationId={id} />
+          <MessageComposer conversationId={id} accent={side === 'provider'} />
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>

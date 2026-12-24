@@ -1,18 +1,16 @@
 import {
   allVisibleSelected,
   keepVisibleSelection,
-  selectionToastKey,
   toggleAllVisible,
   toggleSelected,
-  useUpdateConversations,
   type ConversationAction,
 } from '@afro/common';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { BackHandler } from 'react-native';
 import { useToastStore } from '@/stores/toasts';
 import { useHideTabBar } from '../../navigation/tabBarStore';
+import { useConversationAction } from '../useConversationAction';
 
 /**
  * Le mode sélection de l'onglet Messages (« ⋮ » → « Choisir des discussions », ou appui long sur une
@@ -28,12 +26,10 @@ import { useHideTabBar } from '../../navigation/tabBarStore';
  * - « Supprimer » demande d'abord une confirmation (`confirming`).
  */
 export function useSelectionMode(visibleIds: readonly string[]) {
-  const { t } = useTranslation();
   const [active, setActive] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [confirming, setConfirming] = useState(false);
-  const mutation = useUpdateConversations();
-  const showToast = useToastStore((s) => s.show);
+  const { run: runAction, pending } = useConversationAction();
 
   // La pastille ou la recherche a changé : on décoche ce qui n'est plus à l'écran (pendant le rendu,
   // comme le conseille React, plutôt que dans un effet).
@@ -75,28 +71,14 @@ export function useSelectionMode(visibleIds: readonly string[]) {
   );
 
   function run(action: ConversationAction) {
-    const ids = [...selected];
-    if (ids.length === 0) return;
-    mutation.mutate(
-      { ids, action },
-      {
-        onSuccess: () => {
-          showToast({
-            title: t(`messages.selection.${selectionToastKey(action)}`, { count: ids.length }),
-            duration: 3000,
-          });
-          stop();
-        },
-        onError: () => showToast({ title: t('messages.selection.error'), tone: 'info' }),
-      },
-    );
+    if (selected.length > 0) runAction(action, [...selected], { onDone: stop });
   }
 
   return {
     active,
     selected,
     allSelected: allVisibleSelected(selected, visibleIds),
-    pending: mutation.isPending,
+    pending,
     confirming,
     /** Entrer dans le mode sélection, avec une conversation déjà cochée (appui long) ou aucune. */
     start,

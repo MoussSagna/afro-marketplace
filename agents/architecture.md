@@ -398,7 +398,8 @@ apps/mobile/
                        MessageComposer, QuoteCard, requestStatus (badge d'une demande) ; liste refondue (28/11) :
                        useConversationList (conversations + demandes + catégories), conversationList (pastilles,
                        recherche, compteurs, sans écran), list/ (MessagesHeader, MessagesFilters, ConversationItem,
-                       ConversationSkeleton, MessagesEmptyState)
+                       ConversationSkeleton, MessagesEmptyState ; prestataire : ProMessagesHeader,
+                       ProMessagesFilters), thread/ (en-tête, bandeau d'état et menu du fil), useConversationAction
   src/features/requests/ Mes demandes (M10) : RequestsScreen (3 onglets), RequestDetailScreen (annuler, poser une question)
   src/features/bookings/ Devis et réservations (M11) : QuoteActions (accepter / refuser + panneau du bas), BookingPanel
                        (ma réservation, annulation), BookingsScreen (/reservations), bookingStatus
