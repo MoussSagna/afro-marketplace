@@ -59,7 +59,7 @@ tablette à 1280 et 820 px, 2 colonnes puis 1 sur mobile, aucun débordement.
 | ------------------------- | ------------------------------------------------------------------------------------------ |
 | Même pied de page partout | ✅ tests Vitest (FAQ, espace pro) et Playwright (`/`, `/faq`, `/recherche`, espace client) |
 | Liens                     | ✅ tests (Découvrir, Je suis, Aide, légal)                                                 |
-| Lettre d'information      | ✅ adresse invalide refusée ; message honnête (rien n'est enregistré)                      |
+| Lettre d'information      | Retirée le 24/12/2026                                                                      |
 | Réseaux sociaux           | ✅ pastilles non cliquables tant qu'il n'y a pas de compte                                 |
 | Accessibilité             | ✅ axe-core (pages publiques, espace client)                                               |
 | Débordement horizontal    | ✅ aucun (5 formats)                                                                       |
@@ -71,7 +71,7 @@ tablette à 1280 et 820 px, 2 colonnes puis 1 sur mobile, aucun débordement.
 | Logo                         | Logo existant (version claire) : la maquette montre un autre logo (« wenzee » en minuscules).              |
 | Fond                         | Brun uni, sans halos ni motifs géométriques (dernière consigne de Mouss : fonds unis, sans petits décors). |
 | Réseaux sociaux              | Pas encore de comptes : pastilles non cliquables (adresses à renseigner dans `footerContent.ts`).          |
-| Lettre d'information         | Pas de back-end : rien n'est enregistré (lot Supabase / emails).                                           |
+| Lettre d'information         | Retirée le 24/12/2026 : rien n'était enregistré (question n° 17).                                          |
 | « Contactez-nous »           | Page « bientôt disponible ».                                                                               |
 | Mention « données fictives » | Ajoutée discrètement à côté du copyright (le site en ligne utilise des données de démonstration).          |
 | Description                  | Passe à la ligne après « en » au lieu de « France » (police Inter un peu plus large que la maquette).      |

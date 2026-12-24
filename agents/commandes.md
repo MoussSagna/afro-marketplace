@@ -205,6 +205,22 @@ Sur la vraie base, le plan du site (`/sitemap.xml`) n'est plus un fichier du bui
 `api/seo.ts` le tire de la base (pages fixes, catégories, fiches publiées ; SEO-4), sans prestataire de démo. Revenir aux mocks : supprimer les trois
 variables Vercel de Production et redéployer (`.env.production` garde `VITE_USE_MOCKS=true`).
 
+## Suivi des erreurs du site avec Sentry (24/12/2026)
+
+Le code est prêt et **éteint** tant que la variable ci-dessous n'existe pas. À faire une fois, par Mouss :
+
+1. **sentry.io** : créer un compte et une organisation. **Data Storage Location : European Union (Francfort)**. Ce choix ne
+   se change plus ensuite, et la politique de confidentialité annonce l'Allemagne.
+2. Créer un projet de type **Browser JavaScript** ou **React**, nommé `wenzee-web`. Ignorer le code d'installation proposé.
+3. Copier le **DSN** (Project Settings → Client Keys). Il contient `.de.sentry.io`. C'est une adresse publique, pas un secret.
+4. **Vercel** → Settings → Environment Variables : `VITE_SENTRY_DSN` = le DSN, environnement **Production** seulement, puis
+   **Redeploy** de la production.
+5. **Essai** : sur le site de production, ouvrir la console du navigateur et lancer
+   `setTimeout(() => { throw new Error('Essai du suivi des erreurs') })`. L'erreur arrive dans Sentry → Issues en moins
+   d'une minute (désactiver le bloqueur de publicité, qui peut bloquer Sentry).
+
+Pour l'éteindre : supprimer la variable et redéployer.
+
 ## Connexion avec Google (S12, 03/12/2026)
 
 À faire une fois par Mouss, après « Mettre `dev` sur Supabase staging ». **Jamais** le secret Google dans le dépôt
