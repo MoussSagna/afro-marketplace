@@ -1,13 +1,11 @@
 /**
  * L'adresse du site Wenzee, pour les pages qui n'existent que là (pages légales, FAQ…) et pour les liens
- * partagés. En attendant le vrai domaine : une adresse fictive
- * (`wenzee.example`, réservée aux exemples). À changer ICI seulement (ou avec `EXPO_PUBLIC_SITE_URL`),
- * voir questions-ouvertes.md n° 14.
+ * partagés. En attendant le vrai domaine : l'adresse de production sur Vercel. À changer ICI seulement
+ * (ou avec `EXPO_PUBLIC_SITE_URL`), voir questions-ouvertes.md n° 14.
  */
-export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? 'https://wenzee.example').replace(
-  /\/$/,
-  '',
-);
+export const SITE_URL = (
+  process.env.EXPO_PUBLIC_SITE_URL ?? 'https://afromarket-delta.vercel.app'
+).replace(/\/$/, '');
 
 /** Les pages du site ouvertes depuis l'app. */
 export const SITE_PAGES = {

@@ -392,7 +392,7 @@ apps/mobile/
                        Invités), FiltersSheet + BudgetSlider, useSearchFilters (filtres ↔ adresse, `vue=resultats`)
                        Filtres : SearchFiltersSheet (+ FilterViews, filterDraft), bouton seulement en mode résultats
   src/features/favorites/ FavoriteButton (le cœur des cartes) ; favoris dans src/stores/favorites.ts (téléphone)
-  src/features/provider-profile/ Profil prestataire (M8) : ProviderProfileScreen, ProfileGallery (+ visionneuse),
+  src/features/provider-profile/ Profil prestataire (M8) : ProviderProfileScreen, ProfileGallery (+ visionneuse), preview/ (la page vue par son prestataire : PreviewBadge, CompletionTip, SharePageSheet),
                        onglets (ProfileTabs), ReportSheet, profileText (prix d'une formule, invités, annulation…)
   src/features/messaging/ Messagerie (M10) : ConversationsScreen, ConversationScreen (fil + devis), MessageBubble,
                        MessageComposer, QuoteCard, requestStatus (badge d'une demande) ; liste refondue (28/11) :

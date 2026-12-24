@@ -1,4 +1,5 @@
 import { Heart, Share } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useThemeColors } from '@/theme/useTheme';
@@ -8,6 +9,8 @@ import type { DynamicHeaderState } from './useDynamicHeader';
 type DynamicVendorHeaderProps = DynamicHeaderState & {
   title: string;
   onBack(): void;
+  /** Au centre, sur la photo (voir `DynamicHeader`). */
+  badge?: ReactNode;
   onShare(): void;
   isFavorite?: boolean;
   /** Absent : pas de cœur (un prestataire qui regarde sa propre page). */

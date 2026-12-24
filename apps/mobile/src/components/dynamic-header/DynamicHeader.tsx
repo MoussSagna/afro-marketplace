@@ -68,6 +68,8 @@ type DynamicHeaderProps = DynamicHeaderState & {
   /** Le nom affiché au centre quand le titre principal est sorti de l'écran (une ligne, « … » si trop long). */
   title: string;
   onBack(): void;
+  /** Au centre tant que la photo est là (« Aperçu · vue client ») ; laisse la place au nom en défilant. */
+  badge?: ReactNode;
   /** Les boutons de droite (des `HeaderButton`). */
   actions?: ReactNode;
 };
@@ -84,6 +86,7 @@ export function DynamicHeader({
   progress,
   safeAreaTop,
   onBack,
+  badge,
   actions,
 }: DynamicHeaderProps) {
   const { t } = useTranslation();
@@ -95,6 +98,9 @@ export function DynamicHeader({
   const titleStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, TITLE_RANGE, [0, 1], Extrapolation.CLAMP),
     transform: [{ translateY: interpolate(progress.value, [0, 1], [TITLE_RISE, 0]) }],
+  }));
+  const badgeStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, VEIL_RANGE, [1, 0], Extrapolation.CLAMP),
   }));
 
   return (
@@ -119,6 +125,11 @@ export function DynamicHeader({
       </Animated.View>
 
       <View pointerEvents="box-none" style={[styles.bar, { marginTop: safeAreaTop }]}>
+        {badge ? (
+          <Animated.View pointerEvents="none" style={[styles.badge, badgeStyle]}>
+            {badge}
+          </Animated.View>
+        ) : null}
         <HeaderButton label={t('common.back')} onPress={onBack}>
           <ChevronLeft size={22} color={INK} />
         </HeaderButton>
@@ -161,4 +172,5 @@ const styles = StyleSheet.create({
     boxShadow: '0 2px 8px rgba(43, 26, 18, 0.18)',
   },
   title: { flex: 1, alignItems: 'center' },
+  badge: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

@@ -50,7 +50,7 @@ describe('Profil pro (lot M15b)', () => {
     expect(
       screen.getByRole('button', { name: `Avis reçus, ${unanswered} sans réponse` }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Voir ma page publique' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Ma page publique' })).toBeOnTheScreen();
   });
 
   it('les photos se modifient encore sur le site : la ligne ouvre la bonne page', async () => {
@@ -70,7 +70,7 @@ describe('Profil pro (lot M15b)', () => {
     await fireEvent(visible, 'valueChange', false);
     expect(await screen.findByText(/^Ton profil est en pause/)).toBeOnTheScreen();
     expect(providerOf(db).status).toBe('paused');
-    expect(screen.queryByRole('button', { name: 'Voir ma page publique' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ma page publique' })).toBeNull();
 
     await fireEvent(screen.getByLabelText('Profil visible'), 'valueChange', true);
     expect(await screen.findByText('En ligne')).toBeOnTheScreen();

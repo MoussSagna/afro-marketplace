@@ -294,7 +294,7 @@ describe('Profil vu par un prestataire (comptes séparés)', () => {
 
   it('sa page s’ouvre en aperçu : ni favori, ni événement, ni devis, ni signalement', async () => {
     await open(SLUG, signInAsProvider);
-    expect(await screen.findByText(/^Aperçu de ta page publique/)).toBeOnTheScreen();
+    expect(await screen.findByText('Aperçu · vue client')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /favoris/ })).toBeNull();
     expect(screen.getByRole('button', { name: /^Partager/ })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /événement/ })).toBeNull();

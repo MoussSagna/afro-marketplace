@@ -128,9 +128,9 @@ d'en empiler une seconde (comportement d'expo-router, non testé ici).
 Mouss (17/12) : reporter toute la refonte dans l'app. Maquettes validées :
 `/mnt/project-files/maquette-espace-pro/telephone-*/` ; détail par écran dans `avancement.md` (sprints T1 à T7).
 
-| #    | Report                                                                                                                                                                                                                                                                               | Statut |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| M-24 | T1 tableau de bord (✅ 23/12/2026) · T2 demandes (recherche, filtres, tri ; ✅ 23/12/2026) · T3 détail d'une demande (✅ 23/12/2026) · T4 page « Réservations » (✅ 23/12/2026) · T5 agenda (✅ 24/12/2026) · T6 messages (✅ 24/12/2026) · T7 ma page publique (partager, modifier) | ☐      |
+| #    | Report                                                                                                                                                                                                                                                                          | Statut        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M-24 | T1 tableau de bord (✅ 23/12/2026) · T2 demandes (recherche, filtres, tri ; ✅ 23/12/2026) · T3 détail d'une demande (✅ 23/12/2026) · T4 page « Réservations » (✅ 23/12/2026) · T5 agenda (✅ 24/12/2026) · T6 messages (✅ 24/12/2026) · T7 ma page publique (✅ 24/12/2026) | ✅ 24/12/2026 |
 
 ## Petits écarts
 

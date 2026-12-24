@@ -24,7 +24,7 @@ import { ProviderCard } from '../providers/ProviderCard';
 /**
  * « Mon profil » (S7, lots M15b et M15c), dernier onglet du prestataire :
  * - l'aperçu de sa carte dans la recherche, et l'état du profil (« En ligne », « En pause »…) ;
- * - les réservations, puis les sections du profil (avis reçus, présentation, formules, zone…) : elles se modifient
+ * - « Ma page publique » (si elle est en ligne), les réservations, puis les sections du profil (avis reçus, présentation, formules, zone…) : elles se modifient
  *   dans l'app (lot M15c), sauf les photos qui s'ouvrent encore sur le site ;
  * - « Profil visible » : la pause pendant les vacances ;
  * - « Mon compte » : informations, mot de passe, langue, se déconnecter.
@@ -115,6 +115,12 @@ function Profile({ details }: { details: MyProviderDetails }) {
       ) : null}
 
       <Card className="px-3.5 py-0" accessibilityLabel={t('proProfile.sections')}>
+        {published ? (
+          <Row
+            label={t('proProfile.publicPage')}
+            onPress={() => router.push(profileHref(profile.slug))}
+          />
+        ) : null}
         <Row label={t('proBookings.title')} onPress={() => router.push('/pro/reservations')} />
         <Row
           label={t('proProfile.reviews')}
@@ -168,15 +174,6 @@ function Profile({ details }: { details: MyProviderDetails }) {
         </Text>
       ) : null}
 
-      {published ? (
-        <Button
-          variant="secondary"
-          fullWidth
-          onPress={() => router.push(profileHref(profile.slug))}
-        >
-          {t('proProfile.publicPage')}
-        </Button>
-      ) : null}
       <Card className="px-3.5 py-0">
         <Row label={t('account.screenTitle')} onPress={() => router.push('/pro/compte')} last />
       </Card>
