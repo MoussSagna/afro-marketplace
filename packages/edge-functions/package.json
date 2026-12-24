@@ -1,6 +1,6 @@
 {
   "name": "@afro/edge-functions",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Tests et vérification des types du code des Edge Functions (le code est dans supabase/functions, lu par Deno).",

@@ -1,5 +1,41 @@
 # @afro/common
 
+## 0.7.0
+
+### Minor Changes
+
+- 92020cd: App mobile : « Créer un événement » en 5 étapes (type, date et lieu, invités, budget exact, prestations) avec récapitulatif, comme sur le site ; même parcours pour modifier un événement.
+- 97e77cf: App mobile : « Ajuster pour ce prestataire » change les invités ou le budget pour une seule demande de devis, et des idées de précisions s'ajoutent au message d'un toucher.
+- 05bfd27: App mobile : la recherche se filtre par prestations, type d'événement, langues parlées et zone de déplacement, comme sur le site.
+- 40ba2c0: Nouvelle page « Demander un devis » : depuis un événement, la demande reprend l'événement (date, lieu, invités, budget), sans rien ressaisir ; sinon, on choisit l'un de ses événements à venir ou « Sans événement ». Le prestataire est ajouté à l'événement avec le statut « Devis demandé ».
+- c773fe3: Nouvelle page « Mes avis » dans l'espace client : les avis à laisser après une prestation, puis les avis déjà donnés avec la réponse du prestataire.
+
+### Patch Changes
+
+- 3425d21: App mobile : l'agenda du prestataire montre aussi les demandes en attente, et le détail du jour choisi, comme sur le site.
+- 0df544a: App mobile : comptes client et prestataire séparés (choix à l'inscription, chaque compte arrive sur son espace, plus de « mode pro ») et confirmation du mot de passe à l'inscription.
+- ea50906: App mobile : le prestataire cherche, filtre et trie ses demandes reçues, rangées en 5 onglets comme sur le site.
+- c0c681f: App mobile : le détail d'une demande reçue montre la photo, le délai pour répondre, les disponibilités du jour, le client et le suivi, comme sur le site.
+- 97e77cf: App mobile : la demande de devis reprend l'événement (date, lieu, invités, budget) et prépare le message.
+- 3e07cfe: App mobile : sans réseau, l'app le dit, garde affiché ce qui est déjà chargé et reprend les chargements toute seule au retour de la connexion.
+- 1776681: App mobile : un nouveau prestataire crée son profil et l'envoie en validation sans quitter l'app.
+- b60c553: App mobile : ajouter, modifier et supprimer un invité, avec les mêmes contrôles de doublons que le site.
+- a4707db: App mobile : importer des invités depuis un fichier CSV, en 4 étapes comme sur le site.
+- c493072: App mobile : onglet « Invités » d'un événement, avec les chiffres, la recherche, la fiche d'un invité et sa réponse.
+- f8382b1: App mobile : sélectionner plusieurs invités (réponse, suppression) et exporter la liste en CSV.
+- 6df2cb4: App mobile : écran « Mes avis » (à laisser, laissés, réponse du prestataire) et accès direct à « Mes réservations » depuis « Mon compte ».
+- a27e8bc: App mobile : « Mes événements » se filtre par période, se recherche et montre le budget de chaque événement.
+- 35ace83: App mobile : dans ses messages, le prestataire voit où en est chaque demande et peut faire un devis depuis la conversation, comme sur le site.
+- d7e5a23: App mobile : « Mon événement » a des onglets, une jauge du budget, le montant des devis et les prestations à trouver.
+- c710cc4: App mobile : notifications push (demandes, devis, réservations, messages), à activer dans Mon compte → Notifications.
+- a581bc9: App mobile : le prestataire voit sa page comme un client, copie ou partage son lien et sait ce qu'il reste à compléter, comme sur le site. Les liens vers le site ouvrent la vraie adresse de production.
+- ac180b4: App mobile : on peut partager la fiche d'un prestataire, et un prestataire choisit les types d'événements qu'il accepte.
+- 970263e: App mobile : le prestataire ajoute et supprime les photos de son profil dans l'app.
+- 4dd3f96: App mobile : le prestataire retrouve ses réservations à venir, passées et annulées, comme sur le site.
+- d9edec2: App mobile : le tableau de bord du prestataire reprend celui du site (chiffres, demandes récentes, prochaines dates, performances).
+- b737a92: App mobile : les communes de France sont proposées pendant la frappe, dans la création d'un événement (code postal rempli s'il est unique) et dans la recherche.
+- 581de86: Notifications push : la base sait quels téléphones prévenir pour chaque compte (rien n'est encore envoyé).
+
 ## 0.6.0
 
 No changes in this release.

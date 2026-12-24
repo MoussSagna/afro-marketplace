@@ -1,5 +1,63 @@
 # @afro/web
 
+## 0.7.0
+
+### Minor Changes
+
+- 40ba2c0: Nouvelle page « Demander un devis » : depuis un événement, la demande reprend l'événement (date, lieu, invités, budget), sans rien ressaisir ; sinon, on choisit l'un de ses événements à venir ou « Sans événement ». Le prestataire est ajouté à l'événement avec le statut « Devis demandé ».
+- c773fe3: Nouvelle page « Mes avis » dans l'espace client : les avis à laisser après une prestation, puis les avis déjà donnés avec la réponse du prestataire.
+
+### Patch Changes
+
+- 0df544a: App mobile : comptes client et prestataire séparés (choix à l'inscription, chaque compte arrive sur son espace, plus de « mode pro ») et confirmation du mot de passe à l'inscription.
+- 92020cd: App mobile : « Créer un événement » en 5 étapes (type, date et lieu, invités, budget exact, prestations) avec récapitulatif, comme sur le site ; même parcours pour modifier un événement.
+- ea50906: App mobile : le prestataire cherche, filtre et trie ses demandes reçues, rangées en 5 onglets comme sur le site.
+- c0c681f: App mobile : le détail d'une demande reçue montre la photo, le délai pour répondre, les disponibilités du jour, le client et le suivi, comme sur le site.
+- 97e77cf: App mobile : « Ajuster pour ce prestataire » change les invités ou le budget pour une seule demande de devis, et des idées de précisions s'ajoutent au message d'un toucher.
+- 05bfd27: App mobile : la recherche se filtre par prestations, type d'événement, langues parlées et zone de déplacement, comme sur le site.
+- a4707db: App mobile : importer des invités depuis un fichier CSV, en 4 étapes comme sur le site.
+- c493072: App mobile : onglet « Invités » d'un événement, avec les chiffres, la recherche, la fiche d'un invité et sa réponse.
+- a27e8bc: App mobile : « Mes événements » se filtre par période, se recherche et montre le budget de chaque événement.
+- d7e5a23: App mobile : « Mon événement » a des onglets, une jauge du budget, le montant des devis et les prestations à trouver.
+- ac180b4: App mobile : on peut partager la fiche d'un prestataire, et un prestataire choisit les types d'événements qu'il accepte.
+- 4dd3f96: App mobile : le prestataire retrouve ses réservations à venir, passées et annulées, comme sur le site.
+- d9edec2: App mobile : le tableau de bord du prestataire reprend celui du site (chiffres, demandes récentes, prochaines dates, performances).
+- b737a92: App mobile : les communes de France sont proposées pendant la frappe, dans la création d'un événement (code postal rempli s'il est unique) et dans la recherche.
+- 3212a40: Fiche prestataire : le bouton « Ajouter à un événement » a le même style que les autres boutons, y compris depuis un événement.
+- 735a632: Demande de devis depuis un événement : « Ajuster pour ce prestataire » (invités et budget pour cette demande seulement) et idées de précisions à ajouter au message en un clic.
+- 67dbc7e: Sur ordinateur et tablette, la page Messages du client reprend la mise en page de celle du prestataire (recherche, filtres, en-tête de l'événement, carte de la demande).
+- 424789a: Sur ordinateur et tablette, « Messages » est dans le menu du site (avec la pastille des non-lus) et n'est plus un onglet de l'espace client.
+- b7f0e6e: Fiche prestataire sur ordinateur et tablette : bouton « Partager » à côté du cœur des favoris.
+- Updated dependencies [3425d21]
+- Updated dependencies [0df544a]
+- Updated dependencies [92020cd]
+- Updated dependencies [ea50906]
+- Updated dependencies [c0c681f]
+- Updated dependencies [97e77cf]
+- Updated dependencies [97e77cf]
+- Updated dependencies [05bfd27]
+- Updated dependencies [3e07cfe]
+- Updated dependencies [1776681]
+- Updated dependencies [b60c553]
+- Updated dependencies [a4707db]
+- Updated dependencies [c493072]
+- Updated dependencies [f8382b1]
+- Updated dependencies [6df2cb4]
+- Updated dependencies [a27e8bc]
+- Updated dependencies [35ace83]
+- Updated dependencies [d7e5a23]
+- Updated dependencies [c710cc4]
+- Updated dependencies [a581bc9]
+- Updated dependencies [ac180b4]
+- Updated dependencies [970263e]
+- Updated dependencies [4dd3f96]
+- Updated dependencies [d9edec2]
+- Updated dependencies [b737a92]
+- Updated dependencies [40ba2c0]
+- Updated dependencies [c773fe3]
+- Updated dependencies [581de86]
+  - @afro/common@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
