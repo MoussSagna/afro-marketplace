@@ -97,6 +97,9 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   jamais du service d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
   `notification_prefs_group`, un déclencheur, un test pgTAP, puis son modèle dans `_shared/emails/templates.ts` et
   ses tests.
+- **Notifications push** (sprint 15, en cours) : la table `push_devices` garde les téléphones à prévenir. On n'y écrit que
+  par `register_push_device`, qui reprend le jeton à l'ancien compte du téléphone. L'app doit appeler
+  `unregisterPushDevice` **avant** `signOut` (après, il n'y a plus de session). L'envoi arrive avec la PR P2.
 - **Edge Functions** : Deno lit `supabase/functions/` ; tout le code utile est dans `_shared/` (TypeScript sans
   dépendance, imports en `.ts`, ni `Deno` ni `npm:`), pour être testé par Vitest et vérifié par `tsc` dans
   `packages/edge-functions` (ses tests importent `../../../supabase/functions/_shared/…`). Le `index.ts` de chaque

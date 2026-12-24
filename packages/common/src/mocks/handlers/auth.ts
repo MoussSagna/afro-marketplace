@@ -271,6 +271,8 @@ export function authHandlers(db: MockDb) {
         delete user.avatarUrl;
         // Ses favoris sont effacés (S10b).
         data.favorites = data.favorites.filter((f) => f.userId !== user.id);
+        // Ses téléphones aussi : ils ne reçoivent plus rien.
+        data.pushDevices = data.pushDevices.filter((d) => d.userId !== user.id);
         // Les invités de ses événements aussi : des données de personnes sans compte Wenzee.
         const myEvents = new Set(
           data.events.filter((e) => e.clientId === user.id).map((e) => e.id),
