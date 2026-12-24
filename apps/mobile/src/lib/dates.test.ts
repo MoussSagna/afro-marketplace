@@ -1,5 +1,6 @@
 import {
   conversationTime,
+  dayTitle,
   messageTime,
   monthGrid,
   monthRange,
@@ -22,6 +23,11 @@ describe('dates des calendriers', () => {
   it('écrit le jour de la semaine en court, avec une majuscule', () => {
     expect(shortWeekday('2026-12-23', 'fr-FR')).toBe('Mer.');
     expect(shortWeekday('2026-12-23', 'en-GB')).toBe('Wed');
+  });
+
+  it('écrit le jour choisi dans l’agenda, avec une majuscule', () => {
+    expect(dayTitle('2026-12-27', 'fr-FR')).toBe('Dimanche 27 décembre');
+    expect(dayTitle('2026-12-27', 'en-GB')).toMatch(/^Sunday,? 27 December$/);
   });
 
   it('écrit le mois d’un avis', () => {

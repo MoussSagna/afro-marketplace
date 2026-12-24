@@ -1,40 +1,11 @@
 import { GUEST_MAX, GUEST_SHORTCUTS, GUEST_STEP } from '@afro/common';
-import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
+import { RoundIconButton } from '@/components/RoundIconButton';
 import { Chip, Text } from '@/components/ui';
-import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 import { StepError, StepTitle } from './FlowParts';
-
-function RoundButton({
-  icon: Icon,
-  label,
-  disabled,
-  onPress,
-}: {
-  icon: LucideIcon;
-  label: string;
-  disabled: boolean;
-  onPress(): void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      className={cn(
-        'h-[52px] w-[52px] items-center justify-center rounded-full border-[1.5px] border-border bg-card active:opacity-80',
-        disabled && 'opacity-40',
-      )}
-    >
-      <Icon size={22} color={colors.primary} strokeWidth={2.4} />
-    </Pressable>
-  );
-}
 
 /** Étape 3 · Invités : un grand nombre (− / + par 10, ou saisie au clavier) et des raccourcis. */
 export function GuestsStep({
@@ -54,7 +25,8 @@ export function GuestsStep({
     <View>
       <StepTitle title={t('events.form.guestsQuestion')} intro={t('events.form.guestsIntro')} />
       <View className="mt-3 flex-row items-center justify-between px-2">
-        <RoundButton
+        <RoundIconButton
+          size="lg"
           icon={Minus}
           label={t('events.form.guestsLess', { count: GUEST_STEP })}
           disabled={count <= 1}
@@ -78,7 +50,8 @@ export function GuestsStep({
             {t('events.form.guestsUnit')}
           </Text>
         </View>
-        <RoundButton
+        <RoundIconButton
+          size="lg"
           icon={Plus}
           label={t('events.form.guestsMore', { count: GUEST_STEP })}
           disabled={count >= GUEST_MAX}

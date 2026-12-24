@@ -167,6 +167,8 @@ mobile ajoute sa ligne ici.
       second panneau s'ouvre bien après le premier).
 - [ ] **Réservations du prestataire, dans l'app** (23/12/2026) : l'ouvrir depuis « Mon profil » et depuis la case du tableau de
       bord, passer d'un onglet à l'autre, puis « Message » et « Détails » depuis une carte.
+- [ ] **Agenda du prestataire, dans l'app** (24/12/2026) : lire les points et les hachures (clair et sombre), bloquer puis
+      débloquer un jour, ouvrir une réservation, changer « N max. par jour ».
 
 ## Ouvertes
 

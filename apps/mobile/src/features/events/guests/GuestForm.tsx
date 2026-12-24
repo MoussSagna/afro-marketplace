@@ -9,16 +9,16 @@ import {
   type EventGuestInput,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Minus, Plus, TriangleAlert, type LucideIcon } from 'lucide-react-native';
+import { Minus, Plus, TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import type { z } from 'zod';
+import { RoundIconButton } from '@/components/RoundIconButton';
 import { Button, Chip, Text } from '@/components/ui';
 import { FormInput } from '@/features/auth/components/FormInput';
 import { useErrorText } from '@/i18n/useErrorText';
-import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useTheme';
 import { GuestStatusPicker } from './GuestStatusPicker';
 
@@ -262,7 +262,7 @@ function CountRow({
         {label}
       </Text>
       <View className="flex-row items-center gap-2">
-        <RoundButton
+        <RoundIconButton
           icon={Minus}
           label={t('events.guestList.less', { label })}
           disabled={value <= 0}
@@ -276,7 +276,7 @@ function CountRow({
         >
           {value}
         </Text>
-        <RoundButton
+        <RoundIconButton
           icon={Plus}
           label={t('events.guestList.moreOne', { label })}
           disabled={value >= EVENT_GUEST_PARTY_MAX}
@@ -284,34 +284,5 @@ function CountRow({
         />
       </View>
     </View>
-  );
-}
-
-function RoundButton({
-  icon: Icon,
-  label,
-  disabled,
-  onPress,
-}: {
-  icon: LucideIcon;
-  label: string;
-  disabled: boolean;
-  onPress(): void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      className={cn(
-        'h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-border bg-card active:opacity-80',
-        disabled && 'opacity-40',
-      )}
-    >
-      <Icon size={18} color={colors.primary} strokeWidth={2.4} />
-    </Pressable>
   );
 }
