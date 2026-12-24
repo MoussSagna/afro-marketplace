@@ -178,6 +178,8 @@ mobile ajoute sa ligne ici.
       mode sélection des Messages après avoir défilé ; tirer vers le bas pour recharger les Messages.
 - [ ] **Pastille « Réservations » des Messages, dans l'app** (24/12/2026) : faire glisser la rangée de pastilles, choisir
       « Réservations » puis « Devis » : un devis accepté n'est plus que dans « Réservations ».
+- [ ] **Hors ligne, dans l'app** (24/12/2026) : couper le réseau (mode avion) puis le remettre : les deux toasts apparaissent. Avec
+      Supabase seulement : ouvrir hors ligne un écran jamais ouvert, puis remettre le réseau sans rien toucher.
 
 ## Ouvertes
 

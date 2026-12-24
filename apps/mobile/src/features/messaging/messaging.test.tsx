@@ -1,4 +1,5 @@
 import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactElement } from 'react';
@@ -310,6 +311,20 @@ describe('Messagerie : liste des conversations (refonte)', () => {
     expect(screen.getByText('Aucune réservation pour l’instant')).toBeOnTheScreen();
     await press('Voir toutes les conversations');
     expect(screen.getByRole('tab', { name: 'Tous' })).toBeSelected();
+  });
+
+  it('sans réseau : le dit au lieu de charger sans fin, puis la liste arrive au retour', async () => {
+    onlineManager.setOnline(false);
+    try {
+      const { db } = await open('/messages');
+      expect(await screen.findByText('Tu es hors ligne')).toBeOnTheScreen();
+      await act(async () => onlineManager.setOnline(true));
+      await screen.findByRole('tab', { name: 'Tous' });
+      expect(shownNames(db)).toEqual(clientConversations(db).map((c) => c.providerName));
+      expect(screen.queryByText('Tu es hors ligne')).toBeNull();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('recherche en temps réel, sans accents, avec un état « aucun résultat »', async () => {
