@@ -30,7 +30,7 @@ export function MessagesFilters({
   const { t } = useTranslation();
   const colors = useThemeColors();
 
-  const icons: Record<ConversationFilter, ReactNode> = {
+  const icons: Record<(typeof CONVERSATION_FILTERS)[number], ReactNode> = {
     all: <Inbox size={18} color={value === 'all' ? colors.primary : colors.foreground} />,
     unread: <View className="h-2.5 w-2.5 rounded-full bg-primary" />,
     quotes: <FileText size={18} color={value === 'quotes' ? colors.primary : colors.foreground} />,

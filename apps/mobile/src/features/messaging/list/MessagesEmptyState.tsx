@@ -1,8 +1,10 @@
 import {
   Archive,
+  CalendarCheck,
   CheckCheck,
   CloudOff,
   FileText,
+  Inbox,
   MessageCircle,
   SearchX,
   Sparkles,
@@ -16,7 +18,9 @@ const ICONS = {
   empty: MessageCircle,
   search: SearchX,
   unread: CheckCheck,
+  requests: Inbox,
   quotes: FileText,
+  bookings: CalendarCheck,
   archived: Archive,
   error: CloudOff,
 } as const;
@@ -26,8 +30,8 @@ export type MessagesEmptyKind = keyof typeof ICONS;
 /**
  * Les écrans « rien à afficher » de l'onglet Messages, tous sur le même modèle
  * (comme l'état vide des Favoris) : une icône sur un rond sable, un titre, une phrase, un bouton.
- * - empty : aucune conversation ; search : recherche sans résultat ; unread / quotes / archived :
- *   pastille vide ;
+ * - empty : aucune conversation ; search : recherche sans résultat ; unread / requests / quotes /
+ *   bookings / archived : pastille vide ;
  *   error : chargement impossible (avec « Réessayer »).
  * Le grand rond (avec l'étincelle) est réservé à « aucune conversation » ; les autres restent discrets.
  */

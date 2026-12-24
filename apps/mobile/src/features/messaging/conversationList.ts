@@ -8,7 +8,18 @@ import { clientName } from '../pro/clientName';
 
 /** Les pastilles au-dessus de la liste (« Archivées » en dernier, comme sur le site). */
 export const CONVERSATION_FILTERS = ['all', 'unread', 'quotes', 'archived'] as const;
-export type ConversationFilter = (typeof CONVERSATION_FILTERS)[number];
+
+/** Côté prestataire (comme le site) : « Demandes » (à traiter) et « Réservations » en plus. */
+export const PROVIDER_CONVERSATION_FILTERS = [
+  'all',
+  'unread',
+  'requests',
+  'quotes',
+  'bookings',
+  'archived',
+] as const;
+export type ProviderConversationFilter = (typeof PROVIDER_CONVERSATION_FILTERS)[number];
+export type ConversationFilter = (typeof CONVERSATION_FILTERS)[number] | ProviderConversationFilter;
 
 /**
  * Une ligne de la liste, prête à afficher : la conversation (inchangée) et ce qu'on sait
@@ -24,7 +35,9 @@ export type ConversationEntry = {
   avatarUrl?: string;
   /** Badge « vérifié » : seulement pour un prestataire vérifié, vu côté client. */
   verified: boolean;
-  /** Un devis a été envoyé dans cette conversation (pastille « Devis »). */
+  /** La demande de devis de la conversation, si elle est chargée. */
+  request?: QuoteRequestSummary['request'];
+  /** Pastille « Devis ». Client : un devis a été envoyé. Prestataire : son devis attend une réponse. */
   hasQuote: boolean;
 };
 
@@ -61,7 +74,8 @@ export function buildConversationEntries(
       avatarUrl:
         summary.otherParticipant.avatarUrl ?? (isClient ? request?.provider.coverUrl : undefined),
       verified: isClient && (request?.provider.isProVerified ?? false),
-      hasQuote: Boolean(request?.latestQuote),
+      request: request?.request,
+      hasQuote: isClient ? Boolean(request?.latestQuote) : request?.request.status === 'quoted',
     };
   });
 }
@@ -72,14 +86,16 @@ export function searchable(text: string): string {
 }
 
 /**
- * La pastille choisie : toutes, celles qui ont des non-lus, celles où un devis a été envoyé, ou les
+ * La pastille choisie : toutes, les non lues, les demandes à traiter, les devis, les réservations, ou les
  * archivées. Une conversation archivée ne se montre QUE dans « Archivées » (règle partagée avec le site,
  * `isInArchiveView` de `@afro/common`).
  */
 export function matchesFilter(entry: ConversationEntry, filter: ConversationFilter): boolean {
   if (!isInArchiveView(entry.summary, filter === 'archived')) return false;
   if (filter === 'unread') return entry.summary.unreadCount > 0;
+  if (filter === 'requests') return entry.request?.status === 'pending';
   if (filter === 'quotes') return entry.hasQuote;
+  if (filter === 'bookings') return entry.request?.status === 'accepted';
   return true;
 }
 
@@ -108,7 +124,9 @@ export function conversationCounts(
   return {
     all: count('all'),
     unread: count('unread'),
+    requests: count('requests'),
     quotes: count('quotes'),
+    bookings: count('bookings'),
     archived: count('archived'),
   };
 }
