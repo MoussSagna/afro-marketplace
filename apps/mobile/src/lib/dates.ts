@@ -64,6 +64,17 @@ export function longDay(iso: string, locale: string): string {
   }).format(noonUtc(iso));
 }
 
+/** « Dimanche 27 décembre » / « Sunday 27 December » : le jour choisi dans l'agenda. */
+export function dayTitle(iso: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(noonUtc(iso));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** « décembre 2026 » / « December 2026 », en tête du calendrier. */
 export function monthTitle(year: number, month: number, locale: string): string {
   const text = new Intl.DateTimeFormat(locale, {
