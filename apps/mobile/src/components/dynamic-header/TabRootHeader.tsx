@@ -58,7 +58,7 @@ export function TabRootHeader({
       if (now !== before) scheduleOnRN(setRevealed, now);
     },
   );
-  const style = useAnimatedStyle(() => ({ opacity: enabled ? progress.value : 0 }), [enabled]);
+  const style = useAnimatedStyle(() => ({ opacity: enabled ? progress.value : 0 }));
 
   return (
     <Animated.View

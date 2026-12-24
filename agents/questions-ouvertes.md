@@ -186,6 +186,8 @@ mobile ajoute sa ligne ici.
 - [ ] **Animations, dans l'app** (24/12/2026) : ouvrir des résultats de recherche, toucher un cœur, supprimer un événement (toast).
       Vérifier que c'est fluide, puis refaire avec « Réduire les animations » : plus rien ne bouge. Sur Android, regarder si
       l'ombre des cartes clignote pendant leur arrivée.
+- [ ] **Avertissement Reanimated** (24/12/2026) : après `pnpm install`, relancer avec `--clear` et ouvrir le filtre : plus
+      d'avertissement, et le panneau s'ouvre, glisse et se ferme comme avant.
 
 ## Ouvertes
 
