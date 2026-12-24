@@ -44,13 +44,13 @@ const EMPTY_TEXTS = {
  * la plus récente en haut, rafraîchie toutes les 7 s.
  * - En-tête : titre, loupe (recherche instantanée par nom ou catégorie), « Nouvelle conversation »,
  *   et « ⋮ » → « Choisir des discussions » (le mode sélection, aussi par un appui long sur une ligne).
- * - Pastilles : Tous, Non lus (n), Devis, Archivées. Une conversation archivée ne se voit que dans
+ * - Pastilles : Tous, Non lus (n), Devis, Réservations, Archivées. Une conversation archivée ne se voit que dans
  *   « Archivées » ; elle en sort toute seule quand l'autre personne écrit.
  * - Lignes : avatar, nom (+ badge vérifié), catégorie, dernier message, date, non-lus.
  * - Mode sélection : cases rondes, « Annuler » / « N sélectionnées » / « Toutes », et la barre
  *   d'actions (Lu, Non lu, Archiver ou Désarchiver, Supprimer) à la place de la barre d'onglets.
  * Côté prestataire (S5), la même liste au nom des clients, sans « Nouvelle conversation » ; depuis le sprint T6,
- * comme le site : recherche toujours visible à la place du titre, pastilles « Demandes » et « Réservations », et
+ * comme le site : recherche toujours visible à la place du titre, pastille « Demandes », et
  * l'état de la demande sur chaque ligne.
  */
 export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
