@@ -114,6 +114,21 @@ export function myProviderContract(h: ContractHarness) {
       expect(invalid).toMatchObject({ status: 400, code: 'invalid_input' });
     });
 
+    it('position de la ville : enregistrée, gardée, puis effacée si la ville change sans elle', async () => {
+      const api = await newProvider();
+      const paris = { lat: 48.8534, lng: 2.3488 };
+      const saved = await api.updateMyProviderProfile({
+        city: 'Paris',
+        postalCode: '75011',
+        location: paris,
+      });
+      expect(saved.location).toEqual(paris);
+      const sameCity = await api.updateMyProviderProfile({ city: 'Paris', travelRadiusKm: 50 });
+      expect(sameCity.location).toEqual(paris);
+      const moved = await api.updateMyProviderProfile({ city: 'Lyon', postalCode: '69001' });
+      expect(moved.location).toBeUndefined();
+    });
+
     it('types d’événements acceptés : vides au départ, modifiables', async () => {
       const api = await newProvider();
       expect((await api.getMyProviderProfile()).profile.eventTypes).toEqual([]);

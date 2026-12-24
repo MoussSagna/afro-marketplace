@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { withCityLocation } from '../api/geoClient';
 import type { MediaInput, OfferingInput, UpdateProviderProfileInput } from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
@@ -39,7 +40,9 @@ export function useUpdateMyProviderProfile() {
   const api = useApiClient();
   const invalidate = useInvalidateMyProvider();
   return useMutation({
-    mutationFn: (input: UpdateProviderProfileInput) => api.updateMyProviderProfile(input),
+    // La ville est placée sur la carte ici, pour le site et l'app à la fois.
+    mutationFn: async (input: UpdateProviderProfileInput) =>
+      api.updateMyProviderProfile(await withCityLocation(input)),
     onSuccess: invalidate,
   });
 }

@@ -110,6 +110,8 @@ export function myProviderHandlers(db: MockDb) {
       if (!parsed.success) return invalidInput(parsed.error);
       const { displayName, ...rest } = parsed.data;
       db.update((data) => {
+        // Autre ville, sans sa position : l'ancienne ne vaut plus rien.
+        if (rest.city !== undefined && rest.city !== provider.city) delete provider.location;
         Object.assign(provider, rest, { updatedAt: db.now().toISOString() });
         if (displayName !== undefined && displayName !== provider.displayName) {
           provider.displayName = displayName;

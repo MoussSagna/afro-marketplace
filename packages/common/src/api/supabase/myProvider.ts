@@ -160,7 +160,7 @@ export function myProviderApi(supabase: SupabaseClient): MyProviderApi {
       const profile = await mine();
       const data = parseInput(updateProviderProfileInputSchema, input);
       const columns: Record<string, unknown> = {};
-      const names: Record<keyof UpdateProviderProfileInput, string> = {
+      const names: Record<Exclude<keyof UpdateProviderProfileInput, 'location'>, string> = {
         displayName: 'display_name',
         bio: 'bio',
         coverUrl: 'cover_url',
@@ -177,8 +177,14 @@ export function myProviderApi(supabase: SupabaseClient): MyProviderApi {
         cancellationPolicy: 'cancellation_policy',
         onboardingStep: 'onboarding_step',
       };
-      for (const [key, value] of Object.entries(data)) {
-        if (value !== undefined) columns[names[key as keyof UpdateProviderProfileInput]] = value;
+      const { location, ...fields } = data;
+      for (const [key, value] of Object.entries(fields)) {
+        if (value !== undefined) columns[names[key as keyof typeof names]] = value;
+      }
+      // Autre ville, sans sa position : l'ancienne ne vaut plus rien.
+      if (location || (data.city !== undefined && data.city !== profile.city)) {
+        columns.lat = location?.lat ?? null;
+        columns.lng = location?.lng ?? null;
       }
       if (Object.keys(columns).length === 0) return toProviderProfile(profile);
       const { data: row, error } = await supabase

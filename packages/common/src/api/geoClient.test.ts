@@ -8,6 +8,7 @@ import {
   GEO_API_URL,
   searchCommunes,
   singlePostalCode,
+  withCityLocation,
 } from './geoClient';
 
 const server = setupServer(...geoHandlers);
@@ -79,9 +80,42 @@ describe('findCityCenter (zone de déplacement)', () => {
     expect(await findCityCenter('Montreuil')).toEqual({ lat: 48.8638, lng: 2.4485 });
   });
 
+  it('le code postal départage les homonymes ; s’il ne va pas, le nom suffit', async () => {
+    const reunion = { lat: -20.8789, lng: 55.4481 };
+    expect(await findCityCenter('Saint-Denis', { postalCode: '97400' })).toEqual(reunion);
+    expect(await findCityCenter('Paris', { postalCode: '99999' })).toEqual({
+      lat: 48.8534,
+      lng: 2.3488,
+    });
+  });
+
   it('introuvable ou trop court : undefined', async () => {
     expect(await findCityCenter('Atlantide')).toBeUndefined();
     expect(await findCityCenter('P')).toBeUndefined();
+  });
+});
+
+describe('withCityLocation (profil prestataire)', () => {
+  const input = { city: 'Créteil', postalCode: '94000', travelRadiusKm: 80 };
+
+  it('ajoute la position de la ville', async () => {
+    expect(await withCityLocation(input)).toEqual({
+      ...input,
+      location: { lat: 48.7904, lng: 2.4556 },
+    });
+  });
+
+  it('pas de ville dans la saisie : aucun appel', async () => {
+    server.use(http.get(`${GEO_API_URL}/communes`, () => new HttpResponse(null, { status: 503 })));
+    expect(await withCityLocation({ maxBookingsPerDay: 2 })).toEqual({ maxBookingsPerDay: 2 });
+  });
+
+  it('API Géo en panne, trop lente, ou ville inconnue : le profil part quand même', async () => {
+    expect(await withCityLocation({ city: 'Atlantide' })).toEqual({ city: 'Atlantide' });
+    server.use(http.get(`${GEO_API_URL}/communes`, () => new HttpResponse(null, { status: 503 })));
+    expect(await withCityLocation(input)).toEqual(input);
+    server.use(http.get(`${GEO_API_URL}/communes`, () => new Promise<never>(() => {})));
+    expect(await withCityLocation(input, { timeoutMs: 20 })).toEqual(input);
   });
 });
 
