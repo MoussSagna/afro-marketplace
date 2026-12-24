@@ -1,12 +1,14 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
+import { sentryVitePlugin } from '@sentry/bundler-plugins/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import type * as CommonMocks from '@afro/common/mocks';
 import { runnerImport, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { demoAccountsVisibleAtBuild } from './src/lib/demoAccountsBuild.ts';
+import packageJson from './package.json' with { type: 'json' };
 import { buildRobotsTxt, buildSitemap, prerenderPlan, renderPageHtml } from './src/lib/seo.ts';
 
 // Comptes de démo : jamais en production (voir src/lib/demoAccountsBuild.ts). La valeur calculée
@@ -19,6 +21,9 @@ const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const siteUrl =
   process.env.SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:5173');
 process.env.VITE_SITE_URL = siteUrl;
+
+// Version du site (package.json), notée sur chaque erreur envoyée au suivi des erreurs.
+process.env.VITE_APP_VERSION = packageJson.version;
 
 /**
  * SEO : génère sitemap.xml et robots.txt au build.
@@ -70,8 +75,30 @@ function seoFiles(): Plugin {
   };
 }
 
+/**
+ * Rapports d'erreur lisibles : envoie à Sentry les « source maps », qui relient le code compressé au code
+ * d'origine. Seulement si SENTRY_AUTH_TOKEN existe (secret posé sur Vercel, Production) ; sinon le build ne
+ * change pas. Les fichiers .map ne restent jamais dans dist : les visiteurs ne peuvent pas les télécharger.
+ */
+function sentrySourceMaps() {
+  const authToken = process.env.SENTRY_AUTH_TOKEN?.trim();
+  if (!authToken) return [];
+  return sentryVitePlugin({
+    org: 'mouss-rg',
+    project: 'wenzee-web',
+    authToken,
+    telemetry: false,
+    // Le même nom que dans src/lib/errorMonitoring.ts.
+    release: { name: `wenzee-web@${packageJson.version}`, inject: false, setCommits: false },
+    sourcemaps: { delete: true },
+    // Sentry en panne ou jeton expiré : on prévient, mais le site est mis en ligne quand même.
+    errorHandler: (error) => console.warn(`Source maps non envoyées à Sentry : ${error.message}`),
+  });
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), seoFiles()],
+  // Sentry en dernier : il doit voir le code final.
+  plugins: [react(), tailwindcss(), seoFiles(), sentrySourceMaps()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

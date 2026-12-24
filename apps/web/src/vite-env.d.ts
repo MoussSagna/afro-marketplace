@@ -10,6 +10,10 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   /** Adresse publique du site (calculée par vite.config.ts) : canonical, aperçus de partage. */
   readonly VITE_SITE_URL?: string;
+  /** Suivi des erreurs : l'adresse (DSN) du projet Sentry. Vide = suivi éteint. À poser en Production seulement. */
+  readonly VITE_SENTRY_DSN?: string;
+  /** Version du site (calculée par vite.config.ts), notée sur chaque erreur. */
+  readonly VITE_APP_VERSION?: string;
 }
 
 interface ImportMeta {

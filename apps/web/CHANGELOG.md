@@ -1,5 +1,12 @@
 # @afro/web
 
+## 0.7.1
+
+### Patch Changes
+
+- 5fa3609: Une page qui plante affiche « Un problème est survenu » en français, avec un bouton pour recharger. Le site signale ses pannes à l'équipe, sans donnée personnelle, et le pied de page ne propose plus la lettre d'information (elle n'enregistrait pas les adresses).
+- @afro/common@0.7.1
+
 ## 0.7.0
 
 ### Minor Changes

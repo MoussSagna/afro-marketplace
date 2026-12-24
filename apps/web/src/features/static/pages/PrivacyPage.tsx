@@ -12,7 +12,8 @@ import { STATIC_PAGE_META } from '@/lib/pageMeta';
 
 /*
  * Politique de confidentialité (RGPD, art. 13 et 14). Elle décrit ce que fait vraiment le code au
- * 19/12/2026 : Supabase (base, connexion, photos), Vercel (site), Brevo (e-mails de notification),
+ * 24/12/2026 : Supabase (base, connexion, photos), Vercel (site), Brevo (e-mails de notification),
+ * Sentry (suivi des erreurs, voir src/lib/sentry.ts),
  * Google (connexion facultative), API Géo de l'État (autocomplétion des villes), aucun outil de
  * mesure d'audience ni cookie publicitaire. À mettre à jour à chaque nouveau service ou nouvelle
  * donnée (paiement, statistiques, notifications push…).
@@ -55,6 +56,7 @@ const FINALITES = [
     'Publier les avis et traiter les signalements',
     'Intérêt légitime et obligations légales (modération)',
   ],
+  ['Repérer et corriger les pannes du site', 'Intérêt légitime (un site qui fonctionne)'],
   ['Assurer la sécurité, prévenir la fraude et les abus', 'Intérêt légitime'],
   ['Répondre aux demandes des autorités, gérer un litige', 'Obligation légale, intérêt légitime'],
 ] as const;
@@ -124,6 +126,11 @@ export function PrivacyPage() {
           <li>
             <strong>Données techniques</strong> : adresse IP, type de navigateur, date et heure des
             connexions, enregistrés par nos hébergeurs pour la sécurité.
+          </li>
+          <li>
+            <strong>Pannes du site</strong> : quand une page plante, un rapport technique (message
+            d’erreur, pages parcourues, type de navigateur, pays), sans votre nom, votre e-mail,
+            votre adresse IP ni ce que vous avez écrit.
           </li>
         </ul>
         <p>
@@ -198,6 +205,10 @@ export function PrivacyPage() {
             <strong>Brevo</strong> (envoi des e-mails) — entreprise française, serveurs dans l’Union
             européenne.
           </li>
+          <li>
+            <strong>Sentry</strong> (rapports de panne) — entreprise américaine, rapports conservés
+            en Allemagne.
+          </li>
         </ul>
         <p>
           Quand des données sortent de l’Union européenne, le transfert est encadré par le cadre de
@@ -237,6 +248,9 @@ export function PrivacyPage() {
           </li>
           <li>
             <strong>Données techniques de connexion</strong> : 1 an au plus.
+          </li>
+          <li>
+            <strong>Rapports de panne</strong> : 90 jours au plus.
           </li>
         </ul>
       </StaticSection>

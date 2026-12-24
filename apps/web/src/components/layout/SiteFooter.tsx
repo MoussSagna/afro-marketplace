@@ -12,7 +12,6 @@ import {
   SOCIAL_LINKS,
   type FooterLink,
 } from './footerContent';
-import { NewsletterForm } from './NewsletterForm';
 import { SocialIcon } from './SocialIcon';
 import { usesMocks } from '@/lib/resetDemoData';
 
@@ -30,8 +29,11 @@ const divided =
 
 /**
  * Le pied de page de toutes les pages (gabarits public, client, pro et admin).
- * À partir de 1400 px : 5 colonnes (marque, Découvrir, Je suis, Aide & Support, Restez informé) puis la barre légale.
- * Tablette et 1280–1399 px : marque en haut, 3 colonnes de liens, lettre d'information. Téléphone : 2 colonnes puis une seule.
+ * À partir de 1400 px : 4 colonnes (marque, Découvrir, Je suis, Aide & Support) puis la barre légale.
+ * Tablette et 1280–1399 px : marque en haut, 3 colonnes de liens. Téléphone : 2 colonnes puis une seule.
+ *
+ * La lettre d'information est retirée depuis le 24/12/2026 : elle n'enregistrait pas les adresses
+ * (agents/questions-ouvertes.md, n° 17).
  *
  * Comptes séparés (V2-1a) : un prestataire connecté ne voit aucun lien vers le côté client, et « Je suis »
  * (le choix du parcours) n'est proposé qu'aux visiteurs.
@@ -46,8 +48,8 @@ export function SiteFooter() {
           className={cn(
             'grid grid-cols-2 gap-x-6 gap-y-10 max-md:grid-flow-dense min-[1400px]:gap-x-0',
             user
-              ? 'md:max-[1399px]:grid-cols-2 min-[1400px]:grid-cols-[459fr_392fr_416fr_418fr]'
-              : 'md:max-[1399px]:grid-cols-3 min-[1400px]:grid-cols-[459fr_292fr_393fr_316fr_418fr]',
+              ? 'md:max-[1399px]:grid-cols-2 min-[1400px]:grid-cols-[459fr_392fr_416fr]'
+              : 'md:max-[1399px]:grid-cols-3 min-[1400px]:grid-cols-[459fr_292fr_393fr_316fr]',
           )}
         >
           {/* Marque */}
@@ -157,25 +159,6 @@ export function SiteFooter() {
           )}
 
           <LinkColumn title="Aide & Support" links={FOOTER_SUPPORT} className={divided} />
-
-          {/* Restez informé */}
-          <section
-            aria-labelledby="footer-newsletter"
-            className="col-span-2 rounded-2xl border border-white/10 bg-white/[0.04] p-6 md:max-[1399px]:col-span-full min-[1400px]:col-span-1 xl:p-[clamp(1.5rem,1.3vw,1.75rem)]"
-          >
-            <h2
-              id="footer-newsletter"
-              className={cn(heading, 'xl:text-[clamp(1.2rem,1.2vw,1.65rem)]')}
-            >
-              Restez informé
-            </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-white/85 xl:text-[clamp(0.9rem,0.88vw,1.2rem)]">
-              Recevez nos nouveautés, offres et événements à ne pas manquer.
-            </p>
-            <div className="mt-5">
-              <NewsletterForm />
-            </div>
-          </section>
         </div>
 
         {/* Barre légale */}

@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
 
@@ -27,7 +26,6 @@ describe('Pied de page', () => {
     // « Contactez-nous » (page pas encore construite) est retiré pour le moment (02/12/2026).
     expect(within(support).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
     expect(within(support).queryByRole('link', { name: 'Contactez-nous' })).not.toBeInTheDocument();
-    expect(within(footer).getByRole('heading', { name: 'Restez informé' })).toBeInTheDocument();
     expect(within(footer).getByText(/Wenzee\. Tous droits réservés\./)).toBeInTheDocument();
   });
 
@@ -74,27 +72,14 @@ describe('Pied de page', () => {
     expect(within(socials).queryAllByRole('link')).toHaveLength(0);
   });
 
-  it('lettre d’information : refuse une adresse invalide, puis répond honnêtement', async () => {
+  it('pas de lettre d’information tant que les adresses ne sont pas enregistrées', async () => {
     renderRoute('/faq');
 
-    const form = within(await screen.findByRole('contentinfo')).getByRole('form', {
-      name: 'Lettre d’information',
-    });
-    const email = within(form).getByLabelText('Votre adresse e-mail');
-    const submit = within(form).getByRole('button', {
-      name: 'S’inscrire à la lettre d’information',
-    });
-
-    await userEvent.type(email, 'pas-une-adresse');
-    await userEvent.click(submit);
-    expect(email).toHaveAttribute('aria-invalid', 'true');
-    expect(within(form).getByRole('status')).toHaveTextContent('Saisis une adresse e-mail valide');
-
-    await userEvent.clear(email);
-    await userEvent.type(email, 'awa@exemple.fr');
-    await userEvent.click(submit);
-    expect(email).toHaveAttribute('aria-invalid', 'false');
-    expect(within(form).getByRole('status')).toHaveTextContent('pas encore été enregistrée');
+    const footer = await screen.findByRole('contentinfo');
+    expect(within(footer).queryByRole('textbox')).not.toBeInTheDocument();
+    expect(
+      within(footer).queryByRole('heading', { name: 'Restez informé' }),
+    ).not.toBeInTheDocument();
   });
 
   it('/contact reste une page « bientôt disponible » (plus de lien pour le moment)', async () => {
