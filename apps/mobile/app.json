@@ -49,6 +49,12 @@
     "experiments": {
       "typedRoutes": true
     },
-    "icon": "./assets/images/icon.png"
+    "icon": "./assets/images/icon.png",
+    "extra": {
+      "eas": {
+        "projectId": "200fd131-4abc-410e-92f9-cff855e2e2a5"
+      }
+    },
+    "owner": "mousgamee"
   }
 }
