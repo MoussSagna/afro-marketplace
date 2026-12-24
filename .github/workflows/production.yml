@@ -60,7 +60,8 @@ jobs:
       - name: Données de référence
         run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/reference.sql
 
-  # Les Edge Functions (dossier supabase/functions) : envoyer-emails (e-mails de notification, 19/12/2026).
+  # Les Edge Functions (dossier supabase/functions) : envoyer-emails (e-mails de notification, 19/12/2026)
+  # et envoyer-push (notifications push, 24/12/2026).
   # Ses secrets (BREVO_API_KEY…) se posent dans Supabase → Edge Functions → Secrets, voir commandes.md.
   functions:
     name: Edge Functions sur wenzee-prod
@@ -94,3 +95,5 @@ jobs:
       # la fonction a son propre mot de passe (voir config.jsonc).
       - name: Déployer envoyer-emails
         run: pnpm exec supabase functions deploy envoyer-emails --remote="$PROD_REF" --use-api --no-verify-jwt --yes
+      - name: Déployer envoyer-push
+        run: pnpm exec supabase functions deploy envoyer-push --remote="$PROD_REF" --use-api --no-verify-jwt --yes

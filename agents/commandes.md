@@ -156,6 +156,10 @@ where name = 'envoi_emails_secret';`.
    minute. En cas de doute, Supabase → _Table Editor_ → `notifications` : `email_status` (`sent`, `pending`,
    `failed` avec la raison dans `email_error`) ; journaux de la fonction dans Edge Functions → `envoyer-emails` → _Logs_.
 
+**Notifications push** (`envoyer-push`, 24/12/2026) : rien à ajouter, elles utilisent `ENVOI_EMAILS_SECRET` et les deux
+valeurs du coffre-fort ci-dessus. En cas de doute, table `notifications` : `push_status` et `push_error`. Seulement si
+« Enhanced push security » est activé dans le compte Expo : poser aussi le secret `EXPO_ACCESS_TOKEN`.
+
 Production : les mêmes étapes sur `wenzee-prod` (avec `SITE_URL` = l'adresse de production) ; le workflow « Base
 production » met la fonction en ligne à la fusion dans `main`.
 

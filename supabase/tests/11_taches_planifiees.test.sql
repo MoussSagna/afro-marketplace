@@ -5,13 +5,13 @@ select plan(6);
 
 select is(
   (select array_agg(jobname order by jobname) from cron.job where jobname like 'wenzee-%'),
-  array['wenzee-completer-reservations', 'wenzee-envoyer-emails', 'wenzee-expirer-demandes',
-        'wenzee-nettoyer-journal-cron', 'wenzee-purger-evenements']::text[],
-  'Les tâches de nuit et l’envoi des e-mails (chaque minute, depuis le 19/12/2026) sont planifiés'
+  array['wenzee-completer-reservations', 'wenzee-envoyer-emails', 'wenzee-envoyer-push',
+        'wenzee-expirer-demandes', 'wenzee-nettoyer-journal-cron', 'wenzee-purger-evenements']::text[],
+  'Les tâches de nuit et les envois chaque minute (e-mails, notifications push) sont planifiés'
 );
 select is(
   (select count(*) from cron.job where jobname like 'wenzee-%' and active),
-  5::bigint, 'Et actives'
+  6::bigint, 'Et actives'
 );
 
 -- La purge : un événement supprimé il y a plus de 30 jours disparaît, pas un plus récent.

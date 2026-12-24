@@ -65,7 +65,8 @@ jobs:
           pnpm exec supabase db push --skip-vault --remote="$DB_URL"
           ${{ inputs.seed && '--include-seed' || '' }}
 
-  # Les Edge Functions (dossier supabase/functions) : envoyer-emails (e-mails de notification, 19/12/2026).
+  # Les Edge Functions (dossier supabase/functions) : envoyer-emails (e-mails de notification, 19/12/2026)
+  # et envoyer-push (notifications push, 24/12/2026).
   # Ses secrets (BREVO_API_KEY…) se posent dans Supabase → Edge Functions → Secrets, voir commandes.md.
   functions:
     name: Edge Functions sur wenzee-staging
@@ -99,3 +100,5 @@ jobs:
       # la fonction a son propre mot de passe (voir config.jsonc).
       - name: Déployer envoyer-emails
         run: pnpm exec supabase functions deploy envoyer-emails --remote="$STAGING_REF" --use-api --no-verify-jwt --yes
+      - name: Déployer envoyer-push
+        run: pnpm exec supabase functions deploy envoyer-push --remote="$STAGING_REF" --use-api --no-verify-jwt --yes
