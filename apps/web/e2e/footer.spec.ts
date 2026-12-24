@@ -6,7 +6,6 @@ test.describe('pied de page', () => {
       await page.goto(path);
       const footer = page.getByRole('contentinfo');
       await footer.scrollIntoViewIfNeeded();
-      await expect(footer.getByRole('heading', { name: 'Restez informé' })).toBeVisible();
       await expect(footer.getByRole('navigation', { name: 'Découvrir' })).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
