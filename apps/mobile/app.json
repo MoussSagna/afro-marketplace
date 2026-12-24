@@ -33,7 +33,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Wenzee utilise tes photos pour ta photo de profil.",
+          "photosPermission": "Wenzee utilise tes photos pour ta photo de profil et la galerie de ton profil prestataire.",
           "cameraPermission": false,
           "microphonePermission": false
         }

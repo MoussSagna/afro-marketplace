@@ -297,7 +297,7 @@ la fois ; l'ordre est une proposition.
 | 12     | Invités                 | Liste et réponses (fait le 23/12) · ajout et modification (fait le 23/12) · sélection et export CSV (fait le 23/12) · import CSV (M-17, fait le 23/12)                                                        |
 | 13     | Espace prestataire      | Tableau de bord (fait le 23/12) · demandes (fait le 23/12) · détail (fait le 23/12) · réservations (fait le 23/12) · agenda (fait le 24/12) · messages (fait le 24/12) · page publique (fait le 24/12) (M-24) |
 | 14     | Finitions               | Barre au défilement (M-14, ✅ 24/12/2026), filtre « Réservations » des Messages (M-25, ✅ 24/12/2026) · hors ligne (✅ 24/12/2026), accessibilité (✅ 24/12/2026), animations (✅ 24/12/2026)                 |
-| 15     | Préparer la publication | Profil prestataire et photos dans l'app · notifications push · connexion Apple · build de test, puis App Store et Play Store                                                                                  |
+| 15     | Préparer la publication | Photos du profil prestataire (✅ 24/12/2026) · inscription du prestataire dans l'app · notifications push · connexion Apple · build de test, puis App Store et Play Store                                     |
 
 À décider par Mouss : feed de photos (M-8), affichage grille / liste (M-7), recherche « pour un événement » (M-13).
 
