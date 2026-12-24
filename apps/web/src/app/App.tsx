@@ -1,6 +1,7 @@
 import type { ApiClient } from '@afro/common';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { captureError } from '@/lib/errorMonitoring';
 import { AppProviders } from './AppProviders';
 import { routes } from './routes';
 
@@ -14,7 +15,8 @@ interface AppProps {
 export function App({ apiClient }: AppProps) {
   return (
     <AppProviders apiClient={apiClient}>
-      <RouterProvider router={router} />
+      {/* onError : une page qui plante est attrapée par le routeur ; on la transmet au suivi des erreurs. */}
+      <RouterProvider router={router} onError={captureError} />
     </AppProviders>
   );
 }

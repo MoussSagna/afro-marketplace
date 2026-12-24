@@ -64,4 +64,4 @@ export function contactEmail(info: LegalInfo = LEGAL_INFO): string {
 }
 
 /** Date de dernière mise à jour des trois textes légaux (à changer à chaque modification). */
-export const LEGAL_UPDATED_AT = '19 décembre 2026';
+export const LEGAL_UPDATED_AT = '24 décembre 2026';

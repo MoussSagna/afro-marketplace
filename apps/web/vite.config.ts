@@ -7,6 +7,7 @@ import type * as CommonMocks from '@afro/common/mocks';
 import { runnerImport, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { demoAccountsVisibleAtBuild } from './src/lib/demoAccountsBuild.ts';
+import packageJson from './package.json' with { type: 'json' };
 import { buildRobotsTxt, buildSitemap, prerenderPlan, renderPageHtml } from './src/lib/seo.ts';
 
 // Comptes de démo : jamais en production (voir src/lib/demoAccountsBuild.ts). La valeur calculée
@@ -19,6 +20,9 @@ const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const siteUrl =
   process.env.SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:5173');
 process.env.VITE_SITE_URL = siteUrl;
+
+// Version du site (package.json), notée sur chaque erreur envoyée au suivi des erreurs.
+process.env.VITE_APP_VERSION = packageJson.version;
 
 /**
  * SEO : génère sitemap.xml et robots.txt au build.
