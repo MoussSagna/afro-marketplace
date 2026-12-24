@@ -299,6 +299,9 @@ la fois ; l'ordre est une proposition.
 | 14     | Finitions               | Barre au défilement (M-14, ✅ 24/12/2026), filtre « Réservations » des Messages (M-25, ✅ 24/12/2026) · hors ligne (✅ 24/12/2026), accessibilité (✅ 24/12/2026), animations (✅ 24/12/2026)                                                                                                                     |
 | 15     | Préparer la publication | Photos du profil prestataire (✅ 24/12/2026) · inscription du prestataire dans l'app (✅ 24/12/2026) · notifications push (téléphones enregistrés ✅ 24/12/2026 ; envoi ✅ et app ✅ 24/12/2026) · connexion Apple · build de test (Android prêt le 24/12/2026, à lancer par Mouss), puis App Store et Play Store |
 
+**Sprint 15 en pause** (Mouss, 24/12/2026) : le site est lancé d'abord ; le compte Apple Developer et la publication de l'app
+viennent ensuite, si le site fonctionne.
+
 À décider par Mouss : feed de photos (M-8), affichage grille / liste (M-7), recherche « pour un événement » (M-13).
 
 ---
