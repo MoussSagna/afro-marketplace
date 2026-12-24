@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntilLabel, providerBookingTab, sortBookingsForTab } from './providerBookings';
+import {
+  daysUntilLabel,
+  groupProviderBookings,
+  providerBookingTab,
+  sortBookingsForTab,
+} from './providerBookings';
 
 const today = '2026-12-15';
 
@@ -15,6 +20,22 @@ describe('réservations du prestataire', () => {
     expect(providerBookingTab({ status: 'cancelled', eventDate: '2027-01-09' }, today)).toBe(
       'cancelled',
     );
+  });
+
+  it('range la liste par onglet', () => {
+    const item = (eventDate: string, status: 'confirmed' | 'cancelled' = 'confirmed') => ({
+      booking: { status, eventDate },
+    });
+    const [soon, old, cancelled] = [
+      item(today),
+      item('2026-12-01'),
+      item('2027-01-09', 'cancelled'),
+    ];
+    expect(groupProviderBookings([soon, old, cancelled], today)).toEqual({
+      upcoming: [soon],
+      past: [old],
+      cancelled: [cancelled],
+    });
   });
 
   it('écrit le temps qui reste avant l’événement', () => {

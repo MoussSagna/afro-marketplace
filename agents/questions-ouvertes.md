@@ -162,6 +162,15 @@ mobile ajoute sa ligne ici.
 - [ ] **Le même panneau du bas partout, dans l'app** (23/12/2026) : « Ajouter un invité » (le panneau remonte avec le
       clavier, tous les champs restent accessibles), la fiche d'un invité, « Accepter le devis », « Décliner » une demande
       et « Signaler ce profil ». Fermer en glissant, avec la croix, en touchant le fond, puis rouvrir.
+- [ ] **Détail d'une demande reçue, dans l'app** (23/12/2026) : ouvrir une demande depuis l'onglet Demandes, descendre (le
+      titre apparaît en haut quand la photo est passée), vérifier « Ce jour-là », puis « ⋯ » → « Refuser la demande » (le
+      second panneau s'ouvre bien après le premier).
+- [ ] **Réservations du prestataire, dans l'app** (23/12/2026) : l'ouvrir depuis « Mon profil » et depuis la case du tableau de
+      bord, passer d'un onglet à l'autre, puis « Message » et « Détails » depuis une carte.
+- [ ] **Agenda du prestataire, dans l'app** (24/12/2026) : lire les points et les hachures (clair et sombre), bloquer puis
+      débloquer un jour, ouvrir une réservation, changer « N max. par jour ».
+- [ ] **Messages du prestataire, dans l'app** (24/12/2026) : filtrer « Demandes », ouvrir une conversation à traiter, « Faire un
+      devis », puis le menu « ⋮ » (non lue, archiver) ; vérifier que le bandeau laisse assez de place au clavier ouvert.
 
 ## Ouvertes
 

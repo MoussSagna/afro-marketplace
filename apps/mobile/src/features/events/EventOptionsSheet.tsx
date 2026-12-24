@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Pencil, Trash2, type LucideIcon } from 'lucide-react-native';
+import { Pencil, Trash2 } from 'lucide-react-native';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { AppBottomSheet, type AppBottomSheetRef } from '@/components/AppBottomSheet';
-import { Text } from '@/components/ui';
-import { useThemeColors } from '@/theme/useTheme';
+import { SheetOptionRow } from '@/components/SheetOptionRow';
 
 /** Le menu « ⋮ » d'un événement (« Mon événement » et cartes de « Mes événements ») : Modifier, Supprimer. */
 export const EventOptionsSheet = forwardRef<
@@ -22,7 +21,7 @@ export const EventOptionsSheet = forwardRef<
   return (
     <AppBottomSheet ref={sheet} title={t('events.detail.options')} variant="settings" fitContent>
       <View className="px-3">
-        <OptionRow
+        <SheetOptionRow
           icon={Pencil}
           label={t('events.detail.edit')}
           onPress={() => {
@@ -30,7 +29,7 @@ export const EventOptionsSheet = forwardRef<
             router.push({ pathname: '/evenements/[eventId]/modifier', params: { eventId } });
           }}
         />
-        <OptionRow
+        <SheetOptionRow
           icon={Trash2}
           label={t('events.detail.delete')}
           danger
@@ -43,29 +42,3 @@ export const EventOptionsSheet = forwardRef<
     </AppBottomSheet>
   );
 });
-
-function OptionRow({
-  icon: Icon,
-  label,
-  danger = false,
-  onPress,
-}: {
-  icon: LucideIcon;
-  label: string;
-  danger?: boolean;
-  onPress(): void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      className="min-h-[52px] flex-row items-center gap-3 rounded-xl px-3 active:bg-muted"
-    >
-      <Icon size={20} color={danger ? colors.destructive : colors.foreground} />
-      <Text weight="semibold" tone={danger ? 'destructive' : 'default'}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}

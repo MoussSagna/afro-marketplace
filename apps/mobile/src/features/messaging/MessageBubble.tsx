@@ -11,13 +11,27 @@ import { useThemeColors } from '@/theme/useTheme';
 /**
  * Un message du fil (maquette C4) : à droite en terre si c'est le mien, à gauche sur carte sinon,
  * centré en gris si c'est un message automatique (« Devis envoyé »…).
+ * `pro` (fil du prestataire, qui a des séparateurs de jour) : bulles sable, et l'heure sans la date.
  * Les coordonnées masquées (règle n° 7) sont remplacées par une pastille « coordonnées masquées ».
  */
-export function MessageBubble({ message, isMine }: { message: Message; isMine: boolean }) {
+export function MessageBubble({
+  message,
+  isMine,
+  pro = false,
+}: {
+  message: Message;
+  isMine: boolean;
+  pro?: boolean;
+}) {
   const { t } = useTranslation();
   const { locale } = useLanguage();
   const colors = useThemeColors();
-  const time = messageTime(message.createdAt, locale);
+  // Vu depuis le jour du message, `messageTime` donne toujours l'heure.
+  const time = messageTime(
+    message.createdAt,
+    locale,
+    pro ? new Date(message.createdAt) : undefined,
+  );
 
   if (message.kind === 'system') {
     return (
@@ -38,7 +52,8 @@ export function MessageBubble({ message, isMine }: { message: Message; isMine: b
       <View
         className={cn(
           'rounded-[18px] px-3.5 py-2.5',
-          isMine ? 'rounded-br-md bg-primary' : 'rounded-bl-md border border-border bg-card',
+          isMine ? 'rounded-br-md bg-primary' : 'rounded-bl-md',
+          !isMine && (pro ? 'bg-secondary' : 'border border-border bg-card'),
         )}
         accessible
         accessibilityLabel={`${message.body.replaceAll(MASKED_CONTACT_PLACEHOLDER, t('messages.masked'))}, ${time}`}

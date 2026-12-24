@@ -24,7 +24,7 @@ import { ProviderCard } from '../providers/ProviderCard';
 /**
  * « Mon profil » (S7, lots M15b et M15c), dernier onglet du prestataire :
  * - l'aperçu de sa carte dans la recherche, et l'état du profil (« En ligne », « En pause »…) ;
- * - les sections du profil (avis reçus, présentation, formules, zone…) : elles se modifient
+ * - les réservations, puis les sections du profil (avis reçus, présentation, formules, zone…) : elles se modifient
  *   dans l'app (lot M15c), sauf les photos qui s'ouvrent encore sur le site ;
  * - « Profil visible » : la pause pendant les vacances ;
  * - « Mon compte » : informations, mot de passe, langue, se déconnecter.
@@ -115,6 +115,7 @@ function Profile({ details }: { details: MyProviderDetails }) {
       ) : null}
 
       <Card className="px-3.5 py-0" accessibilityLabel={t('proProfile.sections')}>
+        <Row label={t('proBookings.title')} onPress={() => router.push('/pro/reservations')} />
         <Row
           label={t('proProfile.reviews')}
           badge={toAnswer > 0 ? t('proProfile.toAnswer', { count: toAnswer }) : undefined}

@@ -398,7 +398,8 @@ apps/mobile/
                        MessageComposer, QuoteCard, requestStatus (badge d'une demande) ; liste refondue (28/11) :
                        useConversationList (conversations + demandes + catégories), conversationList (pastilles,
                        recherche, compteurs, sans écran), list/ (MessagesHeader, MessagesFilters, ConversationItem,
-                       ConversationSkeleton, MessagesEmptyState)
+                       ConversationSkeleton, MessagesEmptyState ; prestataire : ProMessagesHeader,
+                       ProMessagesFilters), thread/ (en-tête, bandeau d'état et menu du fil), useConversationAction
   src/features/requests/ Mes demandes (M10) : RequestsScreen (3 onglets), RequestDetailScreen (annuler, poser une question)
   src/features/bookings/ Devis et réservations (M11) : QuoteActions (accepter / refuser + panneau du bas), BookingPanel
                        (ma réservation, annulation), BookingsScreen (/reservations), bookingStatus
@@ -412,7 +413,7 @@ apps/mobile/
                        (alerte avant de quitter un écran modifié, sur usePreventRemove, 02/12)
   src/features/pro/    Mode prestataire (M13 à M15) : ProTabsLayout (barre brune, app/pro/(tabs)/), ProOnly (garde),
                        DashboardScreen (/pro), ProRequestDetailScreen (/pro/demande/[id], disponibilité),
-                       DeclineRequestSheet, QuoteFormScreen (/pro/devis/[id]), AgendaScreen (/pro/agenda), ProProfileScreen
+                       request-detail/ (détail : RequestHero, RequestTiles, RequestSteps, DeclineRequestSheet), bookings/ (/pro/reservations), QuoteFormScreen (/pro/devis/[id]), agenda/ (/pro/agenda : AgendaCalendar, AgendaDayDetail, MaxPerDaySheet), ProProfileScreen
                        (/pro/profil), ReceivedReviewsScreen (/pro/avis), clientName, useSwitchMode, requestUrgency.
                        profile-edit/ (M15c) : EditProfileSectionScreen (/pro/modifier/[section]), OfferingsScreen
                        (/pro/formules), OfferingFormScreen (/pro/formules/[id]), SectionForm, formErrors, profileEdit

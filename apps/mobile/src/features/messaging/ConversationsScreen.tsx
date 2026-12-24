@@ -19,6 +19,8 @@ import { ConversationSkeleton } from './list/ConversationSkeleton';
 import { MessagesEmptyState } from './list/MessagesEmptyState';
 import { MessagesFilters } from './list/MessagesFilters';
 import { MessagesHeader } from './list/MessagesHeader';
+import { ProMessagesFilters } from './list/ProMessagesFilters';
+import { ProMessagesHeader } from './list/ProMessagesHeader';
 import {
   DeleteConversationsModal,
   MessagesOptionsMenu,
@@ -27,6 +29,14 @@ import {
 } from './selection/SelectionControls';
 import { useSelectionMode } from './selection/useSelectionMode';
 import { useConversationList } from './useConversationList';
+
+/** Ce qu'on lit quand une pastille ne contient aucune conversation (« Archivées » a son propre texte). */
+const EMPTY_TEXTS = {
+  unread: { title: 'messages.noUnreadTitle', hint: 'messages.noUnreadHint' },
+  requests: { title: 'messages.noRequestsTitle', hint: 'messages.noRequestsHint' },
+  quotes: { title: 'messages.noQuotesTitle', hint: 'messages.noQuotesHint' },
+  bookings: { title: 'messages.noBookingsTitle', hint: 'messages.noBookingsHint' },
+} as const;
 
 /**
  * L'onglet Messages (C4, refonte du 28/11/2026) : une conversation par demande de devis,
@@ -38,7 +48,9 @@ import { useConversationList } from './useConversationList';
  * - Lignes : avatar, nom (+ badge vérifié), catégorie, dernier message, date, non-lus.
  * - Mode sélection : cases rondes, « Annuler » / « N sélectionnées » / « Toutes », et la barre
  *   d'actions (Lu, Non lu, Archiver ou Désarchiver, Supprimer) à la place de la barre d'onglets.
- * Côté prestataire (S5), la même liste au nom des clients, sans « Nouvelle conversation ».
+ * Côté prestataire (S5), la même liste au nom des clients, sans « Nouvelle conversation » ; depuis le sprint T6,
+ * comme le site : recherche toujours visible à la place du titre, pastilles « Demandes » et « Réservations », et
+ * l'état de la demande sur chaque ligne.
  */
 export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
   const { t } = useTranslation();
@@ -131,12 +143,12 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
         />
       );
     }
-    const kind = filter === 'unread' ? 'unread' : 'quotes';
+    const kind = filter === 'all' ? 'unread' : filter;
     return (
       <MessagesEmptyState
         kind={kind}
-        title={t(kind === 'unread' ? 'messages.noUnreadTitle' : 'messages.noQuotesTitle')}
-        description={t(kind === 'unread' ? 'messages.noUnreadHint' : 'messages.noQuotesHint')}
+        title={t(EMPTY_TEXTS[kind].title)}
+        description={t(EMPTY_TEXTS[kind].hint)}
         actionLabel={t('messages.showAll')}
         onAction={() => setFilter('all')}
       />
@@ -186,6 +198,10 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
     );
   };
 
+  const Filters = side === 'client' ? MessagesFilters : ProMessagesFilters;
+  const options =
+    list.entries.length > 0 ? <MessagesOptionsMenu onChoose={() => startSelecting()} /> : null;
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       {selection.active ? (
@@ -198,25 +214,22 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
         />
       ) : (
         <Animated.View entering={selectedOnce ? FadeIn.duration(180) : undefined}>
-          <MessagesHeader
-            searching={searching}
-            onToggleSearch={toggleSearch}
-            query={query}
-            onChangeQuery={setQuery}
-            canCompose={side === 'client'}
-            placeholder={t(
-              side === 'client' ? 'messages.searchPlaceholder' : 'messages.searchPlaceholderPro',
-            )}
-            options={
-              list.entries.length > 0 ? (
-                <MessagesOptionsMenu onChoose={() => startSelecting()} />
-              ) : null
-            }
-          />
+          {side === 'client' ? (
+            <MessagesHeader
+              searching={searching}
+              onToggleSearch={toggleSearch}
+              query={query}
+              onChangeQuery={setQuery}
+              placeholder={t('messages.searchPlaceholder')}
+              options={options}
+            />
+          ) : (
+            <ProMessagesHeader query={query} onChangeQuery={setQuery} options={options} />
+          )}
         </Animated.View>
       )}
       {list.entries.length > 0 ? (
-        <MessagesFilters value={filter} onChange={setFilter} counts={counts} />
+        <Filters value={filter} onChange={setFilter} counts={counts} />
       ) : null}
       <View className="flex-1 pt-1">{body()}</View>
 

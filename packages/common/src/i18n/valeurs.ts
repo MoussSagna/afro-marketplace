@@ -13,6 +13,8 @@ import type {
   ReportReason,
 } from '../types';
 import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
+import type { ProviderBookingTab } from '../rules/providerBookings';
+import type { DayAvailability, RequestStepId } from '../rules/providerRequestDetail';
 import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
 import type { EventFilter } from '../utils/eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from '../utils/tabBar';
@@ -114,6 +116,12 @@ interface Valeurs {
   providerRequestEmpty: Record<ProviderRequestTab, string>;
   requestDateFilters: Record<RequestDateFilter, string>;
   requestSorts: Record<RequestSort, string>;
+  /** « Réservations » du prestataire : les onglets, et leur message quand ils sont vides. */
+  providerBookingTabs: Record<ProviderBookingTab, string>;
+  providerBookingEmpty: Record<ProviderBookingTab, string>;
+  /** Le détail d'une demande reçue : « Ce jour-là » (sans « Déjà 2 réservations », accordé à part) et le suivi. */
+  dayAvailability: Record<Exclude<DayAvailability['kind'], 'partly'>, string>;
+  requestSteps: Record<RequestStepId, string>;
 }
 
 export const valeursFr = {
@@ -297,6 +305,31 @@ export const valeursFr = {
     recent: 'Plus récentes',
     eventDate: 'Événement le plus proche',
   },
+  providerBookingTabs: { upcoming: 'À venir', past: 'Passées', cancelled: 'Annulées' },
+  providerBookingEmpty: {
+    upcoming: 'Aucune réservation à venir.',
+    past: 'Aucune réservation passée.',
+    cancelled: 'Aucune réservation annulée.',
+  },
+  dayAvailability: {
+    free: 'Tu es libre',
+    full: 'Tu es complet',
+    blocked: 'Jour bloqué dans ton agenda',
+  },
+  requestSteps: {
+    received: 'Demande reçue',
+    quoteToSend: 'Devis à envoyer',
+    quoteSent: 'Devis envoyé',
+    clientReply: 'Réponse du client',
+    quoteAccepted: 'Devis accepté',
+    quoteDeclined: 'Devis refusé par le client',
+    declined: 'Demande refusée',
+    expired: 'Demande expirée',
+    cancelled: 'Demande annulée par le client',
+    closed: 'Demande close',
+    booked: 'Réservation confirmée',
+    bookingCancelled: 'Réservation annulée',
+  },
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
@@ -479,5 +512,30 @@ export const valeursEn: Valeurs = {
     deadline: 'Shortest deadline',
     recent: 'Most recent',
     eventDate: 'Closest event',
+  },
+  providerBookingTabs: { upcoming: 'Upcoming', past: 'Past', cancelled: 'Cancelled' },
+  providerBookingEmpty: {
+    upcoming: 'No upcoming booking.',
+    past: 'No past booking.',
+    cancelled: 'No cancelled booking.',
+  },
+  dayAvailability: {
+    free: 'You’re free',
+    full: 'You’re fully booked',
+    blocked: 'Day blocked in your calendar',
+  },
+  requestSteps: {
+    received: 'Request received',
+    quoteToSend: 'Quote to send',
+    quoteSent: 'Quote sent',
+    clientReply: 'Client’s reply',
+    quoteAccepted: 'Quote accepted',
+    quoteDeclined: 'Quote declined by the client',
+    declined: 'Request declined',
+    expired: 'Request expired',
+    cancelled: 'Request cancelled by the client',
+    closed: 'Request closed',
+    booked: 'Booking confirmed',
+    bookingCancelled: 'Booking cancelled',
   },
 };

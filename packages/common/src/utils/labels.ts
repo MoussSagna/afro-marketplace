@@ -18,6 +18,8 @@ import type {
   AccountType,
   UserStatus,
 } from '../types';
+import type { ProviderBookingTab } from '../rules/providerBookings';
+import type { DayAvailability, RequestStepId } from '../rules/providerRequestDetail';
 import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
 import type { EventFilter } from './eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from './tabBar';
@@ -155,3 +157,16 @@ export const PROVIDER_REQUEST_EMPTY_LABELS: Record<ProviderRequestTab, string> =
 export const REQUEST_DATE_FILTER_LABELS: Record<RequestDateFilter, string> =
   valeursFr.requestDateFilters;
 export const REQUEST_SORT_LABELS: Record<RequestSort, string> = valeursFr.requestSorts;
+
+/** « Réservations » du prestataire : les onglets, et leur message quand ils sont vides. */
+export const PROVIDER_BOOKING_TAB_LABELS: Record<ProviderBookingTab, string> =
+  valeursFr.providerBookingTabs;
+export const PROVIDER_BOOKING_EMPTY_LABELS: Record<ProviderBookingTab, string> =
+  valeursFr.providerBookingEmpty;
+
+/** Le détail d'une demande reçue : « Ce jour-là » et les étapes du suivi. */
+export const DAY_AVAILABILITY_LABELS: Record<
+  Exclude<DayAvailability['kind'], 'partly'>,
+  string
+> = valeursFr.dayAvailability;
+export const REQUEST_STEP_LABELS: Record<RequestStepId, string> = valeursFr.requestSteps;

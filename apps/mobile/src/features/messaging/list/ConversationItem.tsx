@@ -1,23 +1,29 @@
-import type { Side } from '@afro/common';
+import type { QuoteRequestStatus, Side } from '@afro/common';
 import { useRouter } from 'expo-router';
 import { BadgeCheck, ChevronRight } from 'lucide-react-native';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { Photo, Text } from '@/components/ui';
+import { Badge, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
-import { cn, initials } from '@/lib/cn';
+import { cn } from '@/lib/cn';
 import { conversationTime } from '@/lib/dates';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
 import type { ConversationEntry } from '../conversationList';
 import { conversationHref } from '../conversationHref';
+import { PersonAvatar } from '../PersonAvatar';
+import { requestStatus } from '../requestStatus';
 import { SelectCircle } from '../selection/SelectionControls';
 
 /** Diamètre des avatars de la liste (tous identiques). */
 export const CONVERSATION_AVATAR = 52;
 
+/** Les demandes en cours : leur état s'affiche sur la ligne, côté prestataire. */
+const ACTIVE: readonly QuoteRequestStatus[] = ['pending', 'quoted', 'accepted'];
+
 /**
+ * Côté prestataire, l'état de la demande prend la place de la catégorie (« À traiter · Mariage »).
  * Une conversation de la liste : avatar, nom (+ badge vérifié), catégorie, dernier message,
  * date à droite, et la pastille ocre des non-lus. Toute la ligne ouvre la conversation.
  * Non lue : nom et aperçu en gras, point ocre avant le nom, fond légèrement ocre.
@@ -46,7 +52,7 @@ export const ConversationItem = memo(function ConversationItem({
   const router = useRouter();
   const colors = useThemeColors();
   const userId = useSessionStore((s) => s.user?.id);
-  const { summary, name, subtitle, avatarUrl, verified } = entry;
+  const { summary, name, subtitle, avatarUrl, verified, request } = entry;
   const { conversation, lastMessage, unreadCount } = summary;
   const unread = unreadCount > 0;
   const preview = !lastMessage
@@ -54,13 +60,19 @@ export const ConversationItem = memo(function ConversationItem({
     : lastMessage.senderId === userId && lastMessage.kind !== 'system'
       ? t('messages.you', { body: lastMessage.body })
       : lastMessage.body;
+  // L'état d'une demande en cours ; close (déclinée, expirée…), il ne reste que le type d'événement.
+  const status =
+    side === 'provider' && request && ACTIVE.includes(request.status)
+      ? requestStatus(request, side)
+      : undefined;
+  const statusLabel = status && [status.label, subtitle].filter(Boolean).join(' · ');
   const time = conversationTime(conversation.lastMessageAt, locale, t('messages.yesterday'));
 
   const details = [
     name,
     unread ? t('messages.unread', { count: unreadCount }) : undefined,
     verified ? t('common.verified') : undefined,
-    subtitle,
+    statusLabel ?? subtitle,
     preview,
     time,
   ]
@@ -86,7 +98,12 @@ export const ConversationItem = memo(function ConversationItem({
       )}
     >
       {selecting ? <SelectCircle checked={checked} /> : null}
-      <ConversationAvatar name={name} uri={avatarUrl} />
+      <PersonAvatar
+        name={name}
+        uri={avatarUrl}
+        size={CONVERSATION_AVATAR}
+        colorId={side === 'provider' ? summary.otherParticipant.id : undefined}
+      />
 
       <View className="min-w-0 flex-1 gap-px">
         <View className="flex-row items-center gap-1.5">
@@ -103,7 +120,7 @@ export const ConversationItem = memo(function ConversationItem({
             <BadgeCheck size={18} color={colors.background} fill={colors.cta} strokeWidth={2.2} />
           ) : null}
         </View>
-        {subtitle ? (
+        {subtitle && !status ? (
           <Text size="sm" tone="muted" numberOfLines={1}>
             {subtitle}
           </Text>
@@ -116,6 +133,11 @@ export const ConversationItem = memo(function ConversationItem({
         >
           {preview}
         </Text>
+        {status ? (
+          <Badge variant={status.tone} className="mt-1">
+            {statusLabel!}
+          </Badge>
+        ) : null}
       </View>
 
       <View className="items-end gap-2 self-stretch pt-0.5">
@@ -132,24 +154,6 @@ export const ConversationItem = memo(function ConversationItem({
     </Pressable>
   );
 });
-
-/** Photo ronde (expo-image, mise en cache), ou initiales sur fond sable. Décorative : le nom est lu à côté. */
-function ConversationAvatar({ name, uri }: { name: string; uri?: string }) {
-  const size = { width: CONVERSATION_AVATAR, height: CONVERSATION_AVATAR };
-  if (uri) return <Photo uri={uri} className="rounded-full" style={size} />;
-  return (
-    <View
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      className="items-center justify-center rounded-full bg-secondary"
-      style={size}
-    >
-      <Text size="sm" weight="bold" tone="primary" className="text-[20px]">
-        {initials(name)}
-      </Text>
-    </View>
-  );
-}
 
 /** Le rond ocre avec le nombre de messages non lus (« 9+ » au-delà). */
 function UnreadIndicator({ count }: { count: number }) {
