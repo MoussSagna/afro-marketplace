@@ -119,7 +119,7 @@ function EventFilters({
             accessibilityState={{ selected }}
             onPress={() => onChange(filter)}
             className={cn(
-              'h-10 justify-center rounded-full px-4 active:opacity-80',
+              'h-11 justify-center rounded-full px-4 active:opacity-80',
               selected ? 'bg-primary' : 'bg-muted',
             )}
           >

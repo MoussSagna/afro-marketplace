@@ -68,6 +68,7 @@ export function MessagesOptionsMenu({ onChoose }: { onChoose(): void }) {
           <View className="flex-1">
             <Pressable
               className="absolute inset-0"
+              accessibilityRole="button"
               accessibilityLabel={t('common.close')}
               onPress={() => setOpen(false)}
             />

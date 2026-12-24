@@ -218,7 +218,7 @@ export function InfoTab({ profile, origins, onReport }: InfoTabProps) {
         <Pressable
           accessibilityRole="button"
           onPress={onReport}
-          className="mt-6 flex-row items-center gap-2 self-start py-2 active:opacity-70"
+          className="mt-6 min-h-touch flex-row items-center gap-2 self-start active:opacity-70"
         >
           <Flag size={16} color={colors['muted-foreground']} />
           <Text size="sm" tone="muted" weight="semibold" className="underline">
