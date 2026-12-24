@@ -129,8 +129,8 @@ export function PrivacyPage() {
           </li>
           <li>
             <strong>Pannes du site</strong> : quand une page plante, un rapport technique (message
-            d’erreur, pages parcourues, type de navigateur), sans votre nom, votre e-mail, votre
-            adresse IP ni ce que vous avez écrit.
+            d’erreur, pages parcourues, type de navigateur, pays), sans votre nom, votre e-mail,
+            votre adresse IP ni ce que vous avez écrit.
           </li>
         </ul>
         <p>
