@@ -137,7 +137,7 @@ Mouss (17/12) : reporter toute la refonte dans l'app. Maquettes validées :
 | #    | Report                                                                                           | Statut        |
 | ---- | ------------------------------------------------------------------------------------------------ | ------------- |
 | M-23 | Partager la fiche d'un prestataire (panneau de partage du téléphone)                             | ✅ 23/12/2026 |
-| M-25 | Messages : filtre « Réservations » (Toutes, Non lus, Devis, Réservations, Archivées sur le site) | ☐             |
+| M-25 | Messages : filtre « Réservations » (Toutes, Non lus, Devis, Réservations, Archivées sur le site) | ✅ 24/12/2026 |
 
 ## Plus tard
 

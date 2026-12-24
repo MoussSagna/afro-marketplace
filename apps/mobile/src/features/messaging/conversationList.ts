@@ -7,9 +7,9 @@ import {
 import { clientName } from '../pro/clientName';
 
 /** Les pastilles au-dessus de la liste (« Archivées » en dernier, comme sur le site). */
-export const CONVERSATION_FILTERS = ['all', 'unread', 'quotes', 'archived'] as const;
+export const CONVERSATION_FILTERS = ['all', 'unread', 'quotes', 'bookings', 'archived'] as const;
 
-/** Côté prestataire (comme le site) : « Demandes » (à traiter) et « Réservations » en plus. */
+/** Côté prestataire (comme le site) : « Demandes » (à traiter) en plus. */
 export const PROVIDER_CONVERSATION_FILTERS = [
   'all',
   'unread',
@@ -23,7 +23,7 @@ export type ConversationFilter = (typeof CONVERSATION_FILTERS)[number] | Provide
 
 /**
  * Une ligne de la liste, prête à afficher : la conversation (inchangée) et ce qu'on sait
- * en plus grâce à sa demande de devis (photo, catégorie, badge « vérifié », devis reçu).
+ * en plus grâce à sa demande de devis (photo, catégorie, badge « vérifié », devis en attente).
  */
 export type ConversationEntry = {
   summary: ConversationSummary;
@@ -37,7 +37,7 @@ export type ConversationEntry = {
   verified: boolean;
   /** La demande de devis de la conversation, si elle est chargée. */
   request?: QuoteRequestSummary['request'];
-  /** Pastille « Devis ». Client : un devis a été envoyé. Prestataire : son devis attend une réponse. */
+  /** Pastille « Devis » : un devis attend la réponse du client (accepté, il passe dans « Réservations »). */
   hasQuote: boolean;
 };
 
@@ -75,7 +75,7 @@ export function buildConversationEntries(
         summary.otherParticipant.avatarUrl ?? (isClient ? request?.provider.coverUrl : undefined),
       verified: isClient && (request?.provider.isProVerified ?? false),
       request: request?.request,
-      hasQuote: isClient ? Boolean(request?.latestQuote) : request?.request.status === 'quoted',
+      hasQuote: request?.request.status === 'quoted',
     };
   });
 }

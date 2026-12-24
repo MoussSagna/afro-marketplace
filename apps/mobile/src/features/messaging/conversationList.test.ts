@@ -43,8 +43,15 @@ describe('liste des conversations : données', () => {
       expect(entry.subtitle).toBe(`catégorie ${request.provider.categoryIds[0]}`);
       expect(entry.avatarUrl).toBe(request.provider.coverUrl);
       expect(entry.verified).toBe(request.provider.isProVerified);
-      expect(entry.hasQuote).toBe(Boolean(request.latestQuote));
+      expect(entry.hasQuote).toBe(request.request.status === 'quoted');
     }
+    // Un devis accepté passe de « Devis » à « Réservations », comme sur le site.
+    const inStatus = (status: string) => requests.filter((r) => r.request.status === status).length;
+    expect(inStatus('accepted')).toBeGreaterThan(0);
+    expect(conversationCounts(entries)).toMatchObject({
+      quotes: inStatus('quoted'),
+      bookings: inStatus('accepted'),
+    });
   });
 
   it('côté prestataire : le nom du client, le type d’événement, jamais de badge', async () => {
