@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import emptyImage from '../../../../assets/images/aucun-resultat.webp';
+import { AppearItem } from '@/components/AppearItem';
 import { QueryState } from '@/components/QueryState';
 import { Button, EmptyState, Text } from '@/components/ui';
 import { TAB_BAR_SPACE } from '../../navigation/GlassTabBar';
@@ -76,7 +77,11 @@ export function ProRequestsScreen({ now = new Date() }: { now?: Date }) {
             data={visible}
             keyExtractor={(item) => item.request.id}
             accessibilityLabel={t('proRequests.title')}
-            renderItem={({ item }) => <ProRequestCard summary={item} now={now} />}
+            renderItem={({ item, index }) => (
+              <AppearItem index={index}>
+                <ProRequestCard summary={item} now={now} />
+              </AppearItem>
+            )}
             onScroll={onScroll}
             scrollEventThrottle={16}
             keyboardShouldPersistTaps="handled"

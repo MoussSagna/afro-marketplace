@@ -183,6 +183,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Accessibilité, dans l'app** (24/12/2026) : avec VoiceOver ou TalkBack, supprimer un événement : le toast est lu, et
       « Annuler » reste le temps de le toucher. Puis agrandir le texte du téléphone au maximum et parcourir les onglets : noter
       les textes coupés.
+- [ ] **Animations, dans l'app** (24/12/2026) : ouvrir des résultats de recherche, toucher un cœur, supprimer un événement (toast).
+      Vérifier que c'est fluide, puis refaire avec « Réduire les animations » : plus rien ne bouge. Sur Android, regarder si
+      l'ombre des cartes clignote pendant leur arrivée.
 
 ## Ouvertes
 

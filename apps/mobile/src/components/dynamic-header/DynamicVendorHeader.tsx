@@ -1,8 +1,9 @@
-import { Heart, Share } from 'lucide-react-native';
+import { Share } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { useThemeColors } from '@/theme/useTheme';
+import { FavoriteHeart } from '@/features/favorites/FavoriteHeart';
+import { useHeartBeat } from '@/features/favorites/useHeartBeat';
 import { DynamicHeader, HeaderButton } from './DynamicHeader';
 import type { DynamicHeaderState } from './useDynamicHeader';
 
@@ -28,7 +29,7 @@ export function DynamicVendorHeader({
   ...header
 }: DynamicVendorHeaderProps) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
+  const { style, beat } = useHeartBeat();
   return (
     <DynamicHeader
       {...header}
@@ -46,14 +47,12 @@ export function DynamicVendorHeader({
               label={t(isFavorite ? 'favorites.remove' : 'favorites.add', { name: header.title })}
               tone="dark"
               selected={isFavorite}
-              onPress={onToggleFavorite}
+              onPress={() => {
+                if (!isFavorite) beat();
+                onToggleFavorite();
+              }}
             >
-              <Heart
-                size={21}
-                strokeWidth={2}
-                color="#fff"
-                fill={isFavorite ? colors.primary : 'transparent'}
-              />
+              <FavoriteHeart active={isFavorite} size={21} emptyFill="transparent" style={style} />
             </HeaderButton>
           ) : null}
         </View>

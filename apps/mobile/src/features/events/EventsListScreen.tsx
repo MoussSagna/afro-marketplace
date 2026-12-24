@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
 import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
 import { HeaderIconButton, SearchField } from '@/components/HeaderSearch';
+import { AppearItem } from '@/components/AppearItem';
 import { QueryState } from '@/components/QueryState';
 import { Button, Heading, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -232,15 +233,17 @@ export function EventsListScreen() {
               ListHeaderComponentStyle={{ marginHorizontal: -20, marginBottom: -6 }}
               data={view.events}
               keyExtractor={(summary) => summary.event.id}
-              renderItem={({ item }) => (
-                <EventCard
-                  summary={item}
-                  today={today}
-                  onOptions={() => {
-                    setSelected(item.event);
-                    options.current?.present();
-                  }}
-                />
+              renderItem={({ item, index }) => (
+                <AppearItem index={index}>
+                  <EventCard
+                    summary={item}
+                    today={today}
+                    onOptions={() => {
+                      setSelected(item.event);
+                      options.current?.present();
+                    }}
+                  />
+                </AppearItem>
               )}
               accessibilityLabel={t('events.listTitle')}
               testID="events-list"
