@@ -1,8 +1,8 @@
-import { Heart } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 import { useFavoritesStore, useIsFavorite } from '@/stores/favorites';
-import { useThemeColors } from '@/theme/useTheme';
+import { FavoriteHeart } from './FavoriteHeart';
+import { useHeartBeat } from './useHeartBeat';
 
 /**
  * Le cœur posé sur la photo d'une carte (façon Airbnb) : ajoute le prestataire aux favoris, ou l'en retire.
@@ -18,24 +18,22 @@ export function FavoriteButton({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
   const active = useIsFavorite(providerId);
   const toggle = useFavoritesStore((state) => state.toggle);
+  const { style, beat } = useHeartBeat();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t(active ? 'favorites.remove' : 'favorites.add', { name: providerName })}
       accessibilityState={{ selected: active }}
       hitSlop={8}
-      onPress={() => toggle(providerId)}
+      onPress={() => {
+        if (!active) beat();
+        toggle(providerId);
+      }}
       className={className}
     >
-      <Heart
-        size={24}
-        strokeWidth={2}
-        color="#fff"
-        fill={active ? colors.primary : 'rgba(0, 0, 0, 0.35)'}
-      />
+      <FavoriteHeart active={active} size={24} emptyFill="rgba(0, 0, 0, 0.35)" style={style} />
     </Pressable>
   );
 }

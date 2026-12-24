@@ -15,10 +15,13 @@ export function EventHeader({
   title,
   subtitle,
   fallback = '/evenements',
+  onBack,
 }: {
   title: string;
   subtitle?: string;
   fallback?: Href;
+  /** Remplace le retour à l'écran précédent (revenir à l'étape d'avant). */
+  onBack?(): void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -29,7 +32,9 @@ export function EventHeader({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))}
+          onPress={
+            onBack ?? (() => (router.canGoBack() ? router.back() : router.replace(fallback)))
+          }
           hitSlop={8}
           className="-ml-2 min-h-touch min-w-touch items-center justify-center rounded-full active:bg-muted"
         >

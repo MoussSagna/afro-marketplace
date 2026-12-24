@@ -1,10 +1,12 @@
 import {
   ApiError,
   CANCELLATION_POLICIES,
+  EVENT_TYPE_LABELS,
   LANGUAGE_LABELS,
   LEGAL_TYPE_LABELS,
   cancellationPolicySchema,
   describeCancellationPolicy,
+  FILTER_EVENT_TYPES,
   legalTypeSchema,
   useCategories,
   useCulturalOrigins,
@@ -175,6 +177,11 @@ export function IdentitySection({ details, onSave, actions }: SectionProps) {
 
 // ------------------------------------------------------ Catégories et origines
 
+const eventTypeOptions = FILTER_EVENT_TYPES.map((value) => ({
+  value,
+  label: EVENT_TYPE_LABELS[value],
+}));
+
 export function CategoriesSection({ details, onSave, actions }: SectionProps) {
   const categories = useCategories();
   const origins = useCulturalOrigins();
@@ -235,6 +242,27 @@ export function CategoriesSection({ details, onSave, actions }: SectionProps) {
               value={field.value}
               onChange={field.onChange}
             />
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="eventTypes"
+        render={({ field, fieldState }) => (
+          <FormItem>
+            <p className="text-sm font-medium">Les événements que tu acceptes (facultatif)</p>
+            <ChipGroup
+              label="Types d’événements"
+              invalid={fieldState.invalid}
+              options={eventTypeOptions}
+              value={field.value}
+              onChange={(value) => field.onChange(value)}
+            />
+            <FormDescription>
+              Les clients peuvent filtrer la recherche par type d’événement. Sans choix, tu apparais
+              dans toutes les recherches.
+            </FormDescription>
             <FormMessage />
           </FormItem>
         )}

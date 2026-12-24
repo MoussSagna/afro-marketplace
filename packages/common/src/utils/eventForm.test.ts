@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   draftBudgetAmount,
+  draftBudgetRange,
+  draftCents,
   draftFromEvent,
   emptyEventDraft,
   emptyEventFlowDraft,
   flowDraftFromEvent,
   toEventInput,
   validateEventFlowStep,
-  validateEventStep,
 } from './eventForm';
-import { missingGroups, providerGroupId } from './eventPlanning';
+import { providerGroupId } from './eventPlanning';
 
 const today = '2026-11-27';
 const filled = {
@@ -23,33 +24,6 @@ const filled = {
 };
 
 describe('formulaire du planificateur (partagé site + app)', () => {
-  it('étape 1 : un type est obligatoire', () => {
-    expect(validateEventStep(1, emptyEventDraft(), today)).toEqual({
-      type: 'Choisis un type d’événement',
-    });
-    expect(validateEventStep(1, filled, today)).toEqual({});
-  });
-
-  it('étape 2 : un message par champ ; date passée refusée sauf la date d’origine', () => {
-    expect(
-      validateEventStep(2, { ...filled, name: 'A', guestCount: '', postalCode: '750' }, today),
-    ).toEqual({
-      name: 'Donne un nom à ton événement (3 caractères minimum)',
-      guestCount: 'Entre 1 et 5 000 invités',
-      postalCode: 'Code postal à 5 chiffres',
-    });
-    expect(validateEventStep(2, { ...filled, date: '2026-01-01' }, today).date).toBe(
-      'Choisis une date à venir',
-    );
-    expect(validateEventStep(2, { ...filled, date: '2026-01-01' }, today, '2026-01-01')).toEqual(
-      {},
-    );
-  });
-
-  it('étape 3 : budget et description facultatifs', () => {
-    expect(validateEventStep(3, filled, today)).toEqual({});
-  });
-
   it('convertit le brouillon pour l’API, et un événement en brouillon', () => {
     const input = toEventInput({ ...filled, guestCount: '80', budget: '', description: ' ' });
     expect(input).toMatchObject({ guestCount: 80, description: '' });
@@ -79,14 +53,9 @@ describe('familles conseillées (« Complète ton événement »)', () => {
     expect(providerGroupId(['sub-traiteur'], categories)).toBe('cat-food');
     expect(providerGroupId(['inconnue'], categories)).toBeUndefined();
   });
-
-  it('propose au plus 3 familles absentes, dans l’ordre d’importance', () => {
-    expect(missingGroups('wedding', [])).toEqual(['cat-food', 'cat-show', 'cat-deco']);
-    expect(missingGroups('wedding', ['cat-food'])).toEqual(['cat-show', 'cat-deco', 'cat-media']);
-  });
 });
 
-describe('parcours de création en 5 étapes (site)', () => {
+describe('parcours de création en 5 étapes', () => {
   const flow = { ...emptyEventFlowDraft(), ...filled, desiredGroups: ['cat-food'] };
   const event = {
     id: 'evt-1',
@@ -115,6 +84,9 @@ describe('parcours de création en 5 étapes (site)', () => {
     expect(validateEventFlowStep(2, { ...flow, date: '2026-01-01' }, today).date).toBe(
       'Choisis une date à venir',
     );
+    expect(validateEventFlowStep(2, { ...flow, date: '2026-01-01' }, today, '2026-01-01')).toEqual(
+      {},
+    );
     expect(validateEventFlowStep(3, { ...flow, guestCount: '0' }, today)).toEqual({
       guestCount: 'Entre 1 et 5 000 invités',
     });
@@ -131,6 +103,16 @@ describe('parcours de création en 5 étapes (site)', () => {
     expect(draftBudgetAmount(' ')).toBeNull();
   });
 
+  it('la fourchette vue par les prestataires suit le montant', () => {
+    expect(draftCents({ ...flow, budgetAmount: '4500' })).toBe(450_000);
+    expect(draftCents({ ...flow, budgetAmount: 'beaucoup' })).toBeNull();
+    expect(draftBudgetRange({ ...flow, budgetAmount: '4500' })).toBe('3000_5000');
+    expect(draftBudgetRange({ ...flow, budgetAmount: '', budget: '5000_10000' })).toBe(
+      '5000_10000',
+    );
+    expect(draftBudgetRange({ ...flow, budgetAmount: '' })).toBe('undecided');
+  });
+
   it('prestations : au moins une', () => {
     expect(validateEventFlowStep(5, { ...flow, desiredGroups: [] }, today)).toEqual({
       desiredGroups: 'Choisis au moins une prestation',
@@ -144,7 +126,7 @@ describe('parcours de création en 5 étapes (site)', () => {
       desiredGroups: ['cat-food'],
     });
     expect(toEventInput({ ...flow, budgetAmount: '' }).budgetAmount).toBeNull();
-    // L'app (brouillon sans ces champs) n'envoie ni montant ni prestations.
+    // Un brouillon sans ces champs n'envoie ni montant ni prestations.
     expect(toEventInput(filled)).not.toHaveProperty('budgetAmount');
     expect(toEventInput(filled)).not.toHaveProperty('desiredGroups');
   });

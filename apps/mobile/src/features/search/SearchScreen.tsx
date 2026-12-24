@@ -7,6 +7,7 @@ import { Animated, Easing, FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import emptyImage from '../../../assets/images/aucun-resultat.webp';
 import { WenzeeLoader } from '@/components/brand/WenzeeLoader';
+import { AppearItem } from '@/components/AppearItem';
 import { QueryState } from '@/components/QueryState';
 import { Button, EmptyState, Text } from '@/components/ui';
 import { useCategoryName } from '@/i18n/useCategoryName';
@@ -186,8 +187,10 @@ function Results({ onClearFilters }: { onClearFilters(): void }) {
         <FlatList
           data={items}
           keyExtractor={(provider) => provider.id}
-          renderItem={({ item }) => (
-            <SearchResultCard provider={item} categoryName={categoryOf(item.categoryIds)} />
+          renderItem={({ item, index }) => (
+            <AppearItem index={index}>
+              <SearchResultCard provider={item} categoryName={categoryOf(item.categoryIds)} />
+            </AppearItem>
           )}
           accessibilityLabel={t('search.resultsList')}
           testID="search-results"

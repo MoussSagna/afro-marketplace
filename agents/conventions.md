@@ -54,13 +54,16 @@
   `Segmenter`…). Jest tourne sous Node, qui les a : les tests ne voient pas le problème, l'app plante au lancement.
   Dans `@afro/common`, n'utiliser que `Intl.DateTimeFormat` et `Intl.NumberFormat` ; jamais d'autre `Intl` créé en
   haut d'un fichier (il casse tout ce qui importe `@afro/common`). Exemple : `formatTimeAgo` (27/11/2026).
-- **@gorhom/bottom-sheet** (panneaux du bas) : passer par `components/AppBottomSheet` ; sous Jest, un faux
+- **@gorhom/bottom-sheet** (panneaux du bas) : **un seul panneau dans toute l'app** (demande de Mouss, 23/12/2026),
+  celui de « Langue » : `components/AppBottomSheet` (ouvert par une ref) ou `components/BottomSheet` (le même, ouvert par
+  `visible`). Jamais de `Modal` pour un panneau du bas. Sous Jest, un faux
   (`src/test/bottomSheetMock.tsx`) ouvre et ferme vraiment le panneau. Un composant rendu seul qui lit les zones sûres
   a besoin d'un `SafeAreaProvider` dans son test.
   **Quand l'utiliser** (pattern Wenzee, voir [`docs/mobile-bottom-sheet-audit.md`](../docs/mobile-bottom-sheet-audit.md)) :
   choix ou action courte sans quitter l'écran → panneau ; parcours en étapes ou formulaire long → écran dédié ;
   confirmation destructive → `ConfirmModal`. `fitContent` pour les choix courts. Confirmation **dans** le panneau
-  (les toasts passent dessous) ; `dismiss()` avant de naviguer ; `BottomSheetTextInput` pour un champ.
+  (les toasts passent dessous) ; `dismiss()` avant de naviguer ; pour un champ, `Input` (il devient
+  `BottomSheetTextInput` tout seul dans un panneau).
 - Les tests sont à côté du fichier testé (`foo.ts` → `foo.test.ts`).
 - La CI est plus lente que nos postes : `findBy…` attend jusqu'à 5 s (`configure` dans `apps/web/src/test/setup.ts`)
   et un test web peut durer 20 s (`testTimeout`). N'ajoute pas de `timeout` au cas par cas.

@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EventInput, EventSummary, RequestEventQuotesInput } from '../types';
+import type {
+  EventInput,
+  EventSummary,
+  RequestEventQuoteInput,
+  RequestEventQuotesInput,
+} from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
 
@@ -113,6 +118,17 @@ export function useRequestEventQuotes(eventId: string) {
   const invalidate = useInvalidateEvents();
   return useMutation({
     mutationFn: (input: RequestEventQuotesInput) => api.requestEventQuotes(eventId, input),
+    onSuccess: () => invalidate(true),
+  });
+}
+
+/** Demander un devis à un prestataire pour cet événement (il y est ajouté s'il n'y est pas). */
+export function useRequestEventQuote() {
+  const api = useApiClient();
+  const invalidate = useInvalidateEvents();
+  return useMutation({
+    mutationFn: ({ eventId, ...input }: RequestEventQuoteInput & { eventId: string }) =>
+      api.requestEventQuote(eventId, input),
     onSuccess: () => invalidate(true),
   });
 }

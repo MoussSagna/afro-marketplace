@@ -4,6 +4,7 @@ import {
   canHaveProviderProfile,
   canSubmitProfileForReview,
   computePriceFrom,
+  MAX_GALLERY_PHOTOS,
 } from '../../rules';
 import {
   mediaInputSchema,
@@ -79,6 +80,7 @@ export function myProviderHandlers(db: MockDb) {
           categoryIds: [],
           culturalOriginIds: [],
           languages: ['fr'],
+          eventTypes: [],
           city: '',
           postalCode: '',
           travelRadiusKm: 30,
@@ -242,7 +244,7 @@ export function myProviderHandlers(db: MockDb) {
       const parsed = mediaInputSchema.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return invalidInput(parsed.error);
       const mine = db.data.media.filter((m) => m.providerId === provider.id);
-      if (mine.length >= 20) {
+      if (mine.length >= MAX_GALLERY_PHOTOS) {
         return apiError(409, 'gallery_full', '20 photos maximum dans la galerie.');
       }
       const media = db.update((data) => {

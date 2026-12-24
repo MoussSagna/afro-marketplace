@@ -60,7 +60,7 @@ describe('accueil de « Mon compte » (téléphone)', () => {
 
   it('client : Demandes et réservations, Mon compte (4 rubriques), Aide ; plus de « Mon activité »', () => {
     expect(rows('client', '/espace/compte')).toEqual([
-      ['Demandes et réservations', ['Mes demandes', 'Mes réservations']],
+      ['Demandes et réservations', ['Mes demandes', 'Mes réservations', 'Mes avis']],
       ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité', 'Préférences']],
       ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
     ]);
@@ -83,9 +83,13 @@ describe('accueil de « Mon compte » (téléphone)', () => {
     expect(pro!.rows).toHaveLength(4);
   });
 
-  it('client : « Mes demandes » et « Mes réservations » mènent aux pages de l’espace client (question n° 80)', () => {
+  it('client : « Mes demandes », « Mes réservations » et « Mes avis » mènent aux pages de l’espace client (question n° 80)', () => {
     const [follow] = accountHomeGroups('client', '/espace/compte');
-    expect(follow!.rows.map((r) => r.href)).toEqual(['/espace/demandes', '/espace/reservations']);
+    expect(follow!.rows.map((r) => r.href)).toEqual([
+      '/espace/demandes',
+      '/espace/reservations',
+      '/espace/avis',
+    ]);
   });
 
   it('les rubriques ont toujours `?rubrique=`, même « Informations personnelles »', () => {

@@ -1,13 +1,15 @@
-import type { EventProviderStatus, EventStatus } from '@afro/common';
+import type { EventPeriod, EventProviderStatus } from '@afro/common';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui';
 import { useThemeColors } from '@/theme/useTheme';
-import { EVENT_PROVIDER_STATUS_DISPLAY, EVENT_STATUS_BADGE } from './eventDisplay';
+import { EVENT_PROVIDER_STATUS_DISPLAY } from './eventDisplay';
 
-/** « En préparation », « Devis en cours », « Passé » (statut calculé par @afro/common). */
-export function EventStatusBadge({ status }: { status: EventStatus }) {
+const PERIOD_BADGE = { upcoming: 'warning', ongoing: 'success', past: 'muted' } as const;
+
+/** « À venir », « En cours » (le jour même), « Passé » : `eventPeriod` de @afro/common. */
+export function EventPeriodBadge({ period }: { period: EventPeriod }) {
   const { t } = useTranslation();
-  return <Badge variant={EVENT_STATUS_BADGE[status]}>{t(`events.status.${status}`)}</Badge>;
+  return <Badge variant={PERIOD_BADGE[period]}>{t(`events.periods.${period}`)}</Badge>;
 }
 
 /** Le statut d'un prestataire dans l'événement : icône + texte, jamais la couleur seule. */

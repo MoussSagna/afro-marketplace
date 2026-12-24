@@ -45,6 +45,14 @@ export function eventDay(iso: string, locale: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** « Sam. » / « Sat » : le jour de la semaine, au-dessus d'une date. */
+export function shortWeekday(iso: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+    noonUtc(iso),
+  );
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** « samedi 14 décembre 2026 » : ce que lit VoiceOver sur un jour du calendrier. */
 export function longDay(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
@@ -54,6 +62,17 @@ export function longDay(iso: string, locale: string): string {
     year: 'numeric',
     timeZone: 'UTC',
   }).format(noonUtc(iso));
+}
+
+/** « Dimanche 27 décembre » / « Sunday 27 December » : le jour choisi dans l'agenda. */
+export function dayTitle(iso: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(noonUtc(iso));
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** « décembre 2026 » / « December 2026 », en tête du calendrier. */
@@ -138,6 +157,25 @@ export function shortDate(iso: string, locale: string): string {
     month: 'short',
     timeZone: 'UTC',
   }).format(noonUtc(iso));
+}
+
+/** « 14 déc. à 22:00 » / « 14 Dec, 22:00 » : le jour et l'heure (heure du téléphone). */
+export function dayAndTime(isoDateTime: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(isoDateTime));
+}
+
+/** « 14 déc. 2026 » / « 14 Dec 2026 » : le jour d'un moment passé (heure du téléphone). */
+export function dayMonthYear(isoDateTime: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(isoDateTime));
 }
 
 /** Le mois abrégé en capitales et le jour, pour une pastille de date : « DÉC. » et « 7 ». */

@@ -21,6 +21,16 @@ const tab = (page: Page, name: string | RegExp) =>
 const actions = (page: Page) =>
   page.getByRole('toolbar', { name: 'Actions sur les discussions choisies' });
 
+/**
+ * « Archivées » : une pastille sur téléphone ; sur ordinateur, dans le menu « ⋯ » des filtres (la messagerie du
+ * client reprend celle du prestataire depuis le 20/12/2026).
+ */
+async function openArchived(page: Page, phone: boolean) {
+  if (phone) return tab(page, 'Archivées').click();
+  await page.getByRole('button', { name: 'Autres filtres' }).click();
+  await page.getByRole('menuitem', { name: 'Archivées' }).click();
+}
+
 async function shot(page: Page, testInfo: TestInfo, name: string) {
   // La fin des fondus (menu, couleur des cases, panneau) avant la capture.
   await page.waitForTimeout(400);
@@ -81,7 +91,7 @@ async function scenario(page: Page, testInfo: TestInfo, phone: boolean) {
   await actions(page).getByRole('button', { name: 'Archiver', exact: true }).click();
   await expect(page.getByText('2 discussions archivées')).toBeVisible();
   for (const name of PICKED) await expect(list(page)).not.toContainText(name);
-  await tab(page, 'Archivées').click();
+  await openArchived(page, phone);
   await expect(page).toHaveURL(/filtre=archivees/);
   await expect(list(page).getByRole('listitem')).toHaveCount(2);
   await shot(page, testInfo, 'filtre Archivées');
@@ -105,7 +115,7 @@ async function scenario(page: Page, testInfo: TestInfo, phone: boolean) {
   await dialog.getByRole('button', { name: 'Supprimer' }).click();
   await expect(page.getByText('2 discussions supprimées')).toBeVisible();
   for (const name of PICKED) await expect(list(page)).not.toContainText(name);
-  await tab(page, 'Archivées').click();
+  await openArchived(page, phone);
   await expect(page.getByText('Aucune discussion archivée.')).toBeVisible();
 
   // L'autre compte (Saveurs de Dakar) : rien n'a changé pour lui.

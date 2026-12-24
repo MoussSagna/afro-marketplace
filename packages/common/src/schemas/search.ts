@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { amountInCentsSchema, idSchema, isoDateSchema, slugSchema } from './common';
+import { amountInCentsSchema, idSchema, isoDateSchema, locationSchema, slugSchema } from './common';
+import { eventTypeSchema } from './quoteRequest';
 
 export const providerSortSchema = z.enum(['relevance', 'rating', 'price_asc', 'price_desc']);
 
@@ -14,9 +15,27 @@ export const providerSearchFiltersSchema = z.object({
   ids: z.array(idSchema).max(50).optional(),
   /** Slug d'une catégorie principale ou d'une sous-catégorie. */
   category: slugSchema.optional(),
+  /**
+   * Plusieurs sous-catégories à la fois (« Traiteurs » OU « Pâtisserie ») : on garde le prestataire
+   * s'il en a au moins une. S'ajoute à `category` (en général le groupe dont elles font partie).
+   */
+  subcategories: z.array(slugSchema).max(30).optional(),
+  /**
+   * Types d'événements (« Mariage » OU « Baptême ») : on garde le prestataire s'il en accepte au moins un,
+   * ou s'il n'a rien précisé (profil sans types d'événements).
+   */
+  eventTypes: z.array(eventTypeSchema).max(6).optional(),
+  /** Codes de langues parlées (« wolof », « en ») : on garde le prestataire s'il en parle au moins une. */
+  languages: z.array(z.string().trim().min(2).max(30)).max(20).optional(),
   /** Slugs d'origines culturelles (on garde le prestataire s'il en a au moins une). */
   origins: z.array(slugSchema).optional(),
   city: z.string().trim().max(80).optional(),
+  /**
+   * Zone de déplacement : le lieu de l'événement (en général le centre de la ville cherchée). On garde
+   * AUSSI les prestataires d'ailleurs dont le rayon de déplacement couvre ce point (« un traiteur de
+   * Bobigny qui se déplace à 30 km apparaît pour Paris »). Avec `city` : la ville OU le déplacement.
+   */
+  travelTo: locationSchema.optional(),
   /** Ne garder que les prestataires disponibles ce jour-là (règle n° 3). */
   date: isoDateSchema.optional(),
   /**

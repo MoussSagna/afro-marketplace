@@ -6,6 +6,7 @@ import type {
   ProviderSearchResult,
 } from '../types';
 import { countPricesByBar } from '../utils/budgetRange';
+import { travelsTo } from '../utils/distance';
 import type { MockData } from './data';
 import { toProviderCard } from './mappers';
 
@@ -94,6 +95,15 @@ function matchingProviders(data: SearchData, filters: ProviderSearchFilters): Pr
       ])
     : undefined;
 
+  // Plusieurs sous-catégories : le prestataire doit en avoir au moins une (toutes inconnues → aucun résultat).
+  const subcategoryIds = filters.subcategories?.length
+    ? new Set(
+        data.categories.filter((c) => filters.subcategories!.includes(c.slug)).map((c) => c.id),
+      )
+    : undefined;
+  const languages = filters.languages?.length ? new Set(filters.languages) : undefined;
+  const eventTypes = filters.eventTypes?.length ? new Set(filters.eventTypes) : undefined;
+
   const originIds = filters.origins?.length
     ? new Set(
         data.culturalOrigins.filter((o) => filters.origins!.includes(o.slug)).map((o) => o.id),
@@ -110,6 +120,16 @@ function matchingProviders(data: SearchData, filters: ProviderSearchFilters): Pr
     // Catégorie inconnue → aucun résultat (plutôt que tout montrer).
     if (filters.category && !categoryIds) return false;
     if (categoryIds && !provider.categoryIds.some((id) => categoryIds.has(id))) return false;
+    if (subcategoryIds && !provider.categoryIds.some((id) => subcategoryIds.has(id))) return false;
+    // Types d'événements : au moins un ; un profil qui n'a rien précisé reste (comme les « sur devis »).
+    if (
+      eventTypes &&
+      provider.eventTypes.length > 0 &&
+      !provider.eventTypes.some((type) => eventTypes.has(type))
+    ) {
+      return false;
+    }
+    if (languages && !provider.languages.some((language) => languages.has(language))) return false;
     if (originIds && !provider.culturalOriginIds.some((id) => originIds.has(id))) return false;
     if (
       query &&
@@ -117,7 +137,12 @@ function matchingProviders(data: SearchData, filters: ProviderSearchFilters): Pr
     ) {
       return false;
     }
-    if (city && !normalizeText(provider.city).includes(city)) return false;
+    // Ville et zone de déplacement : dans la ville cherchée, OU se déplace jusqu'au lieu.
+    if (city || filters.travelTo) {
+      const inCity = !!city && normalizeText(provider.city).includes(city);
+      const travels = !!filters.travelTo && travelsTo(provider, filters.travelTo);
+      if (!inCity && !travels) return false;
+    }
     if (filters.verifiedOnly && !provider.isProVerified) return false;
     if (filters.minRating !== undefined && provider.ratingAverage < filters.minRating) return false;
     // Budget : on garde les prestataires « sur devis » (sans prix), on ne peut pas les exclure.

@@ -3,9 +3,9 @@
     "name": "Wenzee",
     "slug": "wenzee",
     "scheme": "wenzee",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#FDF7F0",
     "ios": {
       "supportsTablet": false,
@@ -33,16 +33,28 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Wenzee utilise tes photos pour ta photo de profil.",
+          "photosPermission": "Wenzee utilise tes photos pour ta photo de profil et la galerie de ton profil prestataire.",
           "cameraPermission": false,
           "microphonePermission": false
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "color": "#7A1F0E"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
     },
-    "icon": "./assets/images/icon.png"
+    "icon": "./assets/images/icon.png",
+    "extra": {
+      "eas": {
+        "projectId": "200fd131-4abc-410e-92f9-cff855e2e2a5"
+      }
+    },
+    "owner": "mousgamee"
   }
 }

@@ -31,6 +31,12 @@ Détail côté site : [`docs/account-redesign-validation.md`](../docs/account-re
 compte (elle part de `accountDefaults(user)`), donc **elle ne les efface pas**. Ne pas casser ce comportement en
 construisant l'envoi à la main.
 
+## Comptes client et prestataire séparés (site, 09/12/2026)
+
+| #    | Report                                                                                                                                                                            | Fait          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M-22 | Choix du type à l'inscription (Google compris), plus de « mode pro », chaque compte sur son espace, fiche du prestataire en aperçu, « Mon compte » du prestataire (`/pro/compte`) | ✅ 23/12/2026 |
+
 ## Accueil en feed de découverte (site, 06/12/2026)
 
 Détail côté site : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-validation.md). L'app ouvre sur la Recherche
@@ -45,9 +51,9 @@ Détail côté site : [`docs/feed-accueil-validation.md`](../docs/feed-accueil-v
 Détail côté site : [`docs/auth-modal-validation.md`](../docs/auth-modal-validation.md). L'app a ses propres écrans de
 connexion et d'inscription : rien à reporter tel quel, seulement la confirmation du mot de passe à l'inscription.
 
-| #   | Report                                                                               | Déjà prêt dans `@afro/common`                                                                                 | Statut  |
-| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------- |
-| M-9 | Inscription : champ « Confirmation du mot de passe » (message si les deux diffèrent) | `signUpWithConfirmFormSchema`, `authFormMessages.passwordMismatch` (déjà traduit : `errors.passwordMismatch`) | À faire |
+| #   | Report                                                                               | Déjà prêt dans `@afro/common`                                                                                 | Statut        |
+| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------- |
+| M-9 | Inscription : champ « Confirmation du mot de passe » (message si les deux diffèrent) | `signUpWithConfirmFormSchema`, `authFormMessages.passwordMismatch` (déjà traduit : `errors.passwordMismatch`) | ✅ 23/12/2026 |
 
 ## Messagerie : actions sur plusieurs conversations (site, 10/12/2026)
 
@@ -61,14 +67,14 @@ conversations supprimées sur le site, mais affiche les archivées avec les autr
 
 ## Refonte Événements : parcours de création (site, 10/12/2026)
 
-PR 1 (#141, modèle et base), PR 2 (#142, parcours du site) puis PR 3 (page « Mon événement » du site). L'app garde aujourd'hui son formulaire en 3 étapes
-(`validateEventStep`, fourchette de budget) et n'envoie ni montant ni prestations : le serveur s'en accommode
+PR 1 (#141, modèle et base), PR 2 (#142, parcours du site) puis PR 3 (page « Mon événement » du site). Avant le 23/12/2026, l'app gardait son formulaire en 3 étapes
+(`validateEventStep`, fourchette de budget) et n’envoyait ni montant ni prestations : le serveur s’en accommode
 (`resolveEventBudget`, question n° 82).
 
-| #    | Report                                                                                                                                                                                                                                                | Déjà prêt dans `@afro/common`                                                                                                                                                                              | Statut |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| M-11 | Parcours « Créer un événement » en 5 étapes (Type, Date et lieu, Invités, Budget exact, Prestations) + récapitulatif + « Ton événement est prêt » ; même parcours pour la modification                                                                | `validateEventFlowStep`, `EVENT_FLOW_STEP_FIELDS`, `emptyEventFlowDraft`, `flowDraftFromEvent`, `draftBudgetAmount`, `SUGGESTED_EVENT_NAMES`, `suggestedGroups`, `categoryGroups`, `budgetRangeFromAmount` | ☐      |
-| M-12 | Page « Mon événement » : bandeau, onglets Vue d'ensemble / Budget / Prestataires, jauge du budget (`react-native-svg`, déjà installé), « Devis reçus », « Ajouter un budget », détail par prestataire, « À trouver » ; suppression dans le menu « ⋮ » | `computeEventBudget` (avec `pending`), `eventBudgetLineState`, `groupsToFind`, `ringGeometry`                                                                                                              | ☐      |
+| #    | Report                                                                                                                                                                                                                                                | Déjà prêt dans `@afro/common`                                                                                                                                                                              | Statut   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| M-11 | Parcours « Créer un événement » en 5 étapes (Type, Date et lieu, Invités, Budget exact, Prestations) + récapitulatif + « Ton événement est prêt » ; même parcours pour la modification                                                                | `validateEventFlowStep`, `EVENT_FLOW_STEP_FIELDS`, `emptyEventFlowDraft`, `flowDraftFromEvent`, `draftBudgetAmount`, `SUGGESTED_EVENT_NAMES`, `suggestedGroups`, `categoryGroups`, `budgetRangeFromAmount` | ✅ 23/12 |
+| M-12 | Page « Mon événement » : bandeau, onglets Vue d'ensemble / Budget / Prestataires, jauge du budget (`react-native-svg`, déjà installé), « Devis reçus », « Ajouter un budget », détail par prestataire, « À trouver » ; suppression dans le menu « ⋮ » | `computeEventBudget` (avec `pending`), `eventBudgetLineState`, `groupsToFind`, `ringGeometry`                                                                                                              | ✅ 23/12 |
 
 ## « Ajouter un prestataire » par la recherche du site (site, 10/12/2026)
 
@@ -84,18 +90,18 @@ Le site n'a plus de page « Ajouter un prestataire » : il ouvre sa recherche av
 ## Barre des pages racines d'onglet, révélée au défilement (site, 11/12/2026)
 
 Sur le site (téléphone), Favoris, Mes événements, Messages et Profil montrent une barre fine avec le titre quand le grand titre
-sort de l'écran (`useTabRootHeader`). Dans l'app, ces écrans d'onglet n'ont pas cette barre : son `DynamicHeader`
-ne sert qu'à la fiche prestataire et au détail d'un événement.
+sort de l'écran (`useTabRootHeader`). Dans l'app, même nom et même comportement depuis le 24/12/2026
+(`components/dynamic-header`).
 
-| #    | Report                                                                                                                                                              | Déjà prêt dans `@afro/common` / l'app                                          | Statut |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
-| M-14 | Écrans d'onglet Favoris, Événements, Messages, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ☐      |
+| #    | Report                                                                                                                                                              | Déjà prêt dans `@afro/common` / l'app                                          | Statut        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------- |
+| M-14 | Écrans d'onglet Favoris, Événements, Messages, Compte : barre qui apparaît en fondu (titre au centre, sans Retour ; « + » sur Événements) quand le grand titre sort | `components/dynamic-header` (`useDynamicHeader`, `DynamicHeader`) à réutiliser | ✅ 24/12/2026 |
 
 ## Autocomplétion des villes (site, 10/12/2026)
 
-| #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ |
-| M-15 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ☐      |
+| #    | Report                                                                                                                              | Déjà prêt dans `@afro/common`                                           | Statut   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------- |
+| M-15 | Communes de France proposées pendant la frappe (création d'événement, « Où ? » de la Recherche), code postal rempli s'il est unique | `useCommuneSearch`, `searchCommunes`, `singlePostalCode`, `geoHandlers` | ✅ 23/12 |
 
 ## Refonte de « Mes événements » (site, 11/12/2026)
 
@@ -103,9 +109,9 @@ Sur le site, la liste a des puces Tous / À venir / En cours / Passés (filtre d
 ville, sans accents), un tri par période, une carte avec pastille de période, barre du budget engagé et menu ⋮
 (Modifier, Supprimer). L'app garde sa liste actuelle (statuts `computeEventStatus`).
 
-| #    | Report                                                                                                                                                         | Déjà prêt dans `@afro/common` / le site                                                                                                                                           | Statut |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| M-16 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ☐      |
+| #    | Report                                                                                                                                                         | Déjà prêt dans `@afro/common` / le site                                                                                                                                           | Statut   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| M-16 | « Mes événements » : puces par période avec nombres, recherche, tri (en cours, à venir, passés), carte avec période, barre du budget, « Budget final », menu ⋮ | `eventPeriod`, `EVENT_PERIOD_LABELS`, `EventSummary.budget`, `budgetPercent` ; logique pure du site à déplacer dans `@afro/common` si besoin : `features/events/lib/eventList.ts` | ✅ 23/12 |
 
 ## Retour après la création ou la modification d'un événement (site, 11/12/2026)
 
@@ -116,6 +122,22 @@ création, `router.replace` vers l'événement (pas d'écran de succès) ; aprè
 `router.replace` sans historique). Seul point à vérifier sur un vrai téléphone : la création depuis une fiche
 prestataire fait `router.navigate(backTo + ?CREATED_EVENT_PARAM=…)`, qui devrait revenir à la fiche déjà ouverte plutôt que
 d'en empiler une seconde (comportement d'expo-router, non testé ici).
+
+## Espace prestataire refait (site sur téléphone, 16 et 17/12/2026)
+
+Mouss (17/12) : reporter toute la refonte dans l'app. Maquettes validées :
+`/mnt/project-files/maquette-espace-pro/telephone-*/` ; détail par écran dans `avancement.md` (sprints T1 à T7).
+
+| #    | Report                                                                                                                                                                                                                                                                          | Statut        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M-24 | T1 tableau de bord (✅ 23/12/2026) · T2 demandes (recherche, filtres, tri ; ✅ 23/12/2026) · T3 détail d'une demande (✅ 23/12/2026) · T4 page « Réservations » (✅ 23/12/2026) · T5 agenda (✅ 24/12/2026) · T6 messages (✅ 24/12/2026) · T7 ma page publique (✅ 24/12/2026) | ✅ 24/12/2026 |
+
+## Petits écarts
+
+| #    | Report                                                                                           | Statut        |
+| ---- | ------------------------------------------------------------------------------------------------ | ------------- |
+| M-23 | Partager la fiche d'un prestataire (panneau de partage du téléphone)                             | ✅ 23/12/2026 |
+| M-25 | Messages : filtre « Réservations » (Toutes, Non lus, Devis, Réservations, Archivées sur le site) | ✅ 24/12/2026 |
 
 ## Plus tard
 
@@ -128,6 +150,32 @@ elles pourront être rangées ici au fil des prochaines PR.
 Sur le site, « Mon événement » a un onglet « Invités » (PR 1 : données et API dans `@afro/common` ; PR 2 : onglet sur
 ordinateur). L'app n'a pas encore d'invités.
 
-| #    | Report                                                                                                                                                                                                                                                                 | Déjà prêt dans `@afro/common` / le site                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Statut |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| M-17 | Onglet « Invités » de « Mon événement » : chiffres (invités, réponses, personnes attendues), liste, recherche, filtres, ajout, modification, réponse, suppression ; sélection, actions groupées, export CSV (partage) ; import CSV en 4 étapes (sélecteur de document) | `useEventGuests` et les autres hooks, `summarizeEventGuests`, `findGuestDuplicates`, `eventGuestInputSchema`, `EVENT_GUEST_STATUS_LABELS`, `eventGuestsToCsv`, `eventGuestsCsvFileName`, `parseCsv`, `guessGuestCsvMapping`, `readGuestCsvLines`, `previewGuestCsvImport`, `useImportEventGuests` ; logique pure du site : `features/events/lib/guestList.ts` ; modèle d'écran : la version téléphone du site (cartes, fiche et formulaire en panneaux du bas, PR 5a ; sélection, panneau « Importer », import en cartes, PR 5b) | ☐      |
+| #    | Report                                                                                                                                                                                                                                                                 | Déjà prêt dans `@afro/common` / le site                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Statut        |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M-17 | Onglet « Invités » de « Mon événement » : chiffres (invités, réponses, personnes attendues), liste, recherche, filtres, ajout, modification, réponse, suppression ; sélection, actions groupées, export CSV (partage) ; import CSV en 4 étapes (sélecteur de document) | `useEventGuests` et les autres hooks, `summarizeEventGuests`, `findGuestDuplicates`, `eventGuestInputSchema`, `EVENT_GUEST_STATUS_LABELS`, `eventGuestsToCsv`, `eventGuestsCsvFileName`, `parseCsv`, `guessGuestCsvMapping`, `readGuestCsvLines`, `previewGuestCsvImport`, `useImportEventGuests` ; `filterGuests`, `sortGuests`, `guestGroups` (`rules/eventGuestList.ts`) ; modèle d'écran : la version téléphone du site (cartes, fiche et formulaire en panneaux du bas, PR 5a ; sélection, panneau « Importer », import en cartes, PR 5b) | ✅ 23/12/2026 |
+
+## Demande de devis reprise de l'événement (site, 20/12/2026)
+
+Sur le site, « Demander un devis » reprend l'événement d'où l'on vient (`?evenement=`), ou fait choisir l'un de ses
+événements à venir ; le prestataire est ajouté à l'événement (`ApiClient.requestEventQuote`, message prérempli par
+`buildProviderQuoteDraft`, tous deux dans `@afro/common`).
+
+| #    | Report                                                                                                                                                                                                                                   |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-18 | Écran de demande de devis de l'app : événement repris (résumé, disponibilité, demande déjà en cours), choix parmi les événements à venir, formules en cartes, « Ajuster pour ce prestataire », idées de précisions ✅ Fait le 23/12/2026 |
+
+## Filtres enrichis, PR 2 (site, 21/12/2026)
+
+Sur le site, les filtres de recherche proposent plusieurs sous-catégories à la fois (« Type de prestation ») et les
+langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seul l'écran de l'app manque.
+
+| #    | Report                                                                                                                                                                                                                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M-19 | Panneau Filtres de l'app : sections « Prestations » (après une catégorie) et « Langues », case « Se déplace jusqu'à … » dans Lieu (`findCityCenter`, `travelTo`, PR 3) ; ajouter `subcategories`, `languages` et `travelTo` à `PANEL_DRAFT_KEYS` et aux paramètres de l'écran (`useSearchFilters.ts` de l'app) ✅ Fait le 23/12/2026 |
+| M-20 | Type d'événement (PR 4 des filtres, 21/12/2026) : section « Événement » du panneau Filtres de l'app (`eventTypes` dans `PANEL_DRAFT_KEYS`) et choix des types dans le profil prestataire de l'app (`eventTypes`, sans « Autre ») ; ✅ Fait le 23/12/2026                                                                             |
+
+## Page « Mes avis » du client (site, 23/12/2026)
+
+| #    | Report                                                                                                                                                                                                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-21 | Écran « Mes avis » ouvert depuis « Mon compte » : avis à laisser (vers `/avis/[id]`, déjà fait) et avis laissés avec la réponse du prestataire. Prêt dans `@afro/common` : `useBookings('client')` et `groupClientReviews` ✅ Fait le 23/12/2026, avec « Mes réservations » dans « Mon compte » |

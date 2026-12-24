@@ -1,5 +1,6 @@
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
-import { TextInput, View } from 'react-native';
+import { View, type TextInput } from 'react-native';
+import { SheetAwareTextInput } from '@/components/SheetAwareTextInput';
 import { cn } from '@/lib/cn';
 import { Text } from './Text';
 import { useThemeColors } from '@/theme/useTheme';
@@ -53,7 +54,7 @@ export function Input({
         )}
       >
         {icon}
-        <TextInput
+        <SheetAwareTextInput
           accessibilityLabel={label}
           accessibilityHint={message}
           aria-invalid={Boolean(error)}

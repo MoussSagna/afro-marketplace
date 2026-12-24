@@ -21,6 +21,7 @@ function draftFor(overrides: Partial<ProviderProfile> = {}) {
     categoryIds: [],
     culturalOriginIds: [],
     languages: ['fr'],
+    eventTypes: [],
     city: '',
     postalCode: '',
     travelRadiusKm: 30,
@@ -92,6 +93,11 @@ describe('Onboarding en étapes (S1)', () => {
     const categories = screen.getByRole('group', { name: 'Catégories' });
     const [firstCategory] = within(categories).getAllByRole('checkbox');
     await userEvent.click(firstCategory!);
+    // Types d'événements acceptés (facultatif ; « Autre » n'est pas proposé).
+    const events = screen.getByRole('group', { name: 'Types d’événements' });
+    expect(within(events).queryByRole('checkbox', { name: 'Autre' })).not.toBeInTheDocument();
+    await userEvent.click(within(events).getByRole('checkbox', { name: 'Mariage' }));
+    await userEvent.click(within(events).getByRole('checkbox', { name: 'Baptême' }));
     await next();
 
     // Étape 3 : zone.
@@ -107,6 +113,7 @@ describe('Onboarding en étapes (S1)', () => {
       await screen.findByRole('heading', { name: 'Présentation et photos' }),
     ).toBeInTheDocument();
     expect(profile()).toMatchObject({ city: 'Montreuil', postalCode: '93100', onboardingStep: 4 });
+    expect(profile().eventTypes).toEqual(['wedding', 'baptism']);
 
     // Retour arrière : les valeurs enregistrées sont là.
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }));

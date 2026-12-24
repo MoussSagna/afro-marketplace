@@ -3,13 +3,19 @@
 -- « Mariage de Aïssatou » : 4e8f5c2e-… ; DJ Makossa Vibes (publié) : 5e9871a4-… ;
 -- Saveurs du Bénin (brouillon) : 64590a98-…
 begin;
-select plan(18);
+select plan(23);
 
 -- ------------------------------------------------ Non connecté
 set local role anon;
 select throws_ok('select * from public.events', '42501', null, 'Non connecté : aucun événement lisible');
 select throws_ok('select * from public.event_providers', '42501', null, 'Non connecté : aucun prestataire d’événement');
 select throws_ok('select * from public.my_events', '42501', null, 'Non connecté : vue my_events fermée');
+select throws_ok(
+  $$ select public.request_event_provider_quote(
+       '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '5e9871a4-357f-4a48-82d4-bf69ba832a06', 'wedding',
+       'individual', 'Bonjour, pouvez-vous nous faire un devis ?') $$,
+  '42501', null, 'Non connecté : pas de demande depuis un événement'
+);
 
 -- ------------------------------------------------ Connectée en Aïssatou
 set local role authenticated;
@@ -66,6 +72,32 @@ select throws_ok(
        '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '4b1c53a7-bc62-4957-8c03-3bbac013d761', 'wedding',
        'Bonjour, pouvez-vous nous faire un devis ?') $$,
   'P0001', 'Une demande de devis est déjà en cours.', 'Pas de deuxième demande en cours'
+);
+-- Demande de devis depuis la page « Demander un devis » (20/12/2026) : request_event_provider_quote.
+select throws_ok(
+  $$ select public.request_event_provider_quote(
+       '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '4b1c53a7-bc62-4957-8c03-3bbac013d761', 'wedding',
+       'individual', 'Bonjour, pouvez-vous nous faire un devis ?') $$,
+  'P0001', 'Une demande de devis est déjà en cours.', 'Page de demande : pas de deuxième demande en cours'
+);
+select throws_ok(
+  $$ select public.request_event_provider_quote(
+       '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '64590a98-ba51-41f8-a1c6-36ddceaaf21a', 'wedding',
+       'individual', 'Bonjour, pouvez-vous nous faire un devis ?') $$,
+  'P0001', null, 'Page de demande : prestataire non publié refusé'
+);
+select lives_ok(
+  $$ select public.request_event_provider_quote(
+       '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '5e9871a4-357f-4a48-82d4-bf69ba832a06', 'wedding',
+       'business', 'Bonjour, pouvez-vous nous faire un devis pour la soirée ?', null, 60) $$,
+  'Page de demande : un prestataire hors de l’événement peut être contacté'
+);
+select is(
+  (select r.guest_count || ' ' || r.client_type || ' ' || r.event_city
+     from public.event_providers l join public.quote_requests r on r.id = l.quote_request_id
+     where l.event_id = '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c'
+       and l.provider_id = '5e9871a4-357f-4a48-82d4-bf69ba832a06'),
+  '60 business Paris', '… il est ajouté à l’événement avec sa demande (lieu repris, invités ajustés)'
 );
 update public.events set deleted_at = now() where id = '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c';
 select is(

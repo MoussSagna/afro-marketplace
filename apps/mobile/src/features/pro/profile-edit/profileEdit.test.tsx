@@ -62,6 +62,12 @@ describe('Modifier son profil dans l’app (lot M15c)', () => {
     await fireEvent.changeText(screen.getByLabelText('Présente-toi'), 'Cuisine sénégalaise.');
     const hadWolof = providerOf(db).languages.includes('wolof');
     await press('Wolof');
+    const events = providerOf(db).eventTypes;
+    const togglesWedding = events.includes('wedding')
+      ? events.filter((type) => type !== 'wedding')
+      : [...events, 'wedding'];
+    expect(screen.queryByRole('button', { name: 'Autre' })).toBeNull();
+    await press('Mariage');
     await save();
 
     expect(await screen.findByText('Saveurs de Dakar Traiteur')).toBeOnTheScreen();
@@ -70,6 +76,7 @@ describe('Modifier son profil dans l’app (lot M15c)', () => {
     expect(provider.displayName).toBe('Saveurs de Dakar Traiteur');
     expect(provider.bio).toBe('Cuisine sénégalaise.');
     expect(provider.languages.includes('wolof')).toBe(!hadWolof);
+    expect(provider.eventTypes).toEqual(togglesWedding);
   });
 
   it('zone et capacité : code postal à 5 chiffres, puis rayon et max par jour', async () => {

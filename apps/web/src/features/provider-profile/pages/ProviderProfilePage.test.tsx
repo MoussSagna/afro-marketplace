@@ -225,6 +225,43 @@ describe('Profil prestataire (P5)', () => {
     expect(heart).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('Partager sur ordinateur : la feuille de partage du système quand le navigateur l’a', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    renderRoute(URL);
+
+    const title = await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
+    const identity = title.closest('header')!;
+    await userEvent.click(
+      within(identity).getByRole('button', { name: 'Partager la fiche de Saveurs de Dakar' }),
+    );
+    expect(share).toHaveBeenCalledWith({
+      title: 'Saveurs de Dakar sur Wenzee',
+      url: window.location.href,
+    });
+    Reflect.deleteProperty(navigator, 'share');
+  });
+
+  it('Partager sur ordinateur sans feuille de partage : le lien est copié', async () => {
+    Reflect.deleteProperty(navigator, 'share');
+    const user = userEvent.setup();
+    renderRoute(URL);
+
+    const title = await screen.findByRole('heading', { level: 1, name: /Saveurs de Dakar/ });
+    await user.click(within(title.closest('header')!).getByRole('button', { name: /^Partager/ }));
+    expect(await screen.findByText('Lien copié')).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(window.location.href);
+  });
+
+  it('ouverte depuis un événement : « Envoyer une demande » garde l’événement (20/12/2026)', async () => {
+    renderRoute(`${URL}?evenement=evt-mariage-aissatou`, { as: 'user-aissatou' });
+    const panel = await screen.findByRole('region', { name: 'Parlons de votre événement' });
+    expect(within(panel).getByRole('link', { name: 'Envoyer une demande' })).toHaveAttribute(
+      'href',
+      '/prestataires/saveurs-de-dakar/demande?evenement=evt-mariage-aissatou',
+    );
+  });
+
   it('propose d’envoyer une demande depuis le panneau de contact', async () => {
     renderRoute(URL);
 

@@ -142,7 +142,7 @@ describe('Tableau de bord client (C2)', () => {
     );
   });
 
-  it('la navigation de l’espace garde ses 4 onglets et la pastille des messages', async () => {
+  it('la navigation de l’espace a 4 onglets : « Messages » est passé dans le menu (20/12/2026)', async () => {
     renderRoute('/espace/demandes', { as: CLIENT });
 
     const nav = await screen.findByRole('navigation', { name: 'Espace client' });
@@ -150,16 +150,17 @@ describe('Tableau de bord client (C2)', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/espace/demandes',
       '/espace/reservations',
-      '/espace/messages',
+      '/espace/avis',
       '/espace/compte',
     ]);
     expect(links[0]).toHaveAttribute('aria-current', 'page');
-    const unread = expectedCounts().unread;
-    await waitFor(() =>
-      expect(within(nav).getByRole('link', { name: /Messages/ })).toHaveTextContent(
-        `${unread} non lu`,
-      ),
-    );
+  });
+
+  it('la page Messages est à part : pas d’onglets de l’espace client', async () => {
+    renderRoute('/espace/messages', { as: CLIENT });
+
+    expect(await screen.findByRole('list', { name: 'Conversations' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Espace client' })).not.toBeInTheDocument();
   });
 
   it('le côté prestataire garde sa page, sans bannière ni chiffres', async () => {

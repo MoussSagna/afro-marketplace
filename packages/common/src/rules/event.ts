@@ -286,3 +286,62 @@ export function buildEventQuoteMessage(
   ];
   return parts.filter(Boolean).join('\n\n');
 }
+
+const weekdayFormatter = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/**
+ * Le message prérempli de la page « Demander un devis » quand un événement est choisi (20/12/2026) :
+ * le client n'a plus qu'à le relire ou à le compléter. Le jour de la semaine est écrit (« vendredi 5 mars
+ * 2027 ») ; la formule n'apparaît que si elle est choisie.
+ */
+export function buildProviderQuoteDraft({
+  event,
+  providerName,
+  offeringTitle,
+}: {
+  event: Pick<PlannedEvent, 'name' | 'date' | 'city' | 'guestCount'>;
+  providerName: string;
+  offeringTitle?: string;
+}): string {
+  const day = weekdayFormatter.format(new Date(`${event.date}T00:00:00Z`));
+  const guests = `${event.guestCount} invité${event.guestCount > 1 ? 's' : ''}`;
+  return [
+    `Bonjour ${providerName},`,
+    [
+      `Nous organisons « ${event.name} » le ${day} à ${event.city}, pour environ ${guests}.`,
+      offeringTitle && `Votre formule « ${offeringTitle} » nous intéresse.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+    'Pourriez-vous nous envoyer un devis ? Merci !',
+  ].join('\n\n');
+}
+
+/** La dernière phrase du message prérempli : les précisions s'ajoutent juste avant. */
+const DRAFT_CLOSING = 'Pourriez-vous nous envoyer un devis ? Merci !';
+
+/**
+ * Ajoute une précision au message (« Horaires : »), juste avant la phrase de fin s'il l'a encore, sinon
+ * à la fin. Renvoie le message et la position du curseur (après « Horaires : ») pour écrire tout de suite.
+ */
+export function addQuoteDraftDetail(
+  message: string,
+  label: string,
+): { message: string; cursor: number } {
+  const line = `${label} : `;
+  const at = message.lastIndexOf(DRAFT_CLOSING);
+  if (at === -1) {
+    const before = message.trimEnd();
+    const text = `${before}${before ? '\n' : ''}${line}`;
+    return { message: text, cursor: text.length };
+  }
+  const before = message.slice(0, at);
+  const head = `${before}${line}`;
+  return { message: `${head}\n\n${message.slice(at)}`, cursor: head.length };
+}

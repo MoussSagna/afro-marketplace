@@ -1,9 +1,10 @@
 import type {
+  AccountType,
   ClientType,
   EventBudget,
   EventGuestStatus,
+  EventPeriod,
   EventProviderStatus,
-  EventStatus,
   EventType,
   LegalType,
   PlannedEventType,
@@ -11,6 +12,11 @@ import type {
   ProviderSort,
   ReportReason,
 } from '../types';
+import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
+import type { ProviderBookingTab } from '../rules/providerBookings';
+import type { DayAvailability, RequestStepId } from '../rules/providerRequestDetail';
+import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
+import type { EventFilter } from '../utils/eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from '../utils/tabBar';
 
 /*
@@ -52,7 +58,20 @@ type RequestStatusText =
   | 'expired'
   | 'cancelled';
 
+/** Les 8 familles du catalogue (slugs des catégories sans parent). */
+type EventGroupSlug =
+  | 'organisation-lieux'
+  | 'traiteur-boissons'
+  | 'musique-animation'
+  | 'deco-location'
+  | 'photo-video'
+  | 'mode-tenues'
+  | 'beaute-soins'
+  | 'services-evenementiels';
+
 interface Valeurs {
+  /** Le choix du type de compte à l'inscription (V2-1a) : le titre et une précision. */
+  accountTypeChoices: Record<AccountType, { label: string; hint: string }>;
   /** Les onglets du bas côté client (site sur téléphone et app). */
   clientTabs: Record<ClientTabLabelKey, string>;
   /** Les onglets du bas côté prestataire (site sur téléphone et app, mode pro). */
@@ -75,15 +94,41 @@ interface Valeurs {
   pricingTypes: Record<PricingType, string>;
   /** Le type d'un événement du planificateur (« Mes événements »). */
   plannedEventTypes: Record<PlannedEventType, string>;
+  /** Le nom proposé quand on choisit un type (« Mon mariage »), modifiable. */
+  plannedEventNames: Record<PlannedEventType, string>;
+  /** Le sous-titre de chaque type, dans le parcours de création. */
+  plannedEventTypeHints: Record<PlannedEventType, string>;
+  /** Des exemples sous chaque famille de prestations (étape 5 du parcours), par slug de groupe. */
+  eventGroupExamples: Record<EventGroupSlug, string>;
+  quoteDetailIdeas: Record<'schedule' | 'venue' | 'mood' | 'constraints', string>;
   eventBudgets: Record<EventBudget, string>;
-  eventStatuses: Record<EventStatus, string>;
+  eventPeriods: Record<EventPeriod, string>;
+  eventFilters: Record<EventFilter, string>;
   /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
   eventProviderStatuses: Record<EventProviderStatus, string>;
   /** La réponse d'un invité (onglet « Invités »). */
   eventGuestStatuses: Record<EventGuestStatus, string>;
+  /** Les filtres et les tris de la liste des invités. */
+  eventGuestFilters: Record<GuestStatusFilter, string>;
+  eventGuestSorts: Record<GuestSort, string>;
+  /** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
+  providerRequestTabs: Record<ProviderRequestTab, string>;
+  providerRequestEmpty: Record<ProviderRequestTab, string>;
+  requestDateFilters: Record<RequestDateFilter, string>;
+  requestSorts: Record<RequestSort, string>;
+  /** « Réservations » du prestataire : les onglets, et leur message quand ils sont vides. */
+  providerBookingTabs: Record<ProviderBookingTab, string>;
+  providerBookingEmpty: Record<ProviderBookingTab, string>;
+  /** Le détail d'une demande reçue : « Ce jour-là » (sans « Déjà 2 réservations », accordé à part) et le suivi. */
+  dayAvailability: Record<Exclude<DayAvailability['kind'], 'partly'>, string>;
+  requestSteps: Record<RequestStepId, string>;
 }
 
 export const valeursFr = {
+  accountTypeChoices: {
+    client: { label: 'Je cherche des prestataires', hint: 'J’organise un événement' },
+    provider: { label: 'Je suis prestataire', hint: 'Je propose mes services' },
+  },
   clientTabs: {
     search: 'Recherche',
     favorites: 'Favoris',
@@ -168,6 +213,38 @@ export const valeursFr = {
     conference: 'Conférence',
     other: 'Autre',
   },
+  plannedEventNames: {
+    wedding: 'Mon mariage',
+    party: 'Ma soirée',
+    baptism: 'Mon baptême',
+    birthday: 'Mon anniversaire',
+    conference: 'Ma conférence',
+    other: 'Mon événement',
+  },
+  plannedEventTypeHints: {
+    wedding: 'Civil, religieux, coutumier',
+    party: 'Fête, gala, dot',
+    baptism: 'Ou présentation',
+    birthday: 'Enfant ou adulte',
+    conference: 'Ou événement pro',
+    other: 'Deuil, retraite…',
+  },
+  eventGroupExamples: {
+    'organisation-lieux': 'Salle, wedding planner',
+    'traiteur-boissons': 'Buffet, gâteau, bar',
+    'musique-animation': 'DJ, groupe, danseurs',
+    'deco-location': 'Décoration, mobilier, vaisselle',
+    'photo-video': 'Photographe, vidéaste, drone',
+    'mode-tenues': 'Tenues, couture, wax',
+    'beaute-soins': 'Maquillage, coiffure, henné',
+    'services-evenementiels': 'Animateur, sécurité, hôtesses',
+  },
+  quoteDetailIdeas: {
+    schedule: 'Horaires',
+    venue: 'Nom de la salle',
+    mood: 'Ambiance souhaitée',
+    constraints: 'Contraintes particulières',
+  },
   eventBudgets: {
     under_1000: 'Moins de 1 000 €',
     '1000_3000': '1 000 – 3 000 €',
@@ -177,11 +254,8 @@ export const valeursFr = {
     over_20000: 'Plus de 20 000 €',
     undecided: 'À définir',
   },
-  eventStatuses: {
-    preparation: 'En préparation',
-    quotes: 'Devis en cours',
-    past: 'Passé',
-  },
+  eventPeriods: { upcoming: 'À venir', ongoing: 'En cours', past: 'Passé' },
+  eventFilters: { tous: 'Tous', 'a-venir': 'À venir', 'en-cours': 'En cours', passes: 'Passés' },
   eventProviderStatuses: {
     added: 'Ajouté',
     requested: 'Devis demandé',
@@ -195,9 +269,74 @@ export const valeursFr = {
     confirmed: 'Confirmé',
     declined: 'Décliné',
   },
+  eventGuestFilters: {
+    all: 'Tous',
+    pending: 'En attente',
+    confirmed: 'Confirmés',
+    declined: 'Déclinés',
+  },
+  eventGuestSorts: {
+    name: 'Nom (A → Z)',
+    recent: 'Ajoutés récemment',
+    status: 'Réponse',
+  },
+  providerRequestTabs: {
+    toHandle: 'À traiter',
+    quoted: 'Devis envoyés',
+    accepted: 'Acceptées',
+    done: 'Terminées',
+    closed: 'Refusées ou expirées',
+  },
+  providerRequestEmpty: {
+    toHandle: 'Aucune demande à traiter.',
+    quoted: 'Aucun devis en attente.',
+    accepted: 'Pas encore de devis accepté.',
+    done: 'Aucune prestation terminée.',
+    closed: 'Aucune demande refusée ou expirée.',
+  },
+  requestDateFilters: {
+    all: 'Toutes les dates',
+    next30: 'Dans les 30 jours',
+    next90: 'Dans les 3 mois',
+    later: 'Dans plus de 3 mois',
+  },
+  requestSorts: {
+    deadline: 'Délai le plus court',
+    recent: 'Plus récentes',
+    eventDate: 'Événement le plus proche',
+  },
+  providerBookingTabs: { upcoming: 'À venir', past: 'Passées', cancelled: 'Annulées' },
+  providerBookingEmpty: {
+    upcoming: 'Aucune réservation à venir.',
+    past: 'Aucune réservation passée.',
+    cancelled: 'Aucune réservation annulée.',
+  },
+  dayAvailability: {
+    free: 'Tu es libre',
+    full: 'Tu es complet',
+    blocked: 'Jour bloqué dans ton agenda',
+  },
+  requestSteps: {
+    received: 'Demande reçue',
+    quoteToSend: 'Devis à envoyer',
+    quoteSent: 'Devis envoyé',
+    clientReply: 'Réponse du client',
+    quoteAccepted: 'Devis accepté',
+    quoteDeclined: 'Devis refusé par le client',
+    declined: 'Demande refusée',
+    expired: 'Demande expirée',
+    cancelled: 'Demande annulée par le client',
+    closed: 'Demande close',
+    booked: 'Réservation confirmée',
+    bookingCancelled: 'Réservation annulée',
+  },
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
+  accountTypeChoices: {
+    client: { label: 'I’m looking for providers', hint: 'I’m planning an event' },
+    provider: { label: 'I’m a provider', hint: 'I offer my services' },
+  },
   clientTabs: {
     search: 'Search',
     favorites: 'Favourites',
@@ -282,6 +421,38 @@ export const valeursEn: Valeurs = {
     conference: 'Conference',
     other: 'Other',
   },
+  plannedEventNames: {
+    wedding: 'My wedding',
+    party: 'My party',
+    baptism: 'My christening',
+    birthday: 'My birthday',
+    conference: 'My conference',
+    other: 'My event',
+  },
+  plannedEventTypeHints: {
+    wedding: 'Civil, religious, traditional',
+    party: 'Party, gala, dowry',
+    baptism: 'Or naming ceremony',
+    birthday: 'Child or adult',
+    conference: 'Or business event',
+    other: 'Funeral, retirement…',
+  },
+  eventGroupExamples: {
+    'organisation-lieux': 'Venue, wedding planner',
+    'traiteur-boissons': 'Buffet, cake, bar',
+    'musique-animation': 'DJ, band, dancers',
+    'deco-location': 'Decor, furniture, tableware',
+    'photo-video': 'Photographer, videographer, drone',
+    'mode-tenues': 'Outfits, tailoring, wax prints',
+    'beaute-soins': 'Make-up, hair, henna',
+    'services-evenementiels': 'Host, security, hostesses',
+  },
+  quoteDetailIdeas: {
+    schedule: 'Schedule',
+    venue: 'Venue name',
+    mood: 'Desired atmosphere',
+    constraints: 'Special requirements',
+  },
   eventBudgets: {
     under_1000: 'Under €1,000',
     '1000_3000': '€1,000 – €3,000',
@@ -291,11 +462,8 @@ export const valeursEn: Valeurs = {
     over_20000: 'Over €20,000',
     undecided: 'To be decided',
   },
-  eventStatuses: {
-    preparation: 'In preparation',
-    quotes: 'Quotes in progress',
-    past: 'Past',
-  },
+  eventPeriods: { upcoming: 'Upcoming', ongoing: 'Today', past: 'Past' },
+  eventFilters: { tous: 'All', 'a-venir': 'Upcoming', 'en-cours': 'Today', passes: 'Past' },
   eventProviderStatuses: {
     added: 'Added',
     requested: 'Quote requested',
@@ -308,5 +476,66 @@ export const valeursEn: Valeurs = {
     pending: 'Pending',
     confirmed: 'Confirmed',
     declined: 'Declined',
+  },
+  eventGuestFilters: {
+    all: 'All',
+    pending: 'Pending',
+    confirmed: 'Confirmed',
+    declined: 'Declined',
+  },
+  eventGuestSorts: {
+    name: 'Name (A → Z)',
+    recent: 'Recently added',
+    status: 'Reply',
+  },
+  providerRequestTabs: {
+    toHandle: 'To handle',
+    quoted: 'Quotes sent',
+    accepted: 'Accepted',
+    done: 'Done',
+    closed: 'Declined or expired',
+  },
+  providerRequestEmpty: {
+    toHandle: 'No request to handle.',
+    quoted: 'No quote waiting for an answer.',
+    accepted: 'No accepted quote yet.',
+    done: 'No completed service.',
+    closed: 'No declined or expired request.',
+  },
+  requestDateFilters: {
+    all: 'Any date',
+    next30: 'Within 30 days',
+    next90: 'Within 3 months',
+    later: 'In more than 3 months',
+  },
+  requestSorts: {
+    deadline: 'Shortest deadline',
+    recent: 'Most recent',
+    eventDate: 'Closest event',
+  },
+  providerBookingTabs: { upcoming: 'Upcoming', past: 'Past', cancelled: 'Cancelled' },
+  providerBookingEmpty: {
+    upcoming: 'No upcoming booking.',
+    past: 'No past booking.',
+    cancelled: 'No cancelled booking.',
+  },
+  dayAvailability: {
+    free: 'You’re free',
+    full: 'You’re fully booked',
+    blocked: 'Day blocked in your calendar',
+  },
+  requestSteps: {
+    received: 'Request received',
+    quoteToSend: 'Quote to send',
+    quoteSent: 'Quote sent',
+    clientReply: 'Client’s reply',
+    quoteAccepted: 'Quote accepted',
+    quoteDeclined: 'Quote declined by the client',
+    declined: 'Request declined',
+    expired: 'Request expired',
+    cancelled: 'Request cancelled by the client',
+    closed: 'Request closed',
+    booked: 'Booking confirmed',
+    bookingCancelled: 'Booking cancelled',
   },
 };

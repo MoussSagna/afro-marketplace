@@ -1,11 +1,733 @@
 # Avancement
 
-Dernière mise à jour : 20/12/2026 (mise en production 0.6.0 préparée : référencement + grand ménage) ; 20/12/2026 (grand ménage du code du site, PR R3 : formulaires de connexion et d'inscription partagés) ; 20/12/2026 (référencement, PR SEO-5 : contrôle SEO automatique à chaque PR) ; 20/12/2026 (grand ménage du code du site, PR R2 : formats de dates regroupés) ; 20/12/2026 (référencement, PR SEO-4 : plan du site tiré de la base) ; 20/12/2026 (grand ménage du code du site, PR R1 : utilitaires en double) ; 20/12/2026 (référencement, PR SEO-3 : les fiches prestataires préparées par une fonction Vercel) ; 20/12/2026 (référencement, PR SEO-2 : pages fixes et catégories pré-générées au build) ; 20/12/2026 (référencement, PR SEO-1 : balises complètes et aperçus de partage) ; 19/12/2026 (flèche de retour sur « Mes demandes » et « Mes réservations » sur téléphone) ; 19/12/2026 (accès direct à « Mes demandes » sur téléphone) ; 19/12/2026 (textes légaux complets : CGU, mentions légales, confidentialité) ; 19/12/2026 (mise en ligne des Edge Functions : confirmation automatique) ; 19/12/2026 (mise en ligne des Edge Functions : jeton Supabase vérifié) ; 19/12/2026 (e-mails de notification, PR E3 : envoi chaque minute et mise en ligne) ; 19/12/2026 (e-mails de notification, PR E2 : l'envoi avec Brevo) ; 19/12/2026 (skills Claude Code installés en local, ignorés par git) ; 19/12/2026 (e-mails de notification, PR E1 : la file d'attente en base) ; 19/12/2026 (mise en production 0.5.0 préparée : invités + base de production) ; 18/12/2026 (production prête pour la vraie base : `wenzee-prod` sans démo, workflow « Base production ») ; 18/12/2026 (invités d'un événement, PR 5b : sélection et import sur téléphone) ; 18/12/2026 (invités d'un événement, PR 5a : version téléphone, cartes, fiche, formulaire) ; 18/12/2026 (invités d'un événement, PR 4b : fenêtre d'import CSV en 4 étapes) ; 18/12/2026 (invités d'un événement, PR 4a : import groupé côté serveur) ; 17/12/2026 (invités d'un événement, PR 3 : sélection, actions groupées, export CSV) ; 17/12/2026 (invités d'un événement, PR 2 : onglet « Invités » sur ordinateur) ; 17/12/2026 (invités d'un événement, PR 1 : données et API) ; 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 24/12/2026 (mise en production 0.7.0) ; 24/12/2026 (app mobile : projet Expo relié) ; 24/12/2026 (app mobile : notifications push) ; 24/12/2026 (notifications push : envoi) ; 24/12/2026 (notifications push : téléphones enregistrés) ; 24/12/2026 (app mobile : build de test Android) ; 24/12/2026 (app mobile : inscription du prestataire) ; 24/12/2026 (app mobile : photos du profil prestataire) ; 24/12/2026 (app mobile : avertissement Reanimated des panneaux du bas) ; 24/12/2026 (app mobile : animations) ; 24/12/2026 (app mobile : accessibilité) ; 24/12/2026 (app mobile : hors ligne) ; 24/12/2026 (app mobile : pastille « Réservations » des Messages) ; 24/12/2026 (app mobile : barre du haut des onglets au défilement) ; 24/12/2026 (app mobile : page publique du prestataire) ; 24/12/2026 (app mobile : Expo 58.1.5 et paquets liés alignés) ; 24/12/2026 (app mobile : messages du prestataire) ; 24/12/2026 (app mobile : agenda du prestataire) ; 23/12/2026 (app mobile : réservations du prestataire) ; 23/12/2026 (app mobile : détail d'une demande reçue) ; 23/12/2026 (app mobile : le même panneau du bas partout) ; 23/12/2026 (app mobile : demandes reçues du prestataire) ; 23/12/2026 (app mobile : tableau de bord du prestataire) ; 23/12/2026 (app mobile : importer des invités depuis un fichier CSV) ; 23/12/2026 (app mobile : sélection de plusieurs invités et export CSV) ; 23/12/2026 (app mobile : ajouter, modifier et supprimer un invité) ; 23/12/2026 (app mobile : liste des invités et réponses) ; 23/12/2026 (app mobile : partager une fiche, événements acceptés) ; 23/12/2026 (app mobile : filtres enrichis de la recherche) ; 23/12/2026 (app mobile : « Ajuster pour ce prestataire ») ; 23/12/2026 (app mobile : demande de devis reprise de l'événement) ; 23/12/2026 (app mobile : « Mes événements » par période) ; 23/12/2026 (app mobile : « Mon événement » et sa jauge du budget) ; 23/12/2026 (app mobile : villes proposées pendant la frappe) ; 23/12/2026 (app mobile : créer un événement en 5 étapes) ; 23/12/2026 (app mobile : « Mes avis ») ; 23/12/2026 (app mobile : comptes client et prestataire séparés) ; 23/12/2026 (page « Mes avis » du client) ; 21/12/2026 (filtres enrichis, PR 4 : type d'événement) ; 21/12/2026 (fiche prestataire : « Ajouter à un événement » au style des autres boutons) ; 21/12/2026 (filtres enrichis, PR 3 : zone de déplacement) ; 21/12/2026 (filtres enrichis, PR 2 : plusieurs sous-catégories et langues parlées) ; 20/12/2026 (demande de devis reprise de l'événement, PR 3 : ajuster pour un prestataire, idées de précisions) ; 20/12/2026 (demande de devis reprise de l'événement, PR 2 : la nouvelle page) ; 20/12/2026 (demande de devis reprise de l'événement, PR 1 : données et API) ; 20/12/2026 (fiche prestataire : bouton « Partager » sur ordinateur) ; 20/12/2026 (page Messages du client sur ordinateur comme celle du prestataire) ; 20/12/2026 (« Messages » dans le menu du site, retiré des onglets de l'espace client) ; 20/12/2026 (mise en production 0.6.0 préparée : référencement + grand ménage) ; 20/12/2026 (grand ménage du code du site, PR R3 : formulaires de connexion et d'inscription partagés) ; 20/12/2026 (référencement, PR SEO-5 : contrôle SEO automatique à chaque PR) ; 20/12/2026 (grand ménage du code du site, PR R2 : formats de dates regroupés) ; 20/12/2026 (référencement, PR SEO-4 : plan du site tiré de la base) ; 20/12/2026 (grand ménage du code du site, PR R1 : utilitaires en double) ; 20/12/2026 (référencement, PR SEO-3 : les fiches prestataires préparées par une fonction Vercel) ; 20/12/2026 (référencement, PR SEO-2 : pages fixes et catégories pré-générées au build) ; 20/12/2026 (référencement, PR SEO-1 : balises complètes et aperçus de partage) ; 19/12/2026 (flèche de retour sur « Mes demandes » et « Mes réservations » sur téléphone) ; 19/12/2026 (accès direct à « Mes demandes » sur téléphone) ; 19/12/2026 (textes légaux complets : CGU, mentions légales, confidentialité) ; 19/12/2026 (mise en ligne des Edge Functions : confirmation automatique) ; 19/12/2026 (mise en ligne des Edge Functions : jeton Supabase vérifié) ; 19/12/2026 (e-mails de notification, PR E3 : envoi chaque minute et mise en ligne) ; 19/12/2026 (e-mails de notification, PR E2 : l'envoi avec Brevo) ; 19/12/2026 (skills Claude Code installés en local, ignorés par git) ; 19/12/2026 (e-mails de notification, PR E1 : la file d'attente en base) ; 19/12/2026 (mise en production 0.5.0 préparée : invités + base de production) ; 18/12/2026 (production prête pour la vraie base : `wenzee-prod` sans démo, workflow « Base production ») ; 18/12/2026 (invités d'un événement, PR 5b : sélection et import sur téléphone) ; 18/12/2026 (invités d'un événement, PR 5a : version téléphone, cartes, fiche, formulaire) ; 18/12/2026 (invités d'un événement, PR 4b : fenêtre d'import CSV en 4 étapes) ; 18/12/2026 (invités d'un événement, PR 4a : import groupé côté serveur) ; 17/12/2026 (invités d'un événement, PR 3 : sélection, actions groupées, export CSV) ; 17/12/2026 (invités d'un événement, PR 2 : onglet « Invités » sur ordinateur) ; 17/12/2026 (invités d'un événement, PR 1 : données et API) ; 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Mise en production 0.7.0 (24/12/2026)
+
+- **Site** (#236 à #246) : Messages dans le menu et sur grand écran, partage d'une fiche, demande de devis reprise de
+  l'événement, filtres enrichis, page « Mes avis ».
+- **App mobile** (#247 à #282) : les sprints 7 à 15 sont dans le code de `main`, mais rien n'est publié sur les stores.
+- **Base `wenzee-prod`** : 6 migrations de plus (demande de devis, filtres ×3 le 20-21/12, téléphones et envoi push le
+  24/12), appliquées par « Base production » à la fusion.
+- **Reste** : l'envoi des e-mails et des notifications push en production (403 sur les Edge Functions, jeton
+  `SUPABASE_ACCESS_TOKEN` sans droits sur `wenzee-prod`) et les infos de l'éditeur dans `legalInfo.ts`.
+
+## App mobile : projet Expo relié (24/12/2026)
+
+Mouss a créé le projet « wenzee » dans son compte Expo : `projectId` et `owner` sont dans `app.json`. Ce ne sont pas des
+secrets. Les notifications push s'allument donc dès que l'app est branchée sur Supabase ; en démo, elles restent éteintes.
+
+## App mobile : notifications push (24/12/2026)
+
+Sprint 15, PR 6, dernière des trois PR des notifications push (`features/notifications/`).
+
+- **Autorisation** : demandée quand on allume un interrupteur « Notification » dans Mon compte → Notifications, jamais au
+  démarrage (iOS ne pose la question qu'une fois). Si le téléphone refuse, l'écran le dit et mène à ses réglages.
+- **Téléphone** : enregistré à chaque ouverture et à chaque connexion, retiré à la déconnexion (`usePhoneSignOut`, avant de
+  fermer la session). Sans réseau, la déconnexion passe quand même et le téléphone reste enregistré.
+- **Toucher une notification** ouvre la demande, le devis, les réservations ou la conversation, même app fermée. Un message
+  de la conversation déjà à l'écran n'est pas annoncé.
+- **Éteint tant qu'il manque quelque chose** (`isPushAvailable`) : en démo, sans `projectId` Expo dans `app.json`, et dans Expo
+  Go sur Android.
+- **Reste** : proposer les notifications au bon moment (après une première demande de devis, au tableau de bord du
+  prestataire), car peu de gens iront dans Mon compte. L'icône Android des notifications.
+- **Tests** : `push.test.tsx`. Aucun envoi réel essayé : guide dans `commandes.md`.
+
+## Notifications push : l'envoi (24/12/2026)
+
+Sprint 15, PR 5, deuxième des trois PR des notifications push. Rien ne part encore : aucun téléphone n'est enregistré tant
+que l'app ne le fait pas (PR P3).
+
+- **5 notifications** : nouvelle demande, devis reçu ou modifié, devis accepté, réservation confirmée, nouveau message.
+- **Nouveau message** : sur le téléphone seulement, pas d'e-mail. Le texte n'est pas affiché (écran verrouillé), plusieurs
+  messages de suite donnent une seule notification, et le texte d'une demande de devis n'en ajoute pas une deuxième.
+- **Edge Function `envoyer-push`** : appelée chaque minute quand il y a quelque chose à envoyer, par le service d'Expo.
+  3 essais, abandon après 6 h. Un téléphone qu'Expo ne connaît plus est oublié.
+- **Rien à régler pour Mouss** : même mot de passe et même adresse de base que les e-mails. Mise en ligne par le workflow
+  « Base staging » à la fusion.
+- **Pas encore fait** : relire les « reçus » d'Expo (savoir si Apple ou Google ont refusé la notification après coup).
+- **À faire dans la PR P3** : les interrupteurs « Notification » de Mon compte sont **coupés par défaut**. Quand une personne
+  accepte les notifications dans l'app, il faudra les allumer.
+- **Tests** : `25_envoi_push.test.sql`, `push.test.ts` (`packages/edge-functions`).
+
+## Notifications push : les téléphones (24/12/2026)
+
+Sprint 15, PR 4, première des trois PR des notifications push. Rien ne change encore à l'écran et rien n'est envoyé.
+
+- **Table `push_devices`** : les téléphones à prévenir, avec l'adresse (« jeton ») qu'Expo donne à chacun. Un téléphone
+  n'appartient qu'à un compte, le dernier connecté : personne ne reçoit les notifications de l'ancien. 10 téléphones au plus
+  par compte. Supprimer son compte les efface.
+- **API** : `registerPushDevice` et `unregisterPushDevice` (faux serveur et Supabase), pas encore appelées par l'app.
+- **La suite** : PR P2, la base et une Edge Function envoient les notifications par le service d'Expo ; PR P3, l'app demande
+  l'autorisation, enregistre le téléphone, le retire à la déconnexion et ouvre le bon écran quand on touche la notification.
+- **Mouss teste sur iPhone** (24/12/2026) avec Expo Go : le build Android est mis de côté. Recevoir une vraie notification
+  dans Wenzee sur iPhone demande un build, donc le compte Apple Developer.
+- **Tests** : `24_appareils_push.test.sql`, `pushDevices.contract.ts` (faux serveur et Supabase).
+
+## App mobile : build de test Android (24/12/2026)
+
+Sprint 15, PR 3 : tout est prêt pour fabriquer un APK avec le compte Expo de Mouss (guide pas à pas dans `commandes.md`).
+
+- **`eas.json`** : versions de Node et de pnpm fixées (celles du dépôt) ; `preview` avec les données de démo, `production` sur
+  Supabase, pour qu'aucun compte de démo n'arrive sur les stores.
+- **Thème du téléphone** : `app.json` était réglé sur « clair » : le choix « Système » restait toujours en clair.
+  Passé en `automatic`, avec `expo-system-ui` (demandé par Expo sur Android).
+- **Vérifié ici** : l'app s'assemble pour Android et iOS. Le build EAS lui-même demande le compte de Mouss.
+- **Attend un compte Apple Developer** : build iPhone, connexion Apple, notifications push sur iPhone. Les notifications push
+  Android demandent un build (pas Expo Go) et un projet Firebase (gratuit).
+
+## App mobile : inscription du prestataire (24/12/2026)
+
+Sprint 15, PR 2 : un nouveau prestataire crée son profil dans l'app (`/pro/inscription`), sans passer par le site.
+
+- **Mêmes 7 étapes que le site, dans le même ordre**, puis le récapitulatif et l'envoi en validation. L'étape atteinte est
+  enregistrée en ligne (`onboardingStep`) : on peut commencer sur le site et finir dans l'app, ou l'inverse. Si l'ordre change
+  d'un côté (`steps.ts` du site, `onboardingSteps.ts` de l'app), il faut le changer de l'autre.
+- **Pour y entrer** : « Créer mon profil » pour un compte sans profil, « Terminer mon inscription » sur le tableau de bord et dans
+  « Mon profil », « Voir les corrections » quand l'équipe en demande (la raison est rappelée en haut).
+- **Partagé avec « Mon profil »** : les champs (`profile-edit/ProfileFields.tsx`), les photos (`PhotoGallery.tsx`) et les
+  formules. « Mon profil » → « Zone » propose donc aussi les villes pendant la frappe.
+- **Partagé avec la création d'événement** : le haut du parcours (`components/FlowHeader`).
+- **Tests** : `onboarding.test.tsx` (le parcours complet, la reprise, le retour, les manques).
+
+## App mobile : photos du profil prestataire (24/12/2026)
+
+Sprint 15, PR 1 : « Mon profil » → « Photos » s'ouvre dans l'app (`/pro/photos`) au lieu du site.
+
+- **Ajouter** : plusieurs photos d'un coup depuis la photothèque, envoyées une par une dans l'ordre où on les touche. Réduites
+  à 1200 px, comme sur le site. Si une photo échoue, celles déjà envoyées restent. 20 au maximum (`MAX_GALLERY_PHOTOS`).
+- **Supprimer** : avec une confirmation (le site n'en demande pas ; au doigt, on touche vite à côté).
+- **Couverture** : une étiquette montre la photo vue dans la recherche. Si on la supprime, la suivante la remplace. La choisir
+  soi-même n'existe pas, ni ici ni sur le site.
+- **Données de démo** : la photo reste un fichier du téléphone au lieu d'aller dans la base de démo, qu'Android ne saurait plus
+  relire au-delà de 2 Mo. Le fichier est dans le cache : le téléphone peut l'effacer. Avec Supabase, la photo va dans Storage.
+- **Texte d'autorisation iOS** (`app.json`) : cite aussi la galerie ; il faut recompiler l'app pour le voir.
+- **Tests** : `photos.test.tsx`, `pickPhotos.test.ts`.
+
+## App mobile : avertissement Reanimated des panneaux du bas (24/12/2026)
+
+Vu par Mouss en ouvrant le filtre : « [Reanimated] Dependencies should only be used on the web… ».
+
+- **Cause** : pas notre code, mais `@gorhom/bottom-sheet` 5.2.14 (la dernière version). Il donne à Reanimated des listes de
+  dépendances, que Reanimated 4 ignore sur téléphone et signale désormais. Tous les panneaux du bas étaient concernés.
+  Un seul endroit chez nous faisait pareil : la barre du haut des onglets (`TabRootHeader`).
+- **Correction** : ces listes sont retirées par `patches/@gorhom__bottom-sheet@5.2.14.patch` (même méthode que pour NativeWind).
+  Rien ne change dans le comportement, puisqu'elles étaient ignorées. À une montée de version du paquet : regarder si l'auteur
+  l'a corrigé, sinon refaire le correctif.
+- **Test** : `src/test/reanimatedDependencies.test.ts` lit notre code et celui du paquet.
+
+## App mobile : animations (24/12/2026)
+
+Sprint 14, PR 5 (la dernière du sprint) : des animations courtes, là où quelque chose arrive à l'écran.
+
+- **Cartes des listes** : les 8 premières montent l'une après l'autre, comme dans les résultats du site (`components/AppearItem`).
+  Résultats de recherche, « Mes événements », « Mes demandes », « Mes réservations », demandes et réservations du prestataire.
+  Les suivantes sont là tout de suite : une attente pendant le défilement ferait des trous.
+- **Toasts** : ils montent en arrivant et redescendent en partant ; deux toasts à la suite se remplacent.
+- **Cœur des favoris** : il bat quand on ajoute un favori (cartes et fiche). Seul le cœur touché bouge (`useHeartBeat`).
+- **« Réduire les animations »** : Reanimated saute à la fin, rien à écrire dans les écrans.
+- **Moti pas installé** : prévu au départ, mais Reanimated, déjà là, suffit. Une dépendance de moins.
+- **Tests** : `AppearItem.test.tsx`, `FavoriteButton.test.tsx`. Le mouvement lui-même n'est pas testé (faux Reanimated sous Jest) :
+  à regarder sur un téléphone.
+
+## App mobile : accessibilité (24/12/2026)
+
+Sprint 14, PR 4 : relecture de tous les boutons, champs et couleurs de l'app (sur le code, pas encore sur un téléphone).
+
+- **Toasts** : VoiceOver ne les lisait pas (la région « polite » n'existe que sur Android), ils sont maintenant annoncés. Avec un
+  lecteur d'écran, un toast avec une action (« Annuler ») reste jusqu'à ce qu'on le ferme.
+- **Zones tactiles de 44 pt** : flèches et jours du calendrier, pastilles de « Mes événements » et des Messages, croix et liens de
+  la Recherche, « Signaler », petits boutons (`Button size="sm"`) et `Chip`.
+- **Contrastes** : jours bloqués du tableau de bord et jours pris du calendrier, plus lisibles. Les couleurs de texte
+  courantes passent 4,5:1 sur le fond et les cartes, en clair et en sombre (calculé sur la palette, sans les transparences).
+- **Fond des fenêtres** (confirmation, menu des Messages) : annoncé comme un bouton.
+- **Garde-fou** : `src/test/accessibility.test.ts` refuse un `<Pressable>` sans rôle, ou de hauteur fixe sous 44 pt sans `hitSlop`.
+- **Pas traité** : le très grand texte réglé sur le téléphone (certaines pastilles ont une hauteur fixe) et la bordure claire des
+  champs (contraste sous 3:1, c'est la maquette). À regarder sur un téléphone d'abord.
+- **Tests** : `Toaster.test.tsx`, `accessibility.test.ts`.
+
+## App mobile : hors ligne (24/12/2026)
+
+Sprint 14, PR 3 : l'app sait quand le téléphone n'a plus de réseau, et le dit.
+
+- **Toasts** « Tu es hors ligne », puis « Connexion rétablie » (`providers/NetworkWatcher`).
+- **Lire** : ce qui est déjà chargé reste affiché. Un écran jamais ouvert dit « Tu es hors ligne » au lieu de tourner sans fin
+  (`QueryState`, liste des Messages), et se charge tout seul au retour du réseau. Exception : les rangées de l'accueil gardent
+  leurs cartes grises.
+- **Écrire** (envoyer, accepter…) : échoue tout de suite avec le message de l'écran. Rien n'est gardé pour partir plus tard en
+  silence.
+- **Après avoir fermé l'app** : rien n'est gardé sur le téléphone, il faut du réseau pour recharger. Le garder serait un autre
+  chantier (données privées à protéger et à effacer à la déconnexion).
+- **Données de démo** : elles sont dans le téléphone, l'app marche donc sans réseau ; seuls les toasts apparaissent.
+- **Comment** : `lib/network.ts` relie le réseau du téléphone à TanStack Query (`onlineManager`) ; réglages dans
+  `lib/queryClient.ts`. **Nouvelle dépendance** : `expo-network` ; une app déjà compilée doit l'être à nouveau.
+- **Tests** : `network.test.tsx`, `messaging.test.tsx`.
+
+## App mobile : pastille « Réservations » des Messages (24/12/2026)
+
+Report M-25, sprint 14, PR 2 : côté client, les mêmes pastilles que le site (Tous, Non lus, Devis, Réservations, Archivées).
+
+- **« Réservations »** : les conversations dont le devis est accepté, avec son état vide.
+- **« Devis »** ne garde que les devis qui attendent une réponse, comme sur le site (avant : toute conversation avec un devis,
+  même accepté ou décliné).
+- **Tests** : `conversationList.test.ts`, `messaging.test.tsx`.
+
+## App mobile : barre du haut des onglets au défilement (24/12/2026)
+
+Report M-14, sprint 14, PR 1 : sur Favoris, « Mes événements », Messages et « Mon compte », comme sur le site au téléphone.
+
+- **Le grand titre défile avec la page** (avant : fixe au-dessus de la liste). Quand il sort de l'écran, une barre fine apparaît
+  en fondu avec le même titre au centre, sans Retour ; elle garde le « + » sur « Mes événements ».
+- **Les pastilles de filtre et la recherche défilent aussi**, comme sur le site : la liste a plus de place ; on remonte pour les
+  retrouver.
+- **`useTabRootHeader` + `TabRootHeader`** (`components/dynamic-header/`) : même calcul de fondu que les fiches
+  (`titleRevealProgress`). Cachée, la barre ne se touche pas et ne se lit pas.
+- **Prestataire** : rien ne change (sa recherche reste en haut des Messages ; « Mon compte » a déjà un Retour).
+- **Tests** : `tabRootHeader.test.tsx`, `tabRootHeaders.test.tsx` (les 4 onglets). Le faux Reanimated garde maintenant ses
+  valeurs partagées d'un rendu à l'autre.
+
+## App mobile : page publique du prestataire (24/12/2026)
+
+Report M-24, sprint 13, PR 7 sur 7 : « Ma page publique » du site au téléphone (sprint T7), dans l'app. L'espace prestataire
+du site est maintenant entièrement repris.
+
+- **Aperçu** (`ProviderProfileScreen`, `features/provider-profile/preview/`) : « Aperçu · vue client » sur la photo à la place du
+  bandeau, « Modifier ma fiche » en bas, qui mène à « Mon profil ».
+- **Partager** ouvre le panneau du bas commun : lien de la page, « Copier le lien », « Partager avec… » (panneau du téléphone).
+- **« Visible seulement par toi »** sous les onglets : le pourcentage de la fiche et la prochaine étape ; rien à 100 %.
+- **Accès** : ligne « Ma page publique » en tête de « Mon profil » (avant : un bouton tout en bas), si la fiche est en ligne.
+- **Adresse du site** (`apps/mobile/src/lib/site.ts`) : la production, `https://afromarket-delta.vercel.app`, à la place de
+  l'adresse fictive, en attendant le vrai domaine (choix de Mouss, question n° 14). Elle sert aux liens partagés, à la FAQ, aux
+  pages légales et à « Devenir pro ». Une fiche de démo n'existe pas en production : son lien devrait y afficher « introuvable ».
+- **Nouvelle dépendance** : `expo-clipboard` (copier le lien). Une app déjà compilée doit l'être à nouveau ; rien à faire avec
+  Expo Go.
+- **Tests** : `publicPage.test.tsx`, `profile.test.tsx`, `proProfile.test.tsx`.
+
+## App mobile : Expo 58.1.5 (24/12/2026)
+
+Mise à jour de correctifs du SDK 58, proposée par Expo en local. `npx expo install --fix` aligne : `expo` 58.1.4 →
+58.1.5, `expo-linking` 58.0.18, `expo-router` 58.1.2, `expo-splash-screen` 58.0.16, `jest-expo` 58.0.18. Aucun code de
+l'app ne change. `react-native` reste en 0.88.2.
+
+- `expo-modules-core` (58.2.4) et `expo-modules-autolinking` (58.1.1) changent aussi : Expo Go suffit pour essayer,
+  mais un build natif (EAS / simulateur) est à refaire pour l'embarquer.
+- Vérifié : `expo install --check` à jour, types, lint et tests de l'app.
+
+## App mobile : messages du prestataire (24/12/2026)
+
+Report M-24, sprint 13, PR 6 sur 7 : la messagerie pro du site au téléphone (sprint T6), dans l'app. Côté client, rien ne change.
+
+- **Liste** : recherche toujours visible à la place du titre, pastilles « Demandes » (à traiter, avec leur nombre) et
+  « Réservations » en plus, état de la demande sur chaque ligne (« À traiter · Mariage »), initiales en couleur. Pour le
+  prestataire, « Devis » ne garde que ceux qui attendent une réponse, comme sur le site.
+- **Fil** : client et événement en haut, bandeau d'état (« Demande à traiter » + « Faire un devis », « Devis envoyé : 1 360 € »,
+  « Réservation confirmée »), séparateurs de jour, ce que le client demande sous son premier message.
+- **Menu « ⋮ »** dans le panneau du bas commun : voir la demande, marquer comme non lue, archiver.
+- **Écarts avec le site** : pas de « ⋯ » pour les filtres (la rangée défile) ; la carte sous le premier message garde le texte de
+  la demande, car l'app montre déjà le devis entier dans le fil.
+- **Tests** : `proMessages.test.tsx`, `conversationList.test.ts`.
+
+## App mobile : agenda du prestataire (24/12/2026)
+
+Report M-24, sprint 13, PR 5 sur 7 : l'agenda du site au téléphone (sprint T5), dans l'app.
+
+- **Calendrier** (`features/pro/agenda/`) : un point brun = réservé, jaune = demande ou devis en attente, hachures = bloqué.
+  ‹ › pour changer de mois (passés compris) et « Aujourd'hui ».
+- **Toucher un jour le sélectionne** (avant : le jour se bloquait tout de suite). Son détail s'affiche dessous : ses
+  réservations et demandes, qui ouvrent la demande, ou « Bloquer ce jour » / « Débloquer ce jour ». Puis le résumé du mois.
+- **« N max. par jour »** : − / + de 1 à 20, dans le panneau du bas commun (avant : un champ à taper).
+- **`components/RoundIconButton`** : le bouton rond « − » / « + », avant en double dans les écrans d'événements.
+- Même calcul que le site (`providerAgendaByDay` de `@afro/common`). Rien ne change sur le site.
+- **Tests** : `agenda.test.tsx` (réécrit), `dates.test.ts`.
+
+## App mobile : réservations du prestataire (23/12/2026)
+
+Report M-24, sprint 13, PR 4 sur 7 : la page « Réservations » du site au téléphone (sprint T4), qui manquait dans l'app.
+
+- **Écran** `/pro/reservations` (`features/pro/bookings/`), par-dessus les onglets comme « Avis reçus » : À venir / Passées /
+  Annulées, cartes avec photo, état, « Dans 4 jours », montant, « Message » et « Détails » ; pour les passées, la note reçue
+  ou « Avis à répondre ». Encart « Après l'événement ». Tirer vers le bas recharge.
+- **Accès** : ligne « Réservations » dans « Mon profil » et case « réservations à venir » du tableau de bord (avant :
+  l'agenda). Comme sur le site, « devis acceptés ce mois » ouvre toujours l'agenda.
+- **`components/CountPill`** : l'onglet en pastille avec son nombre, partagé avec « Demandes reçues ».
+- **`@afro/common`** : `groupProviderBookings` et les noms des onglets sortis du site. Rien ne change sur le site.
+- **Tests** : `proBookings.test.tsx`, `providerBookings.test.ts`.
+
+## App mobile : détail d'une demande reçue (23/12/2026)
+
+Report M-24, sprint 13, PR 3 sur 7 : le détail d'une demande du site au téléphone (sprint T3), dans l'app.
+
+- **Écran** (`features/pro/request-detail/`) : photo de l'événement sous le header dynamique, « Mariage d'Aïssatou », 6 cases
+  (date, lieu, invités, budget, organisé, « Ce jour-là » d'après l'agenda), « Plus que 5 jours pour répondre », message,
+  réservation, tous les devis (le dernier d'abord), client et son historique, suivi étape par étape.
+- **En bas** : la conversation et « Envoyer un devis ». Menu « ⋯ » dans le panneau du bas, avec « Refuser la demande ».
+- **`@afro/common`** : le suivi et « Ce jour-là » ont un `id` / `kind` que l'app traduit, leurs textes sont dans
+  `i18n/valeurs.ts` ; `daysToReply` sorti du site. Rien ne change sur le site.
+- **`components/SheetOptionRow`** : la ligne d'un menu en panneau du bas, partagée avec « Mon événement ».
+- **Budget** écrit pareil partout dans l'app (« 2 000 € à 3 000 € »), côté client aussi (`useBudgetLabel`).
+- **Tests** : `requestDetail.test.tsx`, `providerRequestDetail.test.ts`.
+
+## App mobile : le même panneau du bas partout (23/12/2026)
+
+Demande de Mouss : « Ajouter un invité » et toutes les fenêtres similaires utilisent le panneau de « Langue ».
+
+- **`components/BottomSheet`** n'est plus une fenêtre à part (`Modal`) : c'est `AppBottomSheet` piloté par `visible`.
+  Glissement pour fermer, titre à gauche, croix à droite, hauteur du contenu, partout pareil.
+- **Panneaux concernés** : invités (ajout, fiche, modification, suppression, tri et filtres, réponse de plusieurs invités,
+  colonnes de l'import), accepter un devis, décliner une demande, filtrer les demandes reçues, « Ajuster pour ce
+  prestataire », et « Signaler ce profil » (avant en plein écran).
+- **Champs** : dans un panneau, `Input` prend tout seul le champ de @gorhom/bottom-sheet, pour suivre le clavier.
+- **Pied du panneau** (`AppBottomSheet`) : sa hauteur est mesurée, et son bouton n'est plus remonté à chaque changement.
+- **Pas changés** : les confirmations de suppression au centre (`ConfirmModal`), la visionneuse de photos, la recherche
+  plein écran et le menu « ⋮ » des Messages.
+- **Tests** : `BottomSheet.test.tsx`, et les tests des écrans concernés.
+
+## App mobile : demandes reçues du prestataire (23/12/2026)
+
+Report M-24, sprint 13, PR 2 sur 7 : « Demandes reçues » du site au téléphone (sprint T2), dans l'app.
+
+- **Écran** (`features/pro/requests/`) : 5 onglets en pastilles avec leur nombre, recherche (client, ville, type), « Filtrer
+  et trier » (date de l'événement, ordre) dans un panneau du bas, cartes avec photo, état et budget, « Faire un devis » et
+  « Message » sur les demandes à traiter, « Astuce : réponds vite ».
+- **En-tête qui se réduit** en même temps que la barre du bas : il glisse vers le haut sans changer de hauteur (la liste ne
+  saute pas) et la recherche devient une icône.
+- **`requestUrgency`** suit maintenant la règle du site, partout dans l'app : « Expire dans … » sous 48 h (en jours puis en
+  heures), « Nouvelle » pendant 48 h, sinon « À traiter ».
+- **`features/requests/RequestsScreen.tsx`** ne sert plus qu'au client.
+- **`@afro/common`** : noms des onglets, de la date et du tri dans `i18n/valeurs.ts` ; `groupProviderRequests` et
+  `defaultRequestSort` sortis du site ; la recherche accepte les types d'événement traduits. Rien ne change sur le site.
+- **Tests** : `proRequestsList.test.tsx`, `requestUrgency.test.ts`, `providerRequests.test.ts`, `i18n.test.ts`.
+
+## App mobile : tableau de bord du prestataire (23/12/2026)
+
+Report M-24, sprint 13, PR 1 sur 7 : le tableau de bord du site au téléphone (sprint T1), dans l'app.
+
+- **Écran** (`features/pro/dashboard/`) : logo et avatar (vers « Mon compte »), « Voir ma page publique », 4 chiffres en
+  2 × 2 avec leur alerte (demandes qui expirent sous 48 h, prochaine réservation, avis sans réponse, devis acceptés ce
+  mois), 4 demandes récentes, « Complète ta fiche », « Prochaines dates » avec les flèches de semaine, performances sur
+  30 jours et « Booste ta visibilité » (bientôt). Tirer vers le bas recharge le tout.
+- **Fiche pas en ligne** : un bandeau dit où elle en est, y compris « refusée » et « suspendue » (absents du site).
+- **« À traiter » devient « Demandes récentes »**, comme sur le site : toutes les demandes, la dernière modifiée d'abord. La
+  pastille « Expire dans 2 j » reste.
+- **`@afro/common`** : `rules/providerWeek.ts` (les 7 jours, la réservation à montrer, le nombre de jours avant elle),
+  sorti du site, qui s'en sert aussi. Rien ne change sur le site.
+- **En attendant la PR 4**, les chiffres des réservations ouvrent l'agenda.
+- **Tests** : `dashboard.test.tsx`, `providerWeek.test.ts`, `dates.test.ts`.
+
+## App mobile : importer des invités depuis un fichier CSV (23/12/2026)
+
+Fin du report M-17, sprint 12, PR 4 sur 4 : le sprint 12 est complet. Mêmes règles que le site (question n° 114).
+
+- **Écran `/evenements/:id/importer`** (« Importer » dans la barre du bas de l'onglet Invités), en 4 étapes :
+  fichier, colonnes devinées et corrigeables, vérification ligne par ligne, bilan. « Retour » revient à l'étape d'avant.
+  Rien n'est ajouté avant le bouton « Importer ». Code dans `features/events/guests/import/`.
+- **Modèle CSV** et **lignes rejetées** : donnés par le panneau de partage du téléphone (`lib/shareCsv.ts`).
+- **La copie du fichier** que le téléphone met dans le cache de l'app est effacée dès qu'elle est lue.
+- **`@afro/common`** : contrôle et lecture du fichier communs au site et à l'app (`rules/eventGuestCsvFile.ts`, `decodeCsv` :
+  UTF-8 ou Windows-1252, sans `TextDecoder`, absent ou limité dans l'app). Rien ne change sur le site.
+- **Nouveau paquet** : `expo-document-picker` (SDK 58, inclus dans Expo Go).
+- **Tests** : `importGuests.test.tsx`, `eventGuestCsvFile.test.ts`, `csv.test.ts`, `i18n.test.ts`.
+
+## App mobile : sélection de plusieurs invités et export CSV (23/12/2026)
+
+Report M-17, sprint 12, PR 3 sur 4 (l'import a sa propre PR, elle aurait été trop grosse).
+
+- **« Sélectionner »** au-dessus de la liste : une case par carte, « Tout sélectionner » (les invités affichés). La barre
+  du bas propose alors « Réponse », l'export et « Supprimer » (`GuestsBottomBar.tsx`). Filtrer, chercher ou changer
+  d'onglet décoche tout ; le bouton « retour » d'Android quitte la sélection, pas l'écran (`useGuestSelection.ts`).
+- **Export CSV** : la sélection, ou toute la liste affichée depuis « Trier et filtrer ». Même fichier que le site, donné par
+  le panneau de partage du téléphone (`lib/shareCsv.ts`). L'export précédent est effacé du cache à chaque fois.
+- **Nouveaux paquets** : `expo-file-system` et `expo-sharing` (versions du SDK 58, inclus dans Expo Go).
+- **Tests** : `guests.test.tsx` (sélection, réponse groupée, suppression, export), `shareCsv.test.ts`.
+
+## App mobile : ajouter, modifier et supprimer un invité (23/12/2026)
+
+Report M-17, sprint 12, PR 2 sur 3. Mêmes règles que le site (question n° 128).
+
+- **« Ajouter un invité »** dans la barre du bas de l'onglet. Le formulaire (`GuestForm.tsx`) sert aussi à modifier :
+  prénom et nom suffisent ; les groupes déjà utilisés sont proposés sous le champ « Groupe ».
+- **Doublons** : même e-mail ou même numéro, on ne peut pas enregistrer ; même nom, simple avertissement et « Ajouter
+  quand même ». Un rappel s'affiche près du bouton, car le champ en erreur peut être hors de l'écran.
+- **Supprimer** : depuis la fiche, avec une confirmation.
+- **Un seul panneau du bas** (`GuestSheet.tsx`) dont le contenu change (fiche, formulaire, confirmation) : sur iPhone,
+  ouvrir une fenêtre pendant qu'une autre se ferme n'est pas fiable.
+- **`@afro/common`** : messages du formulaire et erreurs du serveur des invités traduits (`errors`, `apiErrors`).
+- **Tests** : `guests.test.tsx` (ajout, doublons, modification, suppression, erreurs), `i18n.test.ts`.
+
+## App mobile : liste des invités et réponses (23/12/2026)
+
+Report M-17, sprint 12, PR 1 sur 3. Choix par défaut : question n° 128.
+
+- **Onglet « Invités »** de « Mon événement » (`features/events/guests/`) : quatre cases (Invités, Confirmés, En attente,
+  Déclinés) qui filtrent aussi la liste, les personnes attendues et leur barre, la recherche, « Trier et filtrer » (ordre
+  et groupe), les cartes par paquets de 30.
+- **Fiche d'un invité** dans un panneau du bas : écrire, appeler, lire ses notes, noter sa réponse en un toucher. Les
+  erreurs s'affichent dans la fiche (un message flottant resterait caché derrière le panneau).
+- **La barre du bas** (« + », « Demander les devis ») disparaît sur cet onglet ; il aura la sienne avec la PR 2.
+- **`@afro/common`** : recherche, filtres, tri, groupes et initiales viennent du site (`rules/eventGuestList.ts`), ainsi
+  que les noms des filtres et des tris (`valeurs.ts`). Le site les lit au même endroit, rien ne change à l'écran.
+- **Tests** : `guests.test.tsx`, `eventGuestList.test.ts`.
+- **Reste** : ajouter, modifier, supprimer (PR 2) ; sélection, import et export CSV (PR 3).
+
+## App mobile : partager une fiche, événements acceptés (23/12/2026)
+
+Report M-23 et fin de M-20, sprint 11, PR 2 : le sprint 11 est complet.
+
+- **Partager** : un rond à côté du cœur, dans l'en-tête de la fiche. Il ouvre le panneau de partage du téléphone avec
+  « … sur Wenzee » et le lien de la page **sur le site** (`providerPageUrl`, `shareProvider.ts`). Le prestataire qui
+  regarde sa propre page peut aussi la partager.
+- **À savoir** : le lien menait à une adresse fictive ; depuis le 24/12/2026, à la production (question n° 14). L'adresse
+  se règle à un seul endroit (`apps/mobile/src/lib/site.ts`).
+- **Profil prestataire** (« Présentation et catégorie ») : « Les événements que tu acceptes », facultatif. Le champ est
+  dans le schéma commun (`categoriesFormSchema`), le site n'a plus sa version à part.
+- **Tests** : `profile.test.tsx` (partage iPhone et Android), `dynamicHeader.test.tsx`, `profileEdit.test.tsx`.
+
+## App mobile : filtres enrichis de la recherche (23/12/2026)
+
+Reports M-19 et première moitié de M-20 (site : filtres enrichis PR 2 à 4), sprint 11, PR 1. Mêmes règles que le site
+(questions n° 119 à 121).
+
+- **Panneau Filtres** : trois sections de plus. « Prestations » (seulement après une catégorie, plusieurs choix),
+  « Événement » et « Langues ». Dans « Lieu », l'interrupteur « Se déplace jusqu'à Paris » apparaît avec une ville.
+- **Adresse de l'écran** : `sous-categories`, `langues`, `types-evenement` et `deplacement`, comme sur le site. Changer de
+  catégorie oublie les prestations cochées ; changer de ville oublie la zone de déplacement.
+- **`@afro/common`** : le site et l'app partagent maintenant les choix du panneau (`utils/filterChoices.ts`) et
+  `useTravelZone` (déplacés du site). Le hook ignore la réponse de l'API Géo si on a changé de ville entre-temps.
+- **Tests** : `filters.test.tsx` (prestations, événement, langues, déplacements, ville introuvable),
+  `filterChoices.test.ts`.
+- **Fin de M-20** : les types d'événements du profil prestataire, section ci-dessus.
+
+## App mobile : « Ajuster pour ce prestataire » (23/12/2026)
+
+Fin du report M-18, sprint 10, PR 2 : le sprint 10 est complet. Choix par défaut : question n° 127.
+
+- **`AdjustRequestSheet`** (panneau du bas) : invités et budget pour **cette demande seulement**, l'événement ne change
+  pas. Le résumé montre « Pour cette demande : … » ; l'ajustement est oublié si on change d'événement, et le bouton est
+  caché si une demande est déjà en cours.
+- **Idées de précisions** sous « Ton message » : Horaires, Nom de la salle, Ambiance souhaitée, Contraintes
+  particulières. Un toucher ajoute la ligne et place le curseur juste après ; l'idée disparaît ensuite.
+- **`@afro/common`** : la règle de l'ajustement est partagée (`requestAdjustmentFormSchema`, `adjustmentFormValues`,
+  `toRequestAdjustment`), et les idées aussi (`quoteDetailIdeas` dans `valeurs.ts`). Le site les lit désormais. Seule
+  différence sur le site : effacer le nombre d'invités ne donne plus d'erreur, la demande reprend celui de l'événement.
+- **Tests** : `quoteRequestForm.test.ts`, `quote.test.tsx` (ajustement jusqu'à l'envoi, idée ajoutée puis cachée).
+
+## App mobile : demande de devis reprise de l'événement (23/12/2026)
+
+Report M-18 (site : PR 1 et 2 du 20/12), sprint 10, PR 1. Choix par défaut : question n° 127.
+
+- **Écran** (`features/quote-request/`) : 2 étapes au lieu de 3. **1 L'événement** : celui d'où l'on vient
+  (`?evenement=`), sinon un de ses événements à venir (`EventPicker`), sinon « Sans événement » et les champs d'avant
+  (`FreeEventFields`). Résumé brun, disponibilité ce jour-là, demande déjà en cours (« Continuer » grisé, « Voir la
+  demande »). **2 La demande** : formule, message prérempli (`buildProviderQuoteDraft`), perso / entreprise.
+- **`useQuoteEvent`** : quel événement, prestataire libre ou pris, demande en cours. Avec un événement, l'envoi passe par
+  `useRequestEventQuote` : le prestataire est ajouté à l'événement.
+- **Fiche prestataire** : ouverte depuis « Mon événement » ou « Ajouter un prestataire », elle garde l'événement
+  (`profileHref(slug, eventId)`).
+- `EventBackdrop` : le fond brun, partagé avec « Mon événement ».
+- **Tests** : `quote.test.tsx` (événement repris et envoi, demande en cours, choix et jour pris), `profile.test.tsx`,
+  `events.test.tsx`.
+- **Suite** (PR 2) : « Ajuster pour ce prestataire » et idées de précisions, section ci-dessus.
+
+## App mobile : « Mes événements » (23/12/2026)
+
+Report M-16 (site : #152), sprint 9, PR 2 : le sprint 9 est complet. Choix par défaut : question n° 126.
+
+- **Écran** : `EventsListScreen.tsx` : loupe et « + » à côté du titre, puces Tous / À venir / En cours / Passés avec leur
+  nombre, recherche sur le nom et la ville, tri (en cours, à venir, passés).
+- **Carte** : `EventCard.tsx` : période, jours restants, barre du budget (rouge si dépassé), « Budget final » une fois
+  l'événement passé, « Ajouter un budget », menu « ⋮ ».
+- **Partagé dans l'app** : `EventOptionsSheet` et `DeleteEventModal` (aussi dans « Mon événement »),
+  `components/HeaderSearch.tsx` (champ et boutons, aussi dans Messages), `useWhen`.
+- **Partagé dans `@afro/common`** : `utils/eventList.ts` (`eventListView`, `cardBudget`), déplacé du site qui ne garde que
+  `?filtre=` (`lib/eventFilterParam.ts`) ; noms des périodes et des puces dans `valeurs.ts`, fr et en. Les libellés de
+  statut « En préparation » / « Devis en cours » (`EVENT_STATUS_LABELS`), plus affichés nulle part, sont supprimés.
+- **Tests** : `events.test.tsx`, « Mes événements » ; `eventList.test.ts` (common), `eventFilterParam.test.ts` (site).
+
+## App mobile : « Mon événement » (23/12/2026)
+
+Report M-12 (site : #143 et #144), sprint 9, PR 1. Choix par défaut : question n° 125.
+
+- **Écran** : `EventDetailScreen.tsx` (données, actions, confirmations) et un morceau par fichier dans
+  `features/events/detail/` : bandeau brun, onglets Vue d'ensemble / Budget / Prestataires, jauge en anneau
+  (`BudgetRing`, `react-native-svg` + Reanimated), carte du budget, carte d'un prestataire (montant du devis ou « devis
+  attendu »), « À trouver ». Remplace la photo, les 4 compteurs et les prestataires rangés par famille.
+- **Modifier / Supprimer** : menu « ⋮ » du header (panneau du bas), plus « Modifier » dans le bandeau.
+- **« Ajouter un budget »** : ouvre la modification à l'étape 4 (`/evenements/:id/modifier?etape=4`).
+- **Partagé** : l'app lit `computeEventBudget`, `eventBudgetLineState`, `groupsToFind` et `ringGeometry`, comme le site.
+  `missingGroups` (identifiants de la démo écrits en dur, faux avec Supabase) est supprimé.
+- **Tests** : `events.test.tsx`, « Détail d'un événement » (onglets, budget engagé, dépassé ou absent, « À trouver »).
+
+## App mobile : villes proposées pendant la frappe (23/12/2026)
+
+Report M-15 (site : #150), sprint 8, PR 2 : le sprint 8 est complet. Communes de France de l'API Géo
+(`useCommuneSearch`, déjà partagé), sans clé ni compte.
+
+- **Créer ou modifier un événement** : `components/CityField.tsx`, la liste s'ouvre sous le champ ; choisir une commune
+  remplit le code postal s'il est unique. Commune introuvable ou API en panne : un message, le texte tapé reste.
+- **Recherche** (« Où ? » et filtre « Lieu ») : `useCitySuggestions`, les communes avec leur département et le nombre de
+  prestataires quand il y en a ; sans réponse, la liste des villes des prestataires, comme avant.
+- **Partagé** : `communeDepartment` (« Seine-Saint-Denis (93) »), lu aussi par `CityCombobox` du site.
+- **Tests** : `CityField.test.tsx`, `events.test.tsx`, `search.test.tsx`. Plus aucun accès réseau dans les tests de l'app
+  (`jest.setup.ts`) ; `mockGeoApi()` branche la fausse API Géo.
+- **Playwright** (`tab-bar.spec.ts`) : deux tests du site étaient instables en CI. Ils défilaient avant l'arrivée des
+  résultats ; ils les attendent maintenant.
+
+## App mobile : créer un événement en 5 étapes (23/12/2026)
+
+Report M-11 (parcours du site : #142), sprint 8, PR 1. Même parcours pour créer et modifier : Type, Date et lieu,
+Invités, Budget, Prestations, récapitulatif. Choix par défaut : question n° 124.
+
+- **Écrans** : `EventFormScreen.tsx` (état, validation, enregistrement) et une étape par fichier dans
+  `features/events/flow/`. En-tête retour / « Étape x sur 5 » / croix ; « Continuer » grisé tant que l'étape n'est pas
+  valable, le toucher montre les erreurs. `EventStepper` (3 étapes) supprimé.
+- **Quitter en cours de route** : « Quitter la création ? » (`useLeaveGuard`, qui accepte d'autres textes). Le bouton
+  « retour » d'Android recule d'une étape.
+- **Après la création** : « Ton événement est prêt ! », chaque prestation ouvre « Ajouter un prestataire » filtré sur sa
+  famille. Depuis une fiche prestataire : toujours le retour sur la fiche, prestataire ajouté.
+- **Partagé** (`@afro/common`) : constantes du compteur d'invités et du curseur, `draftCents`, `draftBudgetRange`, noms
+  et sous-titres des types, exemples des prestations (`valeurs.ts`, fr et en) ; le site les lit au même endroit.
+  `validateEventStep` et `EVENT_STEP_FIELDS` (3 étapes) supprimés.
+- **Tests** : `events.test.tsx` (parcours complet, noms et prestations proposés, curseur, quitter, modification),
+  `eventForm.test.ts`.
+
+## App mobile : « Mes avis » (23/12/2026)
+
+Report M-21 (page du site : #246). Écran `/avis` (`features/reviews/MyReviewsScreen.tsx`) : « À laisser », puis « Avis
+laissés » (note, sous-notes, commentaire, réponse du prestataire, « Masqué par la modération »). Mêmes données et même
+tri que le site (`groupClientReviews`), rien de nouveau côté API.
+
+- **Mon compte** (client) : un bloc « Mes demandes », « Mes réservations » (avant : seulement par « Mes demandes »),
+  « Mes avis », comme sur le site.
+- `SubRatings` : les sous-notes, partagées avec « Avis reçus » du prestataire.
+- **Tests** : `reviews.test.tsx` (+3), `account.test.tsx` (+2).
+
+## App mobile : comptes client et prestataire séparés (23/12/2026)
+
+V2-1a, PR C, et premier des reports du site vers l'app (ordre de Mouss du 22/12 : « Mes avis », puis l'app). Questions
+n° 77 et 123. Reports M-9 et M-22.
+
+- **Plus de « mode pro »** : `stores/mode.ts`, `useSwitchMode` et l'encart « Devenir pro » / « Passer en mode pro »
+  retirés. Le type du compte décide (`features/auth/accountArea.ts`, gardes `ClientOnly` et `ProOnly`) : un
+  prestataire arrive sur `/pro`, un client sur la Recherche, même en ouvrant une adresse de l'autre côté.
+- **Inscription** : « Je cherche des prestataires » / « Je suis prestataire » (textes partagés avec le site,
+  `valeurs.ts`), Google avec le type choisi, confirmation du mot de passe (`signUpWithConfirmFormSchema`).
+- **Prestataire** : `/pro/compte` (« Mon compte », depuis l'onglet Profil) ; sa fiche publique en aperçu, celle d'un autre
+  le renvoie au tableau de bord ; sans profil, écran « Crée ton profil prestataire » qui ouvre le site.
+- **Tests** : `accountArea.test.ts`, `pro.test.tsx`, `auth.test.tsx`, `profile.test.tsx`, `quote.test.tsx`.
+- **Suite des reports** : création d'événement (M-11), puis « Mon événement » (M-12).
+
+## Page « Mes avis » du client (23/12/2026)
+
+Dernière brique du parcours client (question n° 79). Site seulement ; report dans l'app : M-21. Captures :
+`/mnt/project-files/mes-avis/`. Question n° 122.
+
+- **Page `/espace/avis`** (`features/reviews/pages/MyReviewsPage.tsx`) : « À laisser » (prestations terminées sans
+  avis, bouton « Laisser un avis »), puis « Avis laissés » (note, sous-notes, commentaire, réponse du prestataire,
+  « Masqué par la modération » le cas échéant, lien vers la fiche). États vide, chargement et erreur.
+- **Données** : rien de nouveau côté API ni Supabase. Chaque réservation porte déjà son avis (`useBookings('client')`) ;
+  `groupClientReviews` (`rules/review.ts`, `@afro/common`) les trie, prêt pour l'app.
+- **Accès** : 4e onglet de l'espace client sur ordinateur, 3e ligne de « Demandes et réservations » dans le Profil sur
+  téléphone (onglet « Profil » actif, en-tête « ← Mes avis »). Ouvert depuis « Mes avis », le formulaire y ramène.
+- `SubRatingList` : les sous-notes, partagées avec « Avis reçus » du prestataire.
+- **Tests** : common (`groupClientReviews`), site (`MyReviewsPage.test.tsx`, accès dans `AccountPhone`, `accountLib`,
+  `ClientDashboard`), e2e `review` (+1), `a11y`, `hamburger-menu`.
+
+## Filtres enrichis, PR 4 : type d'événement (21/12/2026)
+
+Dernière PR du plan (PR 3 #244 fusionnée). Site seulement. Captures : `/mnt/project-files/filtres-enrichis-pr4/`.
+Question n° 121.
+
+- **Donnée nouvelle** : `eventTypes` sur le profil prestataire (codes de l'enum `eventTypeSchema` des demandes de
+  devis : wedding, birthday, baptism, corporate, funeral, other ; 6 au plus). Liste vide = « non précisé » : le
+  prestataire reste dans toutes les recherches. Le prestataire coche ses types à l'étape « Catégories » de son profil
+  (`ProfileSections.tsx`, « Autre » non proposé ; le schéma commun `categoriesFormSchema` est inchangé pour l'app).
+- **Commun** : filtre `eventTypes` (au moins un en commun) ; adresse `?types-evenement=mariage,funerailles`
+  (mariage, anniversaire, bapteme, entreprise, funerailles, autre) ; compté une fois. Démo : types ajoutés à 34
+  prestataires (seed + `supabase/seed.sql` régénéré).
+- **Supabase** : migration `20261221300000_filtres_type_evenement.sql` (colonne `event_types text[]` avec contrôle des
+  codes, droit `update`, vue `public_providers`, `p_event_types` dans les 3 fonctions de recherche). pgTAP +2, contrats +2.
+- **Site** : section « Type d'événement » (puces), filtre rapide « Mariage », puces actives par type ; téléphone :
+  section « Événement » du panneau (résumé « Tous »).
+- **Tests** : common (`searchParams`, `mocks/search`, contrats catalogue et profil), site (`SearchPage.test.tsx` +3,
+  `activeFilters`, `filterSheet`, `ProviderOnboarding.test.tsx`), e2e `search-results` (+2). Migration essayée sur un
+  Postgres 16 local ; pgTAP joué par la CI.
+
+## Fiche prestataire : « Ajouter à un événement » au style des autres boutons (21/12/2026)
+
+Retour de Mouss : sur la fiche d'un prestataire, le bouton « Ajouter à un événement » n'avait pas le style des
+autres boutons du bloc « Parlons de votre événement ». En cause : fiche ouverte depuis un événement (`?evenement=`),
+`AddToEventButton` affichait `AddToEventCardButton` avec le style des cartes de la recherche (pilule orangée `cta`,
+coins carrés `rounded-md`, texte plus fin). Captures : `/mnt/project-files/bouton-ajouter-evenement/`.
+
+- `AddToEventCardButton` gagne `variant` (`cta` par défaut pour les cartes de la recherche, `outline` pour la fiche).
+- `AddToEventButton` : « Ajouter à <événement> » et « Ajouté à <événement> » ont la forme de « Afficher le numéro »
+  (pilule, h-12, texte 16 px gras) ; « Ajouter à <événement> » en a aussi les couleurs (contour bordeaux léger).
+  « Ajouté » reste vert. La recherche ne change pas.
+- Tests : `SearchPageEvent.test.tsx` (classes du bouton sur la fiche) ; Playwright
+  `e2e/provider-profile-buttons.spec.ts` (téléphone + ordinateur, avec et sans événement : même hauteur, largeur,
+  arrondi, couleurs et police que « Afficher le numéro »).
+- App mobile : rien à reporter (la fiche de l'app a son propre bouton en bottom sheet).
+
+## Filtres enrichis, PR 3 : zone de déplacement (21/12/2026)
+
+Suite de la PR 2 (#242, fusionnée). Site seulement. Captures : `/mnt/project-files/filtres-enrichis-pr3/`.
+Question n° 120.
+
+- **Principe** : avec une ville, « Se déplace jusqu'à Paris » garde AUSSI les prestataires d'ailleurs dont le rayon de
+  déplacement (`travelRadiusKm`, déjà en base) couvre le centre de la ville : la ville OU le déplacement. Distance à
+  vol d'oiseau (haversine) : `utils/distance.ts` (`distanceKm`, `travelsTo`) et `public.distance_km` en SQL.
+- **Commun** : filtre `travelTo` ({ lat, lng }) dans `providerSearchFiltersSchema` ; adresse `?deplacement=48.8534,2.3488`
+  (4 décimales) ; compté par `countActiveFilters`. Le client HTTP l'envoie en « lat,lng » (`searchQuery`).
+  `findCityCenter(ville)` (`api/geoClient.ts`) : le centre de la commune par l'API Géo (`fields=centre`) ; entre
+  homonymes, celle d'Île-de-France (Saint-Denis 93, pas 974). Faux geo.api.gouv.fr : `centre` ajouté aux communes de démo.
+- **Supabase** : migration `20261221200000_filtres_zone_deplacement.sql` (`distance_km`, `p_travel_lat` /
+  `p_travel_lng` dans les 3 fonctions de recherche). pgTAP +3, contrat +1.
+- **Site** : section « Zone de déplacement » (seulement avec une ville) et filtre rapide « Se déplace jusqu'à Paris »
+  (`TravelZoneToggle`, `useTravelZone` : centre en cache React Query, « Ville introuvable » sinon). Puce active
+  « Se déplace jusqu'à Paris ». Changer ou retirer la ville retire la zone (`useSearchFilters`). Téléphone : case dans
+  la section « Lieu » du panneau, résumé « Paris + déplacements ».
+- **Tests** : common (`distance`, `geoClient`, `searchParams`, `mocks/search`, contrat), site (`SearchPage.test.tsx` +6,
+  `activeFilters`, `filterSheet`), e2e `search-results` et `search-filters-sheet` (+1 chacun). Migration essayée sur un
+  Postgres 16 local (tables simplifiées) ; pgTAP joué par la CI.
+
+## Filtres enrichis, PR 2 : plusieurs sous-catégories et langues parlées (21/12/2026)
+
+Suite des filtres enrichis (maquette validée, question n° 74 ; la PR 1 est celle du 09/12). Mouss relance le plan
+le 21/12 : PR 2 sous-catégories multiples + langues, PR 3 zone de déplacement, PR 4 type d'événement, **site seulement**.
+Captures : `/mnt/project-files/filtres-enrichis-pr2/`. Question n° 119.
+
+- **Commun** : `subcategories` (slugs, « au moins une ») et `languages` (codes, « au moins une ») dans
+  `providerSearchFiltersSchema` ; adresse `?sous-categories=traiteurs,patisserie&langues=wolof,en`
+  (`filtersFromParams` / `paramsFromFilters`), comptés par `countActiveFilters`. Faux serveur (`mocks/search.ts`,
+  handler `?subcategories=&languages=`) : sous-catégories toutes inconnues → aucun résultat (comme une catégorie inconnue).
+  `PANEL_DRAFT_KEYS` (app) **inchangé** : l'app n'a pas encore ces filtres (`reports-mobile.md`, M-19).
+- **Supabase** : migration `20261221100000_filtres_sous_categories_langues.sql` : `search_matching_providers`,
+  `search_providers` et `search_price_histogram` gagnent `p_subcategories` et `p_languages` (anciennes signatures
+  supprimées puis recréées). pgTAP `02_catalogue` +4, contrat `catalogue` +2.
+- **Site, colonne de filtres** (`SearchFilters.tsx`) : section **« Type de prestation »** en tête, pastilles des
+  sous-catégories du groupe (`lib/subcategories.ts`). Depuis une sous-catégorie (« Traiteurs ») : celles de son groupe,
+  elle déjà cochée ; en cocher une autre → `categorie=<groupe>&sous-categories=a,b`. Pas de section sans catégorie ni
+  sur la page d'une sous-catégorie ; sur la page d'un groupe, seule `sous-categories` va dans l'adresse. Section
+  **« Langues parlées »** (cases, 4 visibles + « Voir plus », **sans le français** que tout le monde parle,
+  `lib/languages.ts`). « Voir plus » commun avec les origines (`ShowMoreButton`).
+- **Filtres actifs** : une puce par sous-catégorie et par langue (« Parle wolof »). Changer de catégorie (barre du
+  haut, ✕ de la catégorie, panneau téléphone) retire les sous-catégories (`useSearchFilters`).
+- **Téléphone** (`FiltersSheet.tsx`) : sections « Prestations » (après le choix d'une catégorie) et « Langues »
+  (pastilles), dans le brouillon (`SHEET_DRAFT_KEYS`, résumés dans `sectionSummaries`).
+- **Tests** : common (`searchParams`, `mocks/search`, contrat), site (`subcategories.test.ts`, `activeFilters`,
+  `filterSheet`, `SearchPage.test.tsx` +8), e2e `search-results.spec.ts` et `search-filters-sheet.spec.ts` (+1 chacun).
+  Tests SQL non joués en local (pas de Docker) : migration essayée sur un Postgres 16 local avec des tables
+  simplifiées ; la CI joue pgTAP. `home.spec.ts` « couverture de la fiche » (téléphone) échoue en local sans la PR
+  aussi (photos picsum bloquées ici).
+
+## Demande de devis reprise de l'événement, PR 3 : ajuster pour un prestataire, idées de précisions (20/12/2026)
+
+Dernière PR du plan (question n° 118). Captures : `/mnt/project-files/maquette-demande-devis/pr3/`.
+
+- **« Ajuster pour ce prestataire »** (sous le résumé de l'événement) : fenêtre sur ordinateur, panneau du bas sur
+  téléphone (`AdjustRequest.tsx`). Invités concernés et budget min / max **pour cette demande seulement** (ex. le DJ
+  seulement pour la soirée) ; l'événement ne change pas. Rappel « Pour cette demande : 60 invités · budget 800 € –
+  1 500 € » sous le résumé, invités du récapitulatif mis à jour, « Revenir aux infos de l'événement ». Oublié si l'on
+  change d'événement. Envoyé avec `requestEventQuote` (champs `guestCount`, `budgetMin`, `budgetMax` de la PR 1).
+- Pas de champ « Horaire » (pas de colonne en base) : il passe par les idées de précisions.
+- **Idées de précisions** sous « Ton message » : Horaires, Nom de la salle, Ambiance souhaitée, Contraintes
+  particulières. Un clic ajoute « Horaires : » avant la phrase de fin du message (`addQuoteDraftDetail` dans
+  `@afro/common`) et place le curseur juste après ; une précision ajoutée n'est plus proposée.
+- Tests : `QuoteRequestPage.test.tsx` (+2), `rules/event.test.ts` (+2).
+
+## Demande de devis reprise de l'événement, PR 2 : la nouvelle page (20/12/2026)
+
+Suite de la PR 1 (maquette `/mnt/project-files/maquette-demande-devis/`, question n° 118). Captures :
+`/mnt/project-files/maquette-demande-devis/pr2/`.
+
+- **Fiche prestataire** : ouverte depuis un événement (`?evenement=`), « Envoyer une demande » / « Contacter » gardent
+  le paramètre (`withEventContext`).
+- **`QuoteRequestPage`** refaite en 2 étapes + une colonne (ordinateur) : **1 « Ton événement »** : avec `?evenement=`,
+  le résumé de l'événement (bandeau brun comme « Mon événement » : type, date, lieu, invités, fourchette), la
+  disponibilité du prestataire ce jour-là, le rappel que seule la fourchette part ; sans paramètre, **« Pour quel
+  événement ? »** : les événements à venir (dès demain, le plus proche présélectionné, pastilles « Déjà dans
+  l'événement » / « Pas libre ce jour-là ») et « Sans événement » (les champs d'avant, `FreeEventFields`).
+  **2 « Ta demande »** : formules en cartes (« Je ne sais pas encore » par défaut, `?formule=` gardé), message prérempli
+  (`buildProviderQuoteDraft` dans `@afro/common`, mis à jour tant qu'il n'est pas réécrit), perso / entreprise.
+  À droite : prestataire, récapitulatif, « Et ensuite ? », bouton. Téléphone : prestataire en haut, barre du bas
+  « Pour <événement> » + bouton.
+- Envoi impossible (bouton grisé, message) si le prestataire n'est pas libre ce jour-là ou si une demande est déjà en
+  cours pour cet événement (lien « Voir la demande »). Avec un événement, l'envoi passe par `useRequestEventQuote`.
+- Composants : `quote-requests/components/EventChoice.tsx`, `FreeEventFields.tsx`, `RequestAside.tsx`.
+- Tests : `QuoteRequestPage.test.tsx` (+3 : événement repris et envoi, demande déjà en cours, choix d'événement),
+  `ProviderProfilePage.test.tsx` (+1), `rules/event.test.ts` (+2) ; Playwright `event-quote-request.spec.ts` (téléphone
+  et ordinateur), `request.spec.ts` adapté (« Sans événement »). Report sur l'app : M-18 de `reports-mobile.md`.
+- Reste (PR 3) : « Ajuster pour ce prestataire » (invités, budget pour cette demande) et idées de précisions.
+
+## Demande de devis reprise de l'événement, PR 1 : données et API (20/12/2026)
+
+Remarque de Mouss : depuis un événement, « Demander un devis » (fiche d'un prestataire) faisait **ressaisir** date,
+ville, code postal, invités et budget, et la demande n'était pas rattachée à l'événement. Maquette validée
+(`/mnt/project-files/maquette-demande-devis/`), plan en 3 PR : **1** données et API, **2** nouvelle page (événement
+repris ou choisi, ordinateur + téléphone), **3** « Ajuster pour ce prestataire » et idées de précisions. Choix par défaut :
+question n° 118.
+
+- `ApiClient.requestEventQuote(eventId, input)` (+ `useRequestEventQuote`) : une demande à **un** prestataire pour un
+  événement. Entrée `requestEventQuoteInputSchema` : prestataire, formule (facultative), perso / entreprise, message,
+  et seulement si on les ajuste : invités, budget min / max. Date, lieu et type viennent de l'événement ; invités et
+  fourchette de budget aussi par défaut. Renvoie la demande créée (la page ouvre ensuite sa conversation).
+- Le prestataire est **ajouté à l'événement** s'il n'y est pas ; s'il y est, sa demande est reliée (refus
+  `already_requested` si une demande est déjà en cours). Un refus de la demande n'ajoute rien.
+- Démo : `POST /api/events/:eventId/quote-request` (`mocks/handlers/events.ts`). Supabase : fonction
+  `request_event_provider_quote` (migration `20261220100000_demande_devis_evenement.sql`), en une transaction.
+- Tests : 2 scénarios de contrat (démo + Supabase) dans `events.contract.ts`, 5 tests pgTAP dans `07_evenements.test.sql`.
+- Rien de visible ne change encore : la page arrive avec la PR 2.
+
+## Fiche prestataire : bouton « Partager » sur ordinateur (20/12/2026)
+
+Demande de Mouss : le bouton Partager n'existait que sur téléphone (en-tête de la fiche).
+
+- Sur tablette et ordinateur, un bouton rond « Partager » est posé sur la couverture, à gauche du cœur des favoris
+  (`ProviderIdentity.tsx`). Il appelle le même `shareProvider` que le téléphone : la feuille de partage du système
+  si le navigateur l'a (Safari, Edge…), sinon le lien de la fiche est copié et un toast « Lien copié » le dit.
+- Pas affiché dans l'aperçu du prestataire (sa propre page) : « Ma page publique » a déjà « Copier le lien ».
+- Tests : 2 tests unitaires (feuille de partage, copie du lien) et un parcours Playwright sur ordinateur (bouton à
+  côté du cœur, lien copié).
+- CI remise au vert au passage : `request.spec.ts` (parcours 1) va dans « Mes demandes » par le menu puis « Profil »
+  sur ordinateur, puisque la page Messages n'a plus les onglets de l'espace client (#236) ;
+  `client-dashboard.spec.ts` attend la remise en haut de page au lieu de lire `scrollY` une seule fois (test instable).
+
+## Site : la page Messages du client comme celle du prestataire (20/12/2026)
+
+Demande de Mouss : « pour la page message fais comme pour le prestataire ». Sur ordinateur et tablette, la
+messagerie du client reprend celle de l'espace pro (sprint 7). **Téléphone inchangé** (liste façon app).
+
+- `MessagesPage` : titre, phrase (« Échange avec les prestataires et suis tes demandes. »), deux cartes (liste,
+  conversation), pour les deux côtés.
+- `ProConversationList` devient `ConversationList` (prop `side`) ; l'ancienne liste client sur ordinateur est
+  supprimée. Client : recherche par nom, pastilles Toutes / Non lus / Devis, « ⋯ » (Réservations, Archivées),
+  initiales colorées ou photo du prestataire, étiquette « Demande envoyée / Devis reçu / Réservé · type ».
+- `ConversationThread` sur ordinateur : `DesktopThreadHeader` (événement, « Voir la demande », « ⋮ », badge
+  « Pro vérifié » côté client) et `RequestCard` (client : « Demande de devis envoyée », « Devis reçu : 550 € ·
+  Voir le devis », « Réservation confirmée »), séparateurs de jour, bouton d'envoi orange. Tablette (< 1024 px) :
+  « Voir la demande » en icône seule, pour laisser la place au nom.
+- Tests : `ClientMessagesDesktop.test.tsx` (+3), `MessagesSelectionDesktop.test.tsx` adapté ; Playwright
+  `messages-selection.spec.ts` et `messages-phone.spec.ts` adaptés (« Archivées » dans « ⋯ », séparateurs).
+
+## Site : « Messages » dans le menu, plus dans les onglets de l'espace client (20/12/2026)
+
+Demande de Mouss : sur le site (ordinateur et tablette), « Messages » s'ouvre depuis le menu, comme une page à part ;
+il le trouve plus logique que dans les onglets de « Mon compte ». **Rien ne change sur téléphone** (pas de menu
+Hamburger sous 768 px ; la barre du bas garde son onglet « Messages »).
+
+- `HamburgerMenu.tsx` : « Messages » (`/espace/messages`) entre « Événements » et « Profil » dans le menu d'un client,
+  avec la pastille des non-lus (`useUnreadCount`, « 99+ » au-delà) ; la même pastille sur « Messages » du menu
+  prestataire.
+- `ClientLayout.tsx` : les grands onglets de l'espace client deviennent **Mes demandes, Réservations, Mon compte** ;
+  sur `/espace/messages` (et une conversation), plus de grands onglets du tout. `SpaceNav` « tabs » : 3 colonnes.
+- Le raccourci « Messages non lus » du tableau de bord client reste.
+- Tests : `HamburgerMenu.test.tsx` (ordre, adresse, pastille et ouverture), `ClientDashboard.test.tsx` (3 onglets, page
+  Messages sans onglets) ; Playwright `hamburger-menu.spec.ts` (+1) et `client-dashboard.spec.ts` adapté.
 
 ## Grand ménage du code du site, PR R6 : tests du site 2,5 fois plus rapides (20/12/2026)
 

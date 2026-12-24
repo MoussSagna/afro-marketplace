@@ -5,6 +5,7 @@ import {
   type EventGuest,
   type EventGuestInput,
   type EventGuestStatus,
+  type GuestSort,
 } from '@afro/common';
 import {
   ChevronRight,
@@ -30,12 +31,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { formatInstantDayMonth } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { TONE_CLASSES } from '../../lib/eventDisplay';
-import {
-  GUEST_SORTS,
-  GUEST_STATUS_DISPLAY,
-  guestPartyLabel,
-  type GuestSort,
-} from '../../lib/guestList';
+import { GUEST_SORTS, GUEST_STATUS_DISPLAY, guestPartyLabel } from '../../lib/guestList';
 import { GuestAvatar } from './GuestAvatar';
 import { GuestForm } from './GuestForm';
 

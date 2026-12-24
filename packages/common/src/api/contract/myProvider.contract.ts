@@ -113,6 +113,17 @@ export function myProviderContract(h: ContractHarness) {
       const invalid = await errorOf(api.updateMyProviderProfile({ siret: '123' }));
       expect(invalid).toMatchObject({ status: 400, code: 'invalid_input' });
     });
+
+    it('types d’événements acceptés : vides au départ, modifiables', async () => {
+      const api = await newProvider();
+      expect((await api.getMyProviderProfile()).profile.eventTypes).toEqual([]);
+      const saved = await api.updateMyProviderProfile({ eventTypes: ['wedding', 'baptism'] });
+      expect(saved.eventTypes).toEqual(['wedding', 'baptism']);
+      const invalid = await errorOf(
+        api.updateMyProviderProfile({ eventTypes: ['party'] as unknown as ['wedding'] }),
+      );
+      expect(invalid).toMatchObject({ status: 400, code: 'invalid_input' });
+    });
   });
 
   describe('envoi en validation (règle n° 2)', () => {

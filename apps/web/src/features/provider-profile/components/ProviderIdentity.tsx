@@ -1,5 +1,5 @@
 import type { Category, PublicProviderProfile } from '@afro/common';
-import { BadgeCheck, Mail, MapPin } from 'lucide-react';
+import { BadgeCheck, Mail, MapPin, Share2 } from 'lucide-react';
 import type { Ref } from 'react';
 import { Link } from 'react-router';
 import { Rating } from '@/components/Rating';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { FavoriteButton } from '@/features/search/components/FavoriteButton';
 import { categoryIcon } from '../lib/categoryIcon';
 import { monogram } from '../lib/profileDisplay';
+import { shareProvider } from '../lib/shareProvider';
 
 interface ProviderIdentityProps {
   profile: PublicProviderProfile;
@@ -27,9 +28,11 @@ interface ProviderIdentityProps {
 /**
  * L'identité du prestataire, posée en bas de la couverture (texte blanc sur le dégradé sombre) :
  * monogramme, nom, badge vérifié, famille, catégories, ville, note ;
- * à droite, le cœur des favoris et « Contacter le prestataire ».
- * Sur téléphone, ces deux actions sont dans l'en-tête (cœur) et le pied fixe (« Demander un devis ») de la fiche :
- * on ne les affiche pas deux fois.
+ * à droite, Partager, le cœur des favoris et « Contacter le prestataire ».
+ * Partager (20/12/2026) : la feuille de partage du système si le navigateur l'a (Safari, Edge…), sinon le lien
+ * est copié et un toast le dit (`shareProvider`, le même que sur téléphone).
+ * Sur téléphone, ces actions sont dans l'en-tête (Partager, cœur) et le pied fixe (« Demander un devis ») de la
+ * fiche : on ne les affiche pas deux fois.
  */
 export function ProviderIdentity({
   profile: p,
@@ -107,6 +110,15 @@ export function ProviderIdentity({
 
       {!preview && (
         <div className="flex shrink-0 items-center gap-3 max-md:hidden">
+          <button
+            type="button"
+            aria-label={`Partager la fiche de ${p.displayName}`}
+            title="Partager"
+            onClick={() => void shareProvider(p.displayName)}
+            className="inline-flex size-12 items-center justify-center rounded-full bg-white text-primary shadow-card transition-transform outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring active:scale-95 motion-reduce:transition-none"
+          >
+            <Share2 className="size-5" strokeWidth={2.2} aria-hidden />
+          </button>
           <FavoriteButton
             providerId={p.id}
             providerName={p.displayName}

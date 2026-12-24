@@ -144,3 +144,30 @@ test('téléphone : onglets sur une ligne, contact sous le contenu', async ({ pa
   await page.getByRole('link', { name: 'Envoyer une demande' }).click();
   await expect(page).toHaveURL(/\/connexion|\/demande/);
 });
+
+test('ordinateur : Partager, à côté du cœur, copie le lien de la fiche', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Sur téléphone, Partager est dans l’en-tête de la fiche');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Pas de feuille de partage du système (Chrome sous Linux n'en a pas) : on copie le lien.
+  await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, 'share'));
+  await page.goto(URL);
+  const cover = page.getByTestId('profile-cover');
+  const share = cover.getByRole('button', { name: 'Partager la fiche de Saveurs de Dakar' });
+  await expect(share).toBeVisible();
+  const shareBox = (await share.boundingBox())!;
+  const heartBox = (await cover
+    .getByRole('button', { name: 'Favori : Saveurs de Dakar' })
+    .boundingBox())!;
+  expect(shareBox.x + shareBox.width).toBeLessThanOrEqual(heartBox.x);
+  expect(Math.round(shareBox.y + shareBox.height / 2)).toBe(
+    Math.round(heartBox.y + heartBox.height / 2),
+  );
+
+  await share.click();
+  await expect(page.getByText('Lien copié')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+});

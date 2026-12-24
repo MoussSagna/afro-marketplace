@@ -1,6 +1,6 @@
 import { DEMO_OTP_CODE } from '@afro/common';
 import { DEMO_PASSWORD, seedDemoAccounts } from '@afro/common/mocks';
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import * as WebBrowser from 'expo-web-browser';
@@ -35,6 +35,7 @@ const routes = {
     </SignInRequired>
   ),
   '(tabs)/messages': () => <ComingSoonScreen title="Messages" lot="M10" description="…" />,
+  'pro/index': () => <ComingSoonScreen title="Tableau" lot="M13" description="…" />,
   '(tabs)/compte': () => (
     <SignInRequired title="Compte" reason="Connecte-toi pour retrouver ton compte.">
       <AccountScreen />
@@ -105,6 +106,7 @@ describe('Inscription par email', () => {
     await type('Nom', 'Ba');
     await type('Email', '  Aminata.Ba@Email.fr ');
     await type('Mot de passe', 'Bissap2026');
+    await type('Confirme le mot de passe', 'Bissap2026');
     expect(screen.getByLabelText('Au moins 8 caractères : oui')).toBeOnTheScreen();
     expect(screen.getByLabelText('Une majuscule et un chiffre : oui')).toBeOnTheScreen();
     expect(screen.getByLabelText('Mot de passe correct')).toBeOnTheScreen();
@@ -155,12 +157,70 @@ describe('Inscription par email', () => {
     await type('Nom', 'Ba');
     await type('Email', 'aminata.ba@email.fr');
     await type('Mot de passe', 'Bissap2026');
+    await type('Confirme le mot de passe', 'Bissap2026');
     await fireEvent.press(screen.getByRole('checkbox'));
     await press('Créer mon compte');
 
     expect(await screen.findByText(/Bienvenue chez Wenzee/)).toBeOnTheScreen();
     expect(screen).toHavePathname('/compte-verifie');
     expect(useSessionStore.getState().token).not.toBeNull();
+  });
+
+  it('« Je suis prestataire » : compte prestataire, puis tableau de bord', async () => {
+    const db = await open('/demandes');
+    await press('Créer un compte');
+    expect(
+      screen.getByRole('radio', { name: 'Je cherche des prestataires, J’organise un événement' }),
+    ).toBeChecked();
+    await fireEvent.press(
+      screen.getByRole('radio', { name: 'Je suis prestataire, Je propose mes services' }),
+    );
+    await type('Prénom', 'Awa');
+    await type('Nom', 'Fall');
+    await type('Email', 'awa.fall@email.fr');
+    await type('Mot de passe', 'Bissap2026');
+    await type('Confirme le mot de passe', 'Bissap2026');
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await press('Créer mon compte');
+    await screen.findByRole('header', { name: 'Vérifie ton email' });
+    await type('Code à 6 chiffres', DEMO_OTP_CODE);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: 'Ouvrir mon tableau de bord' }),
+    );
+    // Partie de « Demandes » (côté client), une prestataire arrive quand même chez elle.
+    expect(screen).toHavePathname('/pro');
+    expect(db.data.users.find((u) => u.email === 'awa.fall@email.fr')?.accountType).toBe(
+      'provider',
+    );
+  });
+
+  it('refuse deux mots de passe différents', async () => {
+    const db = await open('/inscription');
+    const before = db.data.users.length;
+    await type('Prénom', 'Awa');
+    await type('Nom', 'Fall');
+    await type('Email', 'awa.fall@email.fr');
+    await type('Mot de passe', 'Bissap2026');
+    await type('Confirme le mot de passe', 'Bissap2027');
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await press('Créer mon compte');
+    expect(
+      await screen.findByText('Les deux mots de passe ne sont pas identiques'),
+    ).toBeOnTheScreen();
+    expect(db.data.users).toHaveLength(before);
+  });
+
+  it('Google depuis l’inscription : le type choisi part avec le nouveau compte', async () => {
+    const { api } = demoApi();
+    const completeGoogleSignIn = jest.fn(api.completeGoogleSignIn);
+    await renderRouter(routes, {
+      initialUrl: '/inscription',
+      wrapper: testProviders({ ...api, completeGoogleSignIn }),
+    });
+    await fireEvent.press(screen.getByRole('radio', { name: /^Je suis prestataire/ }));
+    await press('Continuer avec Google');
+    await waitFor(() => expect(useSessionStore.getState().user).not.toBeNull());
+    expect(completeGoogleSignIn.mock.calls[0]![0]).toMatchObject({ accountType: 'provider' });
   });
 
   it('affiche les erreurs du schéma sous chaque champ', async () => {
@@ -185,6 +245,7 @@ describe('Inscription par email', () => {
     await type('Nom', 'Ba');
     await type('Email', existing.email);
     await type('Mot de passe', 'Bissap2026');
+    await type('Confirme le mot de passe', 'Bissap2026');
     await fireEvent.press(screen.getByRole('checkbox'));
     await press('Créer mon compte');
 
@@ -255,6 +316,19 @@ describe('Connexion', () => {
     );
     expect(await screen.findByTestId('search-state-home')).toBeOnTheScreen();
     expect(useSessionStore.getState().user?.id).toBe(client.userId);
+  });
+});
+
+describe('Connexion d’un prestataire', () => {
+  it('ouvre son tableau de bord, même depuis un écran du client', async () => {
+    const provider = seedDemoAccounts.find((a) => a.accountType === 'provider')!;
+    await open('/demandes');
+    await press('Se connecter');
+    await tapLink('Essayer un compte de démo');
+    await fireEvent.press(
+      await screen.findByRole('button', { name: `Se connecter : ${provider.label}` }),
+    );
+    await waitFor(() => expect(screen).toHavePathname('/pro'));
   });
 });
 

@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
+import { useWaitsForNetwork } from '@/lib/network';
 import { useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
@@ -19,6 +21,8 @@ import { ConversationSkeleton } from './list/ConversationSkeleton';
 import { MessagesEmptyState } from './list/MessagesEmptyState';
 import { MessagesFilters } from './list/MessagesFilters';
 import { MessagesHeader } from './list/MessagesHeader';
+import { ProMessagesFilters } from './list/ProMessagesFilters';
+import { ProMessagesHeader } from './list/ProMessagesHeader';
 import {
   DeleteConversationsModal,
   MessagesOptionsMenu,
@@ -28,24 +32,35 @@ import {
 import { useSelectionMode } from './selection/useSelectionMode';
 import { useConversationList } from './useConversationList';
 
+/** Ce qu'on lit quand une pastille ne contient aucune conversation (« Archivées » a son propre texte). */
+const EMPTY_TEXTS = {
+  unread: { title: 'messages.noUnreadTitle', hint: 'messages.noUnreadHint' },
+  requests: { title: 'messages.noRequestsTitle', hint: 'messages.noRequestsHint' },
+  quotes: { title: 'messages.noQuotesTitle', hint: 'messages.noQuotesHint' },
+  bookings: { title: 'messages.noBookingsTitle', hint: 'messages.noBookingsHint' },
+} as const;
+
 /**
  * L'onglet Messages (C4, refonte du 28/11/2026) : une conversation par demande de devis,
  * la plus récente en haut, rafraîchie toutes les 7 s.
  * - En-tête : titre, loupe (recherche instantanée par nom ou catégorie), « Nouvelle conversation »,
  *   et « ⋮ » → « Choisir des discussions » (le mode sélection, aussi par un appui long sur une ligne).
- * - Pastilles : Tous, Non lus (n), Devis, Archivées. Une conversation archivée ne se voit que dans
+ * - Pastilles : Tous, Non lus (n), Devis, Réservations, Archivées. Une conversation archivée ne se voit que dans
  *   « Archivées » ; elle en sort toute seule quand l'autre personne écrit.
  * - Lignes : avatar, nom (+ badge vérifié), catégorie, dernier message, date, non-lus.
  * - Mode sélection : cases rondes, « Annuler » / « N sélectionnées » / « Toutes », et la barre
  *   d'actions (Lu, Non lu, Archiver ou Désarchiver, Supprimer) à la place de la barre d'onglets.
- * Côté prestataire (S5), la même liste au nom des clients, sans « Nouvelle conversation ».
+ * Côté prestataire (S5), la même liste au nom des clients, sans « Nouvelle conversation » ; depuis le sprint T6,
+ * comme le site : recherche toujours visible à la place du titre, pastille « Demandes », et
+ * l'état de la demande sur chaque ligne.
  */
 export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
   const { t } = useTranslation();
   const router = useRouter();
   const colors = useThemeColors();
   const list = useConversationList(side);
-  const onScroll = useCollapseOnScroll();
+  const waitsForNetwork = useWaitsForNetwork();
+  const header = useTabRootHeader(useCollapseOnScroll());
   const [filter, setFilter] = useState<ConversationFilter>('all');
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -131,19 +146,64 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
         />
       );
     }
-    const kind = filter === 'unread' ? 'unread' : 'quotes';
+    const kind = filter === 'all' ? 'unread' : filter;
     return (
       <MessagesEmptyState
         kind={kind}
-        title={t(kind === 'unread' ? 'messages.noUnreadTitle' : 'messages.noQuotesTitle')}
-        description={t(kind === 'unread' ? 'messages.noUnreadHint' : 'messages.noQuotesHint')}
+        title={t(EMPTY_TEXTS[kind].title)}
+        description={t(EMPTY_TEXTS[kind].hint)}
         actionLabel={t('messages.showAll')}
         onAction={() => setFilter('all')}
       />
     );
   };
 
+  const Filters = side === 'client' ? MessagesFilters : ProMessagesFilters;
+  const options =
+    list.entries.length > 0 ? <MessagesOptionsMenu onChoose={() => startSelecting()} /> : null;
+
+  // Client : le grand titre et les pastilles défilent avec la liste, puis la barre fine prend le relais. Pendant
+  // un chargement ou une erreur (pas de liste), ils restent au-dessus. Prestataire : une recherche toujours
+  // visible à la place du titre, donc tout reste en haut.
+  const showsList = !list.isPending && !list.isError;
+  const scrollsTitle = side === 'client' && showsList;
+  const top = (
+    <>
+      {selection.active ? null : (
+        <Animated.View
+          {...header.titleProps}
+          entering={selectedOnce ? FadeIn.duration(180) : undefined}
+        >
+          {side === 'client' ? (
+            <MessagesHeader
+              searching={searching}
+              onToggleSearch={toggleSearch}
+              query={query}
+              onChangeQuery={setQuery}
+              placeholder={t('messages.searchPlaceholder')}
+              options={options}
+            />
+          ) : (
+            <ProMessagesHeader query={query} onChangeQuery={setQuery} options={options} />
+          )}
+        </Animated.View>
+      )}
+      {list.entries.length > 0 ? (
+        <Filters value={filter} onChange={setFilter} counts={counts} />
+      ) : null}
+    </>
+  );
+
   const body = () => {
+    if (list.isPending && waitsForNetwork) {
+      return (
+        <MessagesEmptyState
+          kind="error"
+          title={t('common.offline')}
+          description={t('common.offlineHint')}
+        />
+      );
+    }
     if (list.isPending) return <ConversationSkeleton />;
     if (list.isError) {
       return (
@@ -173,8 +233,9 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
           />
         )}
         ItemSeparatorComponent={Separator}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
+        {...header.scrollProps}
+        testID="conversations-list"
+        ListHeaderComponent={scrollsTitle ? top : undefined}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE, flexGrow: 1 }}
@@ -196,29 +257,16 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
           onCancel={selection.stop}
           onToggleAll={selection.toggleAll}
         />
-      ) : (
-        <Animated.View entering={selectedOnce ? FadeIn.duration(180) : undefined}>
-          <MessagesHeader
-            searching={searching}
-            onToggleSearch={toggleSearch}
-            query={query}
-            onChangeQuery={setQuery}
-            canCompose={side === 'client'}
-            placeholder={t(
-              side === 'client' ? 'messages.searchPlaceholder' : 'messages.searchPlaceholderPro',
-            )}
-            options={
-              list.entries.length > 0 ? (
-                <MessagesOptionsMenu onChoose={() => startSelecting()} />
-              ) : null
-            }
-          />
-        </Animated.View>
-      )}
-      {list.entries.length > 0 ? (
-        <MessagesFilters value={filter} onChange={setFilter} counts={counts} />
       ) : null}
+      {scrollsTitle ? null : top}
       <View className="flex-1 pt-1">{body()}</View>
+      {scrollsTitle ? (
+        <TabRootHeader
+          {...header.barProps}
+          title={t('messages.title')}
+          enabled={!selection.active}
+        />
+      ) : null}
 
       {selection.active ? (
         <SelectionActionBar

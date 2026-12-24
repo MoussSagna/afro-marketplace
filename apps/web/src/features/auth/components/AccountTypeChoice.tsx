@@ -1,15 +1,11 @@
-import type { AccountType } from '@afro/common';
+import { ACCOUNT_TYPE_CHOICES, type AccountType } from '@afro/common';
 import { CalendarHeart, Store } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const OPTIONS: { value: AccountType; label: string; hint: string; icon: typeof Store }[] = [
-  {
-    value: 'client',
-    label: 'Je cherche des prestataires',
-    hint: 'J’organise un événement',
-    icon: CalendarHeart,
-  },
-  { value: 'provider', label: 'Je suis prestataire', hint: 'Je propose mes services', icon: Store },
+/** Les textes sont partagés avec l'app (`valeurs.ts`) ; ici, seulement l'ordre et les icônes. */
+const OPTIONS: { value: AccountType; icon: typeof Store }[] = [
+  { value: 'client', icon: CalendarHeart },
+  { value: 'provider', icon: Store },
 ];
 
 interface AccountTypeChoiceProps {
@@ -29,7 +25,7 @@ export function AccountTypeChoice({ value, onChange, compact = false }: AccountT
     <fieldset className="flex flex-col gap-2.5">
       <legend className="mb-2.5 text-base font-semibold">Vous êtes…</legend>
       <div className="grid grid-cols-2 gap-3">
-        {OPTIONS.map(({ value: option, label, hint, icon: Icon }) => (
+        {OPTIONS.map(({ value: option, icon: Icon }) => (
           <label
             key={option}
             className={cn(
@@ -50,8 +46,12 @@ export function AccountTypeChoice({ value, onChange, compact = false }: AccountT
               className={cn('size-6', value === option ? 'text-primary' : 'text-muted-foreground')}
               aria-hidden
             />
-            <span className="text-[15px] leading-snug font-semibold">{label}</span>
-            <span className="text-sm text-muted-foreground">{hint}</span>
+            <span className="text-[15px] leading-snug font-semibold">
+              {ACCOUNT_TYPE_CHOICES[option].label}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {ACCOUNT_TYPE_CHOICES[option].hint}
+            </span>
           </label>
         ))}
       </div>

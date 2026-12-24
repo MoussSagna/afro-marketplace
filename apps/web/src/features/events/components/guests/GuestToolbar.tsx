@@ -1,15 +1,10 @@
-import type { EventGuestSummary } from '@afro/common';
+import type { EventGuestSummary, GuestFilters, GuestSort } from '@afro/common';
 import { Download, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
-import {
-  GUEST_SORTS,
-  GUEST_STATUS_FILTERS,
-  type GuestFilters,
-  type GuestSort,
-} from '../../lib/guestList';
+import { GUEST_SORTS, GUEST_STATUS_FILTERS } from '../../lib/guestList';
 
 /** Recherche, filtre par réponse et par groupe, tri, export CSV de la liste affichée. */
 export function GuestToolbar({

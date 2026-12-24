@@ -24,7 +24,7 @@ import { useThemeColors } from '@/theme/useTheme';
 import { Calendar } from '@/components/Calendar';
 import { CATEGORY_ICONS } from './categoryIcons';
 import { CATEGORY_PHOTOS } from './categoryPhotos';
-import { useCityCounts } from './useCityCounts';
+import { useCitySuggestions } from './useCitySuggestions';
 import { shortDay } from '@/lib/dates';
 
 /** Ce que remplit la recherche plein écran (les autres filtres sont dans le panneau Filtres). */
@@ -109,7 +109,7 @@ function WizardBody({ filters, onClose, onSubmit }: Omit<SearchWizardProps, 'vis
             accessibilityRole="button"
             accessibilityLabel={t('search.close')}
             onPress={onClose}
-            className="absolute left-4 h-10 w-10 items-center justify-center rounded-full border border-border bg-card"
+            className="absolute left-4 h-11 w-11 items-center justify-center rounded-full border border-border bg-card"
           >
             <X size={18} color={colors.foreground} />
           </Pressable>
@@ -246,6 +246,7 @@ function WizardBody({ filters, onClose, onSubmit }: Omit<SearchWizardProps, 'vis
                   change({ date: undefined });
                   nextStep();
                 }}
+                className="min-h-touch justify-center"
               >
                 <Text weight="semibold" className="underline">
                   {t('search.skip')}
@@ -257,7 +258,11 @@ function WizardBody({ filters, onClose, onSubmit }: Omit<SearchWizardProps, 'vis
             </>
           ) : (
             <>
-              <Pressable accessibilityRole="button" onPress={() => setDraft({})}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setDraft({})}
+                className="min-h-touch justify-center"
+              >
                 <Text weight="semibold" className="underline">
                   {t('search.clearAll')}
                 </Text>
@@ -310,8 +315,8 @@ function SearchField({
 }
 
 /**
- * « Où ? » : une ville tapée à la main, ou une des villes où il y a des prestataires
- * (les plus fournies d'abord, filtrées par ce qu'on tape).
+ * « Où ? » : une ville tapée à la main, ou une des villes proposées (`useCitySuggestions`) : celles des
+ * prestataires d'abord, puis les communes de France pendant la frappe.
  */
 function WhereStep({
   value,
@@ -324,7 +329,7 @@ function WhereStep({
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const cities = useCityCounts(value);
+  const cities = useCitySuggestions(value);
 
   return (
     <>
@@ -339,11 +344,11 @@ function WhereStep({
         icon={<Search size={18} color={colors.foreground} />}
       />
       <View className="mt-2.5">
-        {cities.map(([city, count]) => (
+        {cities.map(({ key, city, hint }) => (
           <Pressable
-            key={city}
+            key={key}
             accessibilityRole="button"
-            accessibilityLabel={`${city}, ${t('search.results', { count })}`}
+            accessibilityLabel={`${city}, ${hint}`}
             onPress={() => {
               onChange(city);
               onDone();
@@ -358,7 +363,7 @@ function WhereStep({
                 {city}
               </Text>
               <Text size="xs" tone="muted">
-                {t('search.results', { count })}
+                {hint}
               </Text>
             </View>
           </Pressable>

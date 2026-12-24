@@ -18,14 +18,14 @@ Rédigé le 23/11/2026. **Statut : proposé, en attente du feu vert de Mouss.** 
 
 ## La stack mobile (et pourquoi)
 
-| Outil                              | Rôle                                                             | Pourquoi ce choix                                                                                                       |
-| ---------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Expo** (SDK 58)                  | Le cadre de l'app : build, accès au téléphone, mises à jour      | Le plus simple pour un dev React : pas besoin d'Xcode ni d'Android Studio pour commencer, test immédiat avec Expo Go    |
-| **Expo Router**                    | La navigation, par fichiers (`app/(client)/messages.tsx`)        | Même logique que les routes du site : un fichier = un écran                                                             |
-| **NativeWind**                     | Tailwind pour React Native (`className="bg-primary rounded-xl"`) | Tu gardes tes réflexes Tailwind ; les couleurs viennent des mêmes tokens que le site                                    |
-| **Moti** (sur Reanimated)          | Les animations (splash, apparitions, panneaux)                   | L'équivalent mobile de Motion (Framer Motion), avec une syntaxe très proche                                             |
-| **jest-expo + Testing Library RN** | Tests unitaires et fonctionnels des écrans                       | Vitest ne sait pas faire tourner React Native ; jest-expo est l'outil officiel. Les tests de `common` restent en Vitest |
-| **AsyncStorage**                   | Garder la session et la base mockée entre deux ouvertures        | L'équivalent du `localStorage` du site                                                                                  |
+| Outil                                               | Rôle                                                             | Pourquoi ce choix                                                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Expo** (SDK 58)                                   | Le cadre de l'app : build, accès au téléphone, mises à jour      | Le plus simple pour un dev React : pas besoin d'Xcode ni d'Android Studio pour commencer, test immédiat avec Expo Go    |
+| **Expo Router**                                     | La navigation, par fichiers (`app/(client)/messages.tsx`)        | Même logique que les routes du site : un fichier = un écran                                                             |
+| **NativeWind**                                      | Tailwind pour React Native (`className="bg-primary rounded-xl"`) | Tu gardes tes réflexes Tailwind ; les couleurs viennent des mêmes tokens que le site                                    |
+| **Reanimated** (Moti prévu, pas installé : inutile) | Les animations (splash, apparitions, panneaux)                   | L'équivalent mobile de Motion (Framer Motion), avec une syntaxe très proche                                             |
+| **jest-expo + Testing Library RN**                  | Tests unitaires et fonctionnels des écrans                       | Vitest ne sait pas faire tourner React Native ; jest-expo est l'outil officiel. Les tests de `common` restent en Vitest |
+| **AsyncStorage**                                    | Garder la session et la base mockée entre deux ouvertures        | L'équivalent du `localStorage` du site                                                                                  |
 
 Comment l'app parle aux mocks : sur le site, MSW intercepte les appels réseau dans le navigateur. Sur téléphone,
 on fait plus simple : le client API de `common` reçoit une fonction `fetch` qui envoie chaque requête **directement
@@ -279,6 +279,30 @@ Voir `avancement.md`.
   états hors ligne.
 - Configuration EAS (le service de build d'Expo) pour un build de test installable, sans publication sur les stores.
 - **Jalon M2** : l'app mockée est complète. Prochaine étape : le back-end.
+
+---
+
+## Suite : rattraper le site (plan du 23/12/2026)
+
+Demandé par Mouss le 23/12/2026. Les numéros M-xx renvoient à [`reports-mobile.md`](reports-mobile.md). Une petite PR à
+la fois ; l'ordre est une proposition.
+
+| Sprint | Sujet                   | PR (environ)                                                                                                                                                                                                                                                                                                      |
+| ------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7      | Comptes et avis         | Comptes séparés (M-9, M-22, #247) · « Mes avis » et « Mes réservations » dans « Mon compte » (M-21)                                                                                                                                                                                                               |
+| 8      | Créer un événement      | Les 5 étapes, récapitulatif, modification (M-11, fait le 23/12) · villes proposées pendant la frappe (M-15, fait le 23/12)                                                                                                                                                                                        |
+| 9      | Suivre ses événements   | « Mon événement » : vue d'ensemble, prestataires · onglet Budget et jauge (M-12) · liste « Mes événements » (M-16)                                                                                                                                                                                                |
+| 10     | Demander un devis       | Reprise de l'événement · « Ajuster pour ce prestataire », idées de précisions (M-18, fait le 23/12)                                                                                                                                                                                                               |
+| 11     | Rechercher              | Filtres prestations, langues, déplacement, type d'événement (M-19, M-20, fait le 23/12) · partager une fiche (M-23, fait le 23/12)                                                                                                                                                                                |
+| 12     | Invités                 | Liste et réponses (fait le 23/12) · ajout et modification (fait le 23/12) · sélection et export CSV (fait le 23/12) · import CSV (M-17, fait le 23/12)                                                                                                                                                            |
+| 13     | Espace prestataire      | Tableau de bord (fait le 23/12) · demandes (fait le 23/12) · détail (fait le 23/12) · réservations (fait le 23/12) · agenda (fait le 24/12) · messages (fait le 24/12) · page publique (fait le 24/12) (M-24)                                                                                                     |
+| 14     | Finitions               | Barre au défilement (M-14, ✅ 24/12/2026), filtre « Réservations » des Messages (M-25, ✅ 24/12/2026) · hors ligne (✅ 24/12/2026), accessibilité (✅ 24/12/2026), animations (✅ 24/12/2026)                                                                                                                     |
+| 15     | Préparer la publication | Photos du profil prestataire (✅ 24/12/2026) · inscription du prestataire dans l'app (✅ 24/12/2026) · notifications push (téléphones enregistrés ✅ 24/12/2026 ; envoi ✅ et app ✅ 24/12/2026) · connexion Apple · build de test (Android prêt le 24/12/2026, à lancer par Mouss), puis App Store et Play Store |
+
+**Sprint 15 en pause** (Mouss, 24/12/2026) : le site est lancé d'abord ; le compte Apple Developer et la publication de l'app
+viennent ensuite, si le site fonctionne.
+
+À décider par Mouss : feed de photos (M-8), affichage grille / liste (M-7), recherche « pour un événement » (M-13).
 
 ---
 

@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import type { EventGuest } from '../types';
+import {
+  filterGuests,
+  guestGroups,
+  guestInitials,
+  hasGuestFilters,
+  NO_GUEST_FILTERS,
+  sortGuests,
+} from './eventGuestList';
+
+let next = 0;
+function guest(
+  fields: Partial<EventGuest> & Pick<EventGuest, 'firstName' | 'lastName'>,
+): EventGuest {
+  next += 1;
+  return {
+    id: `g${next}`,
+    eventId: 'evt',
+    status: 'pending',
+    companions: 0,
+    children: 0,
+    createdAt: `2026-12-${String(next).padStart(2, '0')}T10:00:00.000Z`,
+    updatedAt: `2026-12-${String(next).padStart(2, '0')}T10:00:00.000Z`,
+    ...fields,
+  };
+}
+
+const aminata = guest({
+  firstName: 'Aminata',
+  lastName: 'Diop',
+  email: 'aminata.diop@gmail.com',
+  phone: '06 12 34 56 78',
+  group: 'Famille Ndiaye',
+  status: 'confirmed',
+});
+const sekou = guest({ firstName: 'Sékou', lastName: 'Camara', group: 'Famille du marié' });
+const grace = guest({ firstName: 'Grace', lastName: 'Kabongo', group: 'Amis', status: 'declined' });
+const all = [aminata, sekou, grace];
+const ids = (list: EventGuest[]) => list.map((g) => g.firstName);
+
+describe('filterGuests', () => {
+  it('sans filtre : tout le monde', () => {
+    expect(filterGuests(all, NO_GUEST_FILTERS)).toHaveLength(3);
+    expect(hasGuestFilters(NO_GUEST_FILTERS)).toBe(false);
+  });
+
+  it('cherche le nom dans les deux sens, sans accents ni majuscules', () => {
+    const search = (query: string) => ids(filterGuests(all, { ...NO_GUEST_FILTERS, query }));
+    expect(search('sekou')).toEqual(['Sékou']);
+    expect(search('Diop Aminata')).toEqual(['Aminata']);
+    expect(search('  CAMARA ')).toEqual(['Sékou']);
+    expect(hasGuestFilters({ ...NO_GUEST_FILTERS, query: 'x' })).toBe(true);
+  });
+
+  it("cherche l'e-mail et le téléphone (par ses chiffres, quelle que soit l'écriture)", () => {
+    const search = (query: string) => ids(filterGuests(all, { ...NO_GUEST_FILTERS, query }));
+    expect(search('gmail')).toEqual(['Aminata']);
+    expect(search('0612')).toEqual(['Aminata']);
+    expect(search('34.56')).toEqual(['Aminata']);
+    expect(search('zzz')).toEqual([]);
+  });
+
+  it('filtre par réponse et par groupe, combinés à la recherche', () => {
+    expect(ids(filterGuests(all, { ...NO_GUEST_FILTERS, status: 'declined' }))).toEqual(['Grace']);
+    expect(ids(filterGuests(all, { ...NO_GUEST_FILTERS, group: 'Famille du marié' }))).toEqual([
+      'Sékou',
+    ]);
+    expect(filterGuests(all, { query: 'grace', status: 'confirmed', group: '' })).toEqual([]);
+  });
+});
+
+describe('sortGuests', () => {
+  it('par nom (A → Z), par ajout (récents d’abord), par réponse', () => {
+    expect(ids(sortGuests(all, 'name'))).toEqual(['Sékou', 'Aminata', 'Grace']);
+    expect(ids(sortGuests(all, 'recent'))).toEqual(['Grace', 'Sékou', 'Aminata']);
+    expect(ids(sortGuests(all, 'status'))).toEqual(['Sékou', 'Aminata', 'Grace']);
+  });
+
+  it('ne modifie pas la liste reçue', () => {
+    const copy = [...all];
+    sortGuests(all, 'name');
+    expect(all).toEqual(copy);
+  });
+});
+
+describe('groupes et initiales', () => {
+  it('les groupes utilisés, une fois chacun, par ordre alphabétique', () => {
+    expect(guestGroups([...all, guest({ firstName: 'A', lastName: 'B', group: 'Amis' })])).toEqual([
+      'Amis',
+      'Famille du marié',
+      'Famille Ndiaye',
+    ]);
+  });
+
+  it('initiales du prénom et du nom', () => {
+    expect(guestInitials(sekou)).toBe('SC');
+  });
+});

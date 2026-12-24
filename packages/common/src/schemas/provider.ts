@@ -9,6 +9,7 @@ import {
   text,
   timestamps,
 } from './common';
+import { eventTypeSchema } from './quoteRequest';
 
 /** Cycle de vie d'un profil (voir le diagramme de l'étape 2). Seuls les « published » sont visibles. */
 export const providerStatusSchema = z.enum([
@@ -51,6 +52,11 @@ export const providerProfileSchema = z.object({
   categoryIds: z.array(idSchema),
   culturalOriginIds: z.array(idSchema),
   languages: z.array(z.string().min(2)),
+  /**
+   * Les types d'événements que le prestataire accepte (« Mariage », « Baptême »…), filtre de recherche.
+   * Vide : non précisé, le prestataire reste dans toutes les recherches.
+   */
+  eventTypes: z.array(eventTypeSchema).default([]),
   city: z.string(),
   postalCode: z.union([postalCodeSchema, z.literal('')]),
   location: locationSchema.optional(),
@@ -123,6 +129,7 @@ export const updateProviderProfileInputSchema = z
     categoryIds: z.array(idSchema).max(5, '5 catégories maximum'),
     culturalOriginIds: z.array(idSchema).max(5, '5 origines maximum'),
     languages: z.array(z.string().min(2)),
+    eventTypes: z.array(eventTypeSchema).max(6),
     city: text(1, 80, 'Indique ta ville'),
     postalCode: postalCodeSchema,
     travelRadiusKm: z.number().int().min(0).max(1000),

@@ -23,6 +23,16 @@ export function providerBookingTab(
   return booking.eventDate >= today ? 'upcoming' : 'past';
 }
 
+/** Les réservations rangées par onglet. */
+export function groupProviderBookings<T extends { booking: Pick<Booking, 'status' | 'eventDate'> }>(
+  items: readonly T[],
+  today: string,
+): Record<ProviderBookingTab, T[]> {
+  const groups: Record<ProviderBookingTab, T[]> = { upcoming: [], past: [], cancelled: [] };
+  for (const item of items) groups[providerBookingTab(item.booking, today)].push(item);
+  return groups;
+}
+
 /** Le nom court du statut d'une réservation, pour une pastille. */
 export const BOOKING_STATUS_SHORT_LABELS: Record<Booking['status'], string> = {
   confirmed: 'Confirmée',

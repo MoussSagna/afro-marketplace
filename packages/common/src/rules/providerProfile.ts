@@ -9,6 +9,9 @@ export function canHaveProviderProfile(user: Pick<User, 'accountType'>): boolean
   return user.accountType === 'provider';
 }
 
+/** Le maximum de photos dans la galerie (vérifié aussi par la base, `media_before_insert`). */
+export const MAX_GALLERY_PHOTOS = 20;
+
 /** Le minimum pour envoyer un profil en validation (règle n° 2). */
 export const PROFILE_REQUIREMENTS = {
   minCategories: 1,

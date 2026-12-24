@@ -6,6 +6,9 @@ import {
   type CulturalOrigin,
   type ProviderSearchFilters,
 } from '@afro/common';
+import { eventTypeName } from './eventTypes';
+import { languageName } from './languages';
+import { travelLabel } from './travelZone';
 
 /** Une puce « filtre actif » au-dessus des résultats : son texte, et ce que fait sa ✕. */
 interface ActiveFilter {
@@ -58,7 +61,26 @@ export function activeFilters(
       remove: { category: undefined },
     });
   }
+  for (const slug of filters.subcategories ?? []) {
+    const rest = filters.subcategories!.filter((s) => s !== slug);
+    list.push({
+      key: `subcategory-${slug}`,
+      label: categories.find((c) => c.slug === slug)?.name ?? slug,
+      remove: { subcategories: rest.length ? rest : undefined },
+    });
+  }
+  for (const type of filters.eventTypes ?? []) {
+    const rest = filters.eventTypes!.filter((t) => t !== type);
+    list.push({
+      key: `event-type-${type}`,
+      label: eventTypeName(type),
+      remove: { eventTypes: rest.length ? rest : undefined },
+    });
+  }
   if (filters.city) list.push({ key: 'city', label: filters.city, remove: { city: undefined } });
+  if (filters.travelTo) {
+    list.push({ key: 'travel', label: travelLabel(filters.city), remove: { travelTo: undefined } });
+  }
   if (filters.date) {
     list.push({ key: 'date', label: formatEventDate(filters.date), remove: { date: undefined } });
   }
@@ -90,6 +112,14 @@ export function activeFilters(
       key: `origin-${slug}`,
       label: origins.find((o) => o.slug === slug)?.name ?? slug,
       remove: { origins: rest.length ? rest : undefined },
+    });
+  }
+  for (const code of filters.languages ?? []) {
+    const rest = filters.languages!.filter((l) => l !== code);
+    list.push({
+      key: `language-${code}`,
+      label: `Parle ${languageName(code).toLowerCase()}`,
+      remove: { languages: rest.length ? rest : undefined },
     });
   }
   if (filters.verifiedOnly) {

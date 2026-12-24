@@ -156,6 +156,22 @@ where name = 'envoi_emails_secret';`.
    minute. En cas de doute, Supabase → _Table Editor_ → `notifications` : `email_status` (`sent`, `pending`,
    `failed` avec la raison dans `email_error`) ; journaux de la fonction dans Edge Functions → `envoyer-emails` → _Logs_.
 
+**Notifications push** (`envoyer-push`, 24/12/2026) : rien à ajouter, elles utilisent `ENVOI_EMAILS_SECRET` et les deux
+valeurs du coffre-fort ci-dessus. En cas de doute, table `notifications` : `push_status` et `push_error`. Seulement si
+« Enhanced push security » est activé dans le compte Expo : poser aussi le secret `EXPO_ACCESS_TOKEN`.
+
+### Essayer les notifications push sur un iPhone, avec Expo Go (24/12/2026)
+
+Selon la doc d'Expo, Expo Go reçoit encore les notifications push sur iPhone (plus sur Android). Pas encore essayé.
+
+1. Le projet Expo est déjà relié (`projectId` dans `app.json`, 24/12/2026) : rien à créer.
+2. `apps/mobile/.env.local` : `EXPO_PUBLIC_USE_MOCKS=false`, avec l'adresse et la clé **publique** de `wenzee-staging` (voir
+   `.env.example`). En démo, les notifications sont éteintes.
+3. `pnpm exec expo start --clear`, ouvrir l'app dans Expo Go, se connecter, puis Mon compte → Notifications → allumer
+   « Notification » pour « Nouveaux messages », accepter la question de l'iPhone, « Enregistrer ».
+4. Fermer l'app, puis envoyer un message à ce compte depuis le site de dev avec l'autre compte. La notification arrive en une
+   minute environ. Le premier message d'une demande n'en envoie pas : c'est la demande elle-même qui prévient.
+
 Production : les mêmes étapes sur `wenzee-prod` (avec `SITE_URL` = l'adresse de production) ; le workflow « Base
 production » met la fonction en ligne à la fusion dans `main`.
 
@@ -210,6 +226,27 @@ ni dans un message : il ne va que dans Supabase.
 
 Tant que l'écran de consentement est « en test » chez Google, seuls les comptes ajoutés comme _Test users_ peuvent
 se connecter : ajoute ton adresse Gmail (et celles des testeurs).
+
+## Installer l'app sur un téléphone Android, sans Expo Go (EAS, 24/12/2026)
+
+EAS est le service d'Expo qui fabrique la vraie app, dans le cloud. Profil `preview` de `apps/mobile/eas.json` : un fichier APK
+avec les **données de démo**, à installer directement, sans Play Store. Il faut un compte Expo (gratuit) ; pas de compte Google.
+
+Sur ton ordinateur, `dev` à jour et `pnpm install` fait. EAS se lance **depuis `apps/mobile`**, pas depuis la racine :
+
+1. `cd apps/mobile`
+2. `pnpm dlx eas-cli@latest login` : ton compte Expo.
+3. Le projet « wenzee » est déjà relié à ton compte (`projectId` et `owner` dans `app.json`) : pas besoin de `init`.
+4. `pnpm dlx eas-cli@latest build --platform android --profile preview`. Si on te demande de créer un « Android Keystore »,
+   réponds oui et laisse Expo le garder : c'est la signature de l'app, la même servira pour le Play Store.
+5. À la fin, ouvre le lien (ou le QR code) sur le téléphone Android et installe l'APK. Android demande d'autoriser
+   l'installation depuis le navigateur : c'est normal hors du Play Store.
+
+- Les étapes 2 et 3 ne se font qu'une fois. Refaire l'étape 4 pour chaque nouvelle version à essayer.
+- **iPhone** : installer l'app hors d'Expo Go demande un compte Apple Developer (99 $ par an, question n° 12). Expo Go marche
+  sans.
+- Le profil `production` est réglé sur Supabase, jamais sur les données de démo. Avant de s'en servir, il faudra poser
+  `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la clé publique) dans l'environnement `production` d'Expo.
 
 ## Versions et releases (Changesets, 06/12/2026)
 

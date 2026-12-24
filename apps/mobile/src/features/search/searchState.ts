@@ -14,6 +14,10 @@ export function isSearching(filters: ProviderSearchFilters): boolean {
   return Boolean(
     filters.q ||
     filters.category ||
+    filters.subcategories?.length ||
+    filters.eventTypes?.length ||
+    filters.languages?.length ||
+    filters.travelTo ||
     filters.origins?.length ||
     filters.city ||
     filters.date ||

@@ -1,8 +1,10 @@
 import type { ProviderDetails, ReviewWithAuthor } from '@afro/common';
-import { seedDemoAccounts } from '@afro/common/mocks';
-import { act, fireEvent } from '@testing-library/react-native';
+import { DEMO_PROVIDER_ID, seedDemoAccounts } from '@afro/common/mocks';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import { Platform, Share } from 'react-native';
 import { isoDay, longDay } from '@/lib/dates';
+import { providerPageUrl } from '@/lib/site';
 import { useFavoritesStore } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
@@ -22,6 +24,7 @@ const routes = {
   '(tabs)/compte': Empty,
   'prestataires/[slug]/index': ProviderProfileScreen,
   'prestataires/[slug]/demande': QuoteRequestScreen,
+  'pro/index': Empty,
   '(auth)/bienvenue': Empty,
 };
 
@@ -152,7 +155,14 @@ describe('Profil prestataire (lot M8)', () => {
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: 'Demander un devis' }));
     expect(screen).toHavePathname(`/prestataires/${SLUG}/demande`);
-    expect(await screen.findByRole('progressbar', { name: 'Étape 1 sur 3' })).toBeOnTheScreen();
+    expect(await screen.findByRole('progressbar', { name: 'Étape 1 sur 2' })).toBeOnTheScreen();
+  });
+
+  it('ouverte depuis un événement, transmet l’événement à la demande de devis', async () => {
+    await signInAsClient();
+    await open(`${SLUG}?evenement=evt-anniversaire-30-ans`);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Demander un devis' }));
+    expect(screen).toHaveSearchParams({ slug: SLUG, evenement: 'evt-anniversaire-30-ans' });
   });
 
   it('signale le profil : motif, détails, envoi, puis confirmation', async () => {
@@ -234,6 +244,33 @@ describe('Profil prestataire : header dynamique', () => {
     expect(useFavoritesStore.getState().ids).toEqual([]);
   });
 
+  describe('« Partager » ouvre le panneau du téléphone, avec le lien de la page sur le site', () => {
+    const URL = providerPageUrl(SLUG);
+    const system = Platform.OS;
+    afterEach(() => {
+      Platform.OS = system;
+      jest.restoreAllMocks();
+    });
+
+    it.each([
+      ['ios', (name: string) => ({ message: `${name} sur Wenzee`, url: URL })],
+      [
+        'android',
+        (name: string) => ({ message: `${name} sur Wenzee ${URL}`, title: `${name} sur Wenzee` }),
+      ],
+    ] as const)('%s', async (os, content) => {
+      const share = jest
+        .spyOn(Share, 'share')
+        .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+      const { prepared } = await open(SLUG, ({ api }) => api.getProviderBySlug(SLUG));
+      const name = (prepared as ProviderDetails).profile.displayName;
+      const button = await screen.findByRole('button', { name: `Partager ${name}` });
+      Platform.OS = os;
+      await fireEvent.press(button);
+      expect(share).toHaveBeenCalledWith(content(name));
+    });
+  });
+
   it('le défilement ne re-rend pas la fiche et garde les boutons en place', async () => {
     const { prepared } = await open(SLUG, ({ api }) => api.getProviderBySlug(SLUG));
     const name = (prepared as ProviderDetails).profile.displayName;
@@ -246,5 +283,32 @@ describe('Profil prestataire : header dynamique', () => {
     expect(screen.getByRole('header', { name })).toBe(heading);
     expect(screen.getByRole('button', { name: 'Retour' })).toBe(back);
     expect(screen.getByRole('button', { name: `Ajouter ${name} aux favoris` })).toBeOnTheScreen();
+  });
+});
+
+describe('Profil vu par un prestataire (comptes séparés)', () => {
+  const signInAsProvider = ({ db }: ReturnType<typeof demoApi>) => {
+    const user = db.data.users.find((u) => u.id === DEMO_PROVIDER_ID)!;
+    return act(async () => useSessionStore.getState().signIn({ user, token: `demo:${user.id}` }));
+  };
+
+  it('sa page s’ouvre en aperçu : ni favori, ni événement, ni devis, ni signalement', async () => {
+    await open(SLUG, signInAsProvider);
+    expect(await screen.findByText('Aperçu · vue client')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /favoris/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Partager/ })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /événement/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Demander un devis' })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Infos' }));
+    expect(screen.queryByRole('button', { name: 'Signaler ce profil' })).toBeNull();
+  });
+
+  it('la page d’un autre prestataire le renvoie à son tableau de bord', async () => {
+    const { db } = demoApi();
+    const other = db.data.providers.find(
+      (p) => p.status === 'published' && p.userId !== DEMO_PROVIDER_ID,
+    )!;
+    await open(other.slug, signInAsProvider);
+    await waitFor(() => expect(screen).toHavePathname('/pro'));
   });
 });

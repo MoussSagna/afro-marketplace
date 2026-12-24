@@ -1,10 +1,12 @@
 import {
   conversationTime,
+  dayTitle,
   messageTime,
   monthGrid,
   monthRange,
   monthYear,
   shortDate,
+  shortWeekday,
 } from './dates';
 
 describe('dates des calendriers', () => {
@@ -16,6 +18,16 @@ describe('dates des calendriers', () => {
   it('commence la grille du mois un lundi', () => {
     // Le 1er décembre 2026 est un mardi : une case vide avant.
     expect(monthGrid(2026, 11).slice(0, 2)).toEqual([null, 1]);
+  });
+
+  it('écrit le jour de la semaine en court, avec une majuscule', () => {
+    expect(shortWeekday('2026-12-23', 'fr-FR')).toBe('Mer.');
+    expect(shortWeekday('2026-12-23', 'en-GB')).toBe('Wed');
+  });
+
+  it('écrit le jour choisi dans l’agenda, avec une majuscule', () => {
+    expect(dayTitle('2026-12-27', 'fr-FR')).toBe('Dimanche 27 décembre');
+    expect(dayTitle('2026-12-27', 'en-GB')).toMatch(/^Sunday,? 27 December$/);
   });
 
   it('écrit le mois d’un avis', () => {

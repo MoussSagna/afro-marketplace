@@ -7,15 +7,17 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Toaster } from '@/components/Toaster';
+import { PushNotifications } from '@/features/notifications/PushNotifications';
 import { SplashGate } from '@/features/splash/SplashGate';
 import { useAppReady } from '@/features/splash/useAppReady';
 import { AppProviders } from '@/providers/AppProviders';
+import { NetworkWatcher } from '@/providers/NetworkWatcher';
 import { useThemeColors } from '@/theme/useTheme';
 
 /**
  * La racine de la navigation (Expo Router : un fichier dans app/ = un écran).
  * - Au démarrage : polices + données de démo (useAppReady), puis le splash animé (SplashGate).
- * - Ensuite : les onglets du mode client (app/(tabs)/) et, par-dessus, les écrans
+ * - Ensuite : les onglets du client ou du prestataire (app/(tabs)/) et, par-dessus, les écrans
  *   de travail (catalogue, données de démo).
  */
 export default function RootLayout() {
@@ -36,6 +38,10 @@ export default function RootLayout() {
             />
             {/* Les toasts de toute l'app (« Événement supprimé », « Prestataire ajouté »…). */}
             <Toaster />
+            {/* « Tu es hors ligne » / « Connexion rétablie ». */}
+            <NetworkWatcher />
+            {/* Enregistre le téléphone et ouvre le bon écran quand on touche une notification. */}
+            <PushNotifications />
           </BottomSheetModalProvider>
         </AppProviders>
       </SplashGate>

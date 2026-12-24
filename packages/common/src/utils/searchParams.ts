@@ -1,8 +1,9 @@
-import type { ProviderSearchFilters, ProviderSort } from '../types';
+import type { EventType, Location, ProviderSearchFilters, ProviderSort } from '../types';
 
 /*
  * Les filtres de recherche vivent dans l'ADRESSE de la page :
- *   /recherche?categorie=traiteurs&origines=senegal,mali&date=2027-06-12&budget-min=500&budget=2000
+ *   /recherche?categorie=traiteur-boissons&sous-categories=traiteurs,patisserie&langues=wolof
+ *     &ville=Paris&deplacement=48.8566,2.3522&origines=senegal,mali&date=2027-06-12&budget-min=500&budget=2000
  * Avantages : on peut partager le lien, le bouton « retour » du navigateur
  * fonctionne, et un rechargement garde les filtres.
  *
@@ -21,10 +22,38 @@ const PARAM_TO_SORT = Object.fromEntries(
   Object.entries(SORT_TO_PARAM).map(([sort, param]) => [param, sort as ProviderSort]),
 ) as Record<string, ProviderSort>;
 
+/** Types d'événements dans l'adresse : des mots français (« mariage »), pas les codes. */
+const EVENT_TYPE_TO_PARAM: Record<EventType, string> = {
+  wedding: 'mariage',
+  birthday: 'anniversaire',
+  baptism: 'bapteme',
+  corporate: 'entreprise',
+  funeral: 'funerailles',
+  other: 'autre',
+};
+const PARAM_TO_EVENT_TYPE = Object.fromEntries(
+  Object.entries(EVENT_TYPE_TO_PARAM).map(([type, param]) => [param, type as EventType]),
+) as Record<string, EventType>;
+
 function positiveNumber(value: string | null): number | undefined {
   if (value === null || value.trim() === '') return undefined;
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? number : undefined;
+}
+
+/** « 48.8566,2.3522 » → { lat, lng } ; tout le reste → `undefined`. */
+function pointFromParam(value: string | undefined): Location | undefined {
+  const parts = value?.split(',').map((part) => (part.trim() === '' ? NaN : Number(part)));
+  if (parts?.length !== 2) return undefined;
+  const [lat, lng] = parts as [number, number];
+  const valid =
+    Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  return valid ? { lat, lng } : undefined;
+}
+
+function eventTypesFromParam(values: string[] | undefined): EventType[] | undefined {
+  const types = values?.flatMap((value) => PARAM_TO_EVENT_TYPE[value] ?? []);
+  return types?.length ? [...new Set(types)] : undefined;
 }
 
 export function filtersFromParams(params: URLSearchParams): ProviderSearchFilters {
@@ -35,13 +64,24 @@ export function filtersFromParams(params: URLSearchParams): ProviderSearchFilter
   const rating = positiveNumber(params.get('note'));
   const page = positiveNumber(params.get('page'));
   const date = text('date');
-  const origins = text('origines')?.split(',').filter(Boolean);
+  const travelTo = pointFromParam(text('deplacement'));
+  const list = (key: string) => {
+    const values = text(key)
+      ?.split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+    return values?.length ? values : undefined;
+  };
 
   return {
     q: text('q'),
     category: text('categorie'),
-    origins: origins?.length ? origins : undefined,
+    subcategories: list('sous-categories'),
+    languages: list('langues'),
+    eventTypes: eventTypesFromParam(list('types-evenement')),
+    origins: list('origines'),
     city: text('ville'),
+    travelTo,
     date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
     budgetMin: budgetMinEuros === undefined ? undefined : Math.round(budgetMinEuros) * 100,
     budgetMax: budgetEuros === undefined ? undefined : Math.round(budgetEuros) * 100,
@@ -60,8 +100,17 @@ export function paramsFromFilters(filters: ProviderSearchFilters): URLSearchPara
   };
   set('q', filters.q);
   set('categorie', filters.category);
+  set('sous-categories', filters.subcategories?.join(','));
+  set('langues', filters.languages?.join(','));
+  set('types-evenement', filters.eventTypes?.map((type) => EVENT_TYPE_TO_PARAM[type]).join(','));
   set('origines', filters.origins?.join(','));
   set('ville', filters.city);
+  // « 48.8566,2.3522 » : 4 décimales suffisent (une dizaine de mètres).
+  set(
+    'deplacement',
+    filters.travelTo &&
+      `${Number(filters.travelTo.lat.toFixed(4))},${Number(filters.travelTo.lng.toFixed(4))}`,
+  );
   set('date', filters.date);
   set(
     'budget-min',
@@ -80,8 +129,12 @@ export function paramsFromFilters(filters: ProviderSearchFilters): URLSearchPara
 export function countActiveFilters(filters: ProviderSearchFilters): number {
   return [
     filters.q,
+    filters.subcategories?.length,
+    filters.languages?.length,
+    filters.eventTypes?.length,
     filters.origins?.length,
     filters.city,
+    filters.travelTo,
     filters.date,
     // Le budget compte pour UN filtre, avec une ou deux bornes.
     filters.budgetMin || filters.budgetMax,

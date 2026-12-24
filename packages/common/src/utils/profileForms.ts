@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { pricingTypeSchema } from '../schemas/catalogue';
 import { POSTAL_CODE_MESSAGE } from '../schemas/common';
 import { cancellationPolicySchema, legalTypeSchema } from '../schemas/provider';
+import { eventTypeSchema } from '../schemas/quoteRequest';
 import type {
   Offering,
   OfferingInput,
@@ -78,6 +79,8 @@ export const categoriesFormSchema = z.object({
   categoryIds: z.array(z.string()).min(1, m.categoriesRequired).max(5, m.fiveMax),
   culturalOriginIds: z.array(z.string()).max(5, m.fiveMax),
   languages: z.array(z.string()).min(1, m.languagesRequired),
+  /** Les événements acceptés (facultatif) : vide = le profil reste dans toutes les recherches. */
+  eventTypes: z.array(eventTypeSchema),
 });
 export type CategoriesFormValues = z.infer<typeof categoriesFormSchema>;
 
@@ -85,6 +88,7 @@ export const categoriesDefaults = (p: ProviderProfile): CategoriesFormValues => 
   categoryIds: p.categoryIds,
   culturalOriginIds: p.culturalOriginIds,
   languages: p.languages,
+  eventTypes: p.eventTypes,
 });
 
 // ------------------------------------------------------------------ Étape 3 : zone

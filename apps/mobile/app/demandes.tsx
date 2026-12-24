@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { SignInRequired } from '@/features/auth/SignInRequired';
+import { ClientOnly } from '@/features/auth/ClientOnly';
 import { RequestsScreen } from '@/features/requests/RequestsScreen';
 
 /**
@@ -9,8 +9,8 @@ import { RequestsScreen } from '@/features/requests/RequestsScreen';
 export default function RequestsRoute() {
   const { t } = useTranslation();
   return (
-    <SignInRequired title={t('tabs.requests')} reason={t('requests.signIn')}>
+    <ClientOnly title={t('tabs.requests')} reason={t('requests.signIn')}>
       <RequestsScreen withBack />
-    </SignInRequired>
+    </ClientOnly>
   );
 }

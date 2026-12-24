@@ -1,11 +1,11 @@
 import { valeursFr } from '../i18n/valeurs';
+import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
 import type {
   ClientType,
   EventBudget,
   EventGuestStatus,
   EventProviderStatus,
   EventPeriod,
-  EventStatus,
   EventType,
   PlannedEventType,
   LegalType,
@@ -18,13 +18,17 @@ import type {
   AccountType,
   UserStatus,
 } from '../types';
+import type { ProviderBookingTab } from '../rules/providerBookings';
+import type { DayAvailability, RequestStepId } from '../rules/providerRequestDetail';
+import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
+import type { EventFilter } from './eventList';
 import type { ClientTabLabelKey, ProTabLabelKey } from './tabBar';
 
 /*
  * Les libellés français des valeurs codées en anglais, pour le site.
  * Les textes eux-mêmes sont écrits une seule fois dans `i18n/valeurs.ts`, que l'app lit aussi
  * (via i18next, en français ou en anglais) : site et app affichent exactement la même chose.
- * Les listes qui n'existent que sur le site (administration, période d'un événement…) restent ici.
+ * Les listes qui n'existent que sur le site (administration…) restent ici.
  */
 
 /** Les onglets du bas côté client (site sur téléphone), mêmes mots que l'app (`fr.tabs`). */
@@ -38,6 +42,9 @@ export const PROVIDER_SORT_LABELS: Record<ProviderSort, string> = valeursFr.prov
 
 /** Les badges d'une demande de devis (voir `requestStatusDisplay` du site). */
 export const REQUEST_STATUS_LABELS = valeursFr.requestStatuses;
+
+/** Le choix du type de compte à l'inscription : titre et précision. */
+export const ACCOUNT_TYPE_CHOICES = valeursFr.accountTypeChoices;
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = valeursFr.eventTypes;
 
@@ -112,16 +119,22 @@ export const MODERATION_ACTION_LABELS: Record<ModerationActionType, string> = {
 export const PLANNED_EVENT_TYPE_LABELS: Record<PlannedEventType, string> =
   valeursFr.plannedEventTypes;
 
+/** Le sous-titre de chaque type (étape 1 du parcours « Créer un événement »). */
+export const EVENT_TYPE_HINTS: Record<PlannedEventType, string> = valeursFr.plannedEventTypeHints;
+
+/** Des exemples sous chaque famille de prestations (étape 5), par slug de groupe du catalogue. */
+export const GROUP_EXAMPLES: Record<string, string> = valeursFr.eventGroupExamples;
+
+/** Les précisions proposées sous le message d'une demande de devis, dans l'ordre. */
+export const QUOTE_DETAIL_IDEAS: string[] = Object.values(valeursFr.quoteDetailIdeas);
+
 export const EVENT_BUDGET_LABELS: Record<EventBudget, string> = valeursFr.eventBudgets;
 
-export const EVENT_STATUS_LABELS: Record<EventStatus, string> = valeursFr.eventStatuses;
+/** La période d'un événement (`eventPeriod`) : pastilles de « Mes événements ». */
+export const EVENT_PERIOD_LABELS: Record<EventPeriod, string> = valeursFr.eventPeriods;
 
-/** La période d'un événement (`eventPeriod`) : pastilles et filtres de « Mes événements ». */
-export const EVENT_PERIOD_LABELS: Record<EventPeriod, string> = {
-  upcoming: 'À venir',
-  ongoing: 'En cours',
-  past: 'Passé',
-};
+/** Les puces de « Mes événements ». */
+export const EVENT_FILTER_LABELS: Record<EventFilter, string> = valeursFr.eventFilters;
 
 /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
 export const EVENT_PROVIDER_STATUS_LABELS: Record<EventProviderStatus, string> =
@@ -130,3 +143,30 @@ export const EVENT_PROVIDER_STATUS_LABELS: Record<EventProviderStatus, string> =
 /** La réponse d'un invité : « En attente », « Confirmé », « Décliné ». */
 export const EVENT_GUEST_STATUS_LABELS: Record<EventGuestStatus, string> =
   valeursFr.eventGuestStatuses;
+
+/** Les filtres par réponse (« Tous », « Confirmés »…) et les tris de la liste des invités. */
+export const EVENT_GUEST_FILTER_LABELS: Record<GuestStatusFilter, string> =
+  valeursFr.eventGuestFilters;
+export const EVENT_GUEST_SORT_LABELS: Record<GuestSort, string> = valeursFr.eventGuestSorts;
+
+/** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
+export const PROVIDER_REQUEST_TAB_LABELS: Record<ProviderRequestTab, string> =
+  valeursFr.providerRequestTabs;
+export const PROVIDER_REQUEST_EMPTY_LABELS: Record<ProviderRequestTab, string> =
+  valeursFr.providerRequestEmpty;
+export const REQUEST_DATE_FILTER_LABELS: Record<RequestDateFilter, string> =
+  valeursFr.requestDateFilters;
+export const REQUEST_SORT_LABELS: Record<RequestSort, string> = valeursFr.requestSorts;
+
+/** « Réservations » du prestataire : les onglets, et leur message quand ils sont vides. */
+export const PROVIDER_BOOKING_TAB_LABELS: Record<ProviderBookingTab, string> =
+  valeursFr.providerBookingTabs;
+export const PROVIDER_BOOKING_EMPTY_LABELS: Record<ProviderBookingTab, string> =
+  valeursFr.providerBookingEmpty;
+
+/** Le détail d'une demande reçue : « Ce jour-là » et les étapes du suivi. */
+export const DAY_AVAILABILITY_LABELS: Record<
+  Exclude<DayAvailability['kind'], 'partly'>,
+  string
+> = valeursFr.dayAvailability;
+export const REQUEST_STEP_LABELS: Record<RequestStepId, string> = valeursFr.requestSteps;

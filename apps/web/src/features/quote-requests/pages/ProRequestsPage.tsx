@@ -1,14 +1,17 @@
 import {
   EVENT_TYPE_LABELS,
+  PROVIDER_REQUEST_EMPTY_LABELS,
+  PROVIDER_REQUEST_TAB_LABELS,
   PROVIDER_REQUEST_TABS,
   REQUEST_DATE_FILTER_LABELS,
   REQUEST_SORT_LABELS,
+  defaultRequestSort,
   formatEventDate,
   formatTimeAgo,
+  groupProviderRequests,
   matchesRequestDate,
   matchesRequestSearch,
   pendingRequestFlag,
-  providerRequestTab,
   requestBudgetLabel,
   sortRequests,
   useMyProviderProfile,
@@ -34,25 +37,17 @@ import { ProRequestsPhone } from '../components/ProRequestsPhone';
 import { RequestStatusBadge } from '../components/RequestStatusBadge';
 import { SPACE_PATHS } from '../lib/spacePaths';
 
-/** Les onglets, leur nom dans l'adresse (`?onglet=`) et leur message quand ils sont vides. */
-const TABS: Record<ProviderRequestTab, { slug: string; label: string; empty: string }> = {
-  toHandle: { slug: 'a-traiter', label: 'À traiter', empty: 'Aucune demande à traiter.' },
-  quoted: { slug: 'devis-envoyes', label: 'Devis envoyés', empty: 'Aucun devis en attente.' },
-  accepted: { slug: 'acceptees', label: 'Acceptées', empty: 'Pas encore de devis accepté.' },
-  done: { slug: 'terminees', label: 'Terminées', empty: 'Aucune prestation terminée.' },
-  closed: {
-    slug: 'refusees',
-    label: 'Refusées ou expirées',
-    empty: 'Aucune demande refusée ou expirée.',
-  },
+/** Le nom de chaque onglet dans l'adresse (`?onglet=`). */
+const TAB_SLUGS: Record<ProviderRequestTab, string> = {
+  toHandle: 'a-traiter',
+  quoted: 'devis-envoyes',
+  accepted: 'acceptees',
+  done: 'terminees',
+  closed: 'refusees',
 };
 
 const tabFromSlug = (slug: string | null): ProviderRequestTab =>
-  PROVIDER_REQUEST_TABS.find((tab) => TABS[tab].slug === slug) ?? 'toHandle';
-
-/** Le tri par défaut : le délai pour les demandes à traiter, la date de l'événement ailleurs. */
-const defaultSort = (tab: ProviderRequestTab): RequestSort =>
-  tab === 'toHandle' ? 'deadline' : tab === 'closed' ? 'recent' : 'eventDate';
+  PROVIDER_REQUEST_TABS.find((tab) => TAB_SLUGS[tab] === slug) ?? 'toHandle';
 
 const detailPath = (id: string) => `${SPACE_PATHS.provider.requests}/${id}`;
 
@@ -74,17 +69,12 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
   const [query, setQuery] = useState('');
   const [dateFilter, setDateFilter] = useState<RequestDateFilter>('all');
   const [sort, setSort] = useState<RequestSort | null>(null);
-  const activeSort = sort ?? defaultSort(current);
+  const activeSort = sort ?? defaultRequestSort(current);
 
-  const byTab = useMemo(() => {
-    const groups = Object.fromEntries(
-      PROVIDER_REQUEST_TABS.map((tab) => [tab, [] as QuoteRequestSummary[]]),
-    ) as Record<ProviderRequestTab, QuoteRequestSummary[]>;
-    for (const summary of requests.data ?? []) {
-      groups[providerRequestTab(summary.request, now)].push(summary);
-    }
-    return groups;
-  }, [requests.data, now]);
+  const byTab = useMemo(
+    () => groupProviderRequests(requests.data ?? [], now),
+    [requests.data, now],
+  );
 
   const visible = sortRequests(
     byTab[current].filter(
@@ -94,7 +84,7 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
   );
   const filtering = query.trim() !== '' || dateFilter !== 'all';
   const changeTab = (tab: ProviderRequestTab) =>
-    setSearchParams({ onglet: TABS[tab].slug }, { replace: true });
+    setSearchParams({ onglet: TAB_SLUGS[tab] }, { replace: true });
   const resetFilters = () => {
     setQuery('');
     setDateFilter('all');
@@ -163,7 +153,6 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
 
       {requests.isSuccess && requests.data.length > 0 && isPhone && (
         <ProRequestsPhone
-          tabs={TABS}
           byTab={byTab}
           current={current}
           onTabChange={changeTab}
@@ -172,10 +161,10 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
           onQueryChange={setQuery}
           dateFilter={dateFilter}
           sort={activeSort}
-          defaultSort={defaultSort(current)}
+          defaultSort={defaultRequestSort(current)}
           onApply={(date, nextSort) => {
             setDateFilter(date);
-            setSort(nextSort === defaultSort(current) ? null : nextSort);
+            setSort(nextSort === defaultRequestSort(current) ? null : nextSort);
           }}
           countWith={(date) =>
             byTab[current].filter(
@@ -203,7 +192,7 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
                   value={tab}
                   className="relative h-11 flex-none rounded-none border-0 px-3.5 text-[15px] font-semibold text-muted-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full hover:text-foreground data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:after:bg-primary"
                 >
-                  {TABS[tab].label}
+                  {PROVIDER_REQUEST_TAB_LABELS[tab]}
                   <span
                     className={cn(
                       'min-w-6 rounded-full px-1.5 text-xs leading-5 font-bold',
@@ -268,7 +257,9 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
                 <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card/60 px-6 py-12 text-center">
                   <SearchX className="size-8 text-muted-foreground" aria-hidden />
                   <p className="text-muted-foreground">
-                    {filtering ? 'Aucune demande ne correspond à ta recherche.' : TABS[tab].empty}
+                    {filtering
+                      ? 'Aucune demande ne correspond à ta recherche.'
+                      : PROVIDER_REQUEST_EMPTY_LABELS[tab]}
                   </p>
                   {filtering && (
                     <Button variant="outline" className="rounded-full" onClick={resetFilters}>

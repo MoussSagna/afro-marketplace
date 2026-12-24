@@ -94,3 +94,47 @@ export function parseCsv(input: string): ParsedCsv {
   }
   return { rows: rows.filter((r) => r.some((c) => c.trim() !== '')), separator };
 }
+
+/** Les caractères 0x80 à 0x9F de Windows-1252 (« € », « ’ », « … ») ; les autres sont ceux d'Unicode. */
+const WINDOWS_1252 =
+  '\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u008D\u017D\u008F' +
+  '\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u009D\u017E\u0178';
+
+/** Le texte UTF-8 de ces octets, ou `null` si ce n'est pas de l'UTF-8 valide. */
+function decodeUtf8(bytes: Uint8Array): string | null {
+  let text = '';
+  for (let i = 0; i < bytes.length;) {
+    const first = bytes[i++]!;
+    if (first < 0x80) {
+      text += String.fromCharCode(first);
+      continue;
+    }
+    // Le premier octet dit combien d'octets suivent (1 à 3), chacun de la forme 10xxxxxx.
+    const extra = first >= 0xf0 ? 3 : first >= 0xe0 ? 2 : 1;
+    if (first < 0xc2 || first > 0xf4 || i + extra > bytes.length) return null;
+    let code = first & (0x3f >> extra);
+    for (let k = 0; k < extra; k++) {
+      const next = bytes[i++]!;
+      if ((next & 0xc0) !== 0x80) return null;
+      code = (code << 6) | (next & 0x3f);
+    }
+    if (code > 0x10ffff) return null;
+    text += String.fromCodePoint(code);
+  }
+  return text;
+}
+
+/**
+ * Le texte d'un fichier CSV : UTF-8 (Google Sheets, Numbers, Excel « CSV UTF-8 »), sinon Windows-1252 (« CSV »
+ * d'Excel sous Windows), pour que les accents restent lisibles dans les deux cas. Écrit ici, sans `TextDecoder` :
+ * le moteur JavaScript de l'app ne connaît pas Windows-1252.
+ */
+export function decodeCsv(bytes: Uint8Array): string {
+  const utf8 = decodeUtf8(bytes);
+  if (utf8 !== null) return utf8;
+  let text = '';
+  for (const byte of bytes) {
+    text += byte >= 0x80 && byte < 0xa0 ? WINDOWS_1252[byte - 0x80] : String.fromCharCode(byte);
+  }
+  return text;
+}

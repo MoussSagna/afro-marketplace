@@ -163,7 +163,8 @@ type InfoTabProps = {
   profile: Profile;
   /** Les noms des origines culturelles du prestataire. */
   origins: string[];
-  onReport(): void;
+  /** Absent : pas de signalement (un prestataire qui regarde sa propre page). */
+  onReport?(): void;
 };
 
 /** Onglet Infos : langues, origines, zone, temps de réponse, statut, annulation, et le signalement. */
@@ -213,16 +214,18 @@ export function InfoTab({ profile, origins, onReport }: InfoTabProps) {
           </Text>
         ))}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onReport}
-        className="mt-6 flex-row items-center gap-2 self-start py-2 active:opacity-70"
-      >
-        <Flag size={16} color={colors['muted-foreground']} />
-        <Text size="sm" tone="muted" weight="semibold" className="underline">
-          {t('profile.report')}
-        </Text>
-      </Pressable>
+      {onReport ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onReport}
+          className="mt-6 min-h-touch flex-row items-center gap-2 self-start active:opacity-70"
+        >
+          <Flag size={16} color={colors['muted-foreground']} />
+          <Text size="sm" tone="muted" weight="semibold" className="underline">
+            {t('profile.report')}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

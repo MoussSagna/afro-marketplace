@@ -146,7 +146,7 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   (« Devis reçu ») ; demande sans devis → `waiting` (« En attente ») ; sinon pas de ligne (pas contacté, devis
   refusé ou expiré).
 - `groupsToFind` (« À trouver ») : les `desiredGroups` sans aucun prestataire de cette famille dans l'événement, dans
-  l'ordre du catalogue. Remplace `missingGroups` sur le site.
+  l'ordre du catalogue..
 - `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
   `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
 
@@ -163,13 +163,13 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   `committed > total` ; pas de barre pour un événement passé (« Budget final » si `committed > 0`).
 - Liste du site : filtres par période (`?filtre=a-venir|en-cours|passes`), recherche sans accents ni majuscules
   sur le nom et la ville (les nombres des puces en tiennent compte), ordre en cours → à venir (plus proche
-  d'abord) → passés (plus récent d'abord) : `apps/web/src/features/events/lib/eventList.ts`.
+  d'abord) → passés (plus récent d'abord) : `packages/common/src/utils/eventList.ts`.
 
 ## Parcours « Créer un événement » en 5 étapes (site, refonte PR 2, 10/12/2026)
 
 `utils/eventForm.ts` (partagé) : `validateEventFlowStep` valide une étape (1 Type ; 2 nom, date, ville, code postal ;
 3 invités, 1 à 5 000 ; 4 budget exact facultatif, 0 à 100 000 € ; 5 au moins une prestation), avec les messages du
-schéma et la même règle de date que `validateEventStep` (l'app garde ce dernier, en 3 étapes).
+schéma et la même règle de date que l'API, sur le site et dans l'app.
 
 - On ne saute pas une étape incomplète (`?etape=` dans l'adresse) ; le récapitulatif est l'étape 6.
 - Changer d'étape remplace l'adresse (une seule entrée dans l'historique) ; une fois enregistré, le parcours est

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  amountInCentsSchema,
   idSchema,
   isoDateSchema,
   isoDateTimeSchema,
@@ -7,6 +8,7 @@ import {
   text,
   timestamps,
 } from './common';
+import { clientTypeSchema, quoteRequestMessages } from './quoteRequest';
 
 /**
  * Le planificateur d'événements (page « Événements », 27/11/2026) : le client crée ses événements,
@@ -169,6 +171,30 @@ export const requestEventQuotesInputSchema = z.object({
   providerIds: z.array(idSchema).min(1, 'Sélectionne au moins un prestataire'),
   message: text(0, 2000, '').optional(),
 });
+
+/**
+ * Demander un devis à UN prestataire pour un de ses événements (page « Demander un devis », 20/12/2026).
+ * Le serveur reprend de l'événement la date, la ville, le code postal et le type ; il ajoute le prestataire
+ * à l'événement s'il n'y est pas encore. Invités et budget : ceux de l'événement (fourchette), sauf si on
+ * les ajuste pour cette demande seulement (`guestCount`, `budgetMin`, `budgetMax`).
+ */
+export const requestEventQuoteInputSchema = z
+  .object({
+    providerId: idSchema,
+    offeringId: idSchema.optional(),
+    clientType: clientTypeSchema.default('individual'),
+    message: text(20, 2000, quoteRequestMessages.messageTooShort),
+    guestCount: z.number().int().min(1, quoteRequestMessages.guestRange).max(5000).optional(),
+    budgetMin: amountInCentsSchema.optional(),
+    budgetMax: amountInCentsSchema.optional(),
+  })
+  .refine(
+    (input) =>
+      input.budgetMin === undefined ||
+      input.budgetMax === undefined ||
+      input.budgetMax >= input.budgetMin,
+    { message: quoteRequestMessages.budgetOrder, path: ['budgetMax'] },
+  );
 
 /** Retenir un prestataire, ou ne plus le retenir. */
 export const setEventProviderRetainedInputSchema = z.object({ retained: z.boolean() });

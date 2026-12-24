@@ -5,7 +5,10 @@ import { sectionSummaries, showResultsLabel } from './filterSheet';
 const nbsp = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');
 
 describe('résumé des sections du panneau téléphone', () => {
-  const categories = [{ id: 'c1', slug: 'traiteurs', name: 'Traiteurs' }] as Category[];
+  const categories = [
+    { id: 'c1', slug: 'traiteurs', name: 'Traiteurs' },
+    { id: 'c2', slug: 'patisserie', name: 'Gâteaux & pâtisserie' },
+  ] as Category[];
   const origins = [
     { id: 'o1', slug: 'senegal', name: 'Sénégal' },
     { id: 'o2', slug: 'mali', name: 'Mali' },
@@ -15,6 +18,7 @@ describe('résumé des sections du panneau téléphone', () => {
     const summaries = sectionSummaries({});
     expect(Object.fromEntries(Object.entries(summaries).map(([k, s]) => [k, s.value]))).toEqual({
       category: 'Toutes',
+      subcategories: 'Toutes',
       where: 'Partout',
       date: 'Peu importe',
       budget: 'Tous les prix',
@@ -22,6 +26,8 @@ describe('résumé des sections du panneau téléphone', () => {
       rating: 'Toutes les notes',
       sort: 'Pertinence',
       origins: 'Toutes',
+      languages: 'Toutes',
+      eventTypes: 'Tous',
     });
     expect(Object.values(summaries).some((s) => s.active)).toBe(false);
   });
@@ -38,6 +44,9 @@ describe('résumé des sections du panneau téléphone', () => {
         minRating: 4,
         sort: 'price_asc',
         origins: ['senegal', 'mali'],
+        subcategories: ['traiteurs', 'patisserie'],
+        languages: ['wolof', 'en'],
+        eventTypes: ['wedding', 'funeral'],
       },
       { categories, origins },
     );
@@ -49,6 +58,12 @@ describe('résumé des sections du panneau téléphone', () => {
     expect(summaries.rating.value).toBe('4 étoiles et plus');
     expect(summaries.sort).toEqual({ value: 'Prix croissant', active: true });
     expect(summaries.origins.value).toBe('Sénégal, Mali');
+    expect(
+      sectionSummaries({ city: 'Paris', travelTo: { lat: 48.85, lng: 2.35 } }).where.value,
+    ).toBe('Paris + déplacements');
+    expect(summaries.subcategories.value).toBe('Traiteurs, Gâteaux & pâtisserie');
+    expect(summaries.languages.value).toBe('Wolof, Anglais');
+    expect(summaries.eventTypes.value).toBe('Mariage, Funérailles');
     expect(Object.values(summaries).every((s) => s.active)).toBe(true);
     // Le tri par pertinence n'est pas un filtre actif.
     expect(sectionSummaries({ sort: 'relevance' }).sort.active).toBe(false);

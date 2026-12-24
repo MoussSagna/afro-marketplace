@@ -8,6 +8,7 @@ import type {
   EventProvider,
   EventSummary,
   PlannedEvent,
+  RequestEventQuoteInput,
   RequestEventQuotesInput,
   RequestEventQuotesResult,
   SetEventGuestsStatusInput,
@@ -51,6 +52,7 @@ import type {
   ProviderSearchFilters,
   ProviderSearchResult,
   PriceHistogram,
+  PushDeviceInput,
   Quote,
   QuoteRequest,
   QuoteRequestDetails,
@@ -219,6 +221,12 @@ export interface ApiClient {
   /** Retire un prestataire des favoris (sans effet s'il n'y est pas). */
   removeFavorite(providerId: string): Promise<void>;
 
+  // --- Notifications push (sprint 15, app mobile seulement)
+  /** Ce téléphone préviendra le compte connecté (et plus celui qui s'y était connecté avant). */
+  registerPushDevice(input: PushDeviceInput): Promise<void>;
+  /** Ce téléphone ne prévient plus le compte connecté. À appeler AVANT la déconnexion. */
+  unregisterPushDevice(token: string): Promise<void>;
+
   // --- Planificateur d'événements (page « Événements », 27/11/2026)
   listEvents(): Promise<EventSummary[]>;
   getEvent(eventId: string): Promise<EventDetails>;
@@ -234,6 +242,11 @@ export interface ApiClient {
     eventId: string,
     input: RequestEventQuotesInput,
   ): Promise<RequestEventQuotesResult>;
+  /**
+   * Demander un devis à UN prestataire pour cet événement (page « Demander un devis »). Date, lieu et
+   * type viennent de l'événement ; le prestataire y est ajouté s'il n'y est pas. Renvoie la demande créée.
+   */
+  requestEventQuote(eventId: string, input: RequestEventQuoteInput): Promise<QuoteRequest>;
   setEventProviderRetained(
     eventId: string,
     providerId: string,

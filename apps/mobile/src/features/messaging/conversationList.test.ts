@@ -43,8 +43,15 @@ describe('liste des conversations : données', () => {
       expect(entry.subtitle).toBe(`catégorie ${request.provider.categoryIds[0]}`);
       expect(entry.avatarUrl).toBe(request.provider.coverUrl);
       expect(entry.verified).toBe(request.provider.isProVerified);
-      expect(entry.hasQuote).toBe(Boolean(request.latestQuote));
+      expect(entry.hasQuote).toBe(request.request.status === 'quoted');
     }
+    // Un devis accepté passe de « Devis » à « Réservations », comme sur le site.
+    const inStatus = (status: string) => requests.filter((r) => r.request.status === status).length;
+    expect(inStatus('accepted')).toBeGreaterThan(0);
+    expect(conversationCounts(entries)).toMatchObject({
+      quotes: inStatus('quoted'),
+      bookings: inStatus('accepted'),
+    });
   });
 
   it('côté prestataire : le nom du client, le type d’événement, jamais de badge', async () => {
@@ -57,6 +64,13 @@ describe('liste des conversations : données', () => {
       expect(entry.subtitle).toMatch(/^événement /);
       expect(entry.verified).toBe(false);
     }
+    // Chaque pastille suit le statut de la demande.
+    const inStatus = (status: string) => requests.filter((r) => r.request.status === status).length;
+    expect(conversationCounts(entries)).toMatchObject({
+      requests: inStatus('pending'),
+      quotes: inStatus('quoted'),
+      bookings: inStatus('accepted'),
+    });
   });
 
   it('sans les demandes (pas encore chargées ou en erreur) : la liste reste affichable', async () => {
@@ -94,8 +108,13 @@ describe('liste des conversations : filtres et recherche', () => {
   const names = (list: ConversationEntry[]) => list.map((e) => e.name);
 
   it('compte les conversations derrière chaque pastille', () => {
-    expect(conversationCounts(entries)).toEqual({ all: 4, unread: 2, quotes: 2, archived: 0 });
-    expect(conversationCounts([])).toEqual({ all: 0, unread: 0, quotes: 0, archived: 0 });
+    expect(conversationCounts(entries)).toMatchObject({
+      all: 4,
+      unread: 2,
+      quotes: 2,
+      archived: 0,
+    });
+    expect(conversationCounts([])).toMatchObject({ all: 0, unread: 0, quotes: 0, archived: 0 });
   });
 
   it('une conversation archivée ne se montre que dans « Archivées », et ne compte pas ailleurs', () => {
@@ -103,7 +122,7 @@ describe('liste des conversations : filtres et recherche', () => {
       ...entries,
       entry('Ndiaye Photo', { archived: true, unread: 3, hasQuote: true, subtitle: 'Photo' }),
     ];
-    expect(conversationCounts(withArchived)).toEqual({
+    expect(conversationCounts(withArchived)).toMatchObject({
       all: 4,
       unread: 2,
       quotes: 2,

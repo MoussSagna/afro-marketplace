@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../../mocks/seed/buildSeed';
 import { isProviderPublic } from '../../rules';
+import { travelsTo } from '../../utils/distance';
 import { normalizeText } from '../../mocks/search';
 import { ApiError } from '../ApiClient';
 import type { ContractHarness } from './harness';
@@ -77,6 +78,36 @@ export function catalogueContract(h: ContractHarness) {
       expect(result.items.every((p) => p.categoryIds.some((id) => ids.has(id)))).toBe(true);
     });
 
+    it('plusieurs sous-catégories : au moins une ; toutes inconnues → aucun résultat', async () => {
+      const api = h.newClient();
+      const categories = await api.listCategories();
+      const ids = new Set(
+        categories.filter((c) => ['traiteurs', 'patisserie'].includes(c.slug)).map((c) => c.id),
+      );
+      const one = await api.searchProviders({ subcategories: ['traiteurs'], pageSize: 50 });
+      const both = await api.searchProviders({
+        category: 'traiteur-boissons',
+        subcategories: ['traiteurs', 'patisserie'],
+        pageSize: 50,
+      });
+      expect(both.total).toBeGreaterThan(one.total);
+      expect(both.items.every((p) => p.categoryIds.some((id) => ids.has(id)))).toBe(true);
+      expect(await api.searchProviders({ subcategories: ['inconnue'] })).toMatchObject({
+        total: 0,
+      });
+    });
+
+    it('langues : le prestataire parle au moins une des langues choisies', async () => {
+      const languages = ['wolof', 'lingala'];
+      const expected = seed.providers
+        .filter((p) => isProviderPublic(p) && p.languages.some((l) => languages.includes(l)))
+        .map((p) => p.slug)
+        .sort();
+      const result = await h.newClient().searchProviders({ languages, pageSize: 50 });
+      expect(expected.length).toBeGreaterThan(0);
+      expect(result.items.map((p) => p.slug).sort()).toEqual(expected);
+    });
+
     it('catégorie inconnue : aucun résultat', async () => {
       const result = await h.newClient().searchProviders({ category: 'inconnue' });
       expect(result).toMatchObject({ total: 0, items: [] });
@@ -94,6 +125,37 @@ export function catalogueContract(h: ContractHarness) {
       const result = await h.newClient().searchProviders({ city: 'montreuil', pageSize: 50 });
       expect(result.total).toBeGreaterThan(0);
       expect(result.items.every((p) => normalizeText(p.city).includes('montreuil'))).toBe(true);
+    });
+
+    it('zone de déplacement : la ville, plus ceux dont le rayon couvre le lieu', async () => {
+      const api = h.newClient();
+      const PARIS = { lat: 48.8534, lng: 2.3488 };
+      const city = await api.searchProviders({ city: 'Paris', pageSize: 50 });
+      const result = await api.searchProviders({ city: 'Paris', travelTo: PARIS, pageSize: 50 });
+      expect(result.total).toBeGreaterThan(city.total);
+      const expected = seed.providers
+        .filter(
+          (p) =>
+            isProviderPublic(p) && (normalizeText(p.city).includes('paris') || travelsTo(p, PARIS)),
+        )
+        .map((p) => p.slug)
+        .sort();
+      expect(result.items.map((p) => p.slug).sort()).toEqual(expected);
+    });
+
+    it('type d’événement : au moins un des types, ou non précisé', async () => {
+      const types = ['funeral', 'baptism'] as const;
+      const expected = seed.providers
+        .filter(
+          (p) =>
+            isProviderPublic(p) &&
+            (p.eventTypes.length === 0 || p.eventTypes.some((t) => types.includes(t as never))),
+        )
+        .map((p) => p.slug)
+        .sort();
+      const result = await h.newClient().searchProviders({ eventTypes: [...types], pageSize: 50 });
+      expect(expected.length).toBeLessThan(publishedCount);
+      expect(result.items.map((p) => p.slug).sort()).toEqual(expected);
     });
 
     it('budget : garde les prix sous le budget et les prestataires « sur devis »', async () => {

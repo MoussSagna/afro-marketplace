@@ -14,6 +14,7 @@ import {
   moderationActionSchema,
   offeringSchema,
   providerProfileSchema,
+  pushDeviceInputSchema,
   quoteRequestSchema,
   quoteSchema,
   reportSchema,
@@ -61,6 +62,8 @@ export const mockDataSchema = z.object({
   favorites: z
     .array(z.object({ userId: z.string(), providerId: z.string(), createdAt: z.string() }))
     .default([]),
+  /** Téléphones prévenus par notification push. `.default([])` : une ancienne sauvegarde reste lisible. */
+  pushDevices: z.array(pushDeviceInputSchema.extend({ userId: z.string() })).default([]),
   /**
    * L'état d'une conversation pour CHAQUE participant (archivée, supprimée, marquée non lue).
    * `.default([])` : une ancienne sauvegarde reste lisible.

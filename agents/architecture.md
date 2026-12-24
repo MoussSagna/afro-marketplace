@@ -13,7 +13,7 @@ apps/mobile/        L'app mobile (Expo + Expo Router), voir sprint-mobile.md
 packages/common/    Code partagé web + mobile, SANS composant visuel (@afro/common)
 packages/config/    TypeScript, ESLint, thème Tailwind partagés (@afro/config)
 packages/edge-functions/  Tests et types du code des Edge Functions (@afro/edge-functions, depuis le 19/12/2026)
-supabase/functions/ Les Edge Functions (Deno) : envoyer-emails ; leur code commun dans _shared/
+supabase/functions/ Les Edge Functions (Deno) : envoyer-emails, envoyer-push ; leur code commun dans _shared/
 agents/             Cette documentation
 ```
 
@@ -97,6 +97,14 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   jamais du service d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
   `notification_prefs_group`, un déclencheur, un test pgTAP, puis son modèle dans `_shared/emails/templates.ts` et
   ses tests.
+- **Notifications push** (sprint 15, en cours) : la table `push_devices` garde les téléphones à prévenir. On n'y écrit que
+  par `register_push_device`, qui reprend le jeton à l'ancien compte du téléphone. L'app doit appeler
+  `unregisterPushDevice` **avant** `signOut` (après, il n'y a plus de session). L'envoi suit le même chemin que les e-mails, avec
+  son propre état (`push_status`) : `queue_notification` → tâche `wenzee-envoyer-push` → Edge Function `envoyer-push`
+  (`claim_push_notifications`, `record_push_notification`, code dans `_shared/push/`). Le `data` de chaque notification
+  donne à l'app son type et les identifiants utiles pour ouvrir le bon écran.
+  Dans l'app : `apps/mobile/src/features/notifications/` (`PushNotifications` monté dans `app/_layout.tsx`). Une nouvelle
+  notification demande aussi sa ligne dans `notificationHref` (`push.ts`).
 - **Edge Functions** : Deno lit `supabase/functions/` ; tout le code utile est dans `_shared/` (TypeScript sans
   dépendance, imports en `.ts`, ni `Deno` ni `npm:`), pour être testé par Vitest et vérifié par `tsc` dans
   `packages/edge-functions` (ses tests importent `../../../supabase/functions/_shared/…`). Le `index.ts` de chaque
@@ -300,18 +308,20 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
   `rules/providerAgenda.ts` (`providerAgendaByDay`) range par jour les réservations (non annulées) et les demandes en
   attente (à traiter ou devis envoyé), à partir de `useBookings` et `useQuoteRequests`. Jours bloqués :
   `useMyUnavailabilities`. Le réglage par jour s'ouvre dans un `Dialog`.
-- Messagerie de l'espace pro sur ordinateur (16/12/2026, sprint 7) : `MessagesPage side="provider"` pose deux cartes,
-  `messaging/components/ProConversationList.tsx` (recherche, pastilles Toutes / Non lus / Demandes + « ⋯ ») et
-  `ConversationThread` (en-tête `ProThreadHeader`, carte `ProRequestCard`, séparateurs de jour, menu « ⋮ »).
-  Filtre `demandes` (`REQUESTS_FILTER`, demandes à traiter) ajouté seulement là (`useConversationRows`
-  `withRequestsFilter`). Le côté client et le téléphone gardent `ConversationList` / `PhoneConversationList`.
+- Messagerie sur ordinateur et tablette, **la même pour les deux espaces** (pro au sprint 7, 16/12/2026 ; client
+  le 20/12/2026) : `MessagesPage` pose deux cartes, `messaging/components/ConversationList.tsx` (`side`, recherche,
+  pastilles Toutes / Non lus / Demandes pour le pro, Toutes / Non lus / Devis pour le client, + « ⋯ ») et
+  `ConversationThread` (en-tête `DesktopThreadHeader`, carte `RequestCard` avec des textes par côté, séparateurs
+  de jour, menu « ⋮ »). Filtre `demandes` (`REQUESTS_FILTER`, demandes à traiter) côté pro seulement
+  (`useConversationRows` `withRequestsFilter`). Téléphone : `ConversationList side="provider" phone` pour le pro,
+  `PhoneConversationList` (façon app) pour le client.
 - `src/components/layout/MobilePageHeader.tsx` (10/12/2026) : **l'en-tête d'une page plein écran sur téléphone**
   (fiche prestataire, « Mon événement »), qui remplace la navbar sous 768 px (`useHidePhoneNavbar`) : Retour, titre
   au centre (`StickyTitle`), actions en `MobileHeaderButton` ; fond qui apparaît au défilement (`useScrolledPast`).
   Hauteur : `MOBILE_PAGE_HEADER_HEIGHT`. Voir `conventions.md`.
 - `src/components/layout/HamburgerMenu.tsx` : le menu Hamburger de la navbar. Visiteur : menu déroulant (Langue,
   Devenir prestataire, Se connecter ou s'inscrire) ; connecté : le menu latéral `SignedInMenu` (08/12/2026) :
-  Recherche, Favoris, Événements, Profil | Notifications (`/espace/compte?rubrique=notifications`), Langue |
+  Recherche, Favoris, Événements, Messages (pastille des non-lus, 20/12/2026), Profil | Notifications (`/espace/compte?rubrique=notifications`), Langue |
   Se déconnecter (rouge `text-destructive`, confirmation `ConfirmDialog`). Séparateurs : le style de
   `DropdownMenuSeparator` (`SEPARATOR`, pas de composant Separator de shadcn dans le projet).
 - `src/components/layout/MobileTabBar.tsx` (+ `mobileTabs.ts`, `hasTabBar`, `useTabBarCollapse`) : copie exacte de
@@ -348,13 +358,19 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 
 Plan complet : [`sprint-mobile.md`](sprint-mobile.md).
 
+Comptes séparés dans l'app (23/12/2026) : il n'y a plus de « mode » retenu, tout part du type du compte connecté.
+`features/auth/accountArea.ts` (`homeFor`, `landingFor`, fonctions pures) dit où arrive chaque compte ; `ClientSideOnly`
+(onglets du client) et `ClientOnly` (demandes, événements, devis…, avec connexion) renvoient un prestataire sur `/pro` ;
+`ProOnly` renvoie un client sur la Recherche, et montre « Crée ton profil prestataire » (vers le site) à un prestataire
+sans profil. Tout nouvel écran du client passe par `ClientOnly`, tout nouvel écran `/pro` par `ProOnly`.
+
 ```
 apps/mobile/
   app/                 Les écrans pour Expo Router : un fichier = une adresse
-  app/(tabs)/          Les 5 onglets du mode client (Recherche « / », Favoris, Événements, Messages, Profil = compte) ;
+  app/(tabs)/          Les 5 onglets du client (Recherche « / », Favoris, Événements, Messages, Profil = compte) ;
                        « (tabs) » ne compte pas dans l'adresse. app/demandes.tsx : « Mes demandes », hors onglets
-  app/pro/             Le mode prestataire : une pile ; dessous app/pro/(tabs)/ (les 5 onglets bruns, /pro…),
-                       par-dessus /pro/demande/[id], /pro/devis/[id] et /pro/conversations/[id] (sans barre d'onglets)
+  app/pro/             L'espace prestataire (comptes prestataire seulement) : une pile ; dessous app/pro/(tabs)/ (les 5 onglets bruns, /pro…),
+                       par-dessus /pro/demande/[id], /pro/devis/[id], /pro/conversations/[id] et /pro/compte (sans barre d'onglets)
   app/(auth)/          Les écrans de connexion (/bienvenue, /inscription, /verification, /connexion…)
   src/features/        Le code des écrans, par fonctionnalité (comme le web) ; app/ ne fait que les réexporter
   src/components/ui/   Composants de base (Button, Input, Card…), équivalents des composants shadcn du site
@@ -368,8 +384,8 @@ apps/mobile/
   app/(tabs)/evenements.tsx L'onglet Événements : « Mes événements » (avec la barre d'onglets)
   app/evenements/      Les écrans d'un événement, PAR-DESSUS les onglets (sans la barre) : nouveau, [eventId]/index,
                        modifier, ajouter, devis ; mêmes adresses que le site ; connexion exigée (_layout)
-  src/features/events/ Planificateur (repris du site) : EventsListScreen, EventFormScreen (+ EventStepper),
-                       EventDetailScreen, AddProviderScreen, RequestQuotesScreen, AddToEventButton (fiche),
+  src/features/events/ Planificateur (repris du site) : EventsListScreen, EventFormScreen (+ flow/ : une étape par fichier),
+                       EventDetailScreen (+ detail/ : bandeau, onglets, jauge), AddProviderScreen, RequestQuotesScreen, AddToEventButton (fiche),
                        eventDisplay (icônes, photos, statuts), EventChrome (en-tête, barre d'actions)
   src/components/      ConfirmModal (confirmation centrée), Toaster + src/stores/toasts.ts (toasts avec action)
   src/components/AppBottomSheet.tsx Le panneau du bas réutilisable (@gorhom/bottom-sheet : fond, poignée, glissement,
@@ -384,13 +400,14 @@ apps/mobile/
                        Invités), FiltersSheet + BudgetSlider, useSearchFilters (filtres ↔ adresse, `vue=resultats`)
                        Filtres : SearchFiltersSheet (+ FilterViews, filterDraft), bouton seulement en mode résultats
   src/features/favorites/ FavoriteButton (le cœur des cartes) ; favoris dans src/stores/favorites.ts (téléphone)
-  src/features/provider-profile/ Profil prestataire (M8) : ProviderProfileScreen, ProfileGallery (+ visionneuse),
+  src/features/provider-profile/ Profil prestataire (M8) : ProviderProfileScreen, ProfileGallery (+ visionneuse), preview/ (la page vue par son prestataire : PreviewBadge, CompletionTip, SharePageSheet),
                        onglets (ProfileTabs), ReportSheet, profileText (prix d'une formule, invités, annulation…)
   src/features/messaging/ Messagerie (M10) : ConversationsScreen, ConversationScreen (fil + devis), MessageBubble,
                        MessageComposer, QuoteCard, requestStatus (badge d'une demande) ; liste refondue (28/11) :
                        useConversationList (conversations + demandes + catégories), conversationList (pastilles,
                        recherche, compteurs, sans écran), list/ (MessagesHeader, MessagesFilters, ConversationItem,
-                       ConversationSkeleton, MessagesEmptyState)
+                       ConversationSkeleton, MessagesEmptyState ; prestataire : ProMessagesHeader,
+                       ProMessagesFilters), thread/ (en-tête, bandeau d'état et menu du fil), useConversationAction
   src/features/requests/ Mes demandes (M10) : RequestsScreen (3 onglets), RequestDetailScreen (annuler, poser une question)
   src/features/bookings/ Devis et réservations (M11) : QuoteActions (accepter / refuser + panneau du bas), BookingPanel
                        (ma réservation, annulation), BookingsScreen (/reservations), bookingStatus
@@ -404,7 +421,7 @@ apps/mobile/
                        (alerte avant de quitter un écran modifié, sur usePreventRemove, 02/12)
   src/features/pro/    Mode prestataire (M13 à M15) : ProTabsLayout (barre brune, app/pro/(tabs)/), ProOnly (garde),
                        DashboardScreen (/pro), ProRequestDetailScreen (/pro/demande/[id], disponibilité),
-                       DeclineRequestSheet, QuoteFormScreen (/pro/devis/[id]), AgendaScreen (/pro/agenda), ProProfileScreen
+                       request-detail/ (détail : RequestHero, RequestTiles, RequestSteps, DeclineRequestSheet), bookings/ (/pro/reservations), QuoteFormScreen (/pro/devis/[id]), agenda/ (/pro/agenda : AgendaCalendar, AgendaDayDetail, MaxPerDaySheet), ProProfileScreen
                        (/pro/profil), ReceivedReviewsScreen (/pro/avis), clientName, useSwitchMode, requestUrgency.
                        profile-edit/ (M15c) : EditProfileSectionScreen (/pro/modifier/[section]), OfferingsScreen
                        (/pro/formules), OfferingFormScreen (/pro/formules/[id]), SectionForm, formErrors, profileEdit
@@ -413,8 +430,8 @@ apps/mobile/
   src/features/providers/ ProviderCard (carte prestataire), priceLabel, profileHref (adresse d'un profil)
   src/components/Calendar.tsx Calendrier d'un mois : pour choisir un jour (recherche) ou lire des dispos (profil)
   src/components/FullScreenModal.tsx Fenêtre plein écran (Modal) qui respecte l'encoche : à utiliser pour tout plein écran
-  src/components/BottomSheet.tsx Ancien panneau du bas (Modal), ex. « Accepter le devis » : à migrer vers AppBottomSheet
-                       puis supprimer (audit : docs/mobile-bottom-sheet-audit.md)
+  src/components/BottomSheet.tsx Le même panneau (AppBottomSheet), ouvert par `visible` au lieu d'une ref
+  src/components/SheetAwareTextInput.tsx Le champ de texte à utiliser dans un panneau ; sheetFooter.ts : le contenu de son pied
   src/components/StarRatingInput.tsx Choisir une note de 1 à 5 étoiles (grandes ou petites)
   src/components/Checkbox.tsx Case à cocher avec son texte (conditions d'inscription, d'un devis…)
   src/lib/dates.ts     Dates des calendriers (isoDay, longDay, monthGrid, monthRange…)
@@ -425,7 +442,7 @@ apps/mobile/
                        libellés sous les icônes, en fondu sur la valeur `progress` de la rétractation
   src/test/            Outils de test : demoApi (client branché sur une base de démo), faux Reanimated
                        (branché par moduleNameMapper dans jest.config.js, voir reanimatedJest*.js)
-  src/stores/          Session et mode client / pro (Zustand + AsyncStorage)
+  src/stores/          Session, favoris… (Zustand + AsyncStorage)
   src/theme/           Thème clair / sombre : palette, ThemeRoot (variables CSS), useThemeColors, themeStore
   src/i18n/            Traduction (i18next) : init (langue du téléphone), useLanguage, useErrorText, useCategoryName ;
                        les textes eux-mêmes sont dans packages/common/src/i18n/ (fr.ts, en.ts ; valeurs.ts =

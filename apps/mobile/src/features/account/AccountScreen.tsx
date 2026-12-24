@@ -1,9 +1,9 @@
-import { useServerSignOut } from '@afro/common';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import {
   Bell,
   BriefcaseBusiness,
+  CalendarCheck,
   CircleHelp,
   Database,
   FileText,
@@ -11,6 +11,7 @@ import {
   LockKeyhole,
   LogOut,
   Moon,
+  Star,
   UserRound,
 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
@@ -18,30 +19,28 @@ import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
-import { Button, Card, Heading, Text } from '@/components/ui';
+import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
+import { BackHeader, Button, Card, Heading, Text } from '@/components/ui';
 import { useLanguageStore, type LanguagePreference } from '@/i18n/languageStore';
 import { useLanguage } from '@/i18n/useLanguage';
 import { monthYear } from '@/lib/dates';
 import { usesDemoData } from '@/lib/api/client';
 import { resetDemoData } from '@/lib/demoData';
 import { SITE_PAGES, siteUrl } from '@/lib/site';
+import { homeFor, PRO_HOME } from '@/features/auth/accountArea';
 import { useSessionStore } from '@/stores/session';
 import { useThemeStore } from '@/theme/themeStore';
+import { usePhoneSignOut } from '../notifications/usePhoneSignOut';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
-import { useSwitchMode } from '../pro/useSwitchMode';
-import {
-  AccountProfile,
-  AccountSettingsGroup,
-  AccountSettingsItem,
-  BecomeProviderCard,
-} from './AccountParts';
+import { AccountProfile, AccountSettingsGroup, AccountSettingsItem } from './AccountParts';
 import { AppearanceSheet, LanguageSheet, LegalSheet } from './AccountSheets';
 
 /**
- * L'onglet Compte, connecté (C8, lot M12b ; refonte du 28/11/2026 d'après la maquette) :
- * - qui je suis (la ligne ouvre « Mes informations »), et l'encart brun : « Devenir pro »
- *   (l'inscription pro se fait sur le site), ou « Passer en mode pro » pour un prestataire (lot M13) ;
- * - bloc principal : mes demandes, mes informations, mot de passe, notifications, apparence,
+ * « Mon compte », connecté (C8, lot M12b ; refonte du 28/11/2026 d'après la maquette) : l'onglet Profil d'un
+ * client, ou un écran ouvert depuis l'onglet Profil d'un prestataire (/pro/compte, avec « Retour »).
+ * - qui je suis (la ligne ouvre « Mes informations ») ;
+ * - pour un client : mes demandes, mes réservations, mes avis ;
+ * - bloc principal : mes informations, mot de passe, notifications, apparence,
  *   langue, aide ;
  * - bloc secondaire : pages légales, « Réinitialiser les données de démo », « Se déconnecter ».
  * Apparence, Langue et pages légales s'ouvrent dans des panneaux du bas (@gorhom/bottom-sheet).
@@ -51,31 +50,36 @@ export function AccountScreen() {
   const router = useRouter();
   const user = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
-  const serverSignOut = useServerSignOut();
+  const serverSignOut = usePhoneSignOut();
   const queryClient = useQueryClient();
   const theme = useThemeStore((s) => s.preference);
   const language = useLanguageStore((s) => s.preference);
   const { locale } = useLanguage();
-  const { toPro } = useSwitchMode();
   const appearanceSheet = useRef<AppBottomSheetRef>(null);
   const languageSheet = useRef<AppBottomSheetRef>(null);
   const legalSheet = useRef<AppBottomSheetRef>(null);
+  const header = useTabRootHeader();
   const [resetting, setResetting] = useState(false);
   const [resetDone, setResetDone] = useState(false);
   if (!user) return null;
   const name =
     user.lastName && user.lastName !== '-' ? `${user.firstName} ${user.lastName}` : user.firstName;
-  const isProvider = user.accountType === 'provider';
+  const isProvider = homeFor(user) === PRO_HOME;
   const languageLabel = (value: LanguagePreference) =>
     value === 'system' ? t('account.themes.system') : t(`account.languages.${value}`);
   const open = (path: string) => void Linking.openURL(siteUrl(path));
 
   function onSignOut() {
-    // Le serveur oublie la session (Supabase) ; on n'attend pas sa réponse.
+    // Le serveur oublie ce téléphone et la session (Supabase) ; on n'attend pas sa réponse.
     void serverSignOut();
     signOut();
     // Les données en cache étaient celles de ce compte.
     queryClient.clear();
+    // Le prestataire quitte son espace : retour à la Recherche. Le client reste sur l'onglet (« Connexion »).
+    if (isProvider) {
+      if (router.canDismiss()) router.dismissAll();
+      router.replace('/');
+    }
   }
 
   function onReset() {
@@ -91,11 +95,18 @@ export function AccountScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      {isProvider ? <BackHeader title={t('account.screenTitle')} /> : null}
       <ScrollView
+        {...header.scrollProps}
+        testID="account-screen"
         contentContainerClassName="gap-5 px-5 pt-4"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
       >
-        <Heading>{t('account.screenTitle')}</Heading>
+        {isProvider ? null : (
+          <View {...header.titleProps}>
+            <Heading>{t('account.screenTitle')}</Heading>
+          </View>
+        )}
         <AccountProfile
           name={name}
           email={user.email}
@@ -105,29 +116,29 @@ export function AccountScreen() {
           onPress={() => router.push('/mon-compte/informations')}
         />
 
-        {isProvider ? (
-          <BecomeProviderCard
-            title={t('account.proModeTitle')}
-            hint={t('account.proModeHint')}
-            action={t('account.switchToPro')}
-            onPress={toPro}
-          />
-        ) : (
-          <BecomeProviderCard
-            title={t('account.proTitle')}
-            hint={t('account.proHint')}
-            action={t('account.becomePro')}
-            onPress={() => open(SITE_PAGES.becomeProvider)}
-          />
+        {/* Demandes, réservations et avis ne sont pas des onglets : on y va d'ici, comme sur le site. */}
+        {isProvider ? null : (
+          <AccountSettingsGroup>
+            <AccountSettingsItem
+              icon={BriefcaseBusiness}
+              label={t('account.myRequests')}
+              onPress={() => router.push('/demandes')}
+            />
+            <AccountSettingsItem
+              icon={CalendarCheck}
+              label={t('account.myBookings')}
+              onPress={() => router.push('/reservations')}
+            />
+            <AccountSettingsItem
+              icon={Star}
+              label={t('myReviews.title')}
+              onPress={() => router.push('/avis')}
+              last
+            />
+          </AccountSettingsGroup>
         )}
 
         <AccountSettingsGroup>
-          {/* « Mes demandes » n'est plus un onglet (27/11/2026) : on y va d'ici. */}
-          <AccountSettingsItem
-            icon={BriefcaseBusiness}
-            label={t('account.myRequests')}
-            onPress={() => router.push('/demandes')}
-          />
           <AccountSettingsItem
             icon={UserRound}
             label={t('account.info')}
@@ -217,6 +228,7 @@ export function AccountScreen() {
           </View>
         ) : null}
       </ScrollView>
+      {isProvider ? null : <TabRootHeader {...header.barProps} title={t('account.screenTitle')} />}
 
       <AppearanceSheet ref={appearanceSheet} />
       <LanguageSheet ref={languageSheet} />

@@ -14,7 +14,14 @@ import { useThemeColors } from '@/theme/useTheme';
  * Son fond descend jusqu'au bord de l'écran : c'est elle qui porte la marge sûre du bas.
  * Le serveur masque les téléphones et emails (règle n° 7) : le message revient déjà masqué.
  */
-export function MessageComposer({ conversationId }: { conversationId: string }) {
+export function MessageComposer({
+  conversationId,
+  accent = false,
+}: {
+  conversationId: string;
+  /** Le bouton d'envoi en orange (prestataire). */
+  accent?: boolean;
+}) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { apiError } = useErrorText();
@@ -22,6 +29,7 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
   const send = useSendMessage(conversationId);
   const [body, setBody] = useState('');
   const empty = body.trim() === '';
+  const iconColor = colors[accent ? 'cta-foreground' : 'primary-foreground'];
 
   const submit = () => {
     if (empty || send.isPending) return;
@@ -57,14 +65,15 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
           disabled={empty || send.isPending}
           onPress={submit}
           className={cn(
-            'h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-80',
+            'h-11 w-11 items-center justify-center rounded-full active:opacity-80',
+            accent ? 'bg-cta' : 'bg-primary',
             empty && 'opacity-40',
           )}
         >
           {send.isPending ? (
-            <ActivityIndicator color={colors['primary-foreground']} />
+            <ActivityIndicator color={iconColor} />
           ) : (
-            <SendHorizontal size={20} color={colors['primary-foreground']} />
+            <SendHorizontal size={20} color={iconColor} />
           )}
         </Pressable>
       </View>

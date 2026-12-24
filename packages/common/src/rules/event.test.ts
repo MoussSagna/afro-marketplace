@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addQuoteDraftDetail,
+  buildProviderQuoteDraft,
   budgetRangeOf,
   buildEventQuoteMessage,
   canRequestEventQuote,
@@ -157,5 +159,47 @@ describe('demande de devis depuis un événement', () => {
     expect(buildEventQuoteMessage({ ...event, guestCount: 1, description: '' })).toContain(
       'pour 1 invité.',
     );
+  });
+});
+
+describe('buildProviderQuoteDraft', () => {
+  const event = { name: 'Mariage de Aïssatou', date: '2027-03-05', city: 'Paris', guestCount: 150 };
+
+  it('présente l’événement avec le jour de la semaine', () => {
+    expect(buildProviderQuoteDraft({ event, providerName: 'Wax & Wedding Déco' })).toBe(
+      'Bonjour Wax & Wedding Déco,\n\n' +
+        'Nous organisons « Mariage de Aïssatou » le vendredi 5 mars 2027 à Paris, pour environ 150 invités.\n\n' +
+        'Pourriez-vous nous envoyer un devis ? Merci !',
+    );
+  });
+
+  it('cite la formule choisie ; « 1 invité » au singulier', () => {
+    const draft = buildProviderQuoteDraft({
+      event: { ...event, guestCount: 1 },
+      providerName: 'DJ',
+      offeringTitle: 'Arche fleurie wax',
+    });
+    expect(draft).toContain(
+      'pour environ 1 invité. Votre formule « Arche fleurie wax » nous intéresse.',
+    );
+  });
+});
+
+describe('addQuoteDraftDetail', () => {
+  it('ajoute la précision avant la phrase de fin, curseur après « : »', () => {
+    const draft = 'Bonjour,\n\nNous organisons…\n\nPourriez-vous nous envoyer un devis ? Merci !';
+    const { message, cursor } = addQuoteDraftDetail(draft, 'Horaires');
+    expect(message).toBe(
+      'Bonjour,\n\nNous organisons…\n\nHoraires : \n\nPourriez-vous nous envoyer un devis ? Merci !',
+    );
+    expect(message.slice(0, cursor)).toMatch(/Horaires : $/);
+  });
+
+  it('sans la phrase de fin (message réécrit) : à la fin, sur une nouvelle ligne', () => {
+    expect(addQuoteDraftDetail('Bonjour, un DJ svp.', 'Horaires')).toEqual({
+      message: 'Bonjour, un DJ svp.\nHoraires : ',
+      cursor: 31,
+    });
+    expect(addQuoteDraftDetail('', 'Horaires').message).toBe('Horaires : ');
   });
 });

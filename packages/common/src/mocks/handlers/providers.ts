@@ -17,9 +17,17 @@ function filtersFromSearchParams(params: URLSearchParams) {
   return providerSearchFiltersSchema.safeParse({
     q: text('q'),
     category: text('category'),
+    subcategories: text('subcategories')?.split(','),
+    languages: text('languages')?.split(','),
+    eventTypes: text('eventTypes')?.split(','),
     origins: text('origins')?.split(','),
     ids: text('ids')?.split(',').filter(Boolean),
     city: text('city'),
+    // La zone de déplacement voyage en « lat,lng » (`searchQuery` du client HTTP).
+    travelTo: text('travelTo') && {
+      lat: Number(text('travelTo')!.split(',')[0]),
+      lng: Number(text('travelTo')!.split(',')[1]),
+    },
     date: text('date'),
     budgetMin: number('budgetMin'),
     budgetMax: number('budgetMax'),

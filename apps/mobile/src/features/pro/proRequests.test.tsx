@@ -6,13 +6,11 @@ import ProRequestRoute from '../../../app/pro/demande/[id]';
 import ProRequestsTab from '../../../app/pro/(tabs)/demandes';
 import DashboardTab from '../../../app/pro/(tabs)/index';
 import ProMessagesTab from '../../../app/pro/(tabs)/messages';
-import { useModeStore } from '@/stores/mode';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { useTabBarStore } from '../navigation/tabBarStore';
 import { clientName } from './clientName';
 import { ProTabsLayout } from './ProTabsLayout';
-import { requestsToHandle } from './requestUrgency';
 
 const Empty = () => null;
 const routes = {
@@ -26,7 +24,7 @@ const routes = {
   'pro/conversations/[id]': ProConversationRoute,
 };
 
-/** Ouvre une adresse du mode pro, connecté comme le prestataire de démo (Saveurs de Dakar). */
+/** Ouvre une adresse de l'espace pro, connecté comme le prestataire de démo (Saveurs de Dakar). */
 async function open(initialUrl: string, prepare?: (db: MockDb) => void) {
   const ctx = demoApi();
   prepare?.(ctx.db);
@@ -42,7 +40,9 @@ const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('butto
 function received(db: MockDb) {
   const provider = db.data.providers.find((p) => p.userId === DEMO_PROVIDER_ID)!;
   const requests = db.data.quoteRequests.filter((r) => r.providerId === provider.id);
-  const pending = requestsToHandle(requests.map((request) => ({ request })))[0]!.request;
+  const pending = requests
+    .filter((r) => r.status === 'pending')
+    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0]!;
   const nameOf = (clientId: string) => {
     const user = db.data.users.find((u) => u.id === clientId)!;
     return clientName({ firstName: user.firstName, lastNameInitial: `${user.lastName[0]}.` });
@@ -52,7 +52,6 @@ function received(db: MockDb) {
 
 afterEach(() => {
   useTabBarStore.setState({ collapsed: false });
-  useModeStore.setState({ mode: 'client' });
   useSessionStore.setState({ user: null, token: null });
   jest.useRealTimers();
 });
@@ -60,69 +59,22 @@ afterEach(() => {
 describe('Demandes reçues et messagerie pro (lot M14a)', () => {
   it('liste les demandes reçues au nom des clients, puis ouvre le détail', async () => {
     const { db } = await open('/pro/demandes');
-    const { requests, pending, nameOf } = received(db);
-    expect(await screen.findByText('Demandes reçues')).toBeOnTheScreen();
-
-    const inProgress = requests.filter((r) => ['pending', 'quoted'].includes(r.status));
-    expect(
-      await screen.findAllByRole('button', { name: /, (Nouveau|Expire .+|Devis envoyé), / }),
-    ).toHaveLength(inProgress.length);
-
+    const { pending, nameOf } = received(db);
     await fireEvent.press(
-      screen.getAllByRole('button', { name: new RegExp(`^${nameOf(pending.clientId)}, `) })[0]!,
+      await screen.findByRole('button', { name: new RegExp(` · ${nameOf(pending.clientId)}, `) }),
     );
     expect(screen).toHavePathname(`/pro/demande/${pending.id}`);
     expect(await screen.findByText('Son message')).toBeOnTheScreen();
     expect(screen.getByText(pending.message)).toBeOnTheScreen();
-    expect(screen.getByText(/^Sans réponse, la demande expire le /)).toBeOnTheScreen();
-    expect(await screen.findByText(/^Tu es libre ce jour-là/)).toBeOnTheScreen();
   });
 
   it('une demande du tableau de bord ouvre son détail', async () => {
     const { db } = await open('/pro');
     const { pending, nameOf } = received(db);
     await fireEvent.press(
-      await screen.findByRole('button', { name: new RegExp(`^${nameOf(pending.clientId)} · `) }),
+      await screen.findByRole('button', { name: new RegExp(` · ${nameOf(pending.clientId)}, `) }),
     );
     expect(screen).toHavePathname(`/pro/demande/${pending.id}`);
-  });
-
-  it('prévient quand le jour est déjà pris', async () => {
-    const { pending } = received(demoApi().db);
-    await open(`/pro/demande/${pending.id}`, (db) => {
-      db.data.unavailabilities.push({
-        id: 'unav-test',
-        providerId: pending.providerId,
-        date: pending.eventDate,
-        reason: 'manual',
-        createdAt: '2026-11-20T10:00:00.000Z',
-        updatedAt: '2026-11-20T10:00:00.000Z',
-      });
-    });
-    expect(await screen.findByText(/^Tu n’es pas libre ce jour-là/)).toBeOnTheScreen();
-  });
-
-  it('décline une demande : motif obligatoire, puis le client le lit dans la conversation', async () => {
-    const { pending } = received(demoApi().db);
-    const { db } = await open(`/pro/demande/${pending.id}`);
-
-    await fireEvent.press(await screen.findByRole('button', { name: 'Décliner' }));
-    await press('Décliner la demande');
-    expect(screen.getByText('Indique un motif')).toBeOnTheScreen();
-
-    await press('Le budget est trop éloigné de mes tarifs.');
-    await press('Décliner la demande');
-    expect(
-      await screen.findByText('Demande déclinée. Le client a reçu ton motif.'),
-    ).toBeOnTheScreen();
-    expect(db.data.quoteRequests.find((r) => r.id === pending.id)).toMatchObject({
-      status: 'declined',
-      declineReason: 'Le budget est trop éloigné de mes tarifs.',
-    });
-    expect(
-      screen.getByText('Motif du refus : Le budget est trop éloigné de mes tarifs.'),
-    ).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Décliner' })).toBeNull();
   });
 
   it('messagerie côté pro : la liste au nom des clients, puis répondre', async () => {

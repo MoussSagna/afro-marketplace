@@ -11,12 +11,16 @@ import type { ProviderSearchFilters } from '../types';
 /** Les filtres réglés dans le panneau de l'app (le texte et les invités restent dans la pilule). */
 export const PANEL_DRAFT_KEYS = [
   'category',
+  'subcategories',
+  'eventTypes',
   'city',
+  'travelTo',
   'date',
   'budgetMin',
   'budgetMax',
   'minRating',
   'origins',
+  'languages',
   'sort',
   'verifiedOnly',
 ] as const satisfies readonly (keyof ProviderSearchFilters)[];

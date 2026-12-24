@@ -334,6 +334,78 @@ export function eventsContract(h: ContractHarness) {
       });
     });
 
+    it('un devis à un prestataire depuis la page de demande : repris de l’événement, ajouté', async () => {
+      const client = await signedUpClient();
+      const event = await client.createEvent(await eventInput());
+      const { offerings } = await h.newClient().getProviderBySlug('saveurs-de-dakar');
+      const message = 'Bonjour, nous aimerions votre buffet pour notre gala.';
+      const created = await client.requestEventQuote(event.id, {
+        providerId: dakarId(),
+        offeringId: offerings[0]!.id,
+        clientType: 'business',
+        message,
+      });
+      expect(created).toMatchObject({
+        providerId: dakarId(),
+        offeringId: offerings[0]!.id,
+        clientType: 'business',
+        eventType: 'corporate',
+        eventDate: event.date,
+        eventCity: 'Paris',
+        eventPostalCode: '75011',
+        guestCount: 120,
+        budgetMin: 300_000,
+        budgetMax: 500_000,
+        message,
+        status: 'pending',
+      });
+      // Le prestataire n'y était pas : il est ajouté, avec la demande.
+      const details = await client.getEvent(event.id);
+      expect(details.providers).toHaveLength(1);
+      expect(details.providers[0]!.status).toBe('requested');
+      expect(details.providers[0]!.link.quoteRequestId).toBe(created.id);
+      // La conversation est ouverte, comme pour une demande classique.
+      expect((await client.getQuoteRequest(created.id)).conversationId).toBeTruthy();
+
+      const again = await errorOf(
+        client.requestEventQuote(event.id, { providerId: dakarId(), message }),
+      );
+      expect(again).toMatchObject({ status: 409, code: 'already_requested' });
+    });
+
+    it('invités et budget ajustables pour une demande ; refus sans trace dans l’événement', async () => {
+      const { client, event } = await eventWithProviders();
+      const message = 'Bonjour, seulement pour la soirée dansante, merci.';
+      const created = await client.requestEventQuote(event.id, {
+        providerId: sankofaId(),
+        message,
+        guestCount: 40,
+        budgetMin: 50_000,
+        budgetMax: 90_000,
+      });
+      expect(created).toMatchObject({ guestCount: 40, budgetMin: 50_000, budgetMax: 90_000 });
+      expect(created.clientType).toBe('individual');
+      const details = await client.getEvent(event.id);
+      expect(details.providers.map((p) => p.status)).toEqual(['added', 'requested']);
+
+      const unpublished = await errorOf(
+        client.requestEventQuote(event.id, { providerId: unpublishedId(), message }),
+      );
+      expect(unpublished.status).toBeGreaterThanOrEqual(400);
+      expect((await client.getEvent(event.id)).providers).toHaveLength(2);
+
+      const short = await errorOf(
+        client.requestEventQuote(event.id, { providerId: dakarId(), message: 'Trop court' }),
+      );
+      expect(short).toMatchObject({ status: 400, code: 'invalid_input' });
+
+      const other = await signedUpClient();
+      const hidden = await errorOf(
+        other.requestEventQuote(event.id, { providerId: dakarId(), message }),
+      );
+      expect(hidden).toMatchObject({ status: 404, code: 'event_not_found' });
+    });
+
     it('retenir après le devis reçu, plus une fois le devis accepté', async () => {
       const { client, event } = await eventWithProviders();
       const early = await errorOf(client.setEventProviderRetained(event.id, dakarId(), true));

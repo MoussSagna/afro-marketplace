@@ -1,46 +1,52 @@
-import { authMessages, signUpInputSchema } from '@afro/common';
-import { useSignUp } from '@afro/common';
+import {
+  signUpWithConfirmFormSchema,
+  useSignUp,
+  type SignUpWithConfirmFormValues,
+} from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { z } from 'zod';
 import { Button, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { errorCode } from '../authErrors';
 import { useFinishAuth } from '../useFinishAuth';
+import { AccountTypeChoice } from '../components/AccountTypeChoice';
 import { AuthScreen } from '../components/AuthScreen';
 import { Checkbox } from '@/components/Checkbox';
 import { FormAlert } from '../components/FormAlert';
 import { FormInput } from '../components/FormInput';
 import { StrengthMeter, PasswordRulesList } from '../components/PasswordChecks';
+import { SocialButtons } from '../components/SocialButtons';
 import { TextLink } from '../components/TextLink';
 
-/** Le schéma partagé, avec une case à cocher qui commence décochée (false). */
-const formSchema = signUpInputSchema.extend({
-  acceptTerms: z.boolean().refine((v) => v, authMessages.acceptTerms),
-});
-type FormValues = z.input<typeof formSchema>;
-
-/** Inscription par email : prénom, email, mot de passe (jauge + règles en direct), conditions. */
+/**
+ * Inscription : type de compte (client ou prestataire), puis Google, ou prénom, nom, email, mot de passe
+ * (jauge + règles en direct) tapé deux fois, et conditions.
+ */
 export function SignUpScreen() {
   const { t } = useTranslation();
   const { apiError } = useErrorText();
   const router = useRouter();
   const signUp = useSignUp();
   const { openSession } = useFinishAuth();
-  const { control, handleSubmit, setError } = useForm<
-    FormValues,
-    unknown,
-    z.output<typeof formSchema>
-  >({
-    resolver: zodResolver(formSchema),
-    defaultValues: { firstName: '', lastName: '', email: '', password: '', acceptTerms: false },
+  const { control, handleSubmit, setError } = useForm<SignUpWithConfirmFormValues>({
+    resolver: zodResolver(signUpWithConfirmFormSchema),
+    defaultValues: {
+      accountType: 'client',
+      firstName: '',
+      lastName: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      acceptTerms: false,
+    },
   });
-  const password = useWatch({ control, name: 'password' });
+  const [password, accountType] = useWatch({ control, name: ['password', 'accountType'] });
 
-  const onSubmit = handleSubmit((values) => {
+  const onSubmit = handleSubmit(({ confirmPassword: _, ...values }) => {
+    // La confirmation reste dans le formulaire : l'API ne la connaît pas.
     signUp.mutate(
       { ...values, acceptTerms: true },
       {
@@ -69,6 +75,21 @@ export function SignUpScreen() {
   return (
     <AuthScreen title={t('auth.signUpTitle')} subtitle={t('auth.signUpSubtitle')}>
       <View className="gap-4">
+        <Controller
+          control={control}
+          name="accountType"
+          render={({ field }) => (
+            <AccountTypeChoice value={field.value ?? 'client'} onChange={field.onChange} />
+          )}
+        />
+        <SocialButtons accountType={accountType} />
+        <View className="flex-row items-center gap-3">
+          <View className="h-px flex-1 bg-border" />
+          <Text size="sm" tone="muted">
+            {t('auth.or')}
+          </Text>
+          <View className="h-px flex-1 bg-border" />
+        </View>
         <FormAlert message={formError} />
         <FormInput
           control={control}
@@ -108,6 +129,14 @@ export function SignUpScreen() {
           <StrengthMeter value={password} />
           <PasswordRulesList value={password} />
         </View>
+        <FormInput
+          control={control}
+          name="confirmPassword"
+          label={t('auth.confirmPassword')}
+          password
+          autoComplete="new-password"
+          textContentType="newPassword"
+        />
         <Controller
           control={control}
           name="acceptTerms"

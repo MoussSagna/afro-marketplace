@@ -1,10 +1,12 @@
+import { valeursFr } from '../i18n/valeurs';
+import { budgetRangeFromAmount } from '../rules/event';
 import { eventInputSchema, eventMessages } from '../schemas/event';
-import type { EventInput, PlannedEvent } from '../types';
+import type { EventBudget, EventInput, PlannedEvent } from '../types';
 import { centsToEuros, eurosToCents } from './money';
 
 /*
- * Le formulaire du planificateur d'événements (création ET modification, 3 étapes), partagé
- * par le site et l'app. Les champs sont du texte (comme dans un champ de saisie) ; `toEventInput`
+ * Le parcours du planificateur d'événements (création ET modification), partagé par le site et l'app :
+ * 5 étapes (Type, Date et lieu, Invités, Budget, Prestations), puis un récapitulatif. Les champs sont du texte (comme dans un champ de saisie) ; `toEventInput`
  * les convertit pour l'API. Les messages sont ceux du schéma (traduits dans l'app via errorKeyOf).
  */
 
@@ -19,11 +21,10 @@ export interface EventDraft {
   budget: string;
   description: string;
   /**
-   * Parcours en 5 étapes du site seulement (l'app ne les remplit pas : elle garde la fourchette).
    * Budget exact en euros, en texte ; '' = « Je ne sais pas encore ».
    */
   budgetAmount?: string;
-  /** Parcours en 5 étapes : les familles de prestataires souhaitées (ids des groupes). */
+  /** Les familles de prestataires souhaitées (ids des groupes). */
   desiredGroups?: string[];
 }
 
@@ -83,48 +84,6 @@ export function draftBudgetAmount(text: string): number | null {
   return eurosToCents(clean) ?? Number.NaN;
 }
 
-/** Les champs de chacune des 3 étapes : Type, Informations, Détails. */
-export const EVENT_STEP_FIELDS = [
-  ['type'],
-  ['name', 'date', 'city', 'postalCode', 'guestCount'],
-  ['budget', 'description'],
-] as const;
-
-export type EventField = (typeof EVENT_STEP_FIELDS)[number][number];
-export type EventErrors = Partial<Record<EventField, string>>;
-
-/**
- * Valide une étape (1 à 3) avec le schéma partagé (mêmes messages que l'API) ; `today` pour refuser
- * une date passée (sauf `keepDate` : la date d'origine d'un événement modifié, comme l'API).
- * Renvoie le premier message de chaque champ en erreur.
- */
-export function validateEventStep(
-  step: number,
-  draft: EventDraft,
-  today: string,
-  keepDate?: string,
-): EventErrors {
-  const fields = EVENT_STEP_FIELDS[step - 1] ?? [];
-  const mask = Object.fromEntries(fields.map((f) => [f, true])) as Record<EventField, true>;
-  const result = eventInputSchema.pick(mask).safeParse(toEventInput(draft));
-  const errors: EventErrors = {};
-  if (!result.success) {
-    for (const issue of result.error.issues) {
-      const field = issue.path[0] as EventField;
-      errors[field] ??= issue.message;
-    }
-  }
-  if (step === 2 && !errors.date && draft.date && draft.date < today && draft.date !== keepDate) {
-    errors.date = eventMessages.dateInPast;
-  }
-  return errors;
-}
-
-/*
- * Le parcours de création en 5 étapes (site) : Type, Date et lieu, Invités, Budget, Prestations,
- * puis un récapitulatif. `validateEventStep` (3 étapes) reste pour l'app mobile.
- */
-
 /** Les champs de chacune des 5 étapes du parcours. */
 export const EVENT_FLOW_STEP_FIELDS = [
   ['type'],
@@ -138,6 +97,27 @@ export const EVENT_FLOW_STEPS = EVENT_FLOW_STEP_FIELDS.length;
 
 export type EventFlowField = (typeof EVENT_FLOW_STEP_FIELDS)[number][number];
 export type EventFlowErrors = Partial<Record<EventFlowField, string>>;
+
+/** Le compteur d'invités : raccourcis (le dernier = « 300 et + »), pas des boutons − / +, maximum. */
+export const GUEST_SHORTCUTS = [30, 50, 100, 150, 200, 300];
+export const GUEST_STEP = 10;
+export const GUEST_MAX = 5000;
+
+/** Le curseur du budget (en euros) ; au-delà, la saisie au clavier (jusqu'à 100 000 €). */
+export const BUDGET_SLIDER = { min: 500, max: 30_000, step: 500 };
+
+/** Le montant du brouillon en centimes, s'il est valable (sinon null). */
+export function draftCents(draft: EventDraft): number | null {
+  const cents = draftBudgetAmount(draft.budgetAmount ?? '');
+  return cents === null || Number.isNaN(cents) ? null : cents;
+}
+
+/** La fourchette vue par les prestataires : celle du montant, l'ancienne fourchette, ou « À définir ». */
+export function draftBudgetRange(draft: EventDraft): EventBudget {
+  const cents = draftCents(draft);
+  if (cents !== null) return budgetRangeFromAmount(cents);
+  return (draft.budget || 'undecided') as EventBudget;
+}
 
 /** Un brouillon vide du parcours (budget et prestations remplis plus tard, selon le type). */
 export const emptyEventFlowDraft = (): EventDraft => ({
@@ -158,18 +138,13 @@ export function flowDraftFromEvent(event: PlannedEvent): EventDraft {
 }
 
 /** Le nom proposé quand on choisit un type (« Mon mariage », « Ma soirée »…), modifiable. */
-export const SUGGESTED_EVENT_NAMES: Record<PlannedEvent['type'], string> = {
-  wedding: 'Mon mariage',
-  party: 'Ma soirée',
-  baptism: 'Mon baptême',
-  birthday: 'Mon anniversaire',
-  conference: 'Ma conférence',
-  other: 'Mon événement',
-};
+export const SUGGESTED_EVENT_NAMES: Record<PlannedEvent['type'], string> =
+  valeursFr.plannedEventNames;
 
 /**
  * Valide une étape (1 à 5) du parcours, avec le schéma partagé (mêmes messages que l'API).
- * Même règle de date que `validateEventStep` (`keepDate` : la date d'origine d'un événement modifié).
+ * `today` pour refuser une date passée, sauf `keepDate` (la date d'origine d'un événement modifié, comme l'API).
+ * Renvoie le premier message de chaque champ en erreur.
  */
 export function validateEventFlowStep(
   step: number,

@@ -13,7 +13,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { Button } from '@/components/ui/button';
 import {
@@ -42,6 +42,8 @@ export function LeaveReviewPage() {
   const { bookingId = '' } = useParams();
   const bookings = useBookings('client');
   const userId = useSessionStore((state) => state.user?.id ?? '');
+  // Le retour ramène d'où l'on vient : « Mes avis », sinon « Mes réservations ».
+  const fromMyReviews = (useLocation().state as { from?: string } | null)?.from === 'my-reviews';
   usePageMeta('Laisser un avis');
 
   if (bookings.isPending)
@@ -66,11 +68,11 @@ export function LeaveReviewPage() {
   return (
     <section aria-labelledby="review-title" className="mx-auto flex max-w-2xl flex-col gap-6">
       <Link
-        to="/espace/reservations"
+        to={fromMyReviews ? '/espace/avis' : '/espace/reservations'}
         className="flex w-fit items-center gap-1 text-sm text-primary hover:underline"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Mes réservations
+        {fromMyReviews ? 'Mes avis' : 'Mes réservations'}
       </Link>
       <header>
         <h1 id="review-title" className="text-3xl font-semibold">

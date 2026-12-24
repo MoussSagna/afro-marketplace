@@ -1,4 +1,5 @@
 import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactElement } from 'react';
@@ -261,15 +262,14 @@ describe('Messagerie : liste des conversations (refonte)', () => {
     expect(row(mine.providerName).props.accessibilityLabel).toContain('Toi : ');
   });
 
-  it('filtre Tous / Non lus / Devis avec le compteur des non-lus', async () => {
+  it('filtre Tous / Non lus / Devis / Réservations avec le compteur des non-lus', async () => {
     const { db } = await open('/messages');
     const all = clientConversations(db);
     const unread = all
       .filter((c) => c.conversation.unreadCountClient > 0)
       .map((c) => c.providerName);
-    const quoted = all
-      .filter((c) => db.data.quotes.some((q) => q.quoteRequestId === c.request.id))
-      .map((c) => c.providerName);
+    const inStatus = (status: string) =>
+      all.filter((c) => c.request.status === status).map((c) => c.providerName);
     await screen.findByRole('button', { name: new RegExp(`^${escape(all[0]!.providerName)}, `) });
     expect(screen.getByRole('tab', { name: 'Tous' })).toBeSelected();
 
@@ -278,7 +278,11 @@ describe('Messagerie : liste des conversations (refonte)', () => {
     expect(shownNames(db)).toEqual(unread);
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Devis' }));
-    expect(shownNames(db)).toEqual(quoted);
+    expect(shownNames(db)).toEqual(inStatus('quoted'));
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Réservations' }));
+    expect(inStatus('accepted').length).toBeGreaterThan(0);
+    expect(shownNames(db)).toEqual(inStatus('accepted'));
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Tous' }));
     expect(shownNames(db)).toEqual(all.map((c) => c.providerName));
@@ -295,6 +299,32 @@ describe('Messagerie : liste des conversations (refonte)', () => {
     await press('Voir toutes les conversations');
     expect(screen.getByRole('tab', { name: 'Tous' })).toBeSelected();
     expect(screen.queryByText('Tout est lu')).toBeNull();
+  });
+
+  it('Réservations sans devis accepté : son état vide, puis retour à toutes les conversations', async () => {
+    await open('/messages', {
+      prepare: (db) => {
+        for (const r of db.data.quoteRequests) if (r.status === 'accepted') r.status = 'cancelled';
+      },
+    });
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Réservations' }));
+    expect(screen.getByText('Aucune réservation pour l’instant')).toBeOnTheScreen();
+    await press('Voir toutes les conversations');
+    expect(screen.getByRole('tab', { name: 'Tous' })).toBeSelected();
+  });
+
+  it('sans réseau : le dit au lieu de charger sans fin, puis la liste arrive au retour', async () => {
+    onlineManager.setOnline(false);
+    try {
+      const { db } = await open('/messages');
+      expect(await screen.findByText('Tu es hors ligne')).toBeOnTheScreen();
+      await act(async () => onlineManager.setOnline(true));
+      await screen.findByRole('tab', { name: 'Tous' });
+      expect(shownNames(db)).toEqual(clientConversations(db).map((c) => c.providerName));
+      expect(screen.queryByText('Tu es hors ligne')).toBeNull();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('recherche en temps réel, sans accents, avec un état « aucun résultat »', async () => {

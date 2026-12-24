@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ProOnly } from '@/features/pro/ProOnly';
-import { ProRequestDetailScreen } from '@/features/pro/ProRequestDetailScreen';
+import { ProRequestDetailScreen } from '@/features/pro/request-detail/ProRequestDetailScreen';
 
 export default function ProRequestRoute() {
   const { t } = useTranslation();

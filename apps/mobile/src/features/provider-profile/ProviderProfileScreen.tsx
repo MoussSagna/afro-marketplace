@@ -1,6 +1,13 @@
-import { ApiError, formatPrice, useCulturalOrigins, useProvider } from '@afro/common';
-import { useLocalSearchParams, usePathname, useRouter } from 'expo-router';
-import { BadgeCheck, CheckCircle2 } from 'lucide-react-native';
+import {
+  ApiError,
+  formatPrice,
+  useCulturalOrigins,
+  useMyProviderProfile,
+  useProvider,
+  type MyProviderDetails,
+} from '@afro/common';
+import { Redirect, useLocalSearchParams, usePathname, useRouter } from 'expo-router';
+import { BadgeCheck, CheckCircle2, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -16,11 +23,16 @@ import { cn } from '@/lib/cn';
 import { useFavoritesStore, useIsFavorite } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
+import { homeFor, PRO_HOME } from '../auth/accountArea';
 import { useAuthFlowStore } from '../auth/authFlowStore';
 import { AddToEventButton } from '../events/AddToEventButton';
+import { CompletionTip } from './preview/CompletionTip';
+import { PreviewBadge } from './preview/PreviewBadge';
+import { SharePageSheet } from './preview/SharePageSheet';
 import { ProfileGallery } from './ProfileGallery';
 import { AvailabilityTab, InfoTab, OfferingsTab, ReviewsTab } from './ProfileTabs';
 import { ReportSheet } from './ReportSheet';
+import { shareProvider } from './shareProvider';
 
 const PROFILE_TABS = ['offerings', 'reviews', 'availability', 'info'] as const;
 type Tab = (typeof PROFILE_TABS)[number];
@@ -34,16 +46,25 @@ const TAB_LABELS = {
 /**
  * Le profil d'un prestataire (P5, maquette « Découvrir »), ouvert depuis une carte.
  * - En haut : la galerie qu'on fait glisser (et qu'on agrandit au toucher), sous le header dynamique
- *   (Retour, Favori, et le nom qui remonte dans la barre quand on fait défiler : DynamicVendorHeader).
+ *   (Retour, Partager, Favori, et le nom qui remonte dans la barre quand on fait défiler : DynamicVendorHeader).
  * - Puis : badges, nom, note, ville, et quatre onglets Formules / Avis / Dispos / Infos.
  * - En bas, toujours visible : le prix de départ et « Demander un devis ».
  *   Sans compte, le bouton ouvre la connexion et revient ici ensuite.
+ * - Comptes séparés (V2-1a) : un prestataire ne voit que SA page, en aperçu (ni favori, ni événement, ni devis,
+ *   ni signalement). Comme le site (sprint T7) : « Aperçu · vue client » sur la photo, « Partager ma page » dans le
+ *   panneau du bas, un conseil pour compléter la fiche et « Modifier ma fiche » en bas ; la page d'un autre le renvoie à son tableau de bord.
  */
 export function ProviderProfileScreen() {
   const { t } = useTranslation();
   const { slug = '' } = useLocalSearchParams<{ slug: string }>();
   const provider = useProvider(slug);
   const router = useRouter();
+  const isPro = useSessionStore((s) => homeFor(s.user) === PRO_HOME);
+  const mine = useMyProviderProfile({ enabled: isPro });
+
+  if (isPro && !mine.isPending && mine.data?.profile.slug !== slug) {
+    return <Redirect href={PRO_HOME} />;
+  }
 
   if (provider.isError && provider.error instanceof ApiError && provider.error.status === 404) {
     return (
@@ -66,7 +87,7 @@ export function ProviderProfileScreen() {
   return (
     <View className="flex-1 bg-background">
       <QueryState
-        isPending={provider.isPending}
+        isPending={provider.isPending || (isPro && mine.isPending)}
         isError={provider.isError}
         onRetry={() => void provider.refetch()}
         loadingLabel={t('profile.loading')}
@@ -76,7 +97,9 @@ export function ProviderProfileScreen() {
           </View>
         }
       >
-        {provider.data ? <ProfileContent details={provider.data} /> : null}
+        {provider.data ? (
+          <ProfileContent details={provider.data} mine={isPro ? mine.data : undefined} />
+        ) : null}
       </QueryState>
     </View>
   );
@@ -84,8 +107,11 @@ export function ProviderProfileScreen() {
 
 function ProfileContent({
   details,
+  mine,
 }: {
   details: NonNullable<ReturnType<typeof useProvider>['data']>;
+  /** Son profil complet, quand le prestataire regarde sa propre page (en aperçu). */
+  mine?: MyProviderDetails;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -98,6 +124,8 @@ function ProfileContent({
   const [tab, setTab] = useState<Tab>('offerings');
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const preview = mine !== undefined;
   const header = useDynamicHeader();
 
   const { profile, offerings, media } = details;
@@ -113,15 +141,21 @@ function ProfileContent({
     .filter((name) => name !== undefined);
 
   /** Sans compte : on ouvre la connexion, en retenant ce profil pour y revenir. */
+  const { evenement } = useLocalSearchParams<{ evenement?: string }>();
   const signInFirst = () => {
     startAuth(pathname);
     router.push('/bienvenue');
   };
   const requestQuote = () => {
     if (!user) return signInFirst();
-    router.push({ pathname: '/prestataires/[slug]/demande', params: { slug: profile.slug } });
+    router.push({
+      pathname: '/prestataires/[slug]/demande',
+      params: { slug: profile.slug, ...(evenement && { evenement }) },
+    });
   };
   const report = () => (user ? setReporting(true) : signInFirst());
+  /** L'onglet Profil du prestataire, où sa fiche se modifie (on y revient s'il en vient). */
+  const editMine = () => router.dismissTo('/pro/profil');
   const isFavorite = useIsFavorite(profile.id);
   const toggleFavorite = useFavoritesStore((s) => s.toggle);
 
@@ -161,14 +195,16 @@ function ProfileContent({
               </Text>
             </View>
 
-            <View className="mt-4">
-              <AddToEventButton
-                providerId={profile.id}
-                providerName={profile.displayName}
-                profilePath={pathname}
-                onSignIn={signInFirst}
-              />
-            </View>
+            {preview ? null : (
+              <View className="mt-4">
+                <AddToEventButton
+                  providerId={profile.id}
+                  providerName={profile.displayName}
+                  profilePath={pathname}
+                  onSignIn={signInFirst}
+                />
+              </View>
+            )}
 
             <View
               accessibilityRole="tablist"
@@ -193,6 +229,8 @@ function ProfileContent({
               })}
             </View>
 
+            {mine ? <CompletionTip details={mine} onComplete={editMine} /> : null}
+
             <View className="mt-4">
               {tab === 'offerings' ? (
                 <OfferingsTab offerings={offerings} bio={profile.bio} />
@@ -212,7 +250,11 @@ function ProfileContent({
                       </Text>
                     </View>
                   ) : null}
-                  <InfoTab profile={profile} origins={originNames} onReport={report} />
+                  <InfoTab
+                    profile={profile}
+                    origins={originNames}
+                    onReport={preview ? undefined : report}
+                  />
                 </>
               ) : null}
             </View>
@@ -223,9 +265,13 @@ function ProfileContent({
       <DynamicVendorHeader
         {...header.headerProps}
         title={profile.displayName}
-        onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        onBack={() =>
+          router.canGoBack() ? router.back() : router.replace(preview ? PRO_HOME : '/')
+        }
+        badge={preview ? <PreviewBadge /> : undefined}
+        onShare={() => (preview ? setSharing(true) : void shareProvider(profile))}
         isFavorite={isFavorite}
-        onToggleFavorite={() => toggleFavorite(profile.id)}
+        onToggleFavorite={preview ? undefined : () => toggleFavorite(profile.id)}
       />
 
       <SafeAreaView
@@ -244,10 +290,19 @@ function ProfileContent({
                 : formatPrice(profile.priceFrom, locale)}
             </Text>
           </View>
-          <Button onPress={requestQuote}>{t('profile.requestQuote')}</Button>
+          {preview ? (
+            <Button icon={<Pencil size={18} color={colors['cta-foreground']} />} onPress={editMine}>
+              {t('profile.editMine')}
+            </Button>
+          ) : (
+            <Button onPress={requestQuote}>{t('profile.requestQuote')}</Button>
+          )}
         </View>
       </SafeAreaView>
 
+      {preview ? (
+        <SharePageSheet profile={profile} visible={sharing} onClose={() => setSharing(false)} />
+      ) : null}
       <ReportSheet
         visible={reporting}
         providerId={profile.id}

@@ -19,6 +19,7 @@ export type User = z.infer<typeof s.userSchema>;
 export type PublicUser = z.infer<typeof s.publicUserSchema>;
 export type DemoAccount = z.infer<typeof s.demoAccountSchema>;
 export type Session = z.infer<typeof s.sessionSchema>;
+export type PushDeviceInput = z.input<typeof s.pushDeviceInputSchema>;
 
 // Connexion et inscription (simulées jusqu'au back-end)
 export type OtpPurpose = z.infer<typeof s.otpPurposeSchema>;
@@ -162,6 +163,7 @@ export type EventPeriod = z.infer<typeof s.eventPeriodSchema>;
 export type EventCounts = z.infer<typeof s.eventCountsSchema>;
 export type EventInput = z.input<typeof s.eventInputSchema>;
 export type RequestEventQuotesInput = z.input<typeof s.requestEventQuotesInputSchema>;
+export type RequestEventQuoteInput = z.input<typeof s.requestEventQuoteInputSchema>;
 export type RequestEventQuotesResult = z.infer<typeof s.requestEventQuotesResultSchema>;
 
 // Invités d'un événement
@@ -178,3 +180,5 @@ export type EventGuestImportResult = z.infer<typeof s.eventGuestImportResultSche
 
 // Communes (autocomplétion des villes, API Géo)
 export type Commune = z.infer<typeof s.communeSchema>;
+/** Des coordonnées GPS ({ lat, lng }). */
+export type Location = z.infer<typeof s.locationSchema>;

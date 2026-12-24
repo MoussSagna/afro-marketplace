@@ -66,7 +66,7 @@ test('menu visiteur : trois entrées, ouverture, fermeture et modal de connexion
 });
 
 /**
- * Menu Hamburger, connecté (08/12/2026) : Recherche, Favoris, Événements, Profil | Notifications, Langue |
+ * Menu Hamburger, connecté (08/12/2026) : Recherche, Favoris, Événements, Messages (20/12/2026), Profil | Notifications, Langue |
  * Se déconnecter (en rouge, avec confirmation), qui ferme la session et ramène à l'accueil.
  */
 test('menu connecté : ordre, séparateurs, « Se déconnecter » en rouge et sa confirmation', async ({
@@ -83,15 +83,20 @@ test('menu connecté : ordre, séparateurs, « Se déconnecter » en rouge et sa
   const nav = menu.getByRole('navigation', { name: 'Navigation principale' });
   // L'ordre exact, séparateurs compris.
   expect(
-    await nav
-      .locator('a, button, [role="separator"]')
-      .evaluateAll((elements) =>
-        elements.map((el) => (el.getAttribute('role') === 'separator' ? '—' : el.textContent)),
-      ),
+    await nav.locator('a, button, [role="separator"]').evaluateAll((elements) =>
+      elements.map((el) => {
+        if (el.getAttribute('role') === 'separator') return '—';
+        // La pastille des non-lus de « Messages » n'entre pas dans le libellé.
+        const copy = el.cloneNode(true) as Element;
+        copy.querySelector('[data-testid="menu-unread"]')?.remove();
+        return copy.textContent;
+      }),
+    ),
   ).toEqual([
     'Recherche',
     'Favoris',
     'Événements',
+    'Messages',
     'Profil',
     '—',
     'Notifications',
@@ -154,4 +159,30 @@ test('connecté : l’avatar mène directement au profil', async ({ page }) => {
   await page.getByRole('banner').getByRole('link', { name: 'Profil de Aïssatou' }).click();
   await expect(page).toHaveURL('/espace/compte');
   await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+/**
+ * « Messages » dans le menu (20/12/2026, choix de Mouss) : la pastille des non-lus, puis la messagerie,
+ * page à part sans les grands onglets de l'espace client (qui gardent Mes demandes, Réservations, Mes avis, Mon compte).
+ */
+test('menu connecté : « Messages » ouvre la messagerie, sortie des onglets de l’espace', async ({
+  page,
+}) => {
+  await page.goto('/connexion');
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page).toHaveURL('/espace/demandes');
+  await expect(
+    page.getByRole('navigation', { name: 'Espace client' }).getByRole('link'),
+  ).toHaveText(['Mes demandes', 'Réservations', 'Mes avis', 'Mon compte']);
+
+  await page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' }).click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  const messages = menu.getByRole('link', { name: /^Messages/ });
+  await expect(messages.getByTestId('menu-unread')).toContainText('non lu');
+  await messages.click();
+
+  await expect(page).toHaveURL('/espace/messages');
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole('list', { name: 'Conversations' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Espace client' })).toHaveCount(0);
 });

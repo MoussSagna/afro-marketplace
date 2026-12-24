@@ -35,7 +35,7 @@ function useDebounced(value: string, ms = 300) {
 /**
  * Ajouter un prestataire à un événement (/evenements/:id/ajouter), comme sur le site : la recherche
  * existante (texte, famille, ville) et un bouton « Ajouter » par résultat ; un prestataire déjà dans
- * l'événement affiche « Ajouté ». `?categorie=` (depuis « Complète ton événement ») préfiltre.
+ * l'événement affiche « Ajouté ». `?categorie=` (depuis « À trouver ») préfiltre.
  */
 export function AddProviderScreen() {
   const { eventId = '', categorie } = useLocalSearchParams<{
@@ -177,7 +177,7 @@ export function AddProviderScreen() {
                     accessibilityLabel={[item.displayName, categoryOf(item), item.city]
                       .filter(Boolean)
                       .join(', ')}
-                    onPress={() => router.push(profileHref(item.slug))}
+                    onPress={() => router.push(profileHref(item.slug, eventId))}
                     className="flex-1 flex-row items-center gap-3"
                   >
                     <Photo uri={item.coverUrl} className="h-16 w-16 rounded-xl" />

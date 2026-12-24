@@ -58,18 +58,20 @@ describe('titleRevealProgress (position réelle du titre)', () => {
 function renderHeader(progress: number, props: Partial<Parameters<typeof DynamicVendorHeader>[0]>) {
   const onBack = jest.fn();
   const onToggleFavorite = jest.fn();
+  const onShare = jest.fn();
   const view = render(
     <DynamicVendorHeader
       title="Saveurs de Dakar"
       progress={{ value: progress } as never}
       safeAreaTop={47}
       onBack={onBack}
+      onShare={onShare}
       isFavorite={false}
       onToggleFavorite={onToggleFavorite}
       {...props}
     />,
   );
-  return { view, onBack, onToggleFavorite };
+  return { view, onBack, onShare, onToggleFavorite };
 }
 
 const opacityOf = (testID: string) =>
@@ -119,10 +121,12 @@ describe('DynamicVendorHeader', () => {
     );
   });
 
-  it('Retour et Favori appellent leurs actions ; le cœur annonce son état', async () => {
-    const { view, onBack, onToggleFavorite } = renderHeader(0, { isFavorite: true });
+  it('Retour, Partager et Favori appellent leurs actions ; le cœur annonce son état', async () => {
+    const { view, onBack, onShare, onToggleFavorite } = renderHeader(0, { isFavorite: true });
     await view;
     await fireEvent.press(screen.getByRole('button', { name: 'Retour' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Partager Saveurs de Dakar' }));
+    expect(onShare).toHaveBeenCalledTimes(1);
     const heart = screen.getByRole('button', { name: 'Retirer Saveurs de Dakar des favoris' });
     expect(heart).toBeSelected();
     await fireEvent.press(heart);

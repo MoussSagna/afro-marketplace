@@ -1,7 +1,6 @@
 import { DEMO_PROVIDER_ID, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { Linking } from 'react-native';
 import ProReviewsRoute from '../../../app/pro/avis';
 import ProProfileTab from '../../../app/pro/(tabs)/profil';
 import { useSessionStore } from '@/stores/session';
@@ -49,17 +48,7 @@ describe('Profil pro (lot M15b)', () => {
     expect(
       screen.getByRole('button', { name: `Avis reçus, ${unanswered} sans réponse` }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Voir ma page publique' })).toBeOnTheScreen();
-  });
-
-  it('les photos se modifient encore sur le site : la ligne ouvre la bonne page', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    await open('/pro/profil');
-    expect(
-      await screen.findByRole('button', { name: /^Formules et prix, \d+$/ }),
-    ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('link', { name: /^Photos, \d+, sur le site$/ }));
-    expect(openURL).toHaveBeenCalledWith('https://wenzee.example/pro/profil');
+    expect(screen.getByRole('button', { name: 'Ma page publique' })).toBeOnTheScreen();
   });
 
   it('met le profil en pause, puis le réactive', async () => {
@@ -69,7 +58,7 @@ describe('Profil pro (lot M15b)', () => {
     await fireEvent(visible, 'valueChange', false);
     expect(await screen.findByText(/^Ton profil est en pause/)).toBeOnTheScreen();
     expect(providerOf(db).status).toBe('paused');
-    expect(screen.queryByRole('button', { name: 'Voir ma page publique' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ma page publique' })).toBeNull();
 
     await fireEvent(screen.getByLabelText('Profil visible'), 'valueChange', true);
     expect(await screen.findByText('En ligne')).toBeOnTheScreen();

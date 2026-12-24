@@ -1,4 +1,4 @@
-import type { Booking, Review } from '../types';
+import type { Booking, BookingSummary, Review } from '../types';
 import { allow, deny, type RuleResult } from './ruleResult';
 
 export type ReviewDenial = 'not_your_booking' | 'booking_not_completed' | 'already_reviewed';
@@ -47,5 +47,30 @@ export function computeProviderRating(reviews: ReadonlyArray<Pick<Review, 'ratin
   return {
     ratingAverage: Math.round((sum / published.length) * 10) / 10,
     ratingCount: published.length,
+  };
+}
+
+/** Une réservation dont l'avis est écrit. */
+export type ReviewedBooking = BookingSummary & { review: Review };
+
+/**
+ * La page « Mes avis » du client, à partir de ses réservations :
+ * - `toReview` : les prestations terminées qui attendent son avis (règle n° 6), la plus récente d'abord ;
+ * - `reviewed` : les avis déjà écrits, le dernier écrit d'abord.
+ */
+export function groupClientReviews(
+  bookings: readonly BookingSummary[],
+  userId: string,
+): { toReview: BookingSummary[]; reviewed: ReviewedBooking[] } {
+  return {
+    toReview: bookings
+      .filter(
+        ({ booking, review }) =>
+          canReviewBooking({ booking, userId, existingReviews: review ? [review] : [] }).allowed,
+      )
+      .sort((a, b) => b.booking.eventDate.localeCompare(a.booking.eventDate)),
+    reviewed: bookings
+      .filter((summary): summary is ReviewedBooking => summary.review !== undefined)
+      .sort((a, b) => b.review.createdAt.localeCompare(a.review.createdAt)),
   };
 }

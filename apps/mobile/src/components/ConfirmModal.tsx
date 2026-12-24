@@ -46,6 +46,7 @@ export function ConfirmModal({
         <View className="flex-1 items-center justify-center px-6">
           <Pressable
             className="absolute inset-0 bg-black/40"
+            accessibilityRole="button"
             accessibilityLabel={t('common.cancel')}
             onPress={onCancel}
           />

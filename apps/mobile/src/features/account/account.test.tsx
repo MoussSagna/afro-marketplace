@@ -32,6 +32,8 @@ const routes = {
   '(tabs)/_layout': ClientTabsLayout,
   '(tabs)/index': Empty,
   demandes: RequestsRoute,
+  reservations: Empty,
+  'avis/index': Empty,
   '(tabs)/messages': Empty,
   '(tabs)/compte': AccountTab,
   'mon-compte/informations': InfoRoute,
@@ -68,13 +70,11 @@ afterEach(async () => {
 });
 
 describe('Compte (lot M12b)', () => {
-  it('montre qui je suis, et « Devenir pro » ouvre le site', async () => {
+  it('montre qui je suis, sans passage côté prestataire ; l’aide ouvre le site', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const { user } = await open('/compte');
     expect(await screen.findByText(user.email)).toBeOnTheScreen();
-    expect(screen.getByText('Tu es prestataire ?')).toBeOnTheScreen();
-    await press('Devenir pro');
-    expect(openURL).toHaveBeenCalledWith(siteUrl('/devenir-prestataire'));
+    expect(screen.queryByRole('button', { name: /pro$/ })).toBeNull();
     await press('Aide et FAQ');
     expect(openURL).toHaveBeenLastCalledWith(siteUrl('/faq'));
   });
@@ -88,6 +88,15 @@ describe('Compte (lot M12b)', () => {
     expect(await screen.findByRole('header', { name: 'Mes demandes' })).toBeOnTheScreen();
     await press('Retour');
     expect(screen).toHavePathname('/compte');
+  });
+
+  it.each([
+    ['Mes réservations', '/reservations'],
+    ['Mes avis', '/avis'],
+  ])('« %s » s’ouvre depuis Profil', async (label, path) => {
+    await open('/compte', undefined, { withStack: true });
+    await press(label);
+    expect(screen).toHavePathname(path);
   });
 
   it('Apparence : panneau du bas, thème appliqué dès le choix, « Terminé » ferme', async () => {

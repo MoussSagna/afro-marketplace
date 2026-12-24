@@ -1,15 +1,22 @@
 import {
+  FILTER_EVENT_TYPES,
+  FILTER_LANGUAGES,
+  toggleInList,
+  toggleSubcategory,
   useCategories,
   useCulturalOrigins,
   usePriceHistogram,
+  useTravelZone,
+  type EventType,
   type ProviderSearchFilters,
   type ProviderSort,
+  type SubcategoryChoice,
 } from '@afro/common';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { Check, MapPin, Search, Star } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Calendar } from '@/components/Calendar';
 import { Chip, Text } from '@/components/ui';
@@ -18,11 +25,12 @@ import { mainCategories } from '@/lib/categories';
 import { cn } from '@/lib/cn';
 import { todayIso } from '@/lib/dates';
 import { useThemeColors } from '@/theme/useTheme';
+import { languageName } from '../provider-profile/profileText';
 import { BudgetSlider } from './BudgetSlider';
 import { CATEGORY_ICONS } from './categoryIcons';
 import { weekendDates, type FiltersDraft } from './filterDraft';
 import { useRatingText } from './useRatingText';
-import { useCityCounts } from './useCityCounts';
+import { useCitySuggestions } from './useCitySuggestions';
 
 type ViewProps = { draft: FiltersDraft; change(changes: FiltersDraft): void };
 
@@ -90,7 +98,13 @@ export function CategoryView({ draft, change }: ViewProps) {
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               accessibilityLabel={categoryName(category)}
-              onPress={() => change({ category: selected ? undefined : category.slug })}
+              onPress={() =>
+                // Autre catégorie : les prestations cochées de l'ancienne n'ont plus de sens.
+                change({
+                  category: selected ? undefined : category.slug,
+                  subcategories: undefined,
+                })
+              }
               className={cn(
                 'h-[84px] w-[48.5%] justify-between rounded-2xl border p-3',
                 selected ? 'border-[1.5px] border-cta bg-secondary' : 'border-border bg-card',
@@ -115,11 +129,11 @@ export function CategoryView({ draft, change }: ViewProps) {
   );
 }
 
-/** Lieu : un champ de ville, et les vraies villes des prestataires (avec leur nombre). */
+/** Lieu : un champ de ville, et les villes proposées (`useCitySuggestions`). */
 export function WhereView({ draft, change }: ViewProps) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const cities = useCityCounts(draft.city);
+  const cities = useCitySuggestions(draft.city);
   return (
     <View>
       <Intro hint={t('search.sheet.whereHint')} />
@@ -130,7 +144,7 @@ export function WhereView({ draft, change }: ViewProps) {
           placeholder={t('search.sheet.wherePlaceholder')}
           placeholderTextColor={colors['muted-foreground']}
           value={draft.city ?? ''}
-          onChangeText={(city) => change({ city: city || undefined })}
+          onChangeText={(city) => change({ city: city || undefined, travelTo: undefined })}
           autoCapitalize="words"
           autoCorrect={false}
           returnKeyType="done"
@@ -138,15 +152,15 @@ export function WhereView({ draft, change }: ViewProps) {
         />
       </View>
       <View className="mt-3 gap-1">
-        {cities.map(([city, count]) => {
+        {cities.map(({ key, city, hint }) => {
           const selected = draft.city === city;
           return (
             <Pressable
-              key={city}
+              key={key}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`${city}, ${t('search.results', { count })}`}
-              onPress={() => change({ city: selected ? undefined : city })}
+              accessibilityLabel={`${city}, ${hint}`}
+              onPress={() => change({ city: selected ? undefined : city, travelTo: undefined })}
               className="flex-row items-center gap-3 rounded-xl py-1.5 active:opacity-70"
             >
               <View
@@ -162,7 +176,7 @@ export function WhereView({ draft, change }: ViewProps) {
                   {city}
                 </Text>
                 <Text size="xs" tone="muted">
-                  {t('search.results', { count })}
+                  {hint}
                 </Text>
               </View>
               {selected ? <Check size={18} color={colors.primary} strokeWidth={2.6} /> : null}
@@ -170,6 +184,65 @@ export function WhereView({ draft, change }: ViewProps) {
           );
         })}
       </View>
+      {draft.city ? (
+        <TravelZone
+          city={draft.city}
+          active={!!draft.travelTo}
+          onChange={(travelTo) => change({ travelTo })}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * « Se déplace jusqu'à Paris » : garde aussi les prestataires d'ailleurs dont le rayon de déplacement
+ * couvre la ville cherchée (son centre vient de l'API Géo).
+ */
+function TravelZone({
+  city,
+  active,
+  onChange,
+}: {
+  city: string;
+  active: boolean;
+  onChange(travelTo: ProviderSearchFilters['travelTo']): void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const zone = useTravelZone(city);
+  const label = t('search.sheet.travel', { city });
+  const toggle = async (on: boolean) => {
+    if (!on) return onChange(undefined);
+    const center = await zone.locate();
+    if (center) onChange(center);
+  };
+  return (
+    <View className="mt-4 gap-2 border-t border-border pt-4">
+      <View className="flex-row items-center gap-4">
+        <View className="flex-1">
+          <Text size="sm" weight="bold">
+            {label}
+          </Text>
+          <Text size="xs" tone="muted">
+            {t('search.sheet.travelHint', { city })}
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel={label}
+          // Pendant la recherche du centre de la ville, l'interrupteur reste du côté touché.
+          value={active || zone.pending}
+          disabled={zone.pending}
+          onValueChange={(on) => void toggle(on)}
+          trackColor={{ true: colors.cta, false: colors.input }}
+          thumbColor="#FFFFFF"
+        />
+      </View>
+      {zone.failed ? (
+        <Text accessibilityRole="alert" size="sm" weight="semibold" tone="destructive">
+          {t('search.sheet.travelError')}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -292,27 +365,90 @@ export function SortView({ draft, change }: ViewProps) {
   );
 }
 
+/** Des pastilles à cocher, plusieurs à la fois. */
+function ChipChoices({
+  options,
+  selected,
+  onToggle,
+}: {
+  options: { value: string; label: string }[];
+  selected: string[];
+  onToggle(value: string): void;
+}) {
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      {options.map(({ value, label }) => (
+        <Chip
+          key={value}
+          selected={selected.includes(value)}
+          hitSlop={5}
+          onPress={() => onToggle(value)}
+        >
+          {label}
+        </Chip>
+      ))}
+    </View>
+  );
+}
+
+/** Prestations : les sous-catégories de la catégorie choisie (« Traiteurs », « Pâtisserie »…). */
+export function SubcategoriesView({
+  choice,
+  change,
+}: Pick<ViewProps, 'change'> & { choice: SubcategoryChoice }) {
+  const { t } = useTranslation();
+  const categoryName = useCategoryName();
+  return (
+    <View>
+      <Intro hint={t('search.sheet.subcategoriesHint', { group: categoryName(choice.group) })} />
+      <ChipChoices
+        options={choice.options.map((c) => ({ value: c.slug, label: categoryName(c) }))}
+        selected={choice.selected}
+        onToggle={(slug) => change(toggleSubcategory(choice, slug))}
+      />
+    </View>
+  );
+}
+
+/** Type d'événement : le moteur garde le prestataire s'il en accepte un, ou s'il n'a rien précisé. */
+export function EventTypesView({ draft, change }: ViewProps) {
+  const { t } = useTranslation();
+  return (
+    <View>
+      <Intro hint={t('search.sheet.eventTypesHint')} />
+      <ChipChoices
+        options={FILTER_EVENT_TYPES.map((type) => ({
+          value: type,
+          label: t(`eventTypes.${type}`),
+        }))}
+        selected={draft.eventTypes ?? []}
+        onToggle={(type) =>
+          change({ eventTypes: toggleInList(draft.eventTypes, type as EventType) })
+        }
+      />
+    </View>
+  );
+}
+
 /** Origines culturelles (plusieurs possibles : le moteur garde le prestataire s'il en a une). */
 export function OriginsView({ draft, change }: ViewProps) {
   const origins = useCulturalOrigins();
-  const toggle = (slug: string) => {
-    const current = draft.origins ?? [];
-    const next = current.includes(slug) ? current.filter((s) => s !== slug) : [...current, slug];
-    change({ origins: next.length ? next : undefined });
-  };
   return (
-    <View>
-      <View className="flex-row flex-wrap gap-2">
-        {(origins.data ?? []).map((origin) => (
-          <Chip
-            key={origin.id}
-            selected={draft.origins?.includes(origin.slug) ?? false}
-            onPress={() => toggle(origin.slug)}
-          >
-            {origin.name}
-          </Chip>
-        ))}
-      </View>
-    </View>
+    <ChipChoices
+      options={(origins.data ?? []).map((o) => ({ value: o.slug, label: o.name }))}
+      selected={draft.origins ?? []}
+      onToggle={(slug) => change({ origins: toggleInList(draft.origins, slug) })}
+    />
+  );
+}
+
+/** Langues parlées (au moins une des langues cochées). Sans le français : tout le monde le parle. */
+export function LanguagesView({ draft, change }: ViewProps) {
+  return (
+    <ChipChoices
+      options={FILTER_LANGUAGES.map((code) => ({ value: code, label: languageName(code) }))}
+      selected={draft.languages ?? []}
+      onToggle={(code) => change({ languages: toggleInList(draft.languages, code) })}
+    />
   );
 }

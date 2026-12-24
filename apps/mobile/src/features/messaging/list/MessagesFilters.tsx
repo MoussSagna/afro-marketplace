@@ -1,4 +1,4 @@
-import { Archive, FileText, Inbox } from 'lucide-react-native';
+import { Archive, CalendarCheck, FileText, Inbox } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -11,11 +11,12 @@ const LABELS = {
   all: 'messages.filterAll',
   unread: 'messages.filterUnread',
   quotes: 'messages.filterQuotes',
+  bookings: 'messages.filterBookings',
   archived: 'messages.selection.filterArchived',
 } as const;
 
 /**
- * Les pastilles « Tous », « Non lus (n) », « Devis », « Archivées » sous le titre.
+ * Les pastilles « Tous », « Non lus (n) », « Devis », « Réservations », « Archivées » sous le titre.
  * La pastille choisie a un fond ocre clair ; le compteur des non-lus suit les données.
  */
 export function MessagesFilters({
@@ -30,10 +31,13 @@ export function MessagesFilters({
   const { t } = useTranslation();
   const colors = useThemeColors();
 
-  const icons: Record<ConversationFilter, ReactNode> = {
+  const icons: Record<(typeof CONVERSATION_FILTERS)[number], ReactNode> = {
     all: <Inbox size={18} color={value === 'all' ? colors.primary : colors.foreground} />,
     unread: <View className="h-2.5 w-2.5 rounded-full bg-primary" />,
     quotes: <FileText size={18} color={value === 'quotes' ? colors.primary : colors.foreground} />,
+    bookings: (
+      <CalendarCheck size={18} color={value === 'bookings' ? colors.primary : colors.foreground} />
+    ),
     archived: (
       <Archive size={18} color={value === 'archived' ? colors.primary : colors.foreground} />
     ),
@@ -66,7 +70,7 @@ export function MessagesFilters({
             accessibilityLabel={label}
             onPress={() => onChange(filter)}
             className={cn(
-              'h-10 flex-row items-center gap-2 rounded-full px-4 active:opacity-80',
+              'h-11 flex-row items-center gap-2 rounded-full px-4 active:opacity-80',
               selected ? 'bg-cta/25' : 'bg-muted',
             )}
           >

@@ -143,6 +143,7 @@ function providerRow(p: ProviderProfile) {
     category_ids: sqlUuidArray(p.categoryIds),
     cultural_origin_ids: sqlUuidArray(p.culturalOriginIds),
     languages: sqlTextArray(p.languages),
+    event_types: sqlTextArray(p.eventTypes),
     city: sqlText(p.city),
     postal_code: sqlText(p.postalCode),
     lat: sqlNumber(p.location?.lat),

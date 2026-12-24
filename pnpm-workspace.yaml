@@ -11,5 +11,8 @@ overrides:
 # Correctifs appliqués à des dépendances (voir le dossier patches/) :
 # - react-native-css-interop (NativeWind) lisait ImageBackground, déprécié depuis
 #   React Native 0.88, ce qui affichait un avertissement Metro au démarrage de l'app.
+# - @gorhom/bottom-sheet (les panneaux du bas) donne à Reanimated des listes de dépendances que
+#   Reanimated 4 ignore sur téléphone, avec un avertissement à l'ouverture d'un panneau. Retirées.
 patchedDependencies:
+  '@gorhom/bottom-sheet@5.2.14': patches/@gorhom__bottom-sheet@5.2.14.patch
   react-native-css-interop@0.2.7: patches/react-native-css-interop@0.2.7.patch

@@ -169,6 +169,7 @@ export function myProviderApi(supabase: SupabaseClient): MyProviderApi {
         categoryIds: 'category_ids',
         culturalOriginIds: 'cultural_origin_ids',
         languages: 'languages',
+        eventTypes: 'event_types',
         city: 'city',
         postalCode: 'postal_code',
         travelRadiusKm: 'travel_radius_km',

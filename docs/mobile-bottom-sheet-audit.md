@@ -2,7 +2,11 @@
 
 Demande de Mouss (28/11/2026) : refondre « Ajouter à un événement » avec `@gorhom/bottom-sheet`, et passer en revue
 tout `apps/mobile` pour savoir **où le panneau du bas est le bon geste, et où il ne l'est pas**.
-Seule la migration « Ajouter à un événement » est faite. **Le reste attend la validation de Mouss.**
+
+> **Terminé le 23/12/2026**, à la demande de Mouss : tous les panneaux de l'app utilisent `AppBottomSheet`.
+> `components/BottomSheet.tsx` n'est plus l'ancien système : c'est le même panneau, ouvert par `visible` au lieu d'une ref.
+> « Signaler ce profil » n'est plus en plein écran. La suite du document est l'audit du 28/11, gardé pour ses règles
+> (§ 2) et ses raisons.
 
 ## 1. Ce qui existe aujourd'hui
 
@@ -40,8 +44,8 @@ Règles du composant (`AppBottomSheet`), à respecter pour chaque nouveau pannea
    92 % fixe pour les panneaux riches (filtres).
 4. **Action principale collée en bas** (`footer` → `BottomSheetFooter`), au-dessus de la zone sûre.
 5. **Fermeture** : glissement vers le bas, toucher le fond (opacité 0,45), la croix, ou le retour d'Android.
-6. **Clavier** : `keyboardBehavior="interactive"`. Dans un panneau, utiliser `BottomSheetTextInput`
-   (pas `TextInput`) pour que le panneau suive le clavier.
+6. **Clavier** : `keyboardBehavior="interactive"`. Dans un panneau, utiliser notre `Input` (il devient
+   `BottomSheetTextInput` tout seul) ou `BottomSheetTextInput`, jamais `TextInput` : le panneau suit le clavier.
 7. **Retour d'information dans le panneau**, pas en toast (voir 5.1).
 8. **Avant de naviguer**, fermer le panneau (`dismiss()`). Sinon il reste affiché par-dessus l'écran suivant, car il
    vit dans le provider racine.
@@ -85,13 +89,13 @@ Règles du composant (`AppBottomSheet`), à respecter pour chaque nouveau pannea
 
 ## 4. Détail par migration recommandée
 
-| Composant                     | Fichier                                         | Fonctionnement actuel                                                       | Amélioration attendue                                                                        | Difficulté | Dépendances                                              | Risque de régression                                                             |
-| ----------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Accepter le devis             | `src/features/bookings/QuoteActions.tsx`        | `BottomSheet` (Modal) : adresse, conditions, case, « Accepter et réserver » | Glissement pour fermer, clavier mieux suivi (`BottomSheetTextInput`), même look que le reste | Moyenne    | AppBottomSheet ; tests `bookings.test.tsx` (faux gorhom) | **Moyen** : parcours de réservation (règle n° 5). Tests existants à garder verts |
-| Décliner une demande (pro)    | `src/features/pro/DeclineRequestSheet.tsx`      | `BottomSheet` : motifs + motif libre                                        | Idem, avec `fitContent`                                                                      | Faible     | AppBottomSheet ; `proRequests.test.tsx`                  | Faible                                                                           |
-| Apparence / Langue / Mentions | `src/features/account/ChoiceSheet.tsx`          | `BottomSheet` + liste de choix                                              | `fitContent` : panneau court, pas de grand vide                                              | Faible     | AppBottomSheet ; `account.test.tsx`                      | Faible                                                                           |
-| Date du formulaire            | `src/features/events/EventFormScreen.tsx`       | `BottomSheet` + `Calendar`                                                  | Même geste que la date des filtres                                                           | Faible     | AppBottomSheet                                           | Faible                                                                           |
-| Signaler un profil            | `src/features/provider-profile/ReportSheet.tsx` | `FullScreenModal` : motifs + détails                                        | Action courte, on garde la fiche visible derrière                                            | Faible     | AppBottomSheet, `BottomSheetTextInput`                   | Faible                                                                           |
+| Composant                     | Fichier                                                   | Fonctionnement actuel                                                       | Amélioration attendue                                                                        | Difficulté | Dépendances                                              | Risque de régression                                                             |
+| ----------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Accepter le devis             | `src/features/bookings/QuoteActions.tsx`                  | `BottomSheet` (Modal) : adresse, conditions, case, « Accepter et réserver » | Glissement pour fermer, clavier mieux suivi (`BottomSheetTextInput`), même look que le reste | Moyenne    | AppBottomSheet ; tests `bookings.test.tsx` (faux gorhom) | **Moyen** : parcours de réservation (règle n° 5). Tests existants à garder verts |
+| Décliner une demande (pro)    | `src/features/pro/request-detail/DeclineRequestSheet.tsx` | `BottomSheet` : motifs + motif libre                                        | Idem, avec `fitContent`                                                                      | Faible     | AppBottomSheet ; `proRequests.test.tsx`                  | Faible                                                                           |
+| Apparence / Langue / Mentions | `src/features/account/ChoiceSheet.tsx`                    | `BottomSheet` + liste de choix                                              | `fitContent` : panneau court, pas de grand vide                                              | Faible     | AppBottomSheet ; `account.test.tsx`                      | Faible                                                                           |
+| Date du formulaire            | `src/features/events/EventFormScreen.tsx`                 | `BottomSheet` + `Calendar`                                                  | Même geste que la date des filtres                                                           | Faible     | AppBottomSheet                                           | Faible                                                                           |
+| Signaler un profil            | `src/features/provider-profile/ReportSheet.tsx`           | `FullScreenModal` : motifs + détails                                        | Action courte, on garde la fiche visible derrière                                            | Faible     | AppBottomSheet, `BottomSheetTextInput`                   | Faible                                                                           |
 
 Quand les quatre premières seront faites, `src/components/BottomSheet.tsx` pourra être **supprimé** : un seul système
 de panneaux dans l'app.

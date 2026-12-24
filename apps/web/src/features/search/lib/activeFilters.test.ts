@@ -61,6 +61,36 @@ describe('filtres actifs', () => {
     expect(activeFilters({ origins: ['mali'] })[0]!.remove).toEqual({ origins: undefined });
   });
 
+  it('une puce par sous-catégorie et par langue, chacune retirable seule', () => {
+    const list = activeFilters(
+      { subcategories: ['traiteurs', 'inconnue'], languages: ['wolof', 'en'] },
+      { categories },
+    );
+    expect(list.map((f) => f.label)).toEqual([
+      'Traiteurs',
+      'inconnue',
+      'Parle wolof',
+      'Parle anglais',
+    ]);
+    expect(list.find((f) => f.key === 'subcategory-traiteurs')!.remove).toEqual({
+      subcategories: ['inconnue'],
+    });
+    expect(list.find((f) => f.key === 'language-en')!.remove).toEqual({ languages: ['wolof'] });
+    expect(activeFilters({ languages: ['en'] })[0]!.remove).toEqual({ languages: undefined });
+  });
+
+  it('zone de déplacement : une puce, sa croix ne retire que la zone', () => {
+    const list = activeFilters({ city: 'Paris', travelTo: { lat: 48.85, lng: 2.35 } });
+    expect(list.map((f) => f.label)).toEqual(['Paris', 'Se déplace jusqu’à Paris']);
+    expect(list[1]!.remove).toEqual({ travelTo: undefined });
+  });
+
+  it('type d’événement : une puce par type', () => {
+    const list = activeFilters({ eventTypes: ['wedding', 'baptism'] });
+    expect(list.map((f) => f.label)).toEqual(['Mariage', 'Baptême']);
+    expect(list[0]!.remove).toEqual({ eventTypes: ['baptism'] });
+  });
+
   it('page catégorie : pas de puce pour la catégorie imposée', () => {
     expect(activeFilters({ category: 'traiteurs' }, { categories, lockedCategory: true })).toEqual(
       [],

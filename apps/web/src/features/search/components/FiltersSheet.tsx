@@ -7,6 +7,9 @@ import {
   useProviderSearch,
   type ProviderSearchFilters,
   type ProviderSort,
+  subcategoryChoice,
+  toggleInList,
+  toggleSubcategory,
 } from '@afro/common';
 import {
   ArrowUpDown,
@@ -15,7 +18,10 @@ import {
   ChevronDown,
   CircleDollarSign,
   Globe,
+  Languages,
   LayoutGrid,
+  PartyPopper,
+  ListChecks,
   MapPin,
   Star,
   Users,
@@ -41,10 +47,13 @@ import {
   type SheetDraft,
   type SheetSectionKey,
 } from '../lib/filterSheet';
+import { EVENT_TYPE_FILTER_OPTIONS } from '../lib/eventTypes';
+import { LANGUAGE_FILTER_OPTIONS } from '../lib/languages';
 import { suggestCities } from '../lib/searchDraft';
 import { BudgetRangeFilter } from './BudgetRangeFilter';
 import { DatePicker } from './guided-search/DatePicker';
 import { RatingStars } from './SearchFilters';
+import { TravelZoneToggle } from './TravelZoneToggle';
 
 interface FiltersSheetProps {
   open: boolean;
@@ -130,6 +139,7 @@ function SheetBody({
         Object.entries(summaries).map(([key, summary]) => [key, summary.active]),
       ) as Record<SheetSectionKey, boolean>,
   );
+  const subcategories = subcategoryChoice(categories.data, draft, { locked: lockedCategory });
   const section = (key: SheetSectionKey) => ({
     value: summaries[key].value,
     active: summaries[key].active,
@@ -161,6 +171,47 @@ function SheetBody({
             <CategoryChoice draft={draft} change={change} />
           </SheetSection>
         )}
+        {subcategories && (
+          // La clé suit le groupe : changer de catégorie referme la section sur la nouvelle liste.
+          <SheetSection
+            key={subcategories.group.id}
+            icon={ListChecks}
+            label="Prestations"
+            {...section('subcategories')}
+          >
+            <p className="mb-3 text-sm text-muted-foreground">
+              {subcategories.group.name} : plusieurs choix possibles.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {subcategories.options.map((category) => (
+                <ChoiceChip
+                  key={category.id}
+                  selected={subcategories.selected.includes(category.slug)}
+                  onClick={() =>
+                    change(
+                      toggleSubcategory(subcategories, category.slug, { locked: lockedCategory }),
+                    )
+                  }
+                >
+                  {category.name}
+                </ChoiceChip>
+              ))}
+            </div>
+          </SheetSection>
+        )}
+        <SheetSection icon={PartyPopper} label="Événement" {...section('eventTypes')}>
+          <div className="flex flex-wrap gap-2">
+            {EVENT_TYPE_FILTER_OPTIONS.map(({ type, name }) => (
+              <ChoiceChip
+                key={type}
+                selected={draft.eventTypes?.includes(type) ?? false}
+                onClick={() => change({ eventTypes: toggleInList(draft.eventTypes, type) })}
+              >
+                {name}
+              </ChoiceChip>
+            ))}
+          </div>
+        </SheetSection>
         <SheetSection icon={MapPin} label="Lieu" {...section('where')}>
           <CityChoice draft={draft} change={change} />
         </SheetSection>
@@ -212,6 +263,19 @@ function SheetBody({
                 </ChoiceChip>
               );
             })}
+          </div>
+        </SheetSection>
+        <SheetSection icon={Languages} label="Langues" {...section('languages')}>
+          <div className="flex flex-wrap gap-2">
+            {LANGUAGE_FILTER_OPTIONS.map((language) => (
+              <ChoiceChip
+                key={language.code}
+                selected={draft.languages?.includes(language.code) ?? false}
+                onClick={() => change({ languages: toggleInList(draft.languages, language.code) })}
+              >
+                {language.name}
+              </ChoiceChip>
+            ))}
           </div>
         </SheetSection>
         <VerifiedRow draft={draft} change={change} />
@@ -294,7 +358,7 @@ function SheetSection({
 
 type ChoiceProps = { draft: SheetDraft; change: (changes: Partial<SheetDraft>) => void };
 
-/** Une pastille à choisir (catégorie, origine), 44 px de haut. */
+/** Une pastille à choisir (catégorie, prestation, origine, langue), 44 px de haut. */
 function ChoiceChip({
   selected,
   onClick,
@@ -333,7 +397,10 @@ function CategoryChoice({ draft, change }: ChoiceProps) {
           <ChoiceChip
             key={category.id}
             selected={selected}
-            onClick={() => change({ category: selected ? undefined : category.slug })}
+            // Autre catégorie : les prestations cochées de l'ancienne n'ont plus de sens.
+            onClick={() =>
+              change({ category: selected ? undefined : category.slug, subcategories: undefined })
+            }
           >
             {category.name}
           </ChoiceChip>
@@ -355,7 +422,8 @@ function CityChoice({ draft, change }: ChoiceProps) {
         id={`${id}-city`}
         type="text"
         value={draft.city ?? ''}
-        onChange={(event) => change({ city: event.target.value || undefined })}
+        // Autre ville : la zone de déplacement était calculée pour l'ancienne.
+        onChange={(event) => change({ city: event.target.value || undefined, travelTo: undefined })}
         placeholder="Ville, département…"
         autoComplete="address-level2"
         className="h-12 rounded-xl bg-card px-4 text-base ring-1 ring-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -365,12 +433,24 @@ function CityChoice({ draft, change }: ChoiceProps) {
           <ChoiceChip
             key={city.name}
             selected={draft.city === city.name}
-            onClick={() => change({ city: draft.city === city.name ? undefined : city.name })}
+            onClick={() =>
+              change({
+                city: draft.city === city.name ? undefined : city.name,
+                travelTo: undefined,
+              })
+            }
           >
             {city.name}
           </ChoiceChip>
         ))}
       </div>
+      {draft.city && (
+        <TravelZoneToggle
+          city={draft.city}
+          value={draft.travelTo}
+          onChange={(travelTo) => change({ travelTo })}
+        />
+      )}
     </div>
   );
 }

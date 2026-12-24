@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { authMessages, passwordRules } from '../schemas/auth';
+import { readGuestCsvLines } from '../rules/eventGuestCsv';
+import { eventGuestMessages } from '../schemas/eventGuest';
 import { formatPrice } from '../utils/formatPrice';
 import { en, errorKeyOf, fr, localeOf, pickLanguage } from './index';
 import {
   CLIENT_TAB_LABELS,
   CLIENT_TYPE_LABELS,
+  PROVIDER_REQUEST_TAB_LABELS,
   PROVIDER_SORT_LABELS,
+  REQUEST_SORT_LABELS,
   REQUEST_STATUS_LABELS,
   EVENT_BUDGET_LABELS,
   EVENT_PROVIDER_STATUS_LABELS,
-  EVENT_STATUS_LABELS,
+  EVENT_FILTER_LABELS,
+  EVENT_PERIOD_LABELS,
   EVENT_TYPE_LABELS,
   LANGUAGE_LABELS,
   LEGAL_TYPE_LABELS,
@@ -49,8 +54,9 @@ describe('Traductions (lot M6b)', () => {
     }
   });
 
-  it('chaque message d’erreur des schémas de connexion a sa traduction', () => {
-    for (const message of Object.values(authMessages)) {
+  it('chaque message d’erreur des schémas de connexion et du formulaire d’invité a sa traduction', () => {
+    const { selectionRequired: _, ...guestForm } = eventGuestMessages;
+    for (const message of [...Object.values(authMessages), ...Object.values(guestForm)]) {
       const found = errorKeyOf(message);
       expect(found, message).not.toBeNull();
       expect(get(en, found!.key)).toBeTruthy();
@@ -97,7 +103,21 @@ describe('Libellés partagés site + app', () => {
     expect(PRICING_TYPE_LABELS).toBe(fr.proEdit.pricing);
     expect(PLANNED_EVENT_TYPE_LABELS).toBe(fr.events.types);
     expect(EVENT_BUDGET_LABELS).toBe(fr.events.budgets);
-    expect(EVENT_STATUS_LABELS).toBe(fr.events.status);
+    expect(EVENT_PERIOD_LABELS).toBe(fr.events.periods);
+    expect(EVENT_FILTER_LABELS).toBe(fr.events.filters);
     expect(EVENT_PROVIDER_STATUS_LABELS).toBe(fr.events.providerStatus);
+    expect(PROVIDER_REQUEST_TAB_LABELS).toBe(fr.proRequests.tabNames);
+    expect(REQUEST_SORT_LABELS).toBe(fr.proRequests.sorts);
+  });
+
+  it('chaque erreur d’une ligne importée (invités, CSV) a sa traduction', () => {
+    const mapping = ['firstName', 'lastName', 'email', 'status', 'companions', 'children'] as const;
+    const rows = [
+      ['', '', 'x', 'bof', 'deux', 'trois'],
+      ['Awa', 'Cissé', '', '', '99', '99'],
+    ];
+    const errors = readGuestCsvLines(rows, mapping).flatMap((l) => ('errors' in l ? l.errors : []));
+    expect(errors.length).toBeGreaterThanOrEqual(7);
+    for (const error of errors) expect(errorKeyOf(error), error).not.toBeNull();
   });
 });

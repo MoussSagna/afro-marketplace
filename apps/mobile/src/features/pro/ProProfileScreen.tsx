@@ -5,30 +5,28 @@ import {
   type MyProviderDetails,
 } from '@afro/common';
 import { useRouter, type Href } from 'expo-router';
-import { ChevronRight, ExternalLink } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { QueryState } from '@/components/QueryState';
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { cn } from '@/lib/cn';
-import { SITE_PAGES, siteUrl } from '@/lib/site';
 import { useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
 import { sectionHref } from './profile-edit/profileEdit';
 import { profileHref } from '../providers/profileHref';
 import { ProviderCard } from '../providers/ProviderCard';
-import { useSwitchMode } from './useSwitchMode';
 
 /**
- * « Mon profil » (S7, lots M15b et M15c), dernier onglet du mode pro :
+ * « Mon profil » (S7, lots M15b et M15c), dernier onglet du prestataire :
  * - l'aperçu de sa carte dans la recherche, et l'état du profil (« En ligne », « En pause »…) ;
- * - les sections du profil (avis reçus, présentation, formules, zone…) : elles se modifient
- *   dans l'app (lot M15c), sauf les photos qui s'ouvrent encore sur le site ;
+ * - « Ma page publique » (si elle est en ligne), les réservations, puis les sections du profil (avis reçus, présentation, formules, zone…) : elles se modifient
+ *   dans l'app ;
  * - « Profil visible » : la pause pendant les vacances ;
- * - « Revenir en mode client ».
+ * - « Mon compte » : informations, mot de passe, langue, se déconnecter.
  */
 export function ProProfileScreen() {
   const { t } = useTranslation();
@@ -61,7 +59,6 @@ function Profile({ details }: { details: MyProviderDetails }) {
   const colors = useThemeColors();
   const router = useRouter();
   const { apiError } = useErrorText();
-  const { toClient } = useSwitchMode();
   const reviews = useMyReviews();
   const pause = useSetMyProviderProfilePaused();
   const { profile, offerings, media } = details;
@@ -71,7 +68,6 @@ function Profile({ details }: { details: MyProviderDetails }) {
   const toAnswer = (reviews.data ?? []).filter(
     (r) => !r.providerReply && r.status === 'published',
   ).length;
-  const onSite = () => void Linking.openURL(siteUrl(SITE_PAGES.providerProfile));
   const sections: { label: string; count?: number; href: Href }[] = [
     { label: t('proProfile.presentation'), href: sectionHref('presentation') },
     {
@@ -79,6 +75,7 @@ function Profile({ details }: { details: MyProviderDetails }) {
       count: offerings.length,
       href: '/pro/formules',
     },
+    { label: t('proProfile.photos'), count: media.length, href: '/pro/photos' },
     { label: t('proProfile.zone'), href: sectionHref('zone') },
     { label: t('proProfile.cancellation'), href: sectionHref('annulation') },
     { label: t('proProfile.legal'), href: sectionHref('legal') },
@@ -111,37 +108,34 @@ function Profile({ details }: { details: MyProviderDetails }) {
         </View>
       ) : null}
       {inOnboarding ? (
-        <Button fullWidth onPress={onSite}>
-          {t('proProfile.finishOnSite')}
+        <Button fullWidth onPress={() => router.push('/pro/inscription')}>
+          {t('pro.banner.draftCta')}
         </Button>
       ) : null}
 
       <Card className="px-3.5 py-0" accessibilityLabel={t('proProfile.sections')}>
+        {published ? (
+          <Row
+            label={t('proProfile.publicPage')}
+            onPress={() => router.push(profileHref(profile.slug))}
+          />
+        ) : null}
+        <Row label={t('proBookings.title')} onPress={() => router.push('/pro/reservations')} />
         <Row
           label={t('proProfile.reviews')}
           badge={toAnswer > 0 ? t('proProfile.toAnswer', { count: toAnswer }) : undefined}
           onPress={() => router.push('/pro/avis')}
         />
-        {sections.map((row) => (
+        {sections.map((row, index) => (
           <Row
             key={row.label}
             label={row.label}
             count={row.count}
             onPress={() => router.push(row.href)}
+            last={index === sections.length - 1}
           />
         ))}
-        {/* Les photos se modifient encore sur le site (envoi d'images : plus tard). */}
-        <Row
-          label={t('proProfile.photos')}
-          count={media.length}
-          external={t('proProfile.onSite')}
-          onPress={onSite}
-          last
-        />
       </Card>
-      <Text size="xs" tone="muted">
-        {t('proProfile.onSiteHint')}
-      </Text>
 
       {canPause ? (
         <View className="min-h-touch flex-row items-center gap-3">
@@ -169,46 +163,32 @@ function Profile({ details }: { details: MyProviderDetails }) {
         </Text>
       ) : null}
 
-      <View className="gap-2">
-        {published ? (
-          <Button
-            variant="secondary"
-            fullWidth
-            onPress={() => router.push(profileHref(profile.slug))}
-          >
-            {t('proProfile.publicPage')}
-          </Button>
-        ) : null}
-        <Button variant="ghost" fullWidth onPress={toClient}>
-          {t('pro.switchToClient')}
-        </Button>
-      </View>
+      <Card className="px-3.5 py-0">
+        <Row label={t('account.screenTitle')} onPress={() => router.push('/pro/compte')} last />
+      </Card>
     </>
   );
 }
 
-/** Une section du profil : libellé, compteur ou pastille, puis chevron (ou « sur le site »). */
+/** Une section du profil : libellé, compteur ou pastille, puis chevron. */
 function Row({
   label,
   count,
   badge,
-  external,
   onPress,
   last,
 }: {
   label: string;
   count?: number;
   badge?: string;
-  /** Si la section s'ouvre sur le site : ce qui est dit à VoiceOver (« sur le site »). */
-  external?: string;
   onPress(): void;
   last?: boolean;
 }) {
   const colors = useThemeColors();
   return (
     <Pressable
-      accessibilityRole={external ? 'link' : 'button'}
-      accessibilityLabel={[label, count !== undefined ? String(count) : undefined, badge, external]
+      accessibilityRole="button"
+      accessibilityLabel={[label, count !== undefined ? String(count) : undefined, badge]
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
@@ -223,11 +203,7 @@ function Row({
       {count !== undefined ? <Badge>{String(count)}</Badge> : null}
       {badge ? <Badge variant="sun">{badge}</Badge> : null}
       <View className="flex-1" />
-      {external ? (
-        <ExternalLink size={16} color={colors['muted-foreground']} />
-      ) : (
-        <ChevronRight size={18} color={colors['muted-foreground']} />
-      )}
+      <ChevronRight size={18} color={colors['muted-foreground']} />
     </Pressable>
   );
 }

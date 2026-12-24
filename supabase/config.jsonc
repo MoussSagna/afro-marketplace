@@ -479,10 +479,13 @@
     // },
   },
 
-  // Edge Functions (dossier supabase/functions). « envoyer-emails » est appelée par la base avec son
+  // Edge Functions (dossier supabase/functions). « envoyer-emails » et « envoyer-push » sont appelées par la base avec leur
   // propre mot de passe (ENVOI_EMAILS_SECRET), pas avec la session d'un utilisateur : pas de vérification JWT.
   "functions": {
     "envoyer-emails": {
+      "verify_jwt": false
+    },
+    "envoyer-push": {
       "verify_jwt": false
     }
   },

@@ -1,5 +1,5 @@
 import { createHttpApiClient, type ApiClient } from '@afro/common';
-import { createHandlers, createMockDb } from '@afro/common/mocks';
+import { createHandlers, createMockDb, geoHandlers } from '@afro/common/mocks';
 import { QueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { createMockFetch } from '@/lib/api/mockFetch';
@@ -14,6 +14,11 @@ export function demoApi() {
     getToken: () => useSessionStore.getState().token,
   });
   return { db, api };
+}
+
+/** Branche la fausse API Géo (villes proposées) à la place du réseau, pour le test en cours. */
+export function mockGeoApi() {
+  globalThis.fetch = createMockFetch(geoHandlers);
 }
 
 /** Les fournisseurs de l'app pour un test : pas de nouvel essai, pas de minuteur de nettoyage. */

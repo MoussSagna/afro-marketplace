@@ -363,6 +363,222 @@ describe('Recherche (P2) : présentation des résultats', () => {
   });
 });
 
+describe('Filtres enrichis : plusieurs sous-catégories et langues', () => {
+  it('Type de prestation : depuis « Traiteurs », ajouter « Pâtisserie » élargit la recherche', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+
+    await openSection('Type de prestation');
+    const group = screen.getByRole('group', { name: 'Type de prestation' });
+    expect(within(group).getByRole('button', { name: 'Traiteurs' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(within(group).getByRole('button', { name: 'Gâteaux & pâtisserie' }));
+
+    expect(await screen.findByText('7 prestataires')).toBeInTheDocument();
+    expect(await resultNames()).toContain('Douceurs Créoles');
+    expect(router.state.location.search).toBe(
+      '?categorie=traiteur-boissons&sous-categories=traiteurs%2Cpatisserie',
+    );
+    // Une puce par prestation dans les filtres actifs ; sa croix ne retire qu'elle.
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer le filtre : Gâteaux & pâtisserie' }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        '?categorie=traiteur-boissons&sous-categories=traiteurs',
+      ),
+    );
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+  });
+
+  it('changer de prestation dans la recherche du haut retire les sous-catégories cochées', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute(
+      '/recherche?categorie=traiteur-boissons&sous-categories=traiteurs,patisserie',
+    );
+    await resultNames();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer le filtre : Traiteur & boissons' }),
+    );
+
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(await screen.findByText('33 prestataires')).toBeInTheDocument();
+  });
+
+  it('pas de section Type de prestation sans catégorie', async () => {
+    renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+    expect(screen.queryByRole('button', { name: /^Type de prestation/ })).not.toBeInTheDocument();
+  });
+
+  it('Langues parlées : cocher Wolof puis Lingala (« ou »), sans le français', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+
+    await openSection('Langues parlées');
+    expect(screen.queryByRole('checkbox', { name: 'Français' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Wolof' }));
+    expect(await screen.findByText('3 prestataires')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Lingala' }));
+    expect(await screen.findByText('7 prestataires')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?langues=wolof%2Clingala');
+    expect(screen.getByRole('button', { name: 'Retirer le filtre : Parle wolof' })).toBeVisible();
+  });
+
+  it('Langues parlées : « Voir plus » déplie toute la liste', async () => {
+    const user = userEvent.setup();
+    renderRoute('/recherche');
+    await openSection('Langues parlées');
+    expect(screen.queryByRole('checkbox', { name: 'Yoruba' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Voir plus (7)' }));
+
+    expect(screen.getByRole('checkbox', { name: 'Yoruba' })).toBeInTheDocument();
+  });
+
+  it('page d’un groupe : on peut cocher ses sous-catégories, la catégorie reste imposée', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/categories/traiteur-boissons');
+    await resultNames();
+
+    await openSection('Type de prestation');
+    await user.click(
+      within(screen.getByRole('group', { name: 'Type de prestation' })).getByRole('button', {
+        name: 'Gâteaux & pâtisserie',
+      }),
+    );
+
+    await waitFor(() => expect(router.state.location.search).toBe('?sous-categories=patisserie'));
+    expect(router.state.location.pathname).toBe('/categories/traiteur-boissons');
+    expect(await resultNames()).toEqual(['Douceurs Créoles', 'Fatou Gâteaux']);
+  });
+
+  it('page d’une sous-catégorie : pas de section Type de prestation', async () => {
+    renderRoute('/categories/traiteurs');
+    await resultNames();
+    expect(screen.queryByRole('button', { name: /^Type de prestation/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Filtres enrichis : zone de déplacement', () => {
+  it('cocher « Se déplace jusqu’à Paris » ajoute les traiteurs d’ailleurs qui y viennent', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs&ville=Paris');
+    expect(await screen.findByText('1 prestataire')).toBeInTheDocument();
+
+    await openSection('Zone de déplacement');
+    await user.click(screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' }));
+
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+    expect(await resultNames()).toContain('Chez Tantie Adjoua'); // Bobigny
+    expect(router.state.location.search).toBe(
+      '?categorie=traiteurs&ville=Paris&deplacement=48.8534%2C2.3488',
+    );
+    expect(screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' })).toBeChecked();
+    // Filtre actif : sa croix ne retire que la zone.
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer le filtre : Se déplace jusqu’à Paris' }),
+    );
+    expect(await screen.findByText('1 prestataire')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?categorie=traiteurs&ville=Paris');
+  });
+
+  it('filtre rapide « Se déplace jusqu’à Paris », seulement avec une ville', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    await resultNames();
+    const quick = screen.getByRole('group', { name: 'Filtres rapides' });
+    expect(within(quick).queryByRole('button', { name: /Se déplace/ })).not.toBeInTheDocument();
+
+    await router.navigate('/recherche?categorie=traiteurs&ville=Paris');
+    await user.click(
+      await within(quick).findByRole('button', { name: 'Se déplace jusqu’à Paris' }),
+    );
+
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+    expect(within(quick).getByRole('button', { name: 'Se déplace jusqu’à Paris' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('retirer la ville retire aussi la zone de déplacement', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?ville=Paris&deplacement=48.8534,2.3488');
+    await resultNames();
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le filtre : Paris' }));
+
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+  });
+
+  it('ville introuvable : un message, la case reste décochée', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?ville=Atlantide');
+    await screen.findAllByText(/Aucun prestataire|0 prestataire/);
+
+    await openSection('Zone de déplacement');
+    await user.click(screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Atlantide' }));
+
+    expect(
+      (await screen.findAllByRole('alert')).some((a) =>
+        /Ville introuvable/.test(a.textContent ?? ''),
+      ),
+    ).toBe(true);
+    expect(
+      screen.getByRole('checkbox', { name: 'Se déplace jusqu’à Atlantide' }),
+    ).not.toBeChecked();
+    expect(router.state.location.search).toBe('?ville=Atlantide');
+  });
+
+  it('pas de section Zone de déplacement sans ville', async () => {
+    renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+    expect(screen.queryByRole('button', { name: /^Zone de déplacement/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Filtres enrichis : type d’événement', () => {
+  it('cocher « Funérailles » ne garde que les traiteurs qui en font', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+
+    await openSection('Type d’événement');
+    const group = screen.getByRole('group', { name: 'Type d’événement' });
+    expect(within(group).queryByRole('button', { name: 'Autre' })).not.toBeInTheDocument();
+    await user.click(within(group).getByRole('button', { name: 'Funérailles' }));
+
+    expect(await screen.findByText('2 prestataires')).toBeInTheDocument();
+    expect(await resultNames()).toEqual(
+      expect.arrayContaining(['Saveurs de Dakar', 'Chez Tantie Adjoua']),
+    );
+    expect(router.state.location.search).toBe('?categorie=traiteurs&types-evenement=funerailles');
+    await user.click(screen.getByRole('button', { name: 'Retirer le filtre : Funérailles' }));
+    expect(await screen.findByText('5 prestataires')).toBeInTheDocument();
+  });
+
+  it('filtre rapide « Mariage »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche');
+    await screen.findByText('33 prestataires');
+
+    await user.click(
+      within(screen.getByRole('group', { name: 'Filtres rapides' })).getByRole('button', {
+        name: 'Mariage',
+      }),
+    );
+
+    expect(await screen.findByText('28 prestataires')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?types-evenement=mariage');
+  });
+});
+
 describe('Page catégorie (P4)', () => {
   it('affiche le titre, les sous-catégories et les prestataires de la catégorie', async () => {
     renderRoute('/categories/musique-animation');
@@ -528,6 +744,85 @@ describe('Barre compacte du téléphone (façon Airbnb, comme l’app)', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?tri=note'));
     await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
     expect(await screen.findByText('33 prestataires')).toBeInTheDocument();
+  });
+
+  it('panneau du bas : Prestations (après une catégorie) et Langues, appliquées par « Afficher »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche');
+    await resultNames();
+    const header = screen.getByTestId('compact-search-header');
+    await user.click(within(header).getByRole('button', { name: /^Filtres/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtres' });
+
+    // Pas de catégorie : pas de section Prestations.
+    expect(within(sheet).queryByRole('button', { name: /^Prestations/ })).not.toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: /^Catégorie/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Traiteur & boissons' }));
+    await user.click(within(sheet).getByRole('button', { name: /^Prestations, Toutes/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Traiteurs' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Gâteaux & pâtisserie' }));
+    expect(
+      within(sheet).getByRole('button', { name: /^Prestations, Traiteurs, Gâteaux & pâtisserie/ }),
+    ).toBeInTheDocument();
+
+    await user.click(within(sheet).getByRole('button', { name: /^Langues, Toutes/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Wolof' }));
+    expect(router.state.location.search).toBe('');
+
+    await user.click(await within(sheet).findByRole('button', { name: 'Afficher 1 prestataire' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        '?categorie=traiteur-boissons&sous-categories=traiteurs%2Cpatisserie&langues=wolof',
+      ),
+    );
+    await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
+    expect(await screen.findByText('1 prestataire')).toBeInTheDocument();
+  });
+
+  it('panneau du bas : Lieu, « Se déplace jusqu’à Paris », appliqué par « Afficher »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    await resultNames();
+    await user.click(
+      within(screen.getByTestId('compact-search-header')).getByRole('button', { name: /^Filtres/ }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: 'Filtres' });
+
+    await user.click(within(sheet).getByRole('button', { name: /^Lieu, Partout/ }));
+    expect(within(sheet).queryByRole('checkbox', { name: /Se déplace/ })).not.toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: 'Paris' }));
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Se déplace jusqu’à Paris' }));
+    expect(
+      await within(sheet).findByRole('button', { name: /^Lieu, Paris \+ déplacements/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?categorie=traiteurs');
+
+    await user.click(await within(sheet).findByRole('button', { name: 'Afficher 5 prestataires' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        '?categorie=traiteurs&ville=Paris&deplacement=48.8534%2C2.3488',
+      ),
+    );
+  });
+
+  it('panneau du bas : Événement, appliqué par « Afficher »', async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/recherche?categorie=traiteurs');
+    await resultNames();
+    await user.click(
+      within(screen.getByTestId('compact-search-header')).getByRole('button', { name: /^Filtres/ }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: 'Filtres' });
+
+    await user.click(within(sheet).getByRole('button', { name: /^Événement, Tous/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'Funérailles' }));
+    expect(
+      within(sheet).getByRole('button', { name: /^Événement, Funérailles/ }),
+    ).toBeInTheDocument();
+    await user.click(await within(sheet).findByRole('button', { name: 'Afficher 2 prestataires' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe('?categorie=traiteurs&types-evenement=funerailles'),
+    );
   });
 
   it('la flèche quitte la recherche et revient à l’accueil', async () => {

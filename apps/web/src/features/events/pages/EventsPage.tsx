@@ -1,4 +1,11 @@
-import { useEvents, type PlannedEvent } from '@afro/common';
+import {
+  EVENT_FILTER_LABELS,
+  EVENT_FILTERS,
+  eventListView,
+  useEvents,
+  type EventFilter,
+  type PlannedEvent,
+} from '@afro/common';
 import { CalendarCheck, Plus, Search, SearchX, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -14,14 +21,7 @@ import { cn } from '@/lib/utils';
 import { DeleteEventDialog } from '../components/DeleteEventDialog';
 import { EventCard } from '../components/EventCard';
 import { todayInParis } from '../lib/eventDisplay';
-import {
-  EVENT_FILTER_LABELS,
-  EVENT_FILTER_PARAM,
-  EVENT_FILTERS,
-  eventListView,
-  filterFromParam,
-  type EventFilter,
-} from '../lib/eventList';
+import { EVENT_FILTER_PARAM, filterFromParam } from '../lib/eventFilterParam';
 
 const NEW_EVENT_URL = '/evenements/nouveau';
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -47,7 +47,7 @@ const createRoundLink = (
  * - Puces Tous / À venir / En cours / Passés (avec leur nombre, recherche comprise). Le filtre est dans
  *   l'adresse (`?filtre=`) : il survit au retour depuis le détail.
  * - Recherche sans accents ni majuscules, sur le nom et la ville.
- * - Ordre : en cours, à venir (le plus proche d'abord), passés (le plus récent d'abord). Voir `eventList.ts`.
+ * - Ordre : en cours, à venir (le plus proche d'abord), passés (le plus récent d'abord). Voir `eventListView` (@afro/common).
  */
 export function EventsPage() {
   const events = useEvents();
