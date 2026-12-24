@@ -193,6 +193,23 @@ schéma et la même règle de date que l'API, sur le site et dans l'app.
   événement introuvable, supprimé ou d'un autre compte (le serveur répond 404).
 - `/evenements/:id/ajouter` n'est plus une page : redirection vers `eventSearchUrl(event, categorie)`.
 
+## Publier un besoin (24/12/2026)
+
+`rules/eventNeed.ts`, et les mêmes règles en SQL (`20261225100000_besoins_evenement.sql`).
+
+- **Qui voit un besoin** (`canSeeNeed`) : un prestataire publié, de la même sous-catégorie, qui va jusqu'à l'événement
+  (`coversEvent` : même ville, ou événement dans son rayon ; sans coordonnées d'un côté, même département). La liste
+  retire aussi ceux qui ne sont pas libres ce jour-là. Pour les autres, le besoin « n'existe pas » (404).
+- **Ce qu'il voit** : titre, description, type et date de l'événement, ville, distance, fourchette d'invités
+  (`guestRangeOf`), « Prénom N. », budget du besoin si le client le montre. Jamais le nom complet, le code postal, le
+  nombre exact d'invités ni le budget de l'événement.
+- **Ouvert** (`isNeedOpen`) : non fermé, date limite et événement pas passés, événement non supprimé.
+- **Publier** (`canPublishNeed`) : date limite entre aujourd'hui et le jour de l'événement, 10 besoins ouverts au plus.
+- **Se proposer** (`canSendProposal`) : une seule proposition par besoin (renvoi possible si on l'a retirée, pas si elle est
+  déclinée), libre à la date, 25 propositions par besoin et 10 par jour au plus.
+- Changer la ville de l'événement efface les coordonnées de ses besoins. Supprimer son compte efface ses besoins et ses
+  propositions.
+
 ## Comptes séparés client / prestataire (V2-1a, 09/12/2026)
 
 Un compte est **client OU prestataire**, jamais les deux (`rules/accountType.ts` : `canAccessClientArea`,

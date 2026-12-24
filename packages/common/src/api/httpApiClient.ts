@@ -3,6 +3,10 @@ import {
   eventDetailsSchema,
   eventGuestImportResultSchema,
   eventGuestSchema,
+  eventNeedSummarySchema,
+  eventProposalSchema,
+  opportunitySchema,
+  receivedProposalSchema,
   idSchema,
   eventProviderSchema,
   eventSchema,
@@ -287,6 +291,31 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       request('POST', `/events/${id(eventId)}/guests/delete`, noContent, { guestIds }),
     importEventGuests: (eventId, input) =>
       request('POST', `/events/${id(eventId)}/guests/import`, eventGuestImportResultSchema, input),
+
+    // Besoins publiés et propositions
+    listEventNeeds: (eventId) =>
+      get(`/events/${id(eventId)}/needs`, z.array(eventNeedSummarySchema)),
+    createEventNeed: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/needs`, eventNeedSummarySchema, input),
+    updateEventNeed: (eventId, needId, input) =>
+      request('PUT', `/events/${id(eventId)}/needs/${id(needId)}`, eventNeedSummarySchema, input),
+    closeEventNeed: (eventId, needId) =>
+      request('POST', `/events/${id(eventId)}/needs/${id(needId)}/close`, eventNeedSummarySchema),
+    listNeedProposals: (eventId, needId) =>
+      get(`/events/${id(eventId)}/needs/${id(needId)}/proposals`, z.array(receivedProposalSchema)),
+    declineEventProposal: (eventId, needId, proposalId) =>
+      request(
+        'POST',
+        `/events/${id(eventId)}/needs/${id(needId)}/proposals/${id(proposalId)}/decline`,
+        noContent,
+      ),
+    listOpportunities: () => get('/opportunities', z.array(opportunitySchema)),
+    listMyProposals: () => get('/opportunities/mine', z.array(opportunitySchema)),
+    getOpportunity: (needId) => get(`/opportunities/${id(needId)}`, opportunitySchema),
+    sendEventProposal: (needId, input) =>
+      request('POST', `/opportunities/${id(needId)}/proposal`, eventProposalSchema, input),
+    withdrawEventProposal: (needId) =>
+      request('DELETE', `/opportunities/${id(needId)}/proposal`, noContent),
 
     // Administration
     getAdminOverview: () => get('/admin/overview', adminOverviewSchema),

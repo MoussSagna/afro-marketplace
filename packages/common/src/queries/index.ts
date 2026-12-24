@@ -11,6 +11,8 @@ export * from './useQuoteRequests';
 export * from './useReviews';
 export * from './useAdmin';
 export * from './useEventGuests';
+export * from './useEventNeeds';
+export * from './useOpportunities';
 export * from './useEvents';
 export * from './useFavoritesSync';
 export * from './useCommuneSearch';

@@ -178,6 +178,18 @@ export type ImportEventGuestsInput = z.input<typeof s.importEventGuestsInputSche
 export type EventGuestImportSkipReason = z.infer<typeof s.eventGuestImportSkipReasonSchema>;
 export type EventGuestImportResult = z.infer<typeof s.eventGuestImportResultSchema>;
 
+// Besoins publiés pour un événement et propositions des prestataires
+export type EventNeed = z.infer<typeof s.eventNeedSchema>;
+export type EventNeedStatus = z.infer<typeof s.eventNeedStatusSchema>;
+export type EventNeedSummary = z.infer<typeof s.eventNeedSummarySchema>;
+export type EventNeedInput = z.input<typeof s.eventNeedInputSchema>;
+export type EventProposal = z.infer<typeof s.eventProposalSchema>;
+export type EventProposalStatus = z.infer<typeof s.eventProposalStatusSchema>;
+export type EventProposalInput = z.input<typeof s.eventProposalInputSchema>;
+export type ReceivedProposal = z.infer<typeof s.receivedProposalSchema>;
+export type GuestRange = z.infer<typeof s.guestRangeSchema>;
+export type Opportunity = z.infer<typeof s.opportunitySchema>;
+
 // Communes (autocomplétion des villes, API Géo)
 export type Commune = z.infer<typeof s.communeSchema>;
 /** Des coordonnées GPS ({ lat, lng }). */

@@ -1,5 +1,7 @@
 import type {
   EventGuest,
+  EventNeed,
+  EventProposal,
   EventProvider,
   ModerationAction,
   PlannedEvent,
@@ -404,6 +406,39 @@ function eventGuestRow(g: EventGuest) {
   };
 }
 
+function eventNeedRow(n: EventNeed) {
+  return {
+    id: sqlId(n.id),
+    event_id: sqlId(n.eventId),
+    category_id: sqlId(n.categoryId),
+    title: sqlText(n.title),
+    description: sqlText(n.description),
+    budget_min: sqlNumber(n.budgetMin),
+    budget_max: sqlNumber(n.budgetMax),
+    show_budget: String(n.showBudget),
+    closes_on: sqlDate(n.closesOn),
+    lat: sqlNumber(n.location?.lat),
+    lng: sqlNumber(n.location?.lng),
+    status: sqlText(n.status),
+    created_at: sqlTimestamp(n.createdAt),
+    updated_at: sqlTimestamp(n.updatedAt),
+  };
+}
+
+function eventProposalRow(p: EventProposal) {
+  return {
+    id: sqlId(p.id),
+    need_id: sqlId(p.needId),
+    provider_id: sqlId(p.providerId),
+    message: sqlText(p.message),
+    price_from: sqlNumber(p.priceFrom),
+    status: sqlText(p.status),
+    sent_at: sqlTimestamp(p.sentAt),
+    created_at: sqlTimestamp(p.createdAt),
+    updated_at: sqlTimestamp(p.updatedAt),
+  };
+}
+
 function userSql(user: User): string {
   const id = sqlText(seedUuid(user.id));
   const email = sqlText(user.email.toLowerCase());
@@ -499,6 +534,14 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     insertRows('public.event_guests', data.eventGuests.map(eventGuestRow)),
     'alter table public.event_guests enable trigger event_guests_check;',
     'alter table public.event_guests enable trigger event_guests_client_only;',
+    '-- ------------------------------------------------------------ Besoins publiés et propositions',
+    // Mêmes raisons que les invités.
+    'alter table public.event_needs disable trigger event_needs_check;',
+    'alter table public.event_needs disable trigger event_needs_client_only;',
+    insertRows('public.event_needs', data.eventNeeds.map(eventNeedRow)),
+    'alter table public.event_needs enable trigger event_needs_check;',
+    'alter table public.event_needs enable trigger event_needs_client_only;',
+    insertRows('public.event_proposals', data.eventProposals.map(eventProposalRow)),
     'alter table public.profiles enable trigger profiles_set_updated_at;',
   ];
   return `${sections.join('\n\n')}\n`;

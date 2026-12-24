@@ -193,7 +193,11 @@ export function eventHandlers(db: MockDb) {
       }
       const groupsError = invalidGroups(input.desiredGroups);
       if (groupsError) return groupsError;
-      db.update(() => {
+      db.update((data) => {
+        // Autre ville : les coordonnées des besoins publiés ne valent plus rien.
+        if (input.city !== event.city || input.postalCode !== event.postalCode) {
+          for (const need of data.eventNeeds) if (need.eventId === event.id) delete need.location;
+        }
         const { budget, budgetAmount } = resolveEventBudget(input, event);
         const { budget: _range, budgetAmount: _amount, desiredGroups, ...rest } = input;
         Object.assign(event, rest, {

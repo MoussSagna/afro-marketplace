@@ -61,7 +61,8 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
   `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger), `events.ts` (S8 : planificateur,
   vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL
-  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur), `favorites.ts` (S10b :
+  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur), `eventNeeds.ts` (besoins publiés :
+  le client par les tables, le prestataire par des fonctions SQL qui ne renvoient que les champs permis), `favorites.ts` (S10b :
   favoris du compte, table `favorites`). Côté écrans, `queries/useFavoritesSync.ts` relie le store local des
   favoris (site et app) au compte connecté ; il est monté par `FavoritesSync` dans `AppProviders`. `errors.ts` traduit
   les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
