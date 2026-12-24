@@ -4,8 +4,17 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "base": {
+      "node": "22.13.0",
+      "pnpm": "10.28.0"
+    },
     "preview": {
+      "extends": "base",
+      "environment": "preview",
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_USE_MOCKS": "true"
+      },
       "android": {
         "buildType": "apk"
       },
@@ -14,7 +23,12 @@
       }
     },
     "production": {
-      "autoIncrement": true
+      "extends": "base",
+      "environment": "production",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_USE_MOCKS": "false"
+      }
     }
   },
   "submit": {

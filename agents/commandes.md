@@ -211,6 +211,28 @@ ni dans un message : il ne va que dans Supabase.
 Tant que l'écran de consentement est « en test » chez Google, seuls les comptes ajoutés comme _Test users_ peuvent
 se connecter : ajoute ton adresse Gmail (et celles des testeurs).
 
+## Installer l'app sur un téléphone Android, sans Expo Go (EAS, 24/12/2026)
+
+EAS est le service d'Expo qui fabrique la vraie app, dans le cloud. Profil `preview` de `apps/mobile/eas.json` : un fichier APK
+avec les **données de démo**, à installer directement, sans Play Store. Il faut un compte Expo (gratuit) ; pas de compte Google.
+
+Sur ton ordinateur, `dev` à jour et `pnpm install` fait. EAS se lance **depuis `apps/mobile`**, pas depuis la racine :
+
+1. `cd apps/mobile`
+2. `pnpm dlx eas-cli@latest login` : ton compte Expo.
+3. `pnpm dlx eas-cli@latest init` : crée le projet « wenzee » dans ton compte. La commande ajoute `extra.eas.projectId` (et
+   parfois `owner`) dans `app.json`. Ce n'est pas un secret : cette modification doit aller dans le dépôt.
+4. `pnpm dlx eas-cli@latest build --platform android --profile preview`. Si on te demande de créer un « Android Keystore »,
+   réponds oui et laisse Expo le garder : c'est la signature de l'app, la même servira pour le Play Store.
+5. À la fin, ouvre le lien (ou le QR code) sur le téléphone Android et installe l'APK. Android demande d'autoriser
+   l'installation depuis le navigateur : c'est normal hors du Play Store.
+
+- Les étapes 2 et 3 ne se font qu'une fois. Refaire l'étape 4 pour chaque nouvelle version à essayer.
+- **iPhone** : installer l'app hors d'Expo Go demande un compte Apple Developer (99 $ par an, question n° 12). Expo Go marche
+  sans.
+- Le profil `production` est réglé sur Supabase, jamais sur les données de démo. Avant de s'en servir, il faudra poser
+  `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la clé publique) dans l'environnement `production` d'Expo.
+
 ## Versions et releases (Changesets, 06/12/2026)
 
 Un seul numéro de version pour tout Wenzee (site, app, code partagé) : c'est le mode **fixed** de
