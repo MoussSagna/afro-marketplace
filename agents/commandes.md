@@ -164,8 +164,7 @@ valeurs du coffre-fort ci-dessus. En cas de doute, table `notifications` : `push
 
 Selon la doc d'Expo, Expo Go reçoit encore les notifications push sur iPhone (plus sur Android). Pas encore essayé.
 
-1. Une seule fois, dans `apps/mobile` : `pnpm dlx eas-cli@latest login`, puis `pnpm dlx eas-cli@latest init`. La commande ajoute `extra.eas.projectId`
-   dans `app.json` (à commiter, ce n'est pas un secret).
+1. Le projet Expo est déjà relié (`projectId` dans `app.json`, 24/12/2026) : rien à créer.
 2. `apps/mobile/.env.local` : `EXPO_PUBLIC_USE_MOCKS=false`, avec l'adresse et la clé **publique** de `wenzee-staging` (voir
    `.env.example`). En démo, les notifications sont éteintes.
 3. `pnpm exec expo start --clear`, ouvrir l'app dans Expo Go, se connecter, puis Mon compte → Notifications → allumer
@@ -237,8 +236,7 @@ Sur ton ordinateur, `dev` à jour et `pnpm install` fait. EAS se lance **depuis 
 
 1. `cd apps/mobile`
 2. `pnpm dlx eas-cli@latest login` : ton compte Expo.
-3. `pnpm dlx eas-cli@latest init` : crée le projet « wenzee » dans ton compte. La commande ajoute `extra.eas.projectId` (et
-   parfois `owner`) dans `app.json`. Ce n'est pas un secret : cette modification doit aller dans le dépôt.
+3. Le projet « wenzee » est déjà relié à ton compte (`projectId` et `owner` dans `app.json`) : pas besoin de `init`.
 4. `pnpm dlx eas-cli@latest build --platform android --profile preview`. Si on te demande de créer un « Android Keystore »,
    réponds oui et laisse Expo le garder : c'est la signature de l'app, la même servira pour le Play Store.
 5. À la fin, ouvre le lien (ou le QR code) sur le téléphone Android et installe l'APK. Android demande d'autoriser
