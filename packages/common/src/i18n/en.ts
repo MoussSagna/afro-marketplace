@@ -440,7 +440,7 @@ export const en: Translations = {
       'Your profile is paused: it no longer shows in search or receives requests. Your current bookings don’t change.',
     changesRequested: 'Changes requested: {{reason}}',
     finishOnSite: 'Finish signing up on the website',
-    publicPage: 'See my public page',
+    publicPage: 'My public page',
   },
   proEdit: {
     save: 'Save',
@@ -1011,7 +1011,26 @@ export const en: Translations = {
     unavailable: 'unavailable',
   },
   profile: {
-    previewBanner: 'Preview of your public page: this is what clients see.',
+    previewBadge: 'Preview · client view',
+    editMine: 'Edit my profile',
+    shareMine: 'Share my page',
+    shareMineHint:
+      'Send this link to your clients or add it to your Instagram bio: it takes them straight to your profile.',
+    copyLink: 'Copy link',
+    linkCopied: 'Link copied',
+    copyFailed: 'Could not copy: press and hold the link to copy it.',
+    shareWith: 'Share with…',
+    onlyYou: 'Only visible to you',
+    completion: 'Your profile is {{percent}}% complete. Next step: {{step}}.',
+    nextStep: {
+      cover: 'add a cover photo',
+      bio: 'write a longer introduction',
+      photos: 'add more photos',
+      offerings: 'add a package',
+      cultures: 'choose your cultures',
+      siret: 'add your SIRET (pro badge)',
+    },
+    completeMine: 'Complete my profile',
     share: 'Share {{name}}',
     /** Le texte qui accompagne le lien partagé. */
     shareMessage: '{{name}} on Wenzee',

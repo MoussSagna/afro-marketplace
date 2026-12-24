@@ -171,6 +171,8 @@ mobile ajoute sa ligne ici.
       débloquer un jour, ouvrir une réservation, changer « N max. par jour ».
 - [ ] **Messages du prestataire, dans l'app** (24/12/2026) : filtrer « Demandes », ouvrir une conversation à traiter, « Faire un
       devis », puis le menu « ⋮ » (non lue, archiver) ; vérifier que le bandeau laisse assez de place au clavier ouvert.
+- [ ] **Page publique du prestataire, dans l'app** (24/12/2026) : « Aperçu · vue client » laisse la place au nom en défilant ;
+      « Partager » → « Copier le lien » (coller ailleurs pour vérifier) → « Partager avec… » ; « Modifier ma fiche ».
 
 ## Ouvertes
 

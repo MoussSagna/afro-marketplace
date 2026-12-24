@@ -4,9 +4,10 @@ import {
   useCulturalOrigins,
   useMyProviderProfile,
   useProvider,
+  type MyProviderDetails,
 } from '@afro/common';
 import { Redirect, useLocalSearchParams, usePathname, useRouter } from 'expo-router';
-import { BadgeCheck, CheckCircle2 } from 'lucide-react-native';
+import { BadgeCheck, CheckCircle2, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -25,6 +26,9 @@ import { useThemeColors } from '@/theme/useTheme';
 import { homeFor, PRO_HOME } from '../auth/accountArea';
 import { useAuthFlowStore } from '../auth/authFlowStore';
 import { AddToEventButton } from '../events/AddToEventButton';
+import { CompletionTip } from './preview/CompletionTip';
+import { PreviewBadge } from './preview/PreviewBadge';
+import { SharePageSheet } from './preview/SharePageSheet';
 import { ProfileGallery } from './ProfileGallery';
 import { AvailabilityTab, InfoTab, OfferingsTab, ReviewsTab } from './ProfileTabs';
 import { ReportSheet } from './ReportSheet';
@@ -47,7 +51,8 @@ const TAB_LABELS = {
  * - En bas, toujours visible : le prix de départ et « Demander un devis ».
  *   Sans compte, le bouton ouvre la connexion et revient ici ensuite.
  * - Comptes séparés (V2-1a) : un prestataire ne voit que SA page, en aperçu (ni favori, ni événement, ni devis,
- *   ni signalement) ; la page d'un autre le renvoie à son tableau de bord.
+ *   ni signalement). Comme le site (sprint T7) : « Aperçu · vue client » sur la photo, « Partager ma page » dans le
+ *   panneau du bas, un conseil pour compléter la fiche et « Modifier ma fiche » en bas ; la page d'un autre le renvoie à son tableau de bord.
  */
 export function ProviderProfileScreen() {
   const { t } = useTranslation();
@@ -92,7 +97,9 @@ export function ProviderProfileScreen() {
           </View>
         }
       >
-        {provider.data ? <ProfileContent details={provider.data} preview={isPro} /> : null}
+        {provider.data ? (
+          <ProfileContent details={provider.data} mine={isPro ? mine.data : undefined} />
+        ) : null}
       </QueryState>
     </View>
   );
@@ -100,11 +107,11 @@ export function ProviderProfileScreen() {
 
 function ProfileContent({
   details,
-  preview,
+  mine,
 }: {
   details: NonNullable<ReturnType<typeof useProvider>['data']>;
-  /** Le prestataire regarde sa propre page. */
-  preview: boolean;
+  /** Son profil complet, quand le prestataire regarde sa propre page (en aperçu). */
+  mine?: MyProviderDetails;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -117,6 +124,8 @@ function ProfileContent({
   const [tab, setTab] = useState<Tab>('offerings');
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const preview = mine !== undefined;
   const header = useDynamicHeader();
 
   const { profile, offerings, media } = details;
@@ -145,6 +154,8 @@ function ProfileContent({
     });
   };
   const report = () => (user ? setReporting(true) : signInFirst());
+  /** L'onglet Profil du prestataire, où sa fiche se modifie (on y revient s'il en vient). */
+  const editMine = () => router.dismissTo('/pro/profil');
   const isFavorite = useIsFavorite(profile.id);
   const toggleFavorite = useFavoritesStore((s) => s.toggle);
 
@@ -159,11 +170,6 @@ function ProfileContent({
         <View {...header.contentProps}>
           <ProfileGallery photos={photos} name={profile.displayName} />
           <View className="-mt-5 rounded-t-3xl bg-background px-5 pt-4">
-            {preview ? (
-              <View className="mb-3 rounded-2xl bg-secondary p-3">
-                <Text size="sm">{t('profile.previewBanner')}</Text>
-              </View>
-            ) : null}
             <View className="flex-row flex-wrap gap-1.5">
               {profile.isProVerified ? (
                 <Badge variant="success" icon={<BadgeCheck size={13} color={colors.success} />}>
@@ -223,6 +229,8 @@ function ProfileContent({
               })}
             </View>
 
+            {mine ? <CompletionTip details={mine} onComplete={editMine} /> : null}
+
             <View className="mt-4">
               {tab === 'offerings' ? (
                 <OfferingsTab offerings={offerings} bio={profile.bio} />
@@ -257,8 +265,11 @@ function ProfileContent({
       <DynamicVendorHeader
         {...header.headerProps}
         title={profile.displayName}
-        onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        onShare={() => void shareProvider(profile)}
+        onBack={() =>
+          router.canGoBack() ? router.back() : router.replace(preview ? PRO_HOME : '/')
+        }
+        badge={preview ? <PreviewBadge /> : undefined}
+        onShare={() => (preview ? setSharing(true) : void shareProvider(profile))}
         isFavorite={isFavorite}
         onToggleFavorite={preview ? undefined : () => toggleFavorite(profile.id)}
       />
@@ -279,10 +290,19 @@ function ProfileContent({
                 : formatPrice(profile.priceFrom, locale)}
             </Text>
           </View>
-          {preview ? null : <Button onPress={requestQuote}>{t('profile.requestQuote')}</Button>}
+          {preview ? (
+            <Button icon={<Pencil size={18} color={colors['cta-foreground']} />} onPress={editMine}>
+              {t('profile.editMine')}
+            </Button>
+          ) : (
+            <Button onPress={requestQuote}>{t('profile.requestQuote')}</Button>
+          )}
         </View>
       </SafeAreaView>
 
+      {preview ? (
+        <SharePageSheet profile={profile} visible={sharing} onClose={() => setSharing(false)} />
+      ) : null}
       <ReportSheet
         visible={reporting}
         providerId={profile.id}

@@ -466,7 +466,7 @@ export const fr = {
       'Ton profil est en pause : il n’apparaît plus dans la recherche et ne reçoit plus de demandes. Tes réservations en cours ne changent pas.',
     changesRequested: 'Corrections demandées : {{reason}}',
     finishOnSite: 'Terminer mon inscription sur le site',
-    publicPage: 'Voir ma page publique',
+    publicPage: 'Ma page publique',
   },
   /** Modifier une section du profil pro (lot M15c). */
   proEdit: {
@@ -1131,7 +1131,27 @@ export const fr = {
   },
   /** Le profil d'un prestataire (P5, lot M8). */
   profile: {
-    previewBanner: 'Aperçu de ta page publique : c’est ce que voient tes clients.',
+    /** Le prestataire regarde sa propre page. */
+    previewBadge: 'Aperçu · vue client',
+    editMine: 'Modifier ma fiche',
+    shareMine: 'Partager ma page',
+    shareMineHint:
+      'Envoie ce lien à tes clients ou mets-le dans ta bio Instagram : ils arrivent directement sur ta fiche.',
+    copyLink: 'Copier le lien',
+    linkCopied: 'Lien copié',
+    copyFailed: 'Copie impossible : appuie longtemps sur le lien pour le copier.',
+    shareWith: 'Partager avec…',
+    onlyYou: 'Visible seulement par toi',
+    completion: 'Ta fiche est complète à {{percent}} %. Prochaine étape : {{step}}.',
+    nextStep: {
+      cover: 'ajouter une photo de couverture',
+      bio: 'détailler ta présentation',
+      photos: 'ajouter des photos',
+      offerings: 'ajouter une formule',
+      cultures: 'indiquer tes cultures',
+      siret: 'renseigner ton SIRET (badge pro)',
+    },
+    completeMine: 'Compléter ma fiche',
     share: 'Partager {{name}}',
     /** Le texte qui accompagne le lien partagé. */
     shareMessage: '{{name}} sur Wenzee',
