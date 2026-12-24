@@ -13,7 +13,7 @@ apps/mobile/        L'app mobile (Expo + Expo Router), voir sprint-mobile.md
 packages/common/    Code partagé web + mobile, SANS composant visuel (@afro/common)
 packages/config/    TypeScript, ESLint, thème Tailwind partagés (@afro/config)
 packages/edge-functions/  Tests et types du code des Edge Functions (@afro/edge-functions, depuis le 19/12/2026)
-supabase/functions/ Les Edge Functions (Deno) : envoyer-emails ; leur code commun dans _shared/
+supabase/functions/ Les Edge Functions (Deno) : envoyer-emails, envoyer-push ; leur code commun dans _shared/
 agents/             Cette documentation
 ```
 
@@ -99,7 +99,10 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   ses tests.
 - **Notifications push** (sprint 15, en cours) : la table `push_devices` garde les téléphones à prévenir. On n'y écrit que
   par `register_push_device`, qui reprend le jeton à l'ancien compte du téléphone. L'app doit appeler
-  `unregisterPushDevice` **avant** `signOut` (après, il n'y a plus de session). L'envoi arrive avec la PR P2.
+  `unregisterPushDevice` **avant** `signOut` (après, il n'y a plus de session). L'envoi suit le même chemin que les e-mails, avec
+  son propre état (`push_status`) : `queue_notification` → tâche `wenzee-envoyer-push` → Edge Function `envoyer-push`
+  (`claim_push_notifications`, `record_push_notification`, code dans `_shared/push/`). Le `data` de chaque notification
+  donne à l'app son type et les identifiants utiles pour ouvrir le bon écran.
 - **Edge Functions** : Deno lit `supabase/functions/` ; tout le code utile est dans `_shared/` (TypeScript sans
   dépendance, imports en `.ts`, ni `Deno` ni `npm:`), pour être testé par Vitest et vérifié par `tsc` dans
   `packages/edge-functions` (ses tests importent `../../../supabase/functions/_shared/…`). Le `index.ts` de chaque
