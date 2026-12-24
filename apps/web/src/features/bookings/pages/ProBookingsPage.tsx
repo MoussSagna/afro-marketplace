@@ -1,10 +1,12 @@
 import {
   BOOKING_STATUS_SHORT_LABELS,
   EVENT_TYPE_LABELS,
+  PROVIDER_BOOKING_EMPTY_LABELS,
   PROVIDER_BOOKING_TABS,
+  PROVIDER_BOOKING_TAB_LABELS,
   daysUntilLabel,
   formatPrice,
-  providerBookingTab,
+  groupProviderBookings,
   sortBookingsForTab,
   toIsoDate,
   useBookings,
@@ -39,14 +41,15 @@ import { eventPhoto } from '@/features/quote-requests/lib/eventPhotos';
 import { ProBookingPhoneCard } from '../components/ProBookingPhoneCard';
 import { BOOKING_STATUS_TONES } from '../lib/bookingStatusTones';
 
-const TABS: Record<ProviderBookingTab, { slug: string; label: string; empty: string }> = {
-  upcoming: { slug: 'a-venir', label: 'À venir', empty: 'Aucune réservation à venir.' },
-  past: { slug: 'passees', label: 'Passées', empty: 'Aucune réservation passée.' },
-  cancelled: { slug: 'annulees', label: 'Annulées', empty: 'Aucune réservation annulée.' },
+/** L'onglet dans l'adresse (`?onglet=passees`). */
+const TAB_SLUGS: Record<ProviderBookingTab, string> = {
+  upcoming: 'a-venir',
+  past: 'passees',
+  cancelled: 'annulees',
 };
 
 const tabFromSlug = (slug: string | null): ProviderBookingTab =>
-  PROVIDER_BOOKING_TABS.find((tab) => TABS[tab].slug === slug) ?? 'upcoming';
+  PROVIDER_BOOKING_TABS.find((tab) => TAB_SLUGS[tab] === slug) ?? 'upcoming';
 
 /** « sam. 9 janv. 2027 » */
 /**
@@ -70,17 +73,10 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
     () => new Map((requests.data ?? []).map((s) => [s.request.id, s])),
     [requests.data],
   );
-  const byTab = useMemo(() => {
-    const groups: Record<ProviderBookingTab, BookingSummary[]> = {
-      upcoming: [],
-      past: [],
-      cancelled: [],
-    };
-    for (const summary of bookings.data ?? []) {
-      groups[providerBookingTab(summary.booking, today)].push(summary);
-    }
-    return groups;
-  }, [bookings.data, today]);
+  const byTab = useMemo(
+    () => groupProviderBookings(bookings.data ?? [], today),
+    [bookings.data, today],
+  );
   const reviewed = byTab.past.filter((s) => s.review).length;
 
   return (
@@ -134,7 +130,7 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
         <Tabs
           value={current}
           onValueChange={(value) =>
-            setSearchParams({ onglet: TABS[value as ProviderBookingTab].slug }, { replace: true })
+            setSearchParams({ onglet: TAB_SLUGS[value as ProviderBookingTab] }, { replace: true })
           }
           className="gap-5"
         >
@@ -152,7 +148,7 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
                       value={tab}
                       className="h-9 flex-none gap-1.5 rounded-full border-0 bg-card px-3.5 text-[13.5px] font-extrabold text-foreground shadow-[inset_0_0_0_1.5px_var(--color-border)] data-[state=active]:bg-sidebar data-[state=active]:text-sidebar-foreground data-[state=active]:shadow-none"
                     >
-                      {TABS[tab].label}
+                      {PROVIDER_BOOKING_TAB_LABELS[tab]}
                       <span
                         className={cn(
                           'min-w-5 rounded-full px-1.5 text-[11px] leading-[18px] font-black',
@@ -176,7 +172,7 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
                   value={tab}
                   className="relative h-11 flex-none rounded-none border-0 px-3.5 text-[15px] font-semibold text-muted-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full hover:text-foreground data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:after:bg-primary"
                 >
-                  {TABS[tab].label}
+                  {PROVIDER_BOOKING_TAB_LABELS[tab]}
                   <span
                     className={cn(
                       'min-w-6 rounded-full px-1.5 text-xs leading-5 font-bold',
@@ -205,7 +201,7 @@ export function ProBookingsPage({ now: fixedNow }: { now?: Date }) {
                 {items.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card/60 px-6 py-12 text-center">
                     <SearchX className="size-8 text-muted-foreground" aria-hidden />
-                    <p className="text-muted-foreground">{TABS[tab].empty}</p>
+                    <p className="text-muted-foreground">{PROVIDER_BOOKING_EMPTY_LABELS[tab]}</p>
                   </div>
                 ) : isPhone ? (
                   <ul className="flex flex-col gap-2.5">

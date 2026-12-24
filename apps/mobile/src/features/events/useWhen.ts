@@ -5,8 +5,8 @@ import { todayIso } from '@/lib/dates';
 /** « aujourd'hui », « demain », « dans 185 jours », « il y a 3 jours ». */
 export function useWhen() {
   const { t } = useTranslation();
-  return (date: string) => {
-    const days = daysBetween(todayIso(), date);
+  return (date: string, today = todayIso()) => {
+    const days = daysBetween(today, date);
     if (days === 0) return t('events.detail.whenToday');
     if (days === 1) return t('events.detail.whenTomorrow');
     if (days === -1) return t('events.detail.whenYesterday');

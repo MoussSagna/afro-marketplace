@@ -165,6 +165,8 @@ mobile ajoute sa ligne ici.
 - [ ] **Détail d'une demande reçue, dans l'app** (23/12/2026) : ouvrir une demande depuis l'onglet Demandes, descendre (le
       titre apparaît en haut quand la photo est passée), vérifier « Ce jour-là », puis « ⋯ » → « Refuser la demande » (le
       second panneau s'ouvre bien après le premier).
+- [ ] **Réservations du prestataire, dans l'app** (23/12/2026) : l'ouvrir depuis « Mon profil » et depuis la case du tableau de
+      bord, passer d'un onglet à l'autre, puis « Message » et « Détails » depuis une carte.
 
 ## Ouvertes
 

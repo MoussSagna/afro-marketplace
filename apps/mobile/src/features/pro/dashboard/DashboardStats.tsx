@@ -78,7 +78,6 @@ export function DashboardStats({
           }
           onPress={() => router.navigate('/pro/demandes')}
         />
-        {/* L'app n'a pas encore d'écran « Réservations » côté prestataire : elles sont dans l'agenda. */}
         <StatTile
           icon={CalendarCheck}
           tone="warning"
@@ -94,7 +93,7 @@ export function DashboardStats({
                 }
               : undefined
           }
-          onPress={() => router.navigate('/pro/agenda')}
+          onPress={() => router.push('/pro/reservations')}
         />
       </View>
       <View className="flex-row gap-2.5">
