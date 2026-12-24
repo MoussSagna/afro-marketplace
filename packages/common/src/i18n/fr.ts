@@ -63,9 +63,8 @@ export const fr = {
     signIn: 'Connecte-toi avec ton compte prestataire.',
     finishTitle: 'Crée ton profil prestataire',
     finishHint:
-      'Ton compte est prêt. Remplis ton profil sur le site : tes demandes et ton agenda arriveront ensuite ici.',
-    finishOnSite: 'Créer mon profil sur le site',
-    finishDone: 'C’est fait, actualiser',
+      'Ton compte est prêt. Remplis ton profil en 7 étapes : tes demandes et ton agenda arriveront ensuite ici.',
+    createProfile: 'Créer mon profil',
     hello: 'Bonjour {{name}} 👋',
     loading: 'Chargement du tableau de bord',
     status: {
@@ -467,8 +466,59 @@ export const fr = {
     paused:
       'Ton profil est en pause : il n’apparaît plus dans la recherche et ne reçoit plus de demandes. Tes réservations en cours ne changent pas.',
     changesRequested: 'Corrections demandées : {{reason}}',
-    finishOnSite: 'Terminer mon inscription sur le site',
     publicPage: 'Ma page publique',
+  },
+  /** L'inscription d'un prestataire, en 7 étapes. */
+  proOnboarding: {
+    continue: 'Continuer',
+    steps: {
+      identity: { title: 'Qui es-tu ?', intro: 'Ton nom commercial et ton statut.' },
+      categories: {
+        title: 'Ce que tu proposes',
+        intro: 'Tes catégories, tes cultures et les langues que tu parles.',
+      },
+      area: {
+        title: 'Où interviens-tu ?',
+        intro: 'Ta ville et la distance que tu acceptes de parcourir.',
+      },
+      presentation: {
+        title: 'Présentation et photos',
+        intro: 'Donne envie : 3 photos minimum et quelques mots sur toi.',
+      },
+      offerings: {
+        title: 'Tes formules',
+        intro: 'Tes prestations types et leurs prix, pour aider les clients à se projeter.',
+      },
+      availability: {
+        title: 'Tes disponibilités',
+        intro: 'Combien d’événements tu peux assurer le même jour.',
+      },
+      policy: {
+        title: 'Conditions d’annulation',
+        intro: 'Ce que le client récupère de son acompte s’il annule.',
+      },
+    },
+    alwaysFree:
+      'Par défaut, tu es disponible tous les jours. Tu pourras bloquer des dates dans ton agenda.',
+    summaryTitle: 'Dernière vérification',
+    summaryIntro: 'Tout est prêt ? Envoie ton profil, on le relit avant sa mise en ligne.',
+    requirements: {
+      category: 'Au moins une catégorie',
+      city: 'Ta ville',
+      images: 'Au moins 3 photos',
+      offering: 'Au moins une formule active',
+    },
+    done: '{{label}} : fait',
+    todo: '{{label}} : à compléter',
+    complete: 'Compléter',
+    reviewHint:
+      'Notre équipe relit chaque profil avant sa mise en ligne, en général sous 48 h. L’inscription est gratuite.',
+    send: 'Envoyer mon profil en validation',
+    sentTitle: 'Ton profil est envoyé !',
+    sentHint:
+      'Notre équipe le relit, en général sous 48 h. Tu recevras un message dès qu’il sera en ligne.',
+    closedTitle: 'Ton inscription est terminée',
+    closedHint: 'Tu peux modifier ton profil à tout moment.',
   },
   /** Les photos du profil pro. */
   proPhotos: {
@@ -1766,6 +1816,7 @@ export const fr = {
     google_sign_in_failed: 'La connexion avec Google a échoué. Réessaie.',
     no_pending_sign_up: 'Inscription introuvable : recommence.',
     invalid_credentials: 'Email ou mot de passe incorrect.',
+    incomplete_profile: 'Ton profil est incomplet : vérifie la liste ci-dessus.',
     gallery_full: '20 photos maximum dans la galerie.',
     upload_failed: 'L’envoi de la photo a échoué.',
     media_not_found: 'Photo introuvable.',

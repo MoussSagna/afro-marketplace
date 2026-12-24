@@ -57,7 +57,8 @@ export function OfferingsScreen() {
   );
 }
 
-function OfferingItem({ offering }: { offering: Offering }) {
+/** Une formule de la liste : l'ouvrir pour la modifier, ou la supprimer après confirmation. */
+export function OfferingItem({ offering }: { offering: Offering }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { apiError } = useErrorText();

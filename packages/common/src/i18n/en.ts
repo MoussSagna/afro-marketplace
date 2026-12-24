@@ -47,9 +47,8 @@ export const en: Translations = {
     signIn: 'Sign in with your provider account.',
     finishTitle: 'Create your provider profile',
     finishHint:
-      'Your account is ready. Fill in your profile on the website: your requests and calendar will then show up here.',
-    finishOnSite: 'Create my profile on the website',
-    finishDone: 'Done, refresh',
+      'Your account is ready. Fill in your profile in 7 steps: your requests and calendar will then show up here.',
+    createProfile: 'Create my profile',
     hello: 'Hello {{name}} 👋',
     loading: 'Loading the dashboard',
     status: {
@@ -441,8 +440,58 @@ export const en: Translations = {
     paused:
       'Your profile is paused: it no longer shows in search or receives requests. Your current bookings don’t change.',
     changesRequested: 'Changes requested: {{reason}}',
-    finishOnSite: 'Finish signing up on the website',
     publicPage: 'My public page',
+  },
+  proOnboarding: {
+    continue: 'Continue',
+    steps: {
+      identity: { title: 'Who are you?', intro: 'Your business name and legal status.' },
+      categories: {
+        title: 'What you offer',
+        intro: 'Your categories, your cultures and the languages you speak.',
+      },
+      area: {
+        title: 'Where do you work?',
+        intro: 'Your city and how far you are willing to travel.',
+      },
+      presentation: {
+        title: 'About you and photos',
+        intro: 'Make people want it: 3 photos minimum and a few words about you.',
+      },
+      offerings: {
+        title: 'Your packages',
+        intro: 'Your typical services and their prices, to help clients picture it.',
+      },
+      availability: {
+        title: 'Your availability',
+        intro: 'How many events you can handle on the same day.',
+      },
+      policy: {
+        title: 'Cancellation policy',
+        intro: 'How much of the deposit clients get back if they cancel.',
+      },
+    },
+    alwaysFree:
+      'By default, you are available every day. You can block dates in your calendar later.',
+    summaryTitle: 'Final check',
+    summaryIntro: 'All set? Send your profile, we review it before it goes online.',
+    requirements: {
+      category: 'At least one category',
+      city: 'Your city',
+      images: 'At least 3 photos',
+      offering: 'At least one active package',
+    },
+    done: '{{label}}: done',
+    todo: '{{label}}: to complete',
+    complete: 'Complete',
+    reviewHint:
+      'Our team reviews every profile before it goes online, usually within 48 hours. Signing up is free.',
+    send: 'Send my profile for review',
+    sentTitle: 'Your profile has been sent!',
+    sentHint:
+      'Our team reviews it, usually within 48 hours. You will get a message as soon as it is online.',
+    closedTitle: 'You are all signed up',
+    closedHint: 'You can edit your profile at any time.',
   },
   proPhotos: {
     count: '{{count}} / {{max}} photos',
@@ -1740,6 +1789,7 @@ export const en: Translations = {
     google_sign_in_failed: 'Signing in with Google failed. Please try again.',
     no_pending_sign_up: 'Sign-up not found: please start again.',
     invalid_credentials: 'Wrong email or password.',
+    incomplete_profile: 'Your profile is incomplete: check the list above.',
     gallery_full: '20 photos maximum in the gallery.',
     upload_failed: 'The photo upload failed.',
     media_not_found: 'Photo not found.',

@@ -7,18 +7,17 @@ import {
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { Linking } from 'react-native';
 import AccountTab from '../../../app/(tabs)/compte';
 import HomeTab from '../../../app/(tabs)/index';
 import ProAgendaTab from '../../../app/pro/(tabs)/agenda';
 import ProRequestsTab from '../../../app/pro/(tabs)/demandes';
 import ProAccountRoute from '../../../app/pro/compte';
+import ProOnboardingRoute from '../../../app/pro/inscription';
 import ProLayout from '../../../app/pro/_layout';
 import RequestsRoute from '../../../app/demandes';
 import DashboardTab from '../../../app/pro/(tabs)/index';
 import ProMessagesTab from '../../../app/pro/(tabs)/messages';
 import ProProfileTab from '../../../app/pro/(tabs)/profil';
-import { siteUrl } from '@/lib/site';
 import { useSessionStore } from '@/stores/session';
 import { demoApi, testProviders } from '@/test/demoApi';
 import { ClientTabsLayout } from '../navigation/ClientTabsLayout';
@@ -35,6 +34,7 @@ const routes = {
   '(tabs)/compte': AccountTab,
   'pro/_layout': ProLayout,
   'pro/compte': ProAccountRoute,
+  'pro/inscription': ProOnboardingRoute,
   'pro/(tabs)/_layout': ProTabsLayout,
   'pro/(tabs)/index': DashboardTab,
   'pro/(tabs)/demandes': ProRequestsTab,
@@ -120,13 +120,19 @@ describe('Espace prestataire (lot M13, comptes séparés V2-1a)', () => {
     expect(screen.queryByTestId('glass-tab-bar-pro')).toBeNull();
   });
 
-  it('une nouvelle prestataire sans profil : le créer sur le site, ou ouvrir son compte', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    await open('/', DEMO_NEW_PROVIDER_ID);
+  it('une nouvelle prestataire sans profil : le crée et commence l’inscription', async () => {
+    const { db } = await open('/', DEMO_NEW_PROVIDER_ID);
     expect(await screen.findByText('Crée ton profil prestataire')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Créer mon profil sur le site' }));
-    expect(openURL).toHaveBeenCalledWith(siteUrl('/pro/onboarding'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Mon compte' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Créer mon profil' }));
+    expect(await screen.findByText('Qui es-tu ?')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/pro/inscription');
+    const profile = db.data.providers.find((p) => p.userId === DEMO_NEW_PROVIDER_ID)!;
+    expect(profile.status).toBe('draft');
+  });
+
+  it('sans profil, « Mon compte » reste accessible', async () => {
+    await open('/', DEMO_NEW_PROVIDER_ID);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Mon compte' }));
     expect(screen).toHavePathname('/pro/compte');
     expect(await screen.findByRole('button', { name: 'Se déconnecter' })).toBeOnTheScreen();
   });
