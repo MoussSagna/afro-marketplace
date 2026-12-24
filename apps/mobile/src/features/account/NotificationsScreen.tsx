@@ -22,6 +22,7 @@ import { useErrorText } from '@/i18n/useErrorText';
 import { cn } from '@/lib/cn';
 import { useSessionStore } from '@/stores/session';
 import { useThemeColors } from '@/theme/useTheme';
+import { usePushPermission } from '../notifications/usePushPermission';
 import { useLeaveGuard } from './useLeaveGuard';
 import { useSaveAccount } from './useSaveAccount';
 
@@ -74,8 +75,12 @@ function NotificationsForm({ user }: { user: User }) {
   // Après « Enregistrer », la session porte les nouvelles valeurs : le formulaire n'est plus « modifié ».
   const dirty = !samePrefs(form.notificationPrefs, user.notificationPrefs);
   useLeaveGuard(dirty);
+  const push = usePushPermission();
+  const wantsPush = NOTIFICATION_TOPIC_KEYS.some((topic) => form.notificationPrefs[topic].push);
 
-  const toggle = (topic: NotificationTopic, channel: NotificationChannel, on: boolean) =>
+  const toggle = (topic: NotificationTopic, channel: NotificationChannel, on: boolean) => {
+    // Le bon moment pour la question du téléphone : on vient de demander des notifications.
+    if (channel === 'push' && on && push.blocked && push.canAsk) void push.ask();
     setForm((current) => ({
       ...current,
       notificationPrefs: {
@@ -83,12 +88,29 @@ function NotificationsForm({ user }: { user: User }) {
         [topic]: { ...current.notificationPrefs[topic], [channel]: on },
       },
     }));
+  };
 
   return (
     <ScrollView contentContainerClassName="gap-4 px-5 pb-10 pt-2">
       <Text size="sm" tone="muted">
         {t('account.notificationsHint')}
       </Text>
+      {/* Les choix valent pour le compte ; l'autorisation, elle, dépend de CE téléphone. */}
+      {wantsPush && push.blocked ? (
+        <Card className="gap-3 rounded-3xl px-4 py-4">
+          <Text weight="bold">{t('account.pushBlockedTitle')}</Text>
+          <Text size="sm" tone="muted">
+            {t(push.canAsk ? 'account.pushAskHint' : 'account.pushSettingsHint')}
+          </Text>
+          <Button
+            variant="outline"
+            fullWidth
+            onPress={push.canAsk ? () => void push.ask() : push.openSettings}
+          >
+            {t(push.canAsk ? 'account.pushAllow' : 'account.pushOpenSettings')}
+          </Button>
+        </Card>
+      ) : null}
       {GROUPS.map(({ id, icon: Icon, topics }) => (
         <Card key={id} className="gap-3 rounded-3xl px-4 py-4">
           <View className="flex-row items-center gap-2">

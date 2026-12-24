@@ -103,6 +103,8 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   son propre état (`push_status`) : `queue_notification` → tâche `wenzee-envoyer-push` → Edge Function `envoyer-push`
   (`claim_push_notifications`, `record_push_notification`, code dans `_shared/push/`). Le `data` de chaque notification
   donne à l'app son type et les identifiants utiles pour ouvrir le bon écran.
+  Dans l'app : `apps/mobile/src/features/notifications/` (`PushNotifications` monté dans `app/_layout.tsx`). Une nouvelle
+  notification demande aussi sa ligne dans `notificationHref` (`push.ts`).
 - **Edge Functions** : Deno lit `supabase/functions/` ; tout le code utile est dans `_shared/` (TypeScript sans
   dépendance, imports en `.ts`, ni `Deno` ni `npm:`), pour être testé par Vitest et vérifié par `tsc` dans
   `packages/edge-functions` (ses tests importent `../../../supabase/functions/_shared/…`). Le `index.ts` de chaque

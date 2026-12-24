@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguageStore } from '@/i18n/languageStore';
 import { usesDemoData } from '@/lib/api/client';
 import { useFavoritesStore } from '@/stores/favorites';
+import { usePushTokenStore } from '@/stores/pushToken';
 import { useSessionStore } from '@/stores/session';
 import { useThemeStore } from '@/theme/themeStore';
 import { createPreloadedStorage } from './storage/preloadedStorage';
@@ -25,6 +26,7 @@ export async function prepareDemoData(): Promise<void> {
     useThemeStore.persist.rehydrate(),
     useLanguageStore.persist.rehydrate(),
     useFavoritesStore.persist.rehydrate(),
+    usePushTokenStore.persist.rehydrate(),
   ]);
 }
 

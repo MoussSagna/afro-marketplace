@@ -7,6 +7,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Toaster } from '@/components/Toaster';
+import { PushNotifications } from '@/features/notifications/PushNotifications';
 import { SplashGate } from '@/features/splash/SplashGate';
 import { useAppReady } from '@/features/splash/useAppReady';
 import { AppProviders } from '@/providers/AppProviders';
@@ -39,6 +40,8 @@ export default function RootLayout() {
             <Toaster />
             {/* « Tu es hors ligne » / « Connexion rétablie ». */}
             <NetworkWatcher />
+            {/* Enregistre le téléphone et ouvre le bon écran quand on touche une notification. */}
+            <PushNotifications />
           </BottomSheetModalProvider>
         </AppProviders>
       </SplashGate>
