@@ -1,10 +1,8 @@
-import { EVENT_FLOW_STEPS } from '@afro/common';
 import { ArrowLeft, X, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { useThemeColors } from '@/theme/useTheme';
-import { RECAP_STEP } from './eventFlow';
 
 function IconButton({
   icon: Icon,
@@ -28,21 +26,26 @@ function IconButton({
   );
 }
 
-/** Le haut du parcours : retour (sauf à l'étape 1), « Étape x sur 5 », croix, puis la progression. */
-export function EventFlowHeader({
+/**
+ * Le haut d'un parcours en étapes (créer un événement, s'inscrire comme prestataire) : retour (sauf à
+ * l'étape 1), « Étape x sur 5 », croix, puis la progression.
+ */
+export function FlowHeader({
   step,
+  lastStep,
+  text,
   onBack,
   onQuit,
 }: {
   step: number;
+  /** Le récapitulatif : la progression y est complète. */
+  lastStep: number;
+  /** « Étape 2 sur 5 », ou « Récapitulatif ». */
+  text: string;
   onBack(): void;
   onQuit(): void;
 }) {
   const { t } = useTranslation();
-  const text =
-    step >= RECAP_STEP
-      ? t('events.form.recap')
-      : t('events.form.progress', { step, total: EVENT_FLOW_STEPS });
   return (
     <View className="pt-1">
       <View className="flex-row items-center gap-1 px-3 pb-2">
@@ -60,12 +63,12 @@ export function EventFlowHeader({
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel={t('events.form.progressLabel')}
-        accessibilityValue={{ min: 1, max: RECAP_STEP, now: step, text }}
+        accessibilityValue={{ min: 1, max: lastStep, now: step, text }}
         className="mx-5 h-1.5 overflow-hidden rounded-full bg-border"
       >
         <View
           className="h-full rounded-full bg-cta"
-          style={{ width: `${(step / RECAP_STEP) * 100}%` }}
+          style={{ width: `${(step / lastStep) * 100}%` }}
         />
       </View>
     </View>

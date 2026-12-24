@@ -7,13 +7,12 @@ import {
 import { useRouter, type Href } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { QueryState } from '@/components/QueryState';
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { cn } from '@/lib/cn';
-import { SITE_PAGES, siteUrl } from '@/lib/site';
 import { useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
@@ -69,7 +68,6 @@ function Profile({ details }: { details: MyProviderDetails }) {
   const toAnswer = (reviews.data ?? []).filter(
     (r) => !r.providerReply && r.status === 'published',
   ).length;
-  const onSite = () => void Linking.openURL(siteUrl(SITE_PAGES.providerProfile));
   const sections: { label: string; count?: number; href: Href }[] = [
     { label: t('proProfile.presentation'), href: sectionHref('presentation') },
     {
@@ -110,8 +108,8 @@ function Profile({ details }: { details: MyProviderDetails }) {
         </View>
       ) : null}
       {inOnboarding ? (
-        <Button fullWidth onPress={onSite}>
-          {t('proProfile.finishOnSite')}
+        <Button fullWidth onPress={() => router.push('/pro/inscription')}>
+          {t('pro.banner.draftCta')}
         </Button>
       ) : null}
 

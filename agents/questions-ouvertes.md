@@ -186,6 +186,9 @@ mobile ajoute sa ligne ici.
 - [ ] **Animations, dans l'app** (24/12/2026) : ouvrir des résultats de recherche, toucher un cœur, supprimer un événement (toast).
       Vérifier que c'est fluide, puis refaire avec « Réduire les animations » : plus rien ne bouge. Sur Android, regarder si
       l'ombre des cartes clignote pendant leur arrivée.
+- [ ] **Inscription d'un prestataire, dans l'app** (24/12/2026) : se connecter avec Khadija (nouvelle prestataire), « Créer mon
+      profil », faire les 7 étapes clavier ouvert, quitter au milieu puis « Terminer mon inscription » (on reprend au même
+      endroit), envoyer. Sur Android : « retour » recule d'une étape.
 - [ ] **Photos du profil prestataire, dans l'app** (24/12/2026) : « Mon profil » → « Photos » : ajouter trois photos d'un coup
       (paysage, portrait, HEIC de l'iPhone), supprimer la couverture, puis regarder « Ma page publique ». Avec Supabase : vérifier
       aussi sur le site que les photos sont là.

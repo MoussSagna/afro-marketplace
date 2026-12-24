@@ -14,12 +14,14 @@ export function SectionForm({
   saving,
   error,
   submitLabel,
+  disabled,
 }: {
   children: ReactNode;
   onSubmit(): void;
   saving: boolean;
   error?: unknown;
   submitLabel?: string;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const { apiError } = useErrorText();
@@ -40,7 +42,7 @@ export function SectionForm({
             {apiError(error)}
           </Text>
         ) : null}
-        <Button fullWidth loading={saving} onPress={onSubmit}>
+        <Button fullWidth loading={saving} disabled={disabled} onPress={onSubmit}>
           {submitLabel ?? t('proEdit.save')}
         </Button>
       </View>

@@ -28,6 +28,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlowHeader } from '@/components/FlowHeader';
 import { Button } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { todayIso } from '@/lib/dates';
@@ -38,7 +39,6 @@ import { FormAlert } from '../auth/components/FormAlert';
 import { CREATED_EVENT_PARAM } from './AddToEventButton';
 import { EventBottomBar } from './EventChrome';
 import { BudgetStep } from './flow/BudgetStep';
-import { EventFlowHeader } from './flow/EventFlowHeader';
 import { EventReadyScreen } from './flow/EventReadyScreen';
 import { GroupsStep } from './flow/GroupsStep';
 import { GuestsStep } from './flow/GuestsStep';
@@ -237,7 +237,17 @@ function EventFlow({
   const Icon = recap ? Check : ArrowRight;
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <EventFlowHeader step={step} onBack={() => goTo(step - 1)} onQuit={quit} />
+      <FlowHeader
+        step={step}
+        lastStep={RECAP_STEP}
+        text={
+          step >= RECAP_STEP
+            ? t('events.form.recap')
+            : t('events.form.progress', { step, total: EVENT_FLOW_STEPS })
+        }
+        onBack={() => goTo(step - 1)}
+        onQuit={quit}
+      />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
