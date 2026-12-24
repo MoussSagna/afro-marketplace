@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import emptyImage from '../../../assets/images/aucun-resultat.webp';
+import { AppearItem } from '@/components/AppearItem';
 import { QueryState } from '@/components/QueryState';
 import { Badge, Button, EmptyState, Heading, Photo, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -104,7 +105,11 @@ export function RequestsScreen({
           data={shown}
           keyExtractor={(item) => item.request.id}
           accessibilityLabel={t('requests.list')}
-          renderItem={({ item }) => <RequestCard summary={item} />}
+          renderItem={({ item, index }) => (
+            <AppearItem index={index}>
+              <RequestCard summary={item} />
+            </AppearItem>
+          )}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerClassName="gap-2.5 px-5 pt-3.5"

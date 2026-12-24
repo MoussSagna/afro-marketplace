@@ -2,6 +2,7 @@ import { CircleAlert, CircleCheck, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { AccessibilityInfo, Platform, Pressable, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui';
 import { useToastStore } from '@/stores/toasts';
@@ -30,7 +31,11 @@ export function Toaster() {
   if (!toast) return null;
   const Icon = toast.tone === 'info' ? CircleAlert : CircleCheck;
   return (
-    <View
+    <Animated.View
+      // Un toast qui en suit un autre arrive à son tour, au lieu de changer de texte sur place.
+      key={toast.id}
+      entering={FadeInDown.duration(220)}
+      exiting={FadeOutDown.duration(160)}
       pointerEvents="box-none"
       className="absolute inset-x-4"
       style={{ bottom: insets.bottom + TAB_BAR_SPACE - 30 }}
@@ -84,6 +89,6 @@ export function Toaster() {
           <X size={18} color={colors['muted-foreground']} />
         </Pressable>
       </View>
-    </View>
+    </Animated.View>
   );
 }

@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import emptyImage from '../../../assets/images/aucun-resultat.webp';
+import { AppearItem } from '@/components/AppearItem';
 import { QueryState } from '@/components/QueryState';
 import { BackHeader, Badge, Button, EmptyState, Photo, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -85,9 +86,11 @@ export function BookingsScreen() {
           data={shown}
           keyExtractor={(item) => item.booking.id}
           accessibilityLabel={t('bookings.list')}
-          renderItem={({ item }) =>
-            tab === 'upcoming' ? <UpcomingCard summary={item} /> : <PastRow summary={item} />
-          }
+          renderItem={({ item, index }) => (
+            <AppearItem index={index}>
+              {tab === 'upcoming' ? <UpcomingCard summary={item} /> : <PastRow summary={item} />}
+            </AppearItem>
+          )}
           contentContainerClassName="gap-3 px-5 pb-10 pt-3.5"
           contentContainerStyle={{ flexGrow: 1 }}
           refreshControl={

@@ -34,7 +34,15 @@ function interpolate(value: number, input: number[], output: number[]) {
  */
 function layoutAnimation(): Record<string, unknown> {
   const builder: Record<string, unknown> = {};
-  for (const method of ['duration', 'delay', 'springify', 'damping', 'easing', 'reduceMotion']) {
+  for (const method of [
+    'duration',
+    'delay',
+    'springify',
+    'damping',
+    'easing',
+    'reduceMotion',
+    'withInitialValues',
+  ]) {
     builder[method] = () => builder;
   }
   return builder;

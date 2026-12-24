@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import emptyImage from '../../../../assets/images/aucun-resultat.webp';
+import { AppearItem } from '@/components/AppearItem';
 import { CountPill } from '@/components/CountPill';
 import { QueryState } from '@/components/QueryState';
 import { BackHeader, Button, EmptyState, Text } from '@/components/ui';
@@ -98,13 +99,15 @@ export function ProBookingsScreen({ now: fixedNow }: { now?: Date }) {
               data={items}
               keyExtractor={(item) => item.booking.id}
               accessibilityLabel={t('proBookings.title')}
-              renderItem={({ item }) => (
-                <ProBookingCard
-                  summary={item}
-                  request={requestById.get(item.booking.quoteRequestId)}
-                  tab={tab}
-                  today={today}
-                />
+              renderItem={({ item, index }) => (
+                <AppearItem index={index}>
+                  <ProBookingCard
+                    summary={item}
+                    request={requestById.get(item.booking.quoteRequestId)}
+                    tab={tab}
+                    today={today}
+                  />
+                </AppearItem>
               )}
               contentContainerClassName="gap-3 px-5 pb-10 pt-3.5"
               refreshControl={
