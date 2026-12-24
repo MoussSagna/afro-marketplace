@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { createAppApiClient } from './app/apiClient';
+import { ErrorPage } from './app/ErrorPage';
 import { captureError, startErrorMonitoring } from './lib/errorMonitoring';
 import './index.css';
 
@@ -28,7 +29,8 @@ Promise.all([enableMocking(), createAppApiClient(import.meta.env)])
     );
   })
   .catch((error: unknown) => {
-    // Le site n'a pas pu démarrer : la page reste blanche, il faut le savoir.
+    // Le site n'a pas pu démarrer : on le dit au visiteur, au lieu d'une page blanche.
     console.error(error);
     captureError(error);
+    createRoot(document.getElementById('root')!).render(<ErrorPage />);
   });

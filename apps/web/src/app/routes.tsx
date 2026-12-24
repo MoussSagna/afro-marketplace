@@ -7,6 +7,7 @@ import { EventsLayout } from './layouts/EventsLayout';
 import { ClientLayout } from './layouts/ClientLayout';
 import { ProLayout } from './layouts/ProLayout';
 import { PublicLayout } from './layouts/PublicLayout';
+import { ErrorPage } from './ErrorPage';
 import { RootRoute } from './RootRoute';
 
 /**
@@ -63,6 +64,8 @@ export const routes: RouteObject[] = [
     HydrateFallback: () => null,
     // Défilement entre les pages : en haut pour une nouvelle page, gardé pour un filtre.
     Component: RootRoute,
+    // Une page qui plante. Pas « lazy » : elle doit s'afficher même si le téléchargement d'une page échoue.
+    ErrorBoundary: ErrorPage,
     children: [
       {
         // Connexion, inscription, mot de passe oublié : écran partagé photo | formulaire,

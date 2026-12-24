@@ -338,6 +338,8 @@ description, action })`), montés une fois dans `RootRoute`. `src/components/Con
 - `src/lib/errorMonitoring.ts` : **suivi des erreurs** en production. `captureError` reçoit les erreurs de TanStack Query
   (`queryClient.ts`), du routeur (`App.tsx`) et du démarrage (`main.tsx`) ; `sentry.ts` (chargé à la demande) capte celles que
   personne n'attrape et retire les données personnelles. Éteint sans `VITE_SENTRY_DSN` ou avec les mocks.
+- `src/app/ErrorPage.tsx` : la page « Un problème est survenu » (`ErrorBoundary` de la route racine, et démarrage raté dans
+  `main.tsx`). Sans API, routeur ni store, et jamais « lazy ».
 - `public/images/hero/` et `public/images/categories/` : photos WebP de l'ancien accueil, encore utilisées par la
   connexion, « Mon compte », le tableau de bord client et les événements.
 - `src/components/ui/` : composants shadcn/ui copiés dans le projet (modifiables).

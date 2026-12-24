@@ -18,8 +18,10 @@ Accord de Mouss du 24/12/2026.
   erreurs ». Sentry n'est alors même pas téléchargé.
 - **Newsletter** : la carte « Restez informé » du pied de page est retirée (elle n'enregistrait rien, question n° 17).
 - **Confidentialité** : Sentry ajouté (données, finalité, sous-traitant, durée).
-- **Reste** : les rapports montrent du code compressé (pas de « source maps ») et une page qui plante affiche encore l'écran
-  d'erreur par défaut du routeur, en anglais (question n° 132).
+- **Page d'erreur** (`apps/web/src/app/ErrorPage.tsx`, demande de Mouss) : « Un problème est survenu », en français, avec
+  « Recharger la page » et « Retour à l'accueil ». Elle remplace l'écran en anglais du routeur quand une page plante ou ne se
+  télécharge pas (après une mise en ligne), et la page blanche quand le site ne démarre pas.
+- **Reste** : les rapports montrent du code compressé (pas de « source maps », question n° 132).
 
 ## Mise en production 0.7.0 (24/12/2026)
 
