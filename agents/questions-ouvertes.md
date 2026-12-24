@@ -173,6 +173,9 @@ mobile ajoute sa ligne ici.
       devis », puis le menu « ⋮ » (non lue, archiver) ; vérifier que le bandeau laisse assez de place au clavier ouvert.
 - [ ] **Page publique du prestataire, dans l'app** (24/12/2026) : « Aperçu · vue client » laisse la place au nom en défilant ;
       « Partager » → « Copier le lien » (coller ailleurs pour vérifier) → « Partager avec… » ; « Modifier ma fiche ».
+- [ ] **Barre du haut des onglets, dans l'app** (24/12/2026) : faire défiler Favoris, Événements, Messages et Compte (clair et
+      sombre) : le grand titre part, la barre arrive en douceur et disparaît en remontant ; « + » de la barre sur Événements ;
+      mode sélection des Messages après avoir défilé ; tirer vers le bas pour recharger les Messages.
 
 ## Ouvertes
 

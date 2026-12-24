@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
+import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
 import { BackHeader, Button, Card, Heading, Text } from '@/components/ui';
 import { useLanguageStore, type LanguagePreference } from '@/i18n/languageStore';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -57,6 +58,7 @@ export function AccountScreen() {
   const appearanceSheet = useRef<AppBottomSheetRef>(null);
   const languageSheet = useRef<AppBottomSheetRef>(null);
   const legalSheet = useRef<AppBottomSheetRef>(null);
+  const header = useTabRootHeader();
   const [resetting, setResetting] = useState(false);
   const [resetDone, setResetDone] = useState(false);
   if (!user) return null;
@@ -95,10 +97,16 @@ export function AccountScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       {isProvider ? <BackHeader title={t('account.screenTitle')} /> : null}
       <ScrollView
+        {...header.scrollProps}
+        testID="account-screen"
         contentContainerClassName="gap-5 px-5 pt-4"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
       >
-        {isProvider ? null : <Heading>{t('account.screenTitle')}</Heading>}
+        {isProvider ? null : (
+          <View {...header.titleProps}>
+            <Heading>{t('account.screenTitle')}</Heading>
+          </View>
+        )}
         <AccountProfile
           name={name}
           email={user.email}
@@ -220,6 +228,7 @@ export function AccountScreen() {
           </View>
         ) : null}
       </ScrollView>
+      {isProvider ? null : <TabRootHeader {...header.barProps} title={t('account.screenTitle')} />}
 
       <AppearanceSheet ref={appearanceSheet} />
       <LanguageSheet ref={languageSheet} />

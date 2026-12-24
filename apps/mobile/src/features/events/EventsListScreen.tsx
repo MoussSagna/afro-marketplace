@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppBottomSheetRef } from '@/components/AppBottomSheet';
+import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
 import { HeaderIconButton, SearchField } from '@/components/HeaderSearch';
 import { QueryState } from '@/components/QueryState';
 import { Button, Heading, Text } from '@/components/ui';
@@ -50,6 +51,22 @@ function EmptyEvents({ onCreate }: { onCreate(): void }) {
         {t('events.create')}
       </Button>
     </View>
+  );
+}
+
+/** Le « + » rond, à droite du grand titre et dans la barre du haut. */
+function CreateButton({ onPress }: { onPress(): void }) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('events.create')}
+      onPress={onPress}
+      className="h-11 w-11 items-center justify-center rounded-full bg-cta active:opacity-80"
+    >
+      <Plus size={22} color={colors['cta-foreground']} />
+    </Pressable>
   );
 }
 
@@ -132,7 +149,7 @@ export function EventsListScreen() {
   const router = useRouter();
   const colors = useThemeColors();
   const events = useEvents();
-  const onScroll = useCollapseOnScroll();
+  const header = useTabRootHeader(useCollapseOnScroll());
   const [filter, setFilter] = useState<EventFilter>('tous');
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -159,44 +176,42 @@ export function EventsListScreen() {
     setFilter('tous');
   }
 
-  return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <View className="px-5 pt-2">
-        <View className="flex-row items-center justify-between">
-          <Heading className="shrink">{t('events.listTitle')}</Heading>
-          {hasEvents ? (
-            <View className="flex-row items-center gap-2">
-              <HeaderIconButton
-                label={t(searching ? 'messages.closeSearch' : 'events.search')}
-                active={searching}
-                onPress={toggleSearch}
-              >
-                {searching ? (
-                  <X size={24} color={colors.foreground} />
-                ) : (
-                  <Search size={24} color={colors.foreground} />
-                )}
-              </HeaderIconButton>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('events.create')}
-                onPress={create}
-                className="h-11 w-11 items-center justify-center rounded-full bg-cta active:opacity-80"
-              >
-                <Plus size={22} color={colors['cta-foreground']} />
-              </Pressable>
-            </View>
-          ) : null}
-        </View>
-        {hasEvents && searching ? (
-          <SearchField
-            value={query}
-            onChange={setQuery}
-            placeholder={t('events.search')}
-            clearLabel={t('messages.clearSearch')}
-          />
+  /** Le grand titre (loupe, « + ») : dans la liste (il défile avec elle), ou au-dessus des autres états. */
+  const title = (
+    <View className="px-5 pt-2">
+      <View {...header.titleProps} className="flex-row items-center justify-between">
+        <Heading className="shrink">{t('events.listTitle')}</Heading>
+        {hasEvents ? (
+          <View className="flex-row items-center gap-2">
+            <HeaderIconButton
+              label={t(searching ? 'messages.closeSearch' : 'events.search')}
+              active={searching}
+              onPress={toggleSearch}
+            >
+              {searching ? (
+                <X size={24} color={colors.foreground} />
+              ) : (
+                <Search size={24} color={colors.foreground} />
+              )}
+            </HeaderIconButton>
+            <CreateButton onPress={create} />
+          </View>
         ) : null}
       </View>
+      {hasEvents && searching ? (
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          placeholder={t('events.search')}
+          clearLabel={t('messages.clearSearch')}
+        />
+      ) : null}
+    </View>
+  );
+
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      {hasEvents ? null : title}
 
       <View className="flex-1">
         <QueryState
@@ -206,38 +221,48 @@ export function EventsListScreen() {
           loadingLabel={t('events.loading')}
         >
           {hasEvents ? (
-            <>
-              <EventFilters value={filter} counts={view.counts} onChange={setFilter} />
-              {/* `key` : chaque filtre s'ouvre en haut de sa liste. */}
-              <FlatList
-                key={filter}
-                data={view.events}
-                keyExtractor={(summary) => summary.event.id}
-                renderItem={({ item }) => (
-                  <EventCard
-                    summary={item}
-                    today={today}
-                    onOptions={() => {
-                      setSelected(item.event);
-                      options.current?.present();
-                    }}
-                  />
-                )}
-                accessibilityLabel={t('events.listTitle')}
-                testID="events-list"
-                onScroll={onScroll}
-                scrollEventThrottle={16}
-                keyboardShouldPersistTaps="handled"
-                contentContainerClassName="gap-3.5 px-5 pt-2"
-                contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
-                ListEmptyComponent={<NoMatch onClear={clear} />}
-              />
-            </>
+            <FlatList
+              ListHeaderComponent={
+                <>
+                  {title}
+                  <EventFilters value={filter} counts={view.counts} onChange={setFilter} />
+                </>
+              }
+              // Le titre et les puces ont leurs propres marges, jusqu'aux bords de l'écran.
+              ListHeaderComponentStyle={{ marginHorizontal: -20, marginBottom: -6 }}
+              data={view.events}
+              keyExtractor={(summary) => summary.event.id}
+              renderItem={({ item }) => (
+                <EventCard
+                  summary={item}
+                  today={today}
+                  onOptions={() => {
+                    setSelected(item.event);
+                    options.current?.present();
+                  }}
+                />
+              )}
+              accessibilityLabel={t('events.listTitle')}
+              testID="events-list"
+              {...header.scrollProps}
+              keyboardShouldPersistTaps="handled"
+              contentContainerClassName="gap-3.5 px-5"
+              contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
+              ListEmptyComponent={<NoMatch onClear={clear} />}
+            />
           ) : (
             <EmptyEvents onCreate={create} />
           )}
         </QueryState>
       </View>
+
+      {hasEvents ? (
+        <TabRootHeader
+          {...header.barProps}
+          title={t('events.listTitle')}
+          actions={<CreateButton onPress={create} />}
+        />
+      ) : null}
 
       <EventOptionsSheet
         ref={options}
