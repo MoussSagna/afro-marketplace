@@ -1,7 +1,7 @@
 import { ApiClientProvider, type ApiClient } from '@afro/common';
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { apiClient as defaultApiClient } from '@/lib/api/client';
+import { apiClient as defaultApiClient, usesDemoData } from '@/lib/api/client';
 import { createQueryClient } from '@/lib/queryClient';
 import { ThemeRoot } from '@/theme/ThemeRoot';
 import { FavoritesSync } from './FavoritesSync';
@@ -23,7 +23,7 @@ export function AppProviders({
   apiClient = defaultApiClient,
   queryClient,
 }: AppProvidersProps) {
-  const [client] = useState(() => queryClient ?? createQueryClient());
+  const [client] = useState(() => queryClient ?? createQueryClient({ localData: usesDemoData }));
   return (
     <QueryClientProvider client={client}>
       <ApiClientProvider client={apiClient}>

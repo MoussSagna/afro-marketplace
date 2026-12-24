@@ -10,6 +10,7 @@ import { Toaster } from '@/components/Toaster';
 import { SplashGate } from '@/features/splash/SplashGate';
 import { useAppReady } from '@/features/splash/useAppReady';
 import { AppProviders } from '@/providers/AppProviders';
+import { NetworkWatcher } from '@/providers/NetworkWatcher';
 import { useThemeColors } from '@/theme/useTheme';
 
 /**
@@ -36,6 +37,8 @@ export default function RootLayout() {
             />
             {/* Les toasts de toute l'app (« Événement supprimé », « Prestataire ajouté »…). */}
             <Toaster />
+            {/* « Tu es hors ligne » / « Connexion rétablie ». */}
+            <NetworkWatcher />
           </BottomSheetModalProvider>
         </AppProviders>
       </SplashGate>

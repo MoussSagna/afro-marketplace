@@ -6,6 +6,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TabRootHeader, useTabRootHeader } from '@/components/dynamic-header';
+import { useWaitsForNetwork } from '@/lib/network';
 import { useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../navigation/useCollapseOnScroll';
@@ -58,6 +59,7 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
   const router = useRouter();
   const colors = useThemeColors();
   const list = useConversationList(side);
+  const waitsForNetwork = useWaitsForNetwork();
   const header = useTabRootHeader(useCollapseOnScroll());
   const [filter, setFilter] = useState<ConversationFilter>('all');
   const [searching, setSearching] = useState(false);
@@ -193,6 +195,15 @@ export function ConversationsScreen({ side = 'client' }: { side?: Side }) {
   );
 
   const body = () => {
+    if (list.isPending && waitsForNetwork) {
+      return (
+        <MessagesEmptyState
+          kind="error"
+          title={t('common.offline')}
+          description={t('common.offlineHint')}
+        />
+      );
+    }
     if (list.isPending) return <ConversationSkeleton />;
     if (list.isError) {
       return (
