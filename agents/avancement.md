@@ -17,6 +17,9 @@ du site est maintenant entièrement repris.
 - **Partager** ouvre le panneau du bas commun : lien de la page, « Copier le lien », « Partager avec… » (panneau du téléphone).
 - **« Visible seulement par toi »** sous les onglets : le pourcentage de la fiche et la prochaine étape ; rien à 100 %.
 - **Accès** : ligne « Ma page publique » en tête de « Mon profil » (avant : un bouton tout en bas), si la fiche est en ligne.
+- **Adresse du site** (`apps/mobile/src/lib/site.ts`) : la production, `https://afromarket-delta.vercel.app`, à la place de
+  l'adresse fictive, en attendant le vrai domaine (choix de Mouss, question n° 14). Elle sert aux liens partagés, à la FAQ, aux
+  pages légales et à « Devenir pro ». Une fiche de démo n'existe pas en production : son lien devrait y afficher « introuvable ».
 - **Nouvelle dépendance** : `expo-clipboard` (copier le lien). Une app déjà compilée doit l'être à nouveau ; rien à faire avec
   Expo Go.
 - **Tests** : `publicPage.test.tsx`, `profile.test.tsx`, `proProfile.test.tsx`.
@@ -184,7 +187,7 @@ Report M-23 et fin de M-20, sprint 11, PR 2 : le sprint 11 est complet.
 - **Partager** : un rond à côté du cœur, dans l'en-tête de la fiche. Il ouvre le panneau de partage du téléphone avec
   « … sur Wenzee » et le lien de la page **sur le site** (`providerPageUrl`, `shareProvider.ts`). Le prestataire qui
   regarde sa propre page peut aussi la partager.
-- **À savoir** : le lien mène à l'adresse fictive `wenzee.example` tant que la question n° 14 n'est pas tranchée. L'adresse
+- **À savoir** : le lien menait à une adresse fictive ; depuis le 24/12/2026, à la production (question n° 14). L'adresse
   se règle à un seul endroit (`apps/mobile/src/lib/site.ts`).
 - **Profil prestataire** (« Présentation et catégorie ») : « Les événements que tu acceptes », facultatif. Le champ est
   dans le schéma commun (`categoriesFormSchema`), le site n'a plus sa version à part.
