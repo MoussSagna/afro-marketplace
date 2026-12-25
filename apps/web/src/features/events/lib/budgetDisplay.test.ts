@@ -4,6 +4,7 @@ import {
   budgetPostBar,
   budgetPostHint,
   dueDisplay,
+  overPostsLabel,
   payLabel,
   paymentTitles,
 } from './budgetDisplay';
@@ -88,4 +89,11 @@ describe('paiements', () => {
     expect(payLabel({ paid: 30, due: [balance] })).toBe('J’ai payé le solde');
     expect(payLabel(manual)).toBe('Noter un paiement');
   });
+});
+
+it('overPostsLabel : les postes en cause', () => {
+  expect(overPostsLabel(['Autre'])).toBe('Un poste est au-dessus : Autre.');
+  expect(overPostsLabel(['Mode', 'Photo', 'Autre'])).toBe(
+    '3 postes sont au-dessus : Mode, Photo et Autre.',
+  );
 });

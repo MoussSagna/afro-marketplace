@@ -74,3 +74,11 @@ export const PAYMENT_METHOD_LABELS: Record<EventPaymentMethod, string> = {
   cash: 'Espèces',
   other: 'Autre',
 };
+
+/** « Un poste est au-dessus : Autre. », « 2 postes sont au-dessus : Photo & vidéo et Autre. » */
+export function overPostsLabel(names: string[]): string {
+  const list = new Intl.ListFormat('fr-FR').format(names);
+  return names.length === 1
+    ? `Un poste est au-dessus : ${list}.`
+    : `${names.length} postes sont au-dessus : ${list}.`;
+}

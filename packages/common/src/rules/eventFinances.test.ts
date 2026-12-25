@@ -7,7 +7,12 @@ import {
 } from '../schemas';
 import type { EventBudgetBooking, EventExpense, EventFinances, EventPayment } from '../types';
 import { categoryGroups } from '../utils/eventPlanning';
-import { budgetLevel, canRecordPayment, summarizeEventFinances } from './eventFinances';
+import {
+  budgetLevel,
+  canRecordPayment,
+  projectQuote,
+  summarizeEventFinances,
+} from './eventFinances';
 
 const groups = categoryGroups(seedCategories);
 const groupId = (slug: string) => groups.find((g) => g.slug === slug)!.id;
@@ -307,5 +312,46 @@ describe('schémas du budget', () => {
     expect(save([planned, planned])).toContain('déjà');
     expect(save([{ label: 'Fleurs', groupId: 'a', ...planned }])).toContain('un seul poste');
     expect(save([{ label: 'Fleurs', ...planned }, planned])).toBe('');
+  });
+});
+
+describe('projectQuote : « si tu l’acceptes »', () => {
+  const summary = { total: 1_500_000, committed: 585_000 };
+
+  it('l’exemple de la maquette : 39 → 78 %, 3 350 € restants, 200 € de marge sur le poste', () => {
+    expect(projectQuote(summary, { planned: 600_000, committed: 0 }, 580_000)).toEqual({
+      committed: 1_165_000,
+      percent: 78,
+      level: 'ok',
+      remaining: 335_000,
+      postMargin: 20_000,
+    });
+  });
+
+  it('dépassement du total et du poste, avec ce qui y est déjà engagé', () => {
+    expect(
+      projectQuote(summary, { planned: 600_000, committed: 100_000 }, 1_000_000),
+    ).toMatchObject({ level: 'over', remaining: -85_000, postMargin: -500_000 });
+  });
+
+  it('sans budget total ni montant prévu', () => {
+    expect(
+      projectQuote({ total: null, committed: 1_000 }, { planned: null, committed: 0 }, 500),
+    ).toEqual({ committed: 1_500, percent: null, level: 'ok', remaining: null, postMargin: null });
+  });
+
+  it('la projection donne le même engagé qu’une fois le devis accepté', () => {
+    const before = summarize({ providers: [provider('Dakar', FOOD, 580_000, 'sent')] });
+    const after = summarize({
+      providers: [provider('Dakar', FOOD, 580_000, 'accepted')],
+      bookings: [booking('Dakar', FOOD, 580_000)],
+    });
+    const post = before.posts.find((p) => p.quotes.length > 0)!;
+    expect(projectQuote(before, post, 580_000)).toMatchObject({
+      committed: after.committed,
+      percent: after.percent,
+      level: after.level,
+      remaining: after.remaining,
+    });
   });
 });

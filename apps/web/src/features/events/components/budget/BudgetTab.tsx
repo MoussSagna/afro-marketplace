@@ -32,6 +32,8 @@ import { BudgetSummaryCard } from './BudgetSummaryCard';
 import { CancelledCard, DueCard } from './DueCard';
 import { ExpenseForm } from './ExpenseForm';
 import { LinePayments } from './LinePayments';
+import { OverBudgetAlert } from './OverBudgetAlert';
+import { QuoteEffectCard } from './QuoteEffectCard';
 
 /**
  * L'onglet « Budget » de « Mon événement » (maquette validée le 25/12/2026) : ce qui reste, les postes, les
@@ -105,6 +107,8 @@ function BudgetView({
   const openLine = ({ id }: BudgetLine) => setPanel({ kind: 'line', id });
   const editing = panel?.kind === 'expense' ? panel.expense : undefined;
 
+  // Téléphone : juste sous le résumé ; ordinateur : dans la colonne de droite.
+  const quoteEffect = <QuoteEffectCard summary={summary} categories={categories} />;
   const addButton = (
     <Button
       variant="cta"
@@ -120,11 +124,13 @@ function BudgetView({
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-5">
+        <OverBudgetAlert summary={summary} eventId={event.id} categories={categories} />
         <BudgetSummaryCard
           summary={summary}
           eventId={event.id}
           onSplit={inviteToSplit ? openSplit : undefined}
         />
+        {isPhone && quoteEffect}
         <BudgetPostsCard
           summary={summary}
           categories={categories}
@@ -134,6 +140,7 @@ function BudgetView({
       </div>
       <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
         {!isPhone && addButton}
+        {!isPhone && quoteEffect}
         {!started && <HowItFills />}
         {summary.due.length > 0 && <DueCard due={summary.due} onOpenLine={openLine} />}
         {summary.cancelled.length > 0 && (
