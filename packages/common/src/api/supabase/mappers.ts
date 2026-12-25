@@ -37,7 +37,7 @@ import { summarize } from '../../utils/summarize';
 
 /** Les colonnes de public.profiles qu'on lit pour construire un User. */
 export const PROFILE_COLUMNS =
-  'id, email, first_name, last_name, phone, avatar_url, city, account_type, is_admin, auth_provider, status, notification_prefs, created_at, updated_at';
+  'id, email, first_name, last_name, phone, avatar_url, city, account_type, is_admin, auth_provider, status, notification_prefs, tutorial_pending, created_at, updated_at';
 
 export interface ProfileRow {
   id: string;
@@ -52,6 +52,7 @@ export interface ProfileRow {
   auth_provider: string;
   status: string;
   notification_prefs: unknown;
+  tutorial_pending: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -76,6 +77,7 @@ export function toUser(row: ProfileRow): User {
     authProvider: row.auth_provider,
     status: row.status,
     notificationPrefs: row.notification_prefs,
+    tutorialPending: row.tutorial_pending,
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   });

@@ -89,6 +89,7 @@ export function authHandlers(db: MockDb) {
             bookings: channels(true),
             marketing: channels(false),
           },
+          tutorialPending: true,
           createdAt: at,
           updatedAt: at,
         };
@@ -200,6 +201,17 @@ export function authHandlers(db: MockDb) {
         else delete user.avatarUrl;
       });
       return HttpResponse.json(user);
+    }),
+
+    // Le tutoriel de bienvenue est vu (ou passé).
+    http.post('*/api/me/tutorial-seen', async ({ request }) => {
+      await delay();
+      const user = currentUser(db, request);
+      if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      db.update(() => {
+        user.tutorialPending = false;
+      });
+      return new HttpResponse(null, { status: 204 });
     }),
 
     // C8 : changer son mot de passe. Simulé : Supabase Auth (updateUser) prendra le relais au lot 10.

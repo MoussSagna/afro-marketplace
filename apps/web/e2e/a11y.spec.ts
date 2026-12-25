@@ -278,3 +278,16 @@ test('accessibilité : onglet « Invités » sur téléphone (cartes, fiche, for
   await expect(dialog.getByTestId('import-line')).toHaveCount(2);
   await expectNoSeriousViolations(page);
 });
+
+test('accessibilité : les trois fenêtres du tutoriel', async ({ page }) => {
+  await page.goto('/deconnexion');
+  await page.goto(`/connexion?retour=${encodeURIComponent('/espace/compte')}`);
+  await page.getByRole('button', { name: /^Se connecter : Aïssatou/ }).click();
+  await page.getByRole('button', { name: /^Revoir le tutoriel/ }).click();
+  for (const title of ['Trouve le bon prestataire', 'Demande un devis', 'Organise tout']) {
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    await expectNoSeriousViolations(page);
+    const next = page.getByRole('button', { name: 'Suivant' });
+    if (await next.isVisible()) await next.click();
+  }
+});

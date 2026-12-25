@@ -80,6 +80,20 @@ test('inscription avec le code reçu, demande de devis, devis puis réservation'
   await page.getByRole('button', { name: 'Confirmer' }).click();
   await expect(page).toHaveURL('/espace/demandes');
 
+  // Le tutoriel d'un compte neuf : passé, et retenu dans la base (il ne revient pas).
+  const tutorial = page.getByRole('dialog', { name: 'Trouve le bon prestataire' });
+  await expect(tutorial).toBeVisible();
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/profiles') && response.request().method() === 'PATCH',
+    ),
+    tutorial.getByRole('button', { name: 'Passer' }).click(),
+  ]);
+  await expect(tutorial).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Mes demandes' })).toBeVisible();
+  await expect(tutorial).toBeHidden();
+
   // Demande de devis à Saveurs de Dakar, à une date lointaine (libre).
   await page.goto('/prestataires/saveurs-de-dakar');
   await page.getByRole('link', { name: 'Envoyer une demande' }).click();

@@ -67,7 +67,15 @@ describe('accueil de « Mon compte » (téléphone)', () => {
     expect(rows('client', '/espace/compte')).toEqual([
       ['Demandes et réservations', ['Mes demandes', 'Mes réservations', 'Mes avis']],
       ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité', 'Préférences']],
-      ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
+      [
+        'Aide',
+        [
+          'Revoir le tutoriel',
+          'Comment ça marche',
+          'Questions fréquentes',
+          'Conditions et confidentialité',
+        ],
+      ],
     ]);
   });
 
@@ -75,7 +83,15 @@ describe('accueil de « Mon compte » (téléphone)', () => {
     expect(rows('provider', '/pro/compte')).toEqual([
       ['Mon espace pro', ['Opportunités', 'Réservations', 'Ma fiche prestataire', 'Avis reçus']],
       ['Mon compte', ['Informations personnelles', 'Notifications', 'Sécurité']],
-      ['Aide', ['Comment ça marche', 'Questions fréquentes', 'Conditions et confidentialité']],
+      [
+        'Aide',
+        [
+          'Revoir le tutoriel',
+          'Comment ça marche',
+          'Questions fréquentes',
+          'Conditions et confidentialité',
+        ],
+      ],
     ]);
   });
 
