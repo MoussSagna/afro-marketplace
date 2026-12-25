@@ -26,16 +26,26 @@ async function signInAs(page: Page, email: string, retour: string) {
   await expect(page).toHaveURL(retour);
 }
 
-/** Les notifications de ce besoin, lues avec la clé secrète du Supabase LOCAL. */
+/** La table `notifications`, avec la clé secrète du Supabase LOCAL. */
+async function notificationsTable(query: string, method = 'GET') {
+  const response = await fetch(`${process.env.SUPABASE_URL}/rest/v1/notifications?${query}`, {
+    method,
+    headers: { apikey: process.env.SUPABASE_SECRET_KEY ?? '' },
+  });
+  expect(response.ok).toBe(true);
+  return response;
+}
+
 async function notificationsOf(needId: string) {
-  const key = process.env.SUPABASE_SECRET_KEY ?? '';
-  const response = await fetch(
-    `${process.env.SUPABASE_URL}/rest/v1/notifications?select=type&payload->>needId=eq.${needId}&order=created_at`,
-    { headers: { apikey: key } },
-  );
-  expect(response.status).toBe(200);
+  const response = await notificationsTable(`select=type&payload->>needId=eq.${needId}`);
   return (await response.json()) as { type: string }[];
 }
+
+// Un prestataire reçoit 5 e-mails « nouveau besoin » par jour au plus : les autres tests, lancés avant sur la même base,
+// ont pu épuiser cette limite.
+test.beforeEach(async () => {
+  await notificationsTable('type=eq.new_need', 'DELETE');
+});
 
 test('besoin publié, propositions, devis accepté : le besoin est pourvu', async ({ page }) => {
   test.setTimeout(90_000);
