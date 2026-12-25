@@ -3,6 +3,7 @@ import {
   eventDetailsSchema,
   eventGuestImportResultSchema,
   eventGuestSchema,
+  eventChecklistSchema,
   eventFinancesSchema,
   eventNeedSummarySchema,
   eventProposalSchema,
@@ -319,6 +320,31 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
         'DELETE',
         `/events/${id(eventId)}/finances/payments/${id(paymentId)}`,
         eventFinancesSchema,
+      ),
+    getEventChecklist: (eventId) => get(`/events/${id(eventId)}/checklist`, eventChecklistSchema),
+    startEventChecklist: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/checklist`, eventChecklistSchema, input),
+    addEventTask: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/checklist/tasks`, eventChecklistSchema, input),
+    updateEventTask: (eventId, taskId, input) =>
+      request(
+        'PUT',
+        `/events/${id(eventId)}/checklist/tasks/${id(taskId)}`,
+        eventChecklistSchema,
+        input,
+      ),
+    setEventTaskDone: (eventId, taskId, input) =>
+      request(
+        'PUT',
+        `/events/${id(eventId)}/checklist/tasks/${id(taskId)}/done`,
+        eventChecklistSchema,
+        input,
+      ),
+    deleteEventTask: (eventId, taskId) =>
+      request(
+        'DELETE',
+        `/events/${id(eventId)}/checklist/tasks/${id(taskId)}`,
+        eventChecklistSchema,
       ),
     listEventNeeds: (eventId) =>
       get(`/events/${id(eventId)}/needs`, z.array(eventNeedSummarySchema)),

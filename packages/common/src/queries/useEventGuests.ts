@@ -31,6 +31,8 @@ function useGuestsCache(eventId: string) {
   return (change: (guests: EventGuest[]) => EventGuest[]) => {
     queryClient.setQueryData<EventGuest[]>(key, (guests) => guests && change(guests));
     void queryClient.invalidateQueries({ queryKey: key });
+    // « Commencer la liste des invités » se coche toute seule.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.events.checklist(eventId) });
   };
 }
 

@@ -190,6 +190,14 @@ export type AddEventExpenseInput = z.input<typeof s.addEventExpenseInputSchema>;
 export type UpdateEventExpenseInput = z.input<typeof s.updateEventExpenseInputSchema>;
 export type AddEventPaymentInput = z.input<typeof s.addEventPaymentInputSchema>;
 
+// La checklist d'un événement
+export type EventTask = z.infer<typeof s.eventTaskSchema>;
+export type EventChecklistFacts = z.infer<typeof s.eventChecklistFactsSchema>;
+export type EventChecklist = z.infer<typeof s.eventChecklistSchema>;
+export type EventTaskInput = z.input<typeof s.eventTaskInputSchema>;
+export type StartEventChecklistInput = z.input<typeof s.startEventChecklistInputSchema>;
+export type SetEventTaskDoneInput = z.input<typeof s.setEventTaskDoneInputSchema>;
+
 export type EventNeed = z.infer<typeof s.eventNeedSchema>;
 export type EventNeedStatus = z.infer<typeof s.eventNeedStatusSchema>;
 export type EventNeedSummary = z.infer<typeof s.eventNeedSummarySchema>;

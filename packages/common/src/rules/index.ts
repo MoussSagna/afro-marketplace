@@ -11,6 +11,8 @@ export * from './cancellation';
 export * from './acceptQuote';
 export * from './event';
 export * from './eventGuest';
+export * from './eventChecklist';
+export * from './eventChecklistTemplates';
 export * from './eventFinances';
 export * from './eventNeed';
 export * from './eventGuestList';

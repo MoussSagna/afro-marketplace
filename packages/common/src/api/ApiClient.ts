@@ -5,7 +5,11 @@ import type {
   EventGuestImportResult,
   EventGuestInput,
   EventInput,
+  EventChecklist,
   EventFinances,
+  EventTaskInput,
+  SetEventTaskDoneInput,
+  StartEventChecklistInput,
   AddEventExpenseInput,
   AddEventPaymentInput,
   SaveEventBudgetPostsInput,
@@ -311,6 +315,26 @@ export interface ApiClient {
   addEventPayment(eventId: string, input: AddEventPaymentInput): Promise<EventFinances>;
   /** Retire un paiement (erreur de saisie, ou remboursement reçu). */
   deleteEventPayment(eventId: string, paymentId: string): Promise<EventFinances>;
+
+  // --- Checklist d'un événement (25/12/2026), côté client. Seul l'organisateur y a accès.
+  /**
+   * Les tâches d'un événement à soi et les faits qui en cochent certaines toutes seules. Le retard et la
+   * progression se calculent avec `summarizeEventChecklist`. Les actions renvoient toutes la checklist à jour.
+   */
+  getEventChecklist(eventId: string): Promise<EventChecklist>;
+  /** Commence la checklist : la liste de `buildChecklist`, ou vide. Une seule fois (409 `checklist_already_started`). */
+  startEventChecklist(eventId: string, input: StartEventChecklistInput): Promise<EventChecklist>;
+  /** Ajoute une tâche (la checklist commence si besoin). */
+  addEventTask(eventId: string, input: EventTaskInput): Promise<EventChecklist>;
+  /** Remplace une tâche, sauf sa case à cocher. */
+  updateEventTask(eventId: string, taskId: string, input: EventTaskInput): Promise<EventChecklist>;
+  /** Coche ou décoche ; `null` laisse les faits décider (voir `taskDoneChoice`). */
+  setEventTaskDone(
+    eventId: string,
+    taskId: string,
+    input: SetEventTaskDoneInput,
+  ): Promise<EventChecklist>;
+  deleteEventTask(eventId: string, taskId: string): Promise<EventChecklist>;
 
   /** Les besoins de l'événement (ouverts et fermés), du premier publié au dernier. */
   listEventNeeds(eventId: string): Promise<EventNeedSummary[]>;
