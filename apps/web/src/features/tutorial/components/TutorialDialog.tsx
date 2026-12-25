@@ -10,8 +10,8 @@ import { TUTORIALS } from '../lib/tutorialSteps';
 
 /** Petit téléphone (moins de 760 px de haut) : l'image est réduite, pour que les boutons restent à l'écran. */
 const SHORT_PHONE =
-  'max-md:[@media(max-height:760px)]:h-[285px] max-md:[@media(max-height:760px)]:min-h-0';
-const SHORT_PHONE_IMAGE = 'max-md:[@media(max-height:760px)]:[zoom:0.72]';
+  'max-md:[@media(max-height:760px)]:h-[245px] max-md:[@media(max-height:760px)]:min-h-0';
+const SHORT_PHONE_IMAGE = 'max-md:[@media(max-height:760px)]:[zoom:0.6]';
 
 const BUTTON = 'h-12 px-7 text-base font-bold max-md:w-full';
 
@@ -90,7 +90,7 @@ export function TutorialDialog({
             </motion.div>
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col px-6 pt-6 pb-[max(22px,env(safe-area-inset-bottom))] md:px-11 md:pt-16 md:pb-9">
+          <div className="flex min-w-0 flex-1 flex-col px-6 pt-6 pb-[max(22px,env(safe-area-inset-bottom))] max-md:[@media(max-height:760px)]:pt-4 md:px-11 md:pt-16 md:pb-9">
             <div className="flex flex-col gap-2.5 md:flex-1 md:justify-center">
               <p className="text-[15.5px] font-extrabold text-[#a34d14]">{eyebrow[index]}</p>
               <DialogPrimitive.Title
