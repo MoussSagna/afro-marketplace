@@ -94,6 +94,19 @@ test('inscription avec le code reçu, demande de devis, devis puis réservation'
   await expect(page.getByRole('heading', { name: 'Mes demandes' })).toBeVisible();
   await expect(tutorial).toBeHidden();
 
+  // La carte « Premiers pas » : masquée, et retenue dans la base elle aussi.
+  const steps = page.getByRole('region', { name: '4 étapes pour bien démarrer' });
+  await expect(steps).toContainText('1 sur 4');
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/profiles') && response.request().method() === 'PATCH',
+    ),
+    steps.getByRole('button', { name: 'Masquer les premiers pas' }).click(),
+  ]);
+  await page.reload();
+  await expect(page.getByTestId('stat-card')).toHaveCount(3);
+  await expect(steps).toBeHidden();
+
   // Demande de devis à Saveurs de Dakar, à une date lointaine (libre).
   await page.goto('/prestataires/saveurs-de-dakar');
   await page.getByRole('link', { name: 'Envoyer une demande' }).click();

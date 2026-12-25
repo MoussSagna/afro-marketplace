@@ -90,11 +90,15 @@ export function useProviderDashboard(options: { enabled?: boolean } = {}) {
 }
 
 /** S6 : les dates bloquées (à la main ou par une réservation) sur une période. */
-export function useMyUnavailabilities(range: { from: string; to: string }) {
+export function useMyUnavailabilities(
+  range: { from: string; to: string },
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const api = useApiClient();
   return useQuery({
     queryKey: queryKeys.myProvider.unavailabilities(range),
     queryFn: () => api.listMyUnavailabilities(range),
+    enabled,
   });
 }
 

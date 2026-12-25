@@ -29,12 +29,10 @@ export function TutorialSlot() {
   const pending = !!user && !user.isAdmin && user.tutorialPending === true && closedFor !== userId;
 
   const saveSeen = useCallback(() => {
-    markSeen(undefined, {
-      onSuccess: () => {
-        const { user: current, setUser } = useSessionStore.getState();
-        if (current && current.id === userId) setUser({ ...current, tutorialPending: false });
-      },
-    });
+    const { user: current, setUser } = useSessionStore.getState();
+    // Avant la réponse du serveur : le tableau de bord pro s'en sert dès « Plus tard ».
+    if (current && current.id === userId) setUser({ ...current, tutorialPending: false });
+    markSeen();
   }, [userId, markSeen]);
 
   const skipped = pending && skipsTutorial(pathname);

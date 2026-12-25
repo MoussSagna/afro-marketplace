@@ -121,6 +121,8 @@ export interface ApiClient {
   updateMe(input: UpdateMeInput): Promise<User>;
   /** Le tutoriel de bienvenue a été vu ou passé : il ne s'ouvrira plus tout seul, sur aucun appareil. */
   markTutorialSeen(): Promise<void>;
+  /** La carte « Premiers pas » est masquée ou finie : elle ne revient pas, sur aucun appareil. */
+  dismissGettingStarted(): Promise<void>;
   /** Anonymise le compte (RGPD). */
   deleteMe(): Promise<void>;
   /** « Mon compte › Sécurité » : vérifie le mot de passe actuel puis le remplace. */

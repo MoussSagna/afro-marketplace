@@ -82,8 +82,8 @@ describe('le tutoriel de bienvenue', () => {
 
   it('inscrit pour demander un devis : pas de tutoriel, ni maintenant ni plus tard', async () => {
     renderNew('/prestataires/saveurs-de-dakar/demande');
-    await waitFor(() => expect(useSessionStore.getState().user?.tutorialPending).toBe(false));
-    expect(account(CLIENT).tutorialPending).toBe(false);
+    await waitFor(() => expect(account(CLIENT).tutorialPending).toBe(false));
+    expect(useSessionStore.getState().user?.tutorialPending).toBe(false);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

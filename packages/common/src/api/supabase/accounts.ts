@@ -41,6 +41,7 @@ type AccountsApi = Pick<
   | 'getMe'
   | 'updateMe'
   | 'markTutorialSeen'
+  | 'dismissGettingStarted'
   | 'deleteMe'
   | 'changePassword'
   | 'signUp'
@@ -304,6 +305,15 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
       const { error } = await supabase
         .from('profiles')
         .update({ tutorial_pending: false })
+        .eq('id', userId);
+      if (error) throw fromDbError(error);
+    },
+
+    async dismissGettingStarted() {
+      const userId = await currentUserId();
+      const { error } = await supabase
+        .from('profiles')
+        .update({ getting_started_pending: false })
         .eq('id', userId);
       if (error) throw fromDbError(error);
     },
