@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { bookingSchema } from './booking';
 import { mediaSchema, offeringSchema } from './catalogue';
-import { amountInCentsSchema, idSchema, isoDateTimeSchema, paginated } from './common';
+import {
+  amountInCentsSchema,
+  idSchema,
+  isoDateSchema,
+  isoDateTimeSchema,
+  paginated,
+} from './common';
 import { conversationSchema, messageSchema } from './messaging';
 import {
   providerCardSchema,
@@ -329,11 +335,16 @@ export const eventDetailsSchema = eventSummarySchema.extend({
       status: eventProviderStatusSchema,
       provider: providerCardSchema,
       /**
-       * Le dernier devis de la demande liée (montant et statut), pour le budget de l'événement :
-       * « engagé » = devis acceptés (`computeEventBudget`).
+       * Le dernier devis de la demande liée, pour le budget de l'événement (« engagé » = devis acceptés,
+       * `computeEventBudget`) et pour comparer. Son statut tient compte de la date de validité : un devis
+       * envoyé mais dépassé est « expired » (`effectiveQuoteStatus`), il ne compte plus nulle part.
        */
       latestQuote: z
-        .object({ totalAmount: amountInCentsSchema, status: quoteStatusSchema })
+        .object({
+          totalAmount: amountInCentsSchema,
+          status: quoteStatusSchema,
+          validUntil: isoDateSchema,
+        })
         .optional(),
     }),
   ),

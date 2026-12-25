@@ -20,7 +20,7 @@ et où elles vivent dans `packages/common/src/rules/`. Toutes sont des fonctions
 | Fonction                                                                                                        | Rôle                                                        | Fichier              |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------- |
 | `computePriceFrom`, `minimumOfferingPrice`                                                                      | Prix « à partir de » (par personne × invités minimum)       | `offering.ts`        |
-| `computeQuoteTotal`, `computeDepositAmount`, `isQuoteExpired`, `nextQuoteVersion`                               | Calculs de devis                                            | `quote.ts`           |
+| `computeQuoteTotal`, `computeDepositAmount`, `isQuoteExpired`, `effectiveQuoteStatus`, `nextQuoteVersion`       | Calculs de devis                                            | `quote.ts`           |
 | `computeQuoteRequestExpiresAt`, `shouldExpireQuoteRequest`, `canChangeQuoteRequestStatus`, `isQuoteRequestOpen` | Cycle de vie des demandes (expiration à 7 jours)            | `quoteRequest.ts`    |
 | `isProviderPublic`                                                                                              | Seuls les profils `published` sont visibles et contactables | `providerProfile.ts` |
 
@@ -150,6 +150,18 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   l'ordre du catalogue..
 - `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
   `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
+
+## Comparer les devis (25/12/2026)
+
+Règles pures : `rules/quoteComparison.ts`.
+
+- **Même métier** (`groupEventQuotes`) : la première sous-catégorie du prestataire, pas la famille. Un devis refusé, remplacé ou
+  accepté n'y est plus. Du moins cher au plus cher, les expirés à la fin. Proposé dès 2 devis, dont un encore valable.
+- **« Le moins cher », « Le mieux noté »** (`quoteHighlights`) : parmi les devis valables, s'il y en a au moins 2. Rien en cas
+  d'égalité (à note égale, le plus d'avis l'emporte).
+- **Devis expiré** (`effectiveQuoteStatus`) : `sent` en base, mais montré `expired` dès le lendemain de `validUntil` (jour UTC,
+  comme le serveur). Il ne compte plus dans les devis reçus du budget. « Plus que N jours » dès 7 jours.
+- **Annulation** (`cancellationDeadlines`) : les tranches en dates, sans celles déjà passées.
 
 ## Checklist d'un événement (25/12/2026)
 

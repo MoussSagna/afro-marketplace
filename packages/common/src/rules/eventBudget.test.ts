@@ -62,7 +62,7 @@ describe('resolveEventBudget', () => {
 
 describe('computeEventBudget', () => {
   const quote = (totalAmount: number, status: 'sent' | 'accepted' | 'superseded') => ({
-    latestQuote: { totalAmount, status },
+    latestQuote: { totalAmount, status, validUntil: '2027-01-31' },
   });
   const details = (budgetAmount: number | null, providers: object[]) =>
     ({ event: { budgetAmount }, providers }) as unknown as Pick<
@@ -109,7 +109,7 @@ describe('computeEventBudget', () => {
         quote(120_000, 'sent'),
         quote(400_000, 'accepted'),
         quote(90_000, 'superseded'),
-        { latestQuote: { totalAmount: 70_000, status: 'declined' } },
+        { latestQuote: { totalAmount: 70_000, status: 'declined', validUntil: '2027-01-31' } },
         {},
       ]),
     );
@@ -150,8 +150,16 @@ describe('summarizeEventBudget : le budget du résumé (« Mes événements »)'
     const input = {
       event: { budgetAmount: 1_500_000 },
       providers: [
-        { latestQuote: { totalAmount: 540_000, status: 'accepted' as const } },
-        { latestQuote: { totalAmount: 300_000, status: 'sent' as const } },
+        {
+          latestQuote: {
+            totalAmount: 540_000,
+            status: 'accepted' as const,
+            validUntil: '2027-01-31',
+          },
+        },
+        {
+          latestQuote: { totalAmount: 300_000, status: 'sent' as const, validUntil: '2027-01-31' },
+        },
         {},
       ],
     };
@@ -173,11 +181,14 @@ describe('eventBudgetLineState : la ligne d’un prestataire dans l’onglet Bud
     expect(
       eventBudgetLineState({
         status: 'booked',
-        latestQuote: { totalAmount: 1, status: 'accepted' },
+        latestQuote: { totalAmount: 1, status: 'accepted', validUntil: '2027-01-31' },
       }),
     ).toBe('committed');
     expect(
-      eventBudgetLineState({ status: 'received', latestQuote: { totalAmount: 1, status: 'sent' } }),
+      eventBudgetLineState({
+        status: 'received',
+        latestQuote: { totalAmount: 1, status: 'sent', validUntil: '2027-01-31' },
+      }),
     ).toBe('quoted');
     expect(eventBudgetLineState({ status: 'requested' })).toBe('waiting');
   });
@@ -187,13 +198,13 @@ describe('eventBudgetLineState : la ligne d’un prestataire dans l’onglet Bud
     expect(
       eventBudgetLineState({
         status: 'closed',
-        latestQuote: { totalAmount: 1, status: 'declined' },
+        latestQuote: { totalAmount: 1, status: 'declined', validUntil: '2027-01-31' },
       }),
     ).toBeNull();
     expect(
       eventBudgetLineState({
         status: 'closed',
-        latestQuote: { totalAmount: 1, status: 'expired' },
+        latestQuote: { totalAmount: 1, status: 'expired', validUntil: '2027-01-31' },
       }),
     ).toBeNull();
   });

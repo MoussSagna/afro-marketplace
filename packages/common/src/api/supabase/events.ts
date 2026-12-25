@@ -6,6 +6,7 @@ import {
   computeEventProviderStatus,
   computeEventStatus,
   countEventProviders,
+  effectiveQuoteStatus,
   resolveEventBudget,
   summarizeEventBudget,
   toQuoteEventType,
@@ -72,7 +73,7 @@ interface MyEventRow {
     request_status: QuoteRequestStatus | null;
     provider: CardRow;
     /** Le dernier devis de la demande liée (montant et statut), s'il y en a un. */
-    latest_quote: { total_amount: number; status: QuoteStatus } | null;
+    latest_quote: { total_amount: number; status: QuoteStatus; valid_until: string } | null;
   }[];
 }
 
@@ -92,7 +93,14 @@ function toDetails(row: MyEventRow): EventDetails {
     }),
     provider: toProviderCard(p.provider),
     ...(p.latest_quote && {
-      latestQuote: { totalAmount: p.latest_quote.total_amount, status: p.latest_quote.status },
+      latestQuote: {
+        totalAmount: p.latest_quote.total_amount,
+        status: effectiveQuoteStatus(
+          { status: p.latest_quote.status, validUntil: p.latest_quote.valid_until },
+          today(),
+        ),
+        validUntil: p.latest_quote.valid_until,
+      },
     }),
   }));
   const statuses = providers.map((p) => p.status);

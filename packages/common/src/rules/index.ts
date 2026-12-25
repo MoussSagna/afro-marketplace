@@ -5,6 +5,7 @@ export * from './offering';
 export * from './isProviderAvailable';
 export * from './quoteRequest';
 export * from './quote';
+export * from './quoteComparison';
 export * from './review';
 export * from './contactMasking';
 export * from './cancellation';

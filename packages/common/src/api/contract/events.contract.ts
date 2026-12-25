@@ -435,6 +435,7 @@ export function eventsContract(h: ContractHarness) {
       expect((await client.getEvent(event.id)).providers[0]!.latestQuote).toEqual({
         totalAmount: 250_000,
         status: 'sent',
+        validUntil: quote.validUntil,
       });
       // Un devis seulement reçu n'est pas engagé, ni dans le détail ni dans la liste.
       expect((await client.listEvents())[0]!.budget).toEqual({ total: null, committed: 0 });
@@ -444,6 +445,7 @@ export function eventsContract(h: ContractHarness) {
       expect(bookedDetails.providers[0]!.latestQuote).toEqual({
         totalAmount: 250_000,
         status: 'accepted',
+        validUntil: quote.validUntil,
       });
       expect(bookedDetails.providers[1]!.latestQuote).toBeUndefined();
       expect(computeEventBudget(bookedDetails).committed).toBe(250_000);
