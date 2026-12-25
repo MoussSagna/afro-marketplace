@@ -34,6 +34,7 @@ import { categoryGroups, suggestedGroups } from '../../utils/eventPlanning';
 import { expireStaleQuoteRequests } from '../conversations';
 import type { MockDb } from '../db';
 import { toProviderCard } from '../mappers';
+import { linkProposalToRequest } from './eventNeeds';
 import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 import { sendQuoteRequest } from './quoteRequests';
 
@@ -355,6 +356,11 @@ export function eventHandlers(db: MockDb) {
             retained: false,
             updatedAt: db.now().toISOString(),
           });
+          linkProposalToRequest(db.data, {
+            eventId: event.id,
+            providerId,
+            requestId: sent.request.id,
+          });
         });
         result.sent.push({ providerId, quoteRequestId: sent.request.id });
       }
@@ -418,6 +424,11 @@ export function eventHandlers(db: MockDb) {
             updatedAt: at,
           });
         }
+        linkProposalToRequest(db.data, {
+          eventId: event.id,
+          providerId: input.providerId,
+          requestId: sent.request.id,
+        });
       });
       return HttpResponse.json(sent.request, { status: 201 });
     }),

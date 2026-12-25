@@ -1,8 +1,8 @@
 /*
- * Les 4 e-mails de notification (PR E2, 19/12/2026). Chaque notification de la table `notifications`
+ * Les e-mails de notification (PR E2, 19/12/2026 ; « Publier un besoin » le 25/12/2026). Chaque notification de la table `notifications`
  * (posée par la base, PR E1) devient ici un objet, un HTML et un texte.
  *
- * Le `payload` vient de nos propres déclencheurs SQL (20261219100000_notifications.sql) ; on le relit
+ * Le `payload` vient de nos propres déclencheurs SQL (20261219100000_notifications.sql, 20261227100000_besoin_pourvu.sql) ; on le relit
  * quand même prudemment : une valeur absente donne un texte neutre plutôt qu'un e-mail cassé.
  */
 
@@ -14,6 +14,9 @@ export const NOTIFICATION_TYPES = [
   'new_quote',
   'quote_accepted',
   'booking_confirmed',
+  'new_need',
+  'new_proposal',
+  'need_filled',
 ] as const;
 type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -58,6 +61,9 @@ const SPACE: Record<NotificationType, '/pro' | '/espace'> = {
   quote_accepted: '/pro',
   new_quote: '/espace',
   booking_confirmed: '/espace',
+  new_need: '/pro',
+  new_proposal: '/espace',
+  need_filled: '/pro',
 };
 
 function content(n: NotificationToSend, siteUrl: string): { subject: string; layout: EmailLayout } {
@@ -75,6 +81,8 @@ function content(n: NotificationToSend, siteUrl: string): { subject: string; lay
   const onDate = date ? ` le ${formatEventDate(date)}` : '';
   const requestId = encodeURIComponent(text(p, 'quoteRequestId'));
   const total = amount(p, 'totalAmount');
+  const needId = encodeURIComponent(text(p, 'needId'));
+  const needTitle = text(p, 'needTitle');
 
   switch (n.type) {
     case 'new_request': {
@@ -143,6 +151,59 @@ function content(n: NotificationToSend, siteUrl: string): { subject: string; lay
         },
       };
     }
+    case 'new_need': {
+      const closesOn = text(p, 'closesOn');
+      const category = text(p, 'categoryName');
+      const details = eventDetails(p);
+      if (category) details.unshift(['Recherche', category]);
+      return {
+        subject: `Un client cherche un prestataire comme toi${onDate}`,
+        layout: {
+          preheader: 'Propose-toi en quelques mots, c’est gratuit.',
+          title: 'Un besoin pour toi',
+          intro: `${hello}, un client vient de publier un besoin qui te correspond, à une date où tu es libre.`,
+          details,
+          note: closesOn ? `Tu peux te proposer jusqu’au ${formatEventDate(closesOn)}.` : undefined,
+          cta: { label: 'Voir le besoin', url: `${space}/opportunites/${needId}` },
+          footer,
+        },
+      };
+    }
+    case 'new_proposal': {
+      const price = amount(p, 'priceFrom');
+      const details: EmailLayout['details'] = needTitle ? [['Ton besoin', needTitle]] : [];
+      if (price !== undefined) details.push(['Prix', `à partir de ${formatPrice(price)}`]);
+      const eventId = encodeURIComponent(text(p, 'eventId'));
+      const from = text(p, 'providerName', 'Un prestataire');
+      return {
+        subject: `${from} se propose pour ton événement`,
+        layout: {
+          preheader: 'Lis son message et demande-lui un devis s’il te plaît.',
+          title: 'Nouvelle proposition',
+          intro: `${hello}, ${from} a répondu au besoin que tu as publié.`,
+          details,
+          note: 'Une proposition n’est pas un devis : tu ne t’engages à rien. Demande un devis à ceux qui te plaisent.',
+          cta: {
+            label: 'Voir la proposition',
+            url: `${siteUrl}/evenements/${eventId}/besoins/${needId}`,
+          },
+          footer,
+        },
+      };
+    }
+    case 'need_filled':
+      return {
+        subject: 'Un besoin auquel tu as répondu est pourvu',
+        layout: {
+          preheader: 'Le client a choisi un autre prestataire.',
+          title: 'Ce besoin est pourvu',
+          intro: `${hello}, le client a choisi un autre prestataire cette fois. Merci de t’être proposé !`,
+          details: needTitle ? [['Besoin', needTitle]] : [],
+          note: 'D’autres clients cherchent peut-être un prestataire comme toi.',
+          cta: { label: 'Voir les opportunités', url: `${space}/opportunites` },
+          footer,
+        },
+      };
   }
 }
 

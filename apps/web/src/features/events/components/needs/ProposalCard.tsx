@@ -20,12 +20,15 @@ export function ProposalCard({
   received: { proposal, provider },
   eventId,
   entry,
+  needFilled,
   onDecline,
 }: {
   received: ReceivedProposal;
   eventId: string;
   /** Le prestataire dans l'événement, s'il y est déjà. */
   entry?: EventDetails['providers'][number];
+  /** Besoin pourvu : plus de « Demander le devis » ni de « Décliner ». */
+  needFilled: boolean;
   onDecline(): void;
 }) {
   const profileUrl = withEventContext(`/prestataires/${provider.slug}`, eventId);
@@ -81,7 +84,7 @@ export function ProposalCard({
             </Button>
           )}
         </div>
-      ) : (
+      ) : needFilled ? null : (
         <div className="flex flex-wrap items-center gap-2">
           <Button
             asChild

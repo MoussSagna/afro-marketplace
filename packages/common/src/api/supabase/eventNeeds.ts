@@ -41,7 +41,7 @@ const unknownCategory = () => new ApiError(400, 'Catégorie inconnue.', 'invalid
 const NEED_COLUMNS =
   'id, event_id, category_id, title, description, budget_min, budget_max, show_budget, closes_on, lat, lng, status, created_at, updated_at, event_proposals(count)';
 const PROPOSAL_COLUMNS =
-  'id, need_id, provider_id, message, price_from, status, sent_at, created_at, updated_at';
+  'id, need_id, provider_id, message, price_from, status, quote_request_id, sent_at, created_at, updated_at';
 
 /** Les colonnes écrites depuis le formulaire (validé par le même schéma que le faux serveur). */
 function needColumns(input: EventNeedInput) {

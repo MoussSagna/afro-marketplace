@@ -35,7 +35,7 @@ export const NOTIFICATION_GROUPS: readonly {
       {
         key: 'quotes',
         label: 'Demandes et devis',
-        description: 'Réponse à une demande, devis reçu.',
+        description: 'Demande ou devis reçu, besoins publiés et propositions.',
       },
       {
         key: 'bookings',

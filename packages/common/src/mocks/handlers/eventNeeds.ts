@@ -6,6 +6,7 @@ import {
   canPublishNeed,
   canSeeNeed,
   canSendProposal,
+  filledNeedId,
   guestRangeOf,
   isNeedOpen,
   isValidNeedDeadline,
@@ -23,6 +24,7 @@ import type {
 } from '../../types';
 import { distanceKm } from '../../utils/distance';
 import type { MockDb } from '../db';
+import type { MockData } from '../data';
 import { toProviderCard, toPublicUser } from '../mappers';
 import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 
@@ -46,6 +48,28 @@ const REFUSAL_STATUS = {
   need_full: 409,
   too_many_proposals: 429,
 } as const;
+
+/** Le client demande un devis à un prestataire qui s'était proposé : la demande est notée sur sa proposition. */
+export function linkProposalToRequest(
+  data: MockData,
+  { eventId, providerId, requestId }: { eventId: string; providerId: string; requestId: string },
+) {
+  const needIds = data.eventNeeds
+    .filter((n) => n.eventId === eventId && n.status !== 'filled')
+    .map((n) => n.id);
+  for (const p of data.eventProposals) {
+    if (needIds.includes(p.needId) && p.providerId === providerId && p.status === 'sent') {
+      p.quoteRequestId = requestId;
+    }
+  }
+}
+
+/** Le client accepte un devis : le besoin de la proposition passe en « Pourvu ». */
+export function fillNeedOfRequest(data: MockData, requestId: string, at: string) {
+  const needId = filledNeedId(data.eventProposals, requestId);
+  const need = data.eventNeeds.find((n) => n.id === needId);
+  if (need) Object.assign(need, { status: 'filled', updatedAt: at });
+}
 
 /**
  * « Publier un besoin » (24/12/2026). Côté client : ses besoins et les propositions reçues. Côté
@@ -161,6 +185,7 @@ export function eventNeedHandlers(db: MockDb) {
       clientName: `${client.firstName} ${client.lastNameInitial}`,
       proposalCount: sentProposals(need.id).length,
       isOpen: isNeedOpen(need, event, today()),
+      isFilled: need.status === 'filled',
       ...(mine && mine.status !== 'withdrawn' && { myProposal: mine }),
       createdAt: need.createdAt,
     };
@@ -209,7 +234,7 @@ export function eventNeedHandlers(db: MockDb) {
       if (!need) return needNotFound();
       const body = await parseBody(request, eventNeedInputSchema);
       if (body.error) return body.error;
-      if (need.status === 'closed') return needClosed();
+      if (need.status !== 'open') return needClosed();
       const { categoryId, closesOn } = body.data;
       if (categoryId !== need.categoryId) {
         if (!isSubcategory(categoryId)) return unknownCategory();
@@ -241,7 +266,7 @@ export function eventNeedHandlers(db: MockDb) {
       if (error) return error;
       const need = needsOf(event.id).find((n) => n.id === params.needId);
       if (!need) return needNotFound();
-      if (need.status === 'closed') return needClosed();
+      if (need.status !== 'open') return needClosed();
       db.update(() => {
         need.status = 'closed';
         need.updatedAt = db.now().toISOString();
@@ -353,6 +378,7 @@ export function eventNeedHandlers(db: MockDb) {
           message: maskContactDetails(body.data.message).text,
           ...(body.data.priceFrom !== undefined && { priceFrom: body.data.priceFrom }),
           status: 'sent',
+          ...(previous?.quoteRequestId && { quoteRequestId: previous.quoteRequestId }),
           sentAt: at,
           createdAt: previous?.createdAt ?? at,
           updatedAt: at,

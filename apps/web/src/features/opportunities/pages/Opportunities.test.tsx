@@ -147,6 +147,43 @@ describe('Opportunités : le détail', () => {
     expect(screen.queryByRole('form', { name: 'Me proposer' })).toBeNull();
   });
 
+  it('devis demandé : un lien vers la demande, plus de « Retirer » ; la demande dit d’où elle vient', async () => {
+    const request = mockDb.data.quoteRequests.find(
+      (r) => r.providerId === provider().id && r.status === 'pending',
+    )!;
+    addMyProposal('sent');
+    mockDb.update(() => {
+      myProposal()!.quoteRequestId = request.id;
+    });
+    const { unmount } = renderRoute(DETAIL, PRO);
+    const mine = await screen.findByRole('complementary', { name: 'Ma proposition' });
+    expect(mine).toHaveTextContent('Devis demandé');
+    expect(within(mine).queryByRole('button', { name: 'Retirer ma proposition' })).toBeNull();
+    expect(within(mine).getByRole('link', { name: 'Voir la demande de devis' })).toHaveAttribute(
+      'href',
+      `/pro/demandes/${request.id}`,
+    );
+    unmount();
+
+    // La liste : une seule demande porte l'étiquette. Le détail aussi.
+    const list = renderRoute('/pro/demandes', PRO);
+    expect(await screen.findAllByText('Vient de ta proposition')).toHaveLength(1);
+    list.unmount();
+    renderRoute(`/pro/demandes/${request.id}`, PRO);
+    expect(await screen.findByText('Vient de ta proposition')).toBeVisible();
+  });
+
+  it('besoin pourvu par un autre : c’est dit, et on ne peut plus rien faire', async () => {
+    addMyProposal('sent');
+    mockDb.update((data) => {
+      data.eventNeeds.find((n) => n.id === NEED)!.status = 'filled';
+    });
+    renderRoute(DETAIL, PRO);
+    const mine = await screen.findByRole('complementary', { name: 'Ma proposition' });
+    expect(mine).toHaveTextContent('Besoin pourvu');
+    expect(within(mine).queryByRole('button')).toBeNull();
+  });
+
   it('besoin d’une autre catégorie : introuvable', async () => {
     renderRoute('/pro/opportunites/need-dj-mariage', PRO);
     await waitFor(() =>
@@ -161,6 +198,7 @@ describe('affichage des opportunités', () => {
   it('délai : dernier jour, puis terminé', () => {
     expect(timeLeftLabel(base)).toBe('Dernier jour');
     expect(timeLeftLabel({ ...base, isOpen: false })).toBe('Terminé');
+    expect(timeLeftLabel({ ...base, isOpen: false, isFilled: true })).toBe('Pourvu');
   });
 
   it('tri par date ou par distance (distance inconnue en dernier)', () => {

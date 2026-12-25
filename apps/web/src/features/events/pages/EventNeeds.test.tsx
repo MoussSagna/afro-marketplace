@@ -213,6 +213,23 @@ describe('Un besoin et ses propositions', () => {
     expect(await screen.findByRole('heading', { name: /introuvable|n’existe pas/i })).toBeVisible();
   });
 
+  it('besoin pourvu : « Pourvu » partout, plus rien à demander ni à décliner', async () => {
+    mockDb.update(() => {
+      need().status = 'filled';
+    });
+    const { unmount } = renderRoute(DJ_NEED, { as });
+    const list = await screen.findByRole('list', { name: 'Propositions reçues' });
+    expect(screen.getByText('Pourvu')).toBeVisible();
+    expect(within(list).queryByRole('link', { name: /^Demander le devis/ })).toBeNull();
+    expect(within(list).queryByRole('button', { name: /^Décliner/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Modifier le besoin' })).toBeNull();
+    unmount();
+    renderRoute(`${WEDDING}?onglet=prestataires`, { as });
+    expect(
+      await screen.findByRole('region', { name: 'Mes besoins publiés (1)' }),
+    ).toHaveTextContent('Pourvu');
+  });
+
   it('modifier : pré-rempli, prestation bloquée dès qu’il y a une proposition', async () => {
     const { router } = renderRoute(`${DJ_NEED}/modifier`, { as });
     const title = await screen.findByLabelText('Titre');

@@ -42,8 +42,11 @@ export const NEED_PROPOSALS_MAX = 25;
 /** Propositions envoyées par un prestataire dans une journée (contre les envois en masse). */
 export const PROPOSALS_PER_DAY_MAX = 10;
 
-/** Ouvert (il reçoit des propositions, jusqu'à la date limite) ou fermé par le client. */
-export const eventNeedStatusSchema = z.enum(['open', 'closed']);
+/**
+ * Ouvert (il reçoit des propositions, jusqu'à la date limite), fermé par le client, ou pourvu : le client a
+ * accepté le devis d'un prestataire qui s'était proposé.
+ */
+export const eventNeedStatusSchema = z.enum(['open', 'closed', 'filled']);
 
 /** Publier ou modifier un besoin (formulaire et API). */
 export const eventNeedInputSchema = z
@@ -112,6 +115,8 @@ export const eventProposalSchema = z.object({
   message: z.string(),
   priceFrom: amountInCentsSchema.optional(),
   status: eventProposalStatusSchema,
+  /** La demande de devis que le client lui a envoyée ensuite, pour cet événement. */
+  quoteRequestId: idSchema.optional(),
   /** Le dernier envoi (une proposition retirée peut être renvoyée). */
   sentAt: z.iso.datetime(),
   ...timestamps,
@@ -148,6 +153,8 @@ export const opportunitySchema = z.object({
   proposalCount: z.number().int().nonnegative(),
   /** On peut encore se proposer (besoin ouvert, date limite et événement pas passés). */
   isOpen: z.boolean(),
+  /** Le client a trouvé son prestataire (moi ou un autre). */
+  isFilled: z.boolean(),
   /** Ma proposition, sauf si je l'ai retirée. */
   myProposal: eventProposalSchema.optional(),
   createdAt: z.iso.datetime(),

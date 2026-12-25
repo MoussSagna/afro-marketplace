@@ -1,10 +1,5 @@
-import {
-  daysBetween,
-  formatBudgetSpan,
-  type Opportunity,
-  type EventProposalStatus,
-} from '@afro/common';
-import { CircleCheck, CircleSlash, type LucideIcon } from 'lucide-react';
+import { daysBetween, formatBudgetSpan, type Opportunity } from '@afro/common';
+import { CircleCheck, CircleSlash, FileText, type LucideIcon } from 'lucide-react';
 import {
   EVENT_TYPE_ICONS,
   plural,
@@ -32,8 +27,9 @@ export const placeLabel = ({ city, distanceKm }: Opportunity) =>
 export const budgetLabel = ({ budgetMin, budgetMax }: Opportunity) =>
   formatBudgetSpan(budgetMin, budgetMax) ?? 'Budget non affiché';
 
-/** « Encore 17 jours », « Dernier jour », « Terminé ». */
-export function timeLeftLabel({ closesOn, isOpen }: Opportunity): string {
+/** « Encore 17 jours », « Dernier jour », « Terminé », « Pourvu ». */
+export function timeLeftLabel({ closesOn, isOpen, isFilled }: Opportunity): string {
+  if (isFilled) return 'Pourvu';
   if (!isOpen) return 'Terminé';
   const days = daysBetween(todayInParis(), closesOn);
   return days <= 0 ? 'Dernier jour' : `Encore ${plural(days, 'jour')}`;
@@ -42,12 +38,21 @@ export function timeLeftLabel({ closesOn, isOpen }: Opportunity): string {
 export const competitionLabel = ({ proposalCount }: Opportunity) =>
   proposalCount === 0 ? 'Sois le premier' : plural(proposalCount, 'proposition');
 
-/** L'état de ma proposition : couleur, icône et texte. */
-export function proposalStateOf(
-  status: EventProposalStatus,
-  isOpen: boolean,
-): { label: string; tone: StatusTone; icon: LucideIcon } {
-  if (status === 'declined') return { label: 'Pas retenue', tone: 'closed', icon: CircleSlash };
+/** L'état de ma proposition : couleur, icône et texte. Un devis demandé passe avant l'état du besoin. */
+export function proposalStateOf({
+  myProposal,
+  isOpen,
+  isFilled,
+}: Pick<Opportunity, 'myProposal' | 'isOpen' | 'isFilled'>): {
+  label: string;
+  tone: StatusTone;
+  icon: LucideIcon;
+} {
+  if (myProposal?.status === 'declined')
+    return { label: 'Pas retenue', tone: 'closed', icon: CircleSlash };
+  if (myProposal?.quoteRequestId)
+    return { label: 'Devis demandé', tone: 'success', icon: FileText };
+  if (isFilled) return { label: 'Besoin pourvu', tone: 'closed', icon: CircleSlash };
   return isOpen
     ? { label: 'Envoyée', tone: 'success', icon: CircleCheck }
     : { label: 'Besoin fermé', tone: 'closed', icon: CircleSlash };

@@ -61,7 +61,7 @@ export function EventNeedPage() {
 const NEXT_STEPS = [
   'Tu demandes un devis à ceux qui te plaisent.',
   'Vous échangez dans Messages. Avant ça, personne ne peut t’écrire.',
-  'Tu as trouvé ? Ferme ton besoin : il ne reçoit plus de propositions.',
+  'Tu acceptes un devis : ton besoin passe en « Pourvu » et les autres sont prévenus.',
 ];
 
 function NeedView({ details, need }: { details: EventDetails; need: EventNeedSummary }) {
@@ -79,6 +79,7 @@ function NeedView({ details, need }: { details: EventDetails; need: EventNeedSum
   const [closing, setClosing] = useState(false);
   const [declining, setDeclining] = useState<ReceivedProposal | null>(null);
   const open = isOpenToday(need, event);
+  const filled = need.status === 'filled';
   const budget = formatBudgetSpan(need.budgetMin, need.budgetMax);
   const received = proposals.data ?? [];
 
@@ -116,10 +117,11 @@ function NeedView({ details, need }: { details: EventDetails; need: EventNeedSum
         </div>
         <span
           className={cn(
-            'rounded-full px-3.5 py-1.5 text-sm font-extrabold',
-            TONE_CLASSES[open ? 'success' : 'closed'],
+            'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold',
+            TONE_CLASSES[open || filled ? 'success' : 'closed'],
           )}
         >
+          {filled && <CircleCheck className="size-4" aria-hidden />}
           {needDeadlineLabel(need, event)}
         </span>
       </header>
@@ -172,6 +174,7 @@ function NeedView({ details, need }: { details: EventDetails; need: EventNeedSum
                   received={item}
                   eventId={event.id}
                   entry={providers.find((p) => p.provider.id === item.provider.id)}
+                  needFilled={filled}
                   onDecline={() => setDeclining(item)}
                 />
               ))}

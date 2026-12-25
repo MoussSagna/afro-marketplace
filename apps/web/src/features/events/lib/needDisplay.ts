@@ -37,8 +37,9 @@ type NeedEvent = Pick<PlannedEvent, 'date' | 'deletedAt'>;
 export const isOpenToday = (need: EventNeedSummary, event: NeedEvent) =>
   isNeedOpen(need, event, todayInParis());
 
-/** « Jusqu’au 10 janv. », « Date limite passée » ou « Fermé ». */
+/** « Jusqu’au 10 janv. », « Date limite passée », « Fermé » ou « Pourvu » (devis accepté). */
 export function needDeadlineLabel(need: EventNeedSummary, event: NeedEvent): string {
+  if (need.status === 'filled') return 'Pourvu';
   if (need.status === 'closed') return 'Fermé';
   return isOpenToday(need, event)
     ? `Jusqu’au ${formatDayMonth(need.closesOn)}`

@@ -31,7 +31,7 @@ select is(
     public.get_opportunity('28a14d7e-d768-4b1e-b1c0-d9c3b65bcdfc')
   ) k),
   array['budget_max', 'budget_min', 'category_id', 'city', 'client_name', 'closes_on', 'created_at',
-    'description', 'distance_km', 'event_date', 'event_type', 'guest_range', 'id', 'is_open',
+    'description', 'distance_km', 'event_date', 'event_type', 'guest_range', 'id', 'is_filled', 'is_open',
     'my_proposal', 'proposal_count', 'title'],
   'Il ne reçoit que les champs prévus (ni code postal, ni nombre exact d’invités, ni budget de l’événement)'
 );
