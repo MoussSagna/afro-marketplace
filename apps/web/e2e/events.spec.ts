@@ -294,11 +294,11 @@ test.describe('« Mon événement » : jauge du budget (refonte, PR 3)', () => {
       await expect(page.getByText(/Devis reçus/)).toBeHidden();
       await page.getByRole('button', { name: /Voir le détail du budget/ }).click();
       await expect(page).toHaveURL(`${WEDDING}?onglet=budget`);
-      await expect(
-        page.getByRole('list', { name: 'Détail par prestataire' }).getByRole('listitem').filter({
-          hasText: 'Compagnie Akwaba',
-        }),
-      ).toContainText('Engagé');
+      const music = page.getByTestId('budget-post').filter({ hasText: 'Musique & animation' });
+      await music.getByRole('button', { name: /Musique & animation/ }).click();
+      await expect(music.getByRole('link', { name: /Compagnie Akwaba/ })).toContainText(
+        'Devis accepté',
+      );
       await expectNoHorizontalOverflow(page);
     });
   }

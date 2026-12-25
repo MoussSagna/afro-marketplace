@@ -79,7 +79,7 @@ describe('Mon événement : bandeau et onglets', () => {
       'aria-selected',
       'true',
     );
-    expect(await screen.findByRole('list', { name: 'Détail par prestataire' })).toBeVisible();
+    expect(await screen.findByRole('list', { name: 'Postes du budget' })).toBeVisible();
   });
 });
 
@@ -93,7 +93,7 @@ describe('Mon événement : carte Budget', () => {
     const card = screen.getByRole('region', { name: 'Budget de l’événement' });
     const text = normalize(card.textContent);
     expect(text).toContain('Budget total, privé15 000 €');
-    expect(text).toContain('Engagé (devis acceptés)0 €');
+    expect(text).toContain('Engagé0 €');
     expect(text).toContain('Reste15 000 €');
     expect(text).toContain('Devis reçus : 550 € (pas encore engagés)');
     expect(within(card).queryByRole('link', { name: 'Ajouter un budget' })).toBeNull();
@@ -133,35 +133,12 @@ describe('Mon événement : carte Budget', () => {
     expect(router.state.location.search).toBe('?etape=4');
   });
 
-  it('« Voir le détail du budget » : onglet Budget, détail par prestataire et rappel de la fourchette', async () => {
+  it('« Voir le détail du budget » ouvre l’onglet Budget', async () => {
     const { router } = await showWedding();
     await userEvent.click(screen.getByRole('button', { name: /Voir le détail du budget/ }));
     expect(screen.getByRole('tab', { name: 'Budget' })).toHaveAttribute('aria-selected', 'true');
     expect(router.state.location.search).toBe('?onglet=budget');
-
-    const lines = within(screen.getByRole('list', { name: 'Détail par prestataire' }))
-      .getAllByRole('listitem')
-      .map((li) => normalize(li.textContent));
-    // Akwaba : devis reçu ; Saveurs de Dakar : demande envoyée, pas encore de devis. Les deux autres
-    // ne sont pas encore contactés : pas de ligne.
-    expect(lines).toEqual([
-      'Saveurs de DakarTraiteursEn attente—',
-      'Compagnie AkwabaDanseDevis reçu550 €',
-    ]);
-    expect(
-      screen.getByText(/Les prestataires ne voient que la fourchette 10 000 – 20 000 €/),
-    ).toBeVisible();
-  });
-
-  it('onglet Budget : un devis accepté passe en « Engagé »', async () => {
-    acceptAkwabaQuote();
-    renderRoute(`${WEDDING}?onglet=budget`, { as: 'user-aissatou' });
-    const list = await screen.findByRole('list', { name: 'Détail par prestataire' });
-    const akwaba = within(list).getByText('Compagnie Akwaba').closest('li')!;
-    expect(normalize(akwaba.textContent)).toContain('Engagé550 €');
-    expect(normalize((await budgetRing()).getAttribute('aria-label'))).toBe(
-      'Budget engagé : 4 %, 550 € sur 15 000 €',
-    );
+    expect(await screen.findByRole('list', { name: 'Postes du budget' })).toBeVisible();
   });
 });
 

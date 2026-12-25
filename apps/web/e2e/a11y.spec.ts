@@ -125,8 +125,15 @@ test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Optio
   await expectNoSeriousViolations(page);
 
   await page.getByRole('tab', { name: 'Budget' }).click();
-  await expect(page.getByRole('list', { name: 'Détail par prestataire' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Postes du budget' })).toBeVisible();
   await expectNoSeriousViolations(page);
+  for (const name of ['Répartir', 'Ajouter une dépense']) {
+    await page.getByRole('button', { name }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectNoSeriousViolations(page);
+    await page.getByRole('button', { name: 'Annuler' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  }
 
   await page.getByRole('button', { name: 'Options' }).click();
   await expect(page.getByRole('menu')).toBeVisible();

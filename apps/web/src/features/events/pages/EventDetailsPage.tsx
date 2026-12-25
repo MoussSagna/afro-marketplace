@@ -62,6 +62,7 @@ import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
 import { GuestsTab } from '../components/guests/GuestsTab';
 import { DeleteEventDialog } from '../components/DeleteEventDialog';
+import { BudgetTab } from '../components/budget/BudgetTab';
 import { EventBudgetCard } from '../components/EventBudgetCard';
 import { EventNeedsSection } from '../components/needs/EventNeedsSection';
 import { ToFindSection } from '../components/needs/ToFindSection';
@@ -496,11 +497,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         <TabsContent value="apercu" className="mt-4">
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="flex min-w-0 flex-col gap-5">
-              <EventBudgetCard
-                details={details}
-                categories={categories}
-                onShowDetail={() => showTab('budget')}
-              />
+              <EventBudgetCard details={details} onShowDetail={() => showTab('budget')} />
               {needsSection}
               {providersSection(OVERVIEW_PROVIDERS)}
             </div>
@@ -508,9 +505,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           </div>
         </TabsContent>
         <TabsContent value="budget" className="mt-4">
-          <div className="max-w-[720px]">
-            <EventBudgetCard details={details} categories={categories} detailed />
-          </div>
+          <BudgetTab details={details} />
         </TabsContent>
         <TabsContent value="invites" className="mt-4">
           <GuestsTab event={event} />
@@ -531,8 +526,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           (`EventsLayout`, un `transform` sur <main>) déplacerait sinon une barre `fixed` avec la page. Leur place
           est réservée en bas de la page (`data-phone-action-bar`, `index.css`) : le dernier prestataire et le pied
           de page ne passent pas dessous. */}
-      {/* Sur l'onglet « Invités », ses propres actions (« Importer », « Ajouter un invité », `GuestsTab`). */}
+      {/* « Invités » et « Budget » ont leurs propres actions (`GuestsTab`, `BudgetTab`). */}
       {tab !== 'invites' &&
+        tab !== 'budget' &&
         createPortal(
           <div
             data-phone-action-bar

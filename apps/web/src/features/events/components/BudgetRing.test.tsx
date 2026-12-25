@@ -9,7 +9,7 @@ const normalize = (text: string | null) => (text ?? '').replace(/[\u00a0\u202f]/
 describe('BudgetRing', () => {
   it('aria-label complet ; le texte du centre est caché aux lecteurs d’écran', () => {
     const { container } = render(
-      <BudgetRing percent={75} overBudget={false} committed={1_120_000} total={1_500_000} />,
+      <BudgetRing percent={75} level="ok" committed={1_120_000} total={1_500_000} />,
     );
     const ring = screen.getByRole('img');
     expect(normalize(ring.getAttribute('aria-label'))).toBe(
@@ -19,7 +19,7 @@ describe('BudgetRing', () => {
       '75 %engagé',
     );
     const progress = screen.getByTestId('budget-ring-progress');
-    expect(progress).toHaveClass('stroke-primary');
+    expect(progress).toHaveClass('stroke-success');
     expect(progress).toHaveAttribute('stroke-linecap', 'round');
     expect(progress).toHaveAttribute('transform', 'rotate(-90 80 80)');
     expect(Number(progress.getAttribute('stroke-dasharray'))).toBeCloseTo(
@@ -28,7 +28,7 @@ describe('BudgetRing', () => {
   });
 
   it('sans budget (percent null) : anneau vide et « — »', () => {
-    render(<BudgetRing percent={null} overBudget={false} committed={0} total={null} />);
+    render(<BudgetRing percent={null} level="ok" committed={0} total={null} />);
     const ring = screen.getByRole('img');
     expect(normalize(ring.getAttribute('aria-label'))).toBe(
       'Budget engagé : pas encore de budget total, 0 € engagé',
@@ -39,7 +39,7 @@ describe('BudgetRing', () => {
   });
 
   it('dépassement : couleur destructive, pourcentage en rouge, dit « budget dépassé »', () => {
-    render(<BudgetRing percent={112} overBudget committed={560_000} total={500_000} />);
+    render(<BudgetRing percent={112} level="over" committed={560_000} total={500_000} />);
     const ring = screen.getByRole('img');
     expect(ring).toHaveAttribute('data-tone', 'over');
     expect(normalize(ring.getAttribute('aria-label'))).toBe(
@@ -51,16 +51,18 @@ describe('BudgetRing', () => {
     );
   });
 
+  it('orange à l’approche du budget ; devis reçus hachurés à la suite, dits aux lecteurs d’écran', () => {
+    render(<BudgetRing percent={80} level="warning" committed={80} total={100} quoted={10_000} />);
+    expect(screen.getByTestId('budget-ring-progress')).toHaveClass('stroke-title-accent');
+    expect(screen.getByTestId('budget-ring-quoted')).toBeInTheDocument();
+    expect(normalize(screen.getByRole('img').getAttribute('aria-label'))).toMatch(
+      /, 100 € en devis reçus$/,
+    );
+  });
+
   it('taille et épaisseur réglables', () => {
     render(
-      <BudgetRing
-        percent={50}
-        overBudget={false}
-        committed={1}
-        total={2}
-        size={112}
-        strokeWidth={13}
-      />,
+      <BudgetRing percent={50} level="ok" committed={1} total={2} size={112} strokeWidth={13} />,
     );
     const progress = screen.getByTestId('budget-ring-progress');
     expect(progress).toHaveAttribute('stroke-width', '13');

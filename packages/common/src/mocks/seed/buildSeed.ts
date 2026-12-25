@@ -897,6 +897,23 @@ export function buildSeed(now: Date): MockData {
         { slug: 'studio-sankofa' },
       ],
     );
+    // Le budget du mariage, réparti par poste (14 500 € sur 15 000 €). Pas de dépense : rien n'est engagé.
+    const weddingPosts: [string, number][] = [
+      ['organisation-lieux', 300_000],
+      ['traiteur-boissons', 600_000],
+      ['musique-animation', 150_000],
+      ['deco-location', 150_000],
+      ['mode-tenues', 150_000],
+      ['photo-video', 100_000],
+    ];
+    for (const [slug, plannedAmount] of weddingPosts) {
+      data.eventBudgetPosts.push({
+        id: nextId('post'),
+        eventId: 'evt-mariage-aissatou',
+        groupId: data.categories.find((c) => c.slug === slug)!.id,
+        plannedAmount,
+      });
+    }
     // La liste d'invités du mariage (onglet « Invités ») : des réponses de chaque sorte, des
     // accompagnants, des enfants, des régimes alimentaires, des invités sans e-mail ni téléphone.
     const weddingGuests: [

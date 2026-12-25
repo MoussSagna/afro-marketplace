@@ -20,6 +20,7 @@ import type {
   Unavailability,
   User,
 } from '../types';
+import type { MockData } from './data';
 import { buildSeed } from './seed/buildSeed';
 import { DEMO_PASSWORD, seedDemoAccounts } from './seed/people';
 
@@ -406,6 +407,17 @@ function eventGuestRow(g: EventGuest) {
   };
 }
 
+function eventBudgetPostRow(p: MockData['eventBudgetPosts'][number], index: number) {
+  return {
+    id: sqlId(p.id),
+    event_id: sqlId(p.eventId),
+    group_id: p.groupId ? sqlId(p.groupId) : 'null',
+    label: sqlNullableText(p.label),
+    planned_amount: p.plannedAmount === null ? 'null' : String(p.plannedAmount),
+    position: String(index),
+  };
+}
+
 function eventNeedRow(n: EventNeed) {
   return {
     id: sqlId(n.id),
@@ -534,6 +546,8 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     insertRows('public.event_guests', data.eventGuests.map(eventGuestRow)),
     'alter table public.event_guests enable trigger event_guests_check;',
     'alter table public.event_guests enable trigger event_guests_client_only;',
+    '-- ------------------------------------------------------------ Budget par poste',
+    insertRows('public.event_budget_posts', data.eventBudgetPosts.map(eventBudgetPostRow)),
     '-- ------------------------------------------------------------ Besoins publiés et propositions',
     // Mêmes raisons que les invités.
     'alter table public.event_needs disable trigger event_needs_check;',

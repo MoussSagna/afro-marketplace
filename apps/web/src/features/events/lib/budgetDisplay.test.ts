@@ -1,0 +1,44 @@
+import type { BudgetPost } from '@afro/common';
+import { describe, expect, it } from 'vitest';
+import { budgetPostBar, budgetPostHint } from './budgetDisplay';
+
+const post = (change: Partial<BudgetPost>): BudgetPost => {
+  const base = { planned: 100_000, committed: 0, quoted: 0, lines: [], quotes: [], ...change };
+  const over = base.planned !== null && base.committed > base.planned;
+  return { key: 'k', kind: 'other', ...base, over };
+};
+const lines = [{}, {}] as BudgetPost['lines'];
+const quotes = [{}] as BudgetPost['quotes'];
+const hint = (change: Partial<BudgetPost>) =>
+  budgetPostHint(post(change)).replace(/[\u00a0\u202f]/g, ' ');
+
+describe('budgetPostHint', () => {
+  it.each([
+    [{}, 'Rien pour l’instant'],
+    [{ planned: null }, ''],
+    [{ planned: null, committed: 5_000, lines }, '2 dépenses'],
+    [{ committed: 80_000, lines }, 'Reste 200 €'],
+    [{ committed: 100_000, lines }, 'Tout est engagé'],
+    [{ committed: 120_000, lines }, '200 € de trop'],
+    [{ quoted: 50_000, quotes }, '1 devis reçu : 500 €'],
+    [{ committed: 80_000, lines, quoted: 5_000, quotes }, 'Reste 200 € · 1 devis reçu : 50 €'],
+  ])('%o : « %s »', (change, expected) => {
+    expect(hint(change)).toBe(expected);
+  });
+});
+
+describe('budgetPostBar', () => {
+  it('l’engagé puis les devis reçus, sans dépasser la barre', () => {
+    expect(budgetPostBar(post({ committed: 60_000, quoted: 20_000 }))).toEqual({
+      committed: 60,
+      quoted: 20,
+    });
+    expect(budgetPostBar(post({ committed: 60_000, quoted: 90_000 }))!.quoted).toBe(40);
+    expect(budgetPostBar(post({ committed: 160_000 }))).toEqual({ committed: 100, quoted: 0 });
+  });
+
+  it('pas de barre sans montant prévu', () => {
+    expect(budgetPostBar(post({ planned: null }))).toBeNull();
+    expect(budgetPostBar(post({ planned: 0 }))).toBeNull();
+  });
+});
