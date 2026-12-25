@@ -12,10 +12,10 @@ import {
 import { useIsPhone } from '@/hooks/useIsPhone';
 
 /**
- * Une fenêtre de l'onglet « Budget » : au centre de l'écran sur ordinateur, un panneau qui monte du bas sur
+ * Une fenêtre des onglets « Budget » et « Checklist » : au centre de l'écran sur ordinateur, un panneau qui monte du bas sur
  * téléphone (comme les formulaires de l'onglet « Invités »).
  */
-export function BudgetPanel({
+export function EventPanel({
   open,
   onOpenChange,
   title,

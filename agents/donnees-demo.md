@@ -79,6 +79,12 @@ des invités sans e-mail ou sans téléphone, un numéro sénégalais (Rokhaya S
 « Mariage de Aïssatou » : 14 500 € répartis sur 15 000 € (traiteur 6 000, lieux 3 000, musique, déco et tenues 1 500 chacun,
 photo 1 000), aucune dépense. « Anniversaire 30 ans » n'a pas de budget total.
 
+### Checklist
+
+« Mariage de Aïssatou » : liste proposée commencée il y a 10 jours (mairie, dot, soirée dansante) et deux tâches ajoutées.
+23 tâches, 7 faites (dont le budget et les invités, cochées toutes seules), 1 en retard, 3 à faire maintenant.
+« Anniversaire 30 ans » n'a pas de checklist : on y voit la liste proposée.
+
 ### Besoins publiés
 
 - « DJ afro pour notre soirée de mariage » (`need-dj-mariage`, 400 à 700 €) : 2 propositions, DJ Makossa Vibes (550 €) et

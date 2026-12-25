@@ -162,6 +162,34 @@ test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Optio
   await expectNoSeriousViolations(page);
 });
 
+test('accessibilité : onglet « Checklist » (tâches, fenêtres, liste proposée)', async ({
+  page,
+}) => {
+  await page.goto(
+    `/connexion?retour=${encodeURIComponent('/evenements/evt-mariage-aissatou?onglet=checklist')}`,
+  );
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page.getByRole('region', { name: 'En retard' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('button', { name: /^Réserver le traiteur/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Réserver le traiteur' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: /changer la date/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Modifier la tâche' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  await page.getByRole('button', { name: /^Faites/ }).click();
+  await expect(page.getByRole('region', { name: 'Tâches faites' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+
+  await page.goto('/evenements/evt-anniversaire-30-ans?onglet=checklist');
+  await expect(page.getByRole('button', { name: 'Utiliser cette liste' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
+
 test('accessibilité : onglet « Invités » (liste, formulaire, suppression, sélection)', async ({
   page,
   isMobile,
