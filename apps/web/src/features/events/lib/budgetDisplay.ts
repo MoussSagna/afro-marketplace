@@ -1,4 +1,11 @@
-import { formatPrice, type BudgetPost } from '@afro/common';
+import {
+  formatPrice,
+  type BudgetDue,
+  type BudgetLine,
+  type BudgetPost,
+  type EventPaymentMethod,
+} from '@afro/common';
+import { formatDayMonthYear } from '@/lib/dates';
 import { plural } from './eventDisplay';
 
 /** « 1 devis reçu : 5 800 € », « 2 devis reçus : 12 200 € ». */
@@ -27,3 +34,43 @@ export function budgetPostBar(post: BudgetPost): { committed: number; quoted: nu
   const committed = Math.min(100, percent(post.committed));
   return { committed, quoted: Math.min(100 - committed, percent(post.quoted)) };
 }
+
+/** Le nom de chaque paiement noté, du plus ancien au plus récent. */
+export function paymentTitles(line: Pick<BudgetLine, 'amount' | 'payments'>): string[] {
+  let paid = 0;
+  return line.payments.map((payment, index) => {
+    paid += payment.amount;
+    if (paid >= line.amount) return index === 0 ? 'Payé en une fois' : 'Solde payé';
+    return index === 0 ? 'Acompte payé' : 'Versement payé';
+  });
+}
+
+/** Ce qui reste à payer, et quand. */
+export function dueDisplay(
+  line: Pick<BudgetLine, 'source' | 'paid' | 'due'>,
+  due: BudgetDue,
+  today: string,
+): { title: string; hint: string; late: boolean } {
+  if (due.kind === 'deposit') {
+    return { title: 'Acompte à payer', hint: 'Dès maintenant', late: false };
+  }
+  const title = line.paid > 0 || line.due.length > 1 ? 'Solde à payer' : 'À payer';
+  if (!due.on) return { title, hint: 'Pas de date notée', late: false };
+  const day = formatDayMonthYear(due.on);
+  const late = due.on < today;
+  const when = line.source === 'booking' ? `Avant le ${day}` : `Le ${day}`;
+  return { title, hint: late ? `En retard : prévu le ${day}` : when, late };
+}
+
+/** Le bouton qui note le prochain paiement. */
+export function payLabel(line: Pick<BudgetLine, 'paid' | 'due'>): string {
+  if (line.due[0]?.kind === 'deposit') return 'J’ai payé l’acompte';
+  return line.paid > 0 ? 'J’ai payé le solde' : 'Noter un paiement';
+}
+
+export const PAYMENT_METHOD_LABELS: Record<EventPaymentMethod, string> = {
+  transfer: 'Virement',
+  card: 'Carte',
+  cash: 'Espèces',
+  other: 'Autre',
+};

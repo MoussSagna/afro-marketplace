@@ -21,13 +21,13 @@ export function BudgetPostsCard({
   summary,
   categories,
   onSplit,
-  onEditExpense,
+  onOpenLine,
 }: {
   summary: EventFinancesSummary;
   categories: Category[];
   /** Absent : la carte du haut propose déjà de répartir. */
   onSplit?(): void;
-  onEditExpense(expenseId: string): void;
+  onOpenLine(line: BudgetLine): void;
 }) {
   const { posts, unallocated } = summary;
   return (
@@ -49,12 +49,7 @@ export function BudgetPostsCard({
       </div>
       <ul aria-label="Postes du budget">
         {posts.map((post) => (
-          <PostRow
-            key={post.key}
-            post={post}
-            categories={categories}
-            onEditExpense={onEditExpense}
-          />
+          <PostRow key={post.key} post={post} categories={categories} onOpenLine={onOpenLine} />
         ))}
       </ul>
       {unallocated !== null && posts.some((p) => p.planned !== null) && (
@@ -77,11 +72,11 @@ export function BudgetPostsCard({
 function PostRow({
   post,
   categories,
-  onEditExpense,
+  onOpenLine,
 }: {
   post: BudgetPost;
   categories: Category[];
-  onEditExpense(expenseId: string): void;
+  onOpenLine(line: BudgetLine): void;
 }) {
   const contentId = useId();
   // Déplié d'office s'il y a quelque chose à regarder : un devis à étudier, ou un dépassement.
@@ -176,7 +171,7 @@ function PostRow({
           <QuoteLine key={quote.quoteRequestId} quote={quote} />
         ))}
         {post.lines.map((line) => (
-          <ExpenseLine key={line.id} line={line} onEdit={() => onEditExpense(line.id)} />
+          <ExpenseLine key={line.id} line={line} onOpen={() => onOpenLine(line)} />
         ))}
       </ul>
     </li>
@@ -239,38 +234,31 @@ function QuoteLine({ quote }: { quote: BudgetQuote }) {
   );
 }
 
-/** Une dépense : ajoutée à la main, elle se modifie ; issue d'un devis accepté, elle mène à la demande. */
-function ExpenseLine({ line, onEdit }: { line: BudgetLine; onEdit(): void }) {
+/** Une dépense : elle ouvre ses paiements. */
+function ExpenseLine({ line, onOpen }: { line: BudgetLine; onOpen(): void }) {
   const badge =
     line.remaining === 0
       ? ({ label: 'Payé', tone: 'success' } as const)
       : line.paid > 0
         ? ({ label: `Reste ${formatPrice(line.remaining)}`, tone: 'neutral' } as const)
         : undefined;
-  const content = (hint: ReactNode) => (
-    <LineContent title={line.label} hint={hint} badge={badge} amount={line.amount} />
-  );
+  const manual = line.source === 'manual';
+  const Icon = manual ? Pencil : BadgeCheck;
   return (
     <li>
-      {line.source === 'manual' ? (
-        <button type="button" onClick={onEdit} className={LINE_CLASS}>
-          {content(
+      <button type="button" onClick={onOpen} className={LINE_CLASS}>
+        <LineContent
+          title={line.label}
+          hint={
             <>
-              <Pencil className="size-3.5 shrink-0" aria-hidden />
-              Ajoutée par toi
-            </>,
-          )}
-        </button>
-      ) : (
-        <Link to={`/espace/demandes/${line.quoteRequestId}`} className={LINE_CLASS}>
-          {content(
-            <>
-              <BadgeCheck className="size-3.5 shrink-0" aria-hidden />
-              Devis accepté
-            </>,
-          )}
-        </Link>
-      )}
+              <Icon className="size-3.5 shrink-0" aria-hidden />
+              {manual ? 'Ajoutée par toi' : 'Devis accepté'}
+            </>
+          }
+          badge={badge}
+          amount={line.amount}
+        />
+      </button>
     </li>
   );
 }

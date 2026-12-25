@@ -1,23 +1,31 @@
 import { z } from 'zod';
-import type { BudgetPost, EventFinancesSummary } from '../rules/eventFinances';
+import {
+  canRecordPayment,
+  type BudgetLine,
+  type BudgetPost,
+  type EventFinancesSummary,
+} from '../rules/eventFinances';
 import {
   addEventExpenseInputSchema,
+  addEventPaymentInputSchema,
   EVENT_BUDGET_POSTS_MAX,
   eventFinancesMessages,
   saveEventBudgetPostsInputSchema,
 } from '../schemas/eventFinances';
 import type {
   AddEventExpenseInput,
+  AddEventPaymentInput,
   Category,
   EventBudgetPost,
   EventExpense,
+  EventPaymentMethod,
   SaveEventBudgetPostsInput,
 } from '../types';
 import { categoryGroups } from './eventPlanning';
 import { centsToEuros, eurosToCents } from './money';
 
 /*
- * Les deux formulaires de l'onglet « Budget », tels que le client les remplit (montants en texte, en euros),
+ * Les formulaires de l'onglet « Budget », tels que le client les remplit (montants en texte, en euros),
  * et leur traduction pour l'API. Partagés par le site et, plus tard, l'app.
  */
 
@@ -112,6 +120,62 @@ export function expenseFormSchema(today: string) {
         if (field === 'paidAmount' && form.paid === 'full') continue;
         context.addIssue({ code: 'custom', message: issue.message, path: field ? [field] : [] });
       }
+      return z.NEVER;
+    });
+}
+
+// ---------------------------------------------------------------- Un paiement
+
+export interface PaymentFormValues {
+  amount: string;
+  paidOn: string;
+  /** '' : non précisé. */
+  method: EventPaymentMethod | '';
+}
+
+/** Pré-rempli avec la prochaine somme à payer (l'acompte, puis le solde), payée aujourd'hui. */
+export function initialPaymentForm(
+  line: Pick<BudgetLine, 'due' | 'remaining'>,
+  today: string,
+): PaymentFormValues {
+  return {
+    amount: centsToEuros(line.due[0]?.amount ?? line.remaining),
+    paidOn: today,
+    method: '',
+  };
+}
+
+/** Vérifie le paiement d'une dépense ou d'une réservation et le traduit pour l'API. */
+export function paymentFormSchema(
+  line: Pick<BudgetLine, 'source' | 'id' | 'remaining'>,
+  today: string,
+) {
+  return z
+    .object({
+      amount: z.string(),
+      paidOn: z.string(),
+      method: z.enum(['transfer', 'card', 'cash', 'other', '']),
+    })
+    .transform((form, context): AddEventPaymentInput => {
+      const parsed = addEventPaymentInputSchema.safeParse({
+        ...(line.source === 'manual' ? { expenseId: line.id } : { bookingId: line.id }),
+        amount: eurosToCents(form.amount) ?? Number.NaN,
+        paidOn: form.paidOn,
+        ...(form.method && { method: form.method }),
+      });
+      if (!parsed.success) {
+        for (const { message, path } of parsed.error.issues) {
+          context.addIssue({ code: 'custom', message, path });
+        }
+        return z.NEVER;
+      }
+      const verdict = canRecordPayment(parsed.data, line.remaining, today);
+      if (verdict.allowed) return parsed.data;
+      context.addIssue({
+        code: 'custom',
+        message: verdict.message,
+        path: [verdict.reason === 'payment_too_high' ? 'amount' : 'paidOn'],
+      });
       return z.NEVER;
     });
 }
