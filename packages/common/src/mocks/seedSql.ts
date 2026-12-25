@@ -418,6 +418,20 @@ function eventBudgetPostRow(p: MockData['eventBudgetPosts'][number], index: numb
   };
 }
 
+function eventTaskRow(t: MockData['eventTasks'][number], index: number) {
+  return {
+    id: sqlId(t.id),
+    event_id: sqlId(t.eventId),
+    label: sqlText(t.label),
+    due_on: t.dueOn ? sqlDate(t.dueOn) : 'null',
+    due_offset: sqlNullableText(t.offset),
+    template_key: sqlNullableText(t.templateKey),
+    assignee: sqlNullableText(t.assignee),
+    done: t.done === undefined ? 'null' : String(t.done),
+    position: String(index),
+  };
+}
+
 function eventNeedRow(n: EventNeed) {
   return {
     id: sqlId(n.id),
@@ -548,6 +562,15 @@ values (${sqlText(seedUuid(account.userId))}, ${sqlText(user.email.toLowerCase()
     'alter table public.event_guests enable trigger event_guests_client_only;',
     '-- ------------------------------------------------------------ Budget par poste',
     insertRows('public.event_budget_posts', data.eventBudgetPosts.map(eventBudgetPostRow)),
+    '-- ------------------------------------------------------------ Checklist',
+    insertRows(
+      'public.event_checklists',
+      data.eventChecklists.map((c) => ({
+        event_id: sqlId(c.eventId),
+        created_at: sqlTimestamp(c.createdAt),
+      })),
+    ),
+    insertRows('public.event_tasks', data.eventTasks.map(eventTaskRow)),
     '-- ------------------------------------------------------------ Besoins publiés et propositions',
     // Mêmes raisons que les invités.
     'alter table public.event_needs disable trigger event_needs_check;',

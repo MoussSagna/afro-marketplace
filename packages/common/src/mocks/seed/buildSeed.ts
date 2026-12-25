@@ -1,4 +1,5 @@
 import {
+  buildChecklist,
   computeDepositAmount,
   computePriceFrom,
   computeProviderRating,
@@ -916,6 +917,35 @@ export function buildSeed(now: Date): MockData {
         plannedAmount,
       });
     }
+    // La checklist du mariage, commencée il y a 10 jours : la liste proposée et deux tâches ajoutées. « Fixer ton
+    // budget » et « Commencer la liste des invités » se cochent toutes seules.
+    data.eventChecklists.push({ eventId: 'evt-mariage-aissatou', createdAt: at(-10, 9) });
+    const alreadyDone = ['venue', 'outfits', 'dowry-families', 'music', 'town-hall'];
+    data.eventTasks.push(
+      ...buildChecklist(
+        { type: 'wedding', date: day(75) },
+        ['civil', 'dowry', 'party'],
+        day(-10),
+      ).map((task) => ({
+        id: nextId('task'),
+        eventId: 'evt-mariage-aissatou',
+        ...task,
+        ...(alreadyDone.includes(task.templateKey) && { done: true }),
+      })),
+      {
+        id: nextId('task'),
+        eventId: 'evt-mariage-aissatou',
+        label: 'Goûter les menus avec les parents',
+        dueOn: day(-2),
+        assignee: 'Moussa',
+      },
+      {
+        id: nextId('task'),
+        eventId: 'evt-mariage-aissatou',
+        label: 'Réserver le minibus pour la famille de Lyon',
+        dueOn: day(26),
+      },
+    );
     // La liste d'invités du mariage (onglet « Invités ») : des réponses de chaque sorte, des
     // accompagnants, des enfants, des régimes alimentaires, des invités sans e-mail ni téléphone.
     const weddingGuests: [

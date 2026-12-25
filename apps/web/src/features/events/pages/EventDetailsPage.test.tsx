@@ -43,7 +43,7 @@ function acceptAkwabaQuote() {
 }
 
 describe('Mon événement : bandeau et onglets', () => {
-  it('type, nom, date, lieu, invités prévus, « Modifier » ; quatre onglets, « Vue d’ensemble » ouverte', async () => {
+  it('type, nom, date, lieu, invités prévus, « Modifier » ; cinq onglets, « Vue d’ensemble » ouverte', async () => {
     await showWedding();
     const h1 = screen.getByRole('heading', { level: 1 });
     const hero = h1.closest('header')!;
@@ -60,7 +60,13 @@ describe('Mon événement : bandeau et onglets', () => {
       within(tabs)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Vue d’ensemble', 'Budget', 'Prestataires', expect.stringMatching(/^Invités/)]);
+    ).toEqual([
+      'Vue d’ensemble',
+      expect.stringMatching(/^Checklist/),
+      'Budget',
+      'Prestataires',
+      expect.stringMatching(/^Invités/),
+    ]);
     expect(within(tabs).getByRole('tab', { name: 'Vue d’ensemble' })).toHaveAttribute(
       'aria-selected',
       'true',

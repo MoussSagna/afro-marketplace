@@ -3679,6 +3679,36 @@ insert into public.event_budget_posts (id, event_id, group_id, label, planned_am
   ('4fc74cbe-ea09-425a-9fea-079b6c77287c', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'ec1ebef7-e418-4307-97a5-b44a00f3b851', null, 150000, 4),
   ('e2c26d9d-6c25-4381-b039-db00bd1f4e23', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '2f3148ff-ddf1-42bf-83a7-627205ebc2f9', null, 100000, 5);
 
+-- ------------------------------------------------------------ Checklist
+
+insert into public.event_checklists (event_id, created_at) values
+  ('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', now() - interval '874800 seconds');
+
+insert into public.event_tasks (id, event_id, label, due_on, due_offset, template_key, assignee, done, position) values
+  ('d590efb7-d01f-40b7-8213-1b5a8d77cc11', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Fixer ton budget', null, '6m', 'budget', null, null, 0),
+  ('73f74c1c-73ea-474c-b1d7-5599546e843e', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver la salle', null, '6m', 'venue', null, true, 1),
+  ('74dace75-691d-42c1-bca0-bbf8658012fb', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Commencer la liste des invités', null, '4m', 'guest-list', null, null, 2),
+  ('938f296a-32eb-4dfe-8cdf-b7c7973508b8', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le photographe', null, '4m', 'photographer', null, null, 3),
+  ('d0972dfb-2d98-4b2b-950e-e6fedd37de15', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Choisir les tenues et le tissu des familles', null, '4m', 'outfits', null, true, 4),
+  ('ed02afd0-03ac-42e0-8f16-d1ed7c1e43f2', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réunir les deux familles pour la dot', null, '4m', 'dowry-families', null, true, 5),
+  ('28a268e9-c8f2-4aa5-8a64-42fc6312f6df', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le traiteur', null, '3m', 'caterer', null, null, 6),
+  ('6ecc5e3e-e5ae-4842-9d2c-b0db7e42a55c', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le DJ ou le groupe', null, '3m', 'music', null, true, 7),
+  ('d72dd81f-9b2a-4a1f-b520-ec62e74eb8f9', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Déposer le dossier à la mairie', null, '3m', 'town-hall', null, true, 8),
+  ('2be9220b-fc2d-43af-8ba7-ae6ee9a4fd25', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Envoyer les invitations', current_date + 5, '10w', 'invitations', null, null, 9),
+  ('c449d73a-a116-4e92-bb1a-0cb7a68f5608', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver la décoration', current_date + 13, '2m', 'decoration', null, null, 10),
+  ('23e1b0b9-5109-4559-a285-b8ecb96b94af', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver la coiffure et le maquillage', current_date + 13, '2m', 'beauty', null, null, 11),
+  ('c25390e0-34c3-4704-8ac7-019d08436982', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Commander le gâteau', current_date + 13, '2m', 'cake', null, null, 12),
+  ('03068907-0648-4d63-a151-028ad5e6bc61', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Acheter les cadeaux de la dot', current_date + 44, '1m', 'dowry-gifts', null, null, 13),
+  ('cf99a7e6-8210-4a96-ac45-ed0363d0fa44', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Relancer les invités sans réponse', current_date + 44, '1m', 'guest-reminder', null, null, 14),
+  ('8f75f3c5-86fd-4bdd-a085-6ca89f88ddcb', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Faire le plan de table', current_date + 44, '1m', 'seating', null, null, 15),
+  ('3f1436ac-96f9-4e38-a780-678983b6eece', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Donner la playlist au DJ', current_date + 44, '1m', 'playlist', null, null, 16),
+  ('a27d71d3-1f56-43c7-b7b3-02b6a777f90d', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Donner le nombre final d’invités au traiteur', current_date + 61, '2w', 'final-count', null, null, 17),
+  ('3c2ca622-e92d-4a6a-bfb4-e2ff72b9b310', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Confirmer l’heure d’arrivée des prestataires', current_date + 61, '2w', 'arrivals', null, null, 18),
+  ('1526fab6-13a3-45ba-b6c2-815baaf8e8d4', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Préparer les derniers paiements', current_date + 68, '1w', 'last-payments', null, null, 19),
+  ('26eab017-4a17-4bd7-8eb6-bce2faec59b1', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Confier les alliances à un proche', current_date + 68, '1w', 'rings', null, null, 20),
+  ('eb5a867c-0963-4dec-bbd1-08416c95f9de', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Goûter les menus avec les parents', current_date - 2, null, null, 'Moussa', null, 21),
+  ('467e36d5-6aa0-4661-8712-54c06f40cf9b', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le minibus pour la famille de Lyon', current_date + 26, null, null, null, null, 22);
+
 -- ------------------------------------------------------------ Besoins publiés et propositions
 
 alter table public.event_needs disable trigger event_needs_check;

@@ -1,5 +1,5 @@
 import type { EventTaskInput, PlannedEventType } from '../types';
-import { daysBetween, parseIsoDate, addDays, toIsoDate } from '../utils/dates';
+import { addDays, addMonths, daysBetween } from '../utils/dates';
 
 /*
  * Les listes proposées au départ, par type d'événement (décision D12 : dans le code, relues par Mouss ; celle
@@ -200,20 +200,7 @@ const TEMPLATES: Record<PlannedEventType, readonly TemplateLine[]> = {
  */
 export function offsetDate(eventDate: string, offset: string): string {
   const count = parseInt(offset, 10);
-  if (offset.endsWith('w')) return addDays(eventDate, -7 * count);
-  const date = parseIsoDate(eventDate);
-  const lastDay = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - count + 1, 0),
-  ).getUTCDate();
-  return toIsoDate(
-    new Date(
-      Date.UTC(
-        date.getUTCFullYear(),
-        date.getUTCMonth() - count,
-        Math.min(date.getUTCDate(), lastDay),
-      ),
-    ),
-  );
+  return offset.endsWith('w') ? addDays(eventDate, -7 * count) : addMonths(eventDate, -count);
 }
 
 /**

@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { toast } from '@/stores/toasts';
-import { BudgetPanel } from './BudgetPanel';
+import { EventPanel } from '../EventPanel';
 import { BudgetPostsCard } from './BudgetPostsCard';
 import { BudgetSplitForm } from './BudgetSplitForm';
 import { BudgetSummaryCard } from './BudgetSummaryCard';
@@ -165,7 +165,7 @@ function BudgetView({
           document.body,
         )}
 
-      <BudgetPanel
+      <EventPanel
         open={panel?.kind === 'split'}
         onOpenChange={(open) => !open && close()}
         title="Répartir mon budget"
@@ -182,9 +182,9 @@ function BudgetView({
             toast({ title: 'Budget réparti' });
           }}
         />
-      </BudgetPanel>
+      </EventPanel>
 
-      <BudgetPanel
+      <EventPanel
         open={panel?.kind === 'expense'}
         onOpenChange={(open) => !open && close()}
         title={editing ? 'Modifier la dépense' : 'Ajouter une dépense'}
@@ -213,9 +213,9 @@ function BudgetView({
             });
           }}
         />
-      </BudgetPanel>
+      </EventPanel>
 
-      <BudgetPanel
+      <EventPanel
         open={!!line}
         onOpenChange={(open) => !open && close()}
         title={line?.label ?? ''}
@@ -252,7 +252,7 @@ function BudgetView({
             }}
           />
         )}
-      </BudgetPanel>
+      </EventPanel>
 
       <ConfirmDialog
         open={!!deleting}

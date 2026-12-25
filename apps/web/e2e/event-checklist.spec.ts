@@ -1,0 +1,68 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Onglet « Checklist » de « Mon événement » : prendre la liste proposée, ajouter une tâche, en cocher une, la
+ * retrouver après un rechargement, puis chercher un prestataire. Démo : l'anniversaire n'a pas encore de checklist,
+ * celle du mariage est commencée (23 tâches, 7 faites).
+ */
+const tab = (eventId: string) => `/evenements/${eventId}?onglet=checklist`;
+
+async function signIn(page: Page, url: string) {
+  await page.goto(`/connexion?retour=${encodeURIComponent(url)}`);
+  await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
+  await expect(page).toHaveURL(url);
+}
+
+for (const [label, size] of [
+  ['téléphone (390 × 844)', { width: 390, height: 844 }],
+  ['ordinateur (1280 × 800)', { width: 1280, height: 800 }],
+] as const) {
+  test(`sur ${label} : liste proposée, ajouter, cocher, retrouver`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await signIn(page, tab('evt-anniversaire-30-ans'));
+    const proposal = page.getByRole('region', { name: 'Ta checklist' });
+    await expect(proposal).toContainText('14 tâches');
+    await page.getByRole('button', { name: 'Utiliser cette liste' }).click();
+    const progress = page.getByRole('region', { name: 'Progression de la checklist' });
+    await expect(progress).toContainText('0 sur 14 faites');
+
+    await page.getByRole('button', { name: 'Ajouter une tâche' }).click();
+    const form = page.getByRole('dialog', { name: 'Ajouter une tâche' });
+    await form.getByLabel('Qu’est-ce qu’il faut faire ?').fill('Louer des chaises');
+    await form.getByText('Cette semaine').click();
+    await form.getByLabel(/Qui s’en occupe/).fill('Moussa');
+    await form.getByRole('button', { name: 'Ajouter' }).click();
+    await expect(form).toBeHidden();
+    const soon = page.getByRole('region', { name: 'Dans les 7 jours' });
+    await expect(soon).toContainText('Moussa · Ajoutée par toi');
+
+    await page.getByRole('checkbox', { name: 'Louer des chaises' }).click();
+    await expect(progress).toContainText('1 sur 15 faites');
+
+    // Le serveur (mock) garde tout : on relit après un rechargement.
+    await expect(page.getByText('C’est fait', { exact: true })).toBeVisible();
+    await page.waitForTimeout(500);
+    await page.reload();
+    await expect(progress).toContainText('1 sur 15 faites');
+    await page.getByRole('button', { name: 'Faites (1)' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Louer des chaises' })).toBeChecked();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test(`sur ${label} : d’une tâche à la recherche, puis retour`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await signIn(page, tab('evt-mariage-aissatou'));
+    await page.getByRole('button', { name: /^Réserver le traiteur/ }).click();
+    const task = page.getByRole('dialog', { name: 'Réserver le traiteur' });
+    await task.getByRole('link', { name: 'Chercher un traiteur' }).click();
+    await expect(page).toHaveURL(/\/recherche\?evenement=evt-mariage-aissatou/);
+    // Le bandeau « Pour : … » : la recherche est bien affichée avant de revenir.
+    await expect(page.getByText(/^Pour :/)).toBeVisible();
+    await expect(task).toBeHidden();
+    await page.goBack();
+    await expect(page.getByRole('region', { name: 'En retard' })).toBeVisible();
+  });
+}

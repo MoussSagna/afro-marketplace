@@ -5,8 +5,10 @@ import {
   daysBetween,
   formatPrice,
   groupsToFind,
+  summarizeEventChecklist,
   useCategories,
   useEvent,
+  useEventChecklist,
   useEventGuests,
   useEventNeeds,
   useRemoveEventProvider,
@@ -22,6 +24,7 @@ import {
   Euro,
   FileText,
   LayoutGrid,
+  ListChecks,
   MapPin,
   Pencil,
   Plus,
@@ -62,6 +65,7 @@ import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
 import { GuestsTab } from '../components/guests/GuestsTab';
 import { DeleteEventDialog } from '../components/DeleteEventDialog';
+import { ChecklistTab } from '../components/checklist/ChecklistTab';
 import { BudgetTab } from '../components/budget/BudgetTab';
 import { EventBudgetCard } from '../components/EventBudgetCard';
 import { EventNeedsSection } from '../components/needs/EventNeedsSection';
@@ -79,7 +83,7 @@ import { eventSearchUrl } from '../lib/eventSearch';
 import { groupOfCategory, isOpenToday } from '../lib/needDisplay';
 
 /**
- * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Budget / Prestataires,
+ * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Checklist / Budget / Prestataires / Invités,
  * jauge du budget, prestataires avec leur devis, « À trouver » d'après les prestations souhaitées.
  */
 export function EventDetailsPage() {
@@ -111,9 +115,10 @@ export function EventDetailsPage() {
 
 type ProviderEntry = EventDetails['providers'][number];
 
-/** Les onglets de « Mon événement » (`?onglet=`). Tâches viendront plus tard (V2). */
+/** Les onglets de « Mon événement » (`?onglet=`). */
 const TABS = [
   { id: 'apercu', label: 'Vue d’ensemble', icon: LayoutGrid },
+  { id: 'checklist', label: 'Checklist', icon: ListChecks },
   { id: 'budget', label: 'Budget', icon: Euro },
   { id: 'prestataires', label: 'Prestataires', icon: Users },
   { id: 'invites', label: 'Invités', icon: UserRoundCheck },
@@ -142,6 +147,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   const location = useLocation();
   // Le nombre d'invités enregistrés, sur l'onglet (la liste est chargée une fois, partagée avec l'onglet).
   const guestTotal = useEventGuests(event.id).data?.length;
+  // Les tâches en retard ou à faire dans les 7 jours, sur l'onglet « Checklist ».
+  const checklist = useEventChecklist(event.id).data;
+  const urgentTasks = checklist ? summarizeEventChecklist(checklist, todayInParis()).urgent : 0;
   // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran : le nom s'affiche au centre.
   const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
     `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
@@ -179,8 +187,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     list.scrollTo?.({
       left: list.scrollLeft + item.left - box.left - (box.width - item.width) / 2,
     });
-    // Le nombre d'invités arrive après coup et élargit l'onglet : on recentre alors.
-  }, [tab, guestTotal]);
+    // Les pastilles arrivent après coup et élargissent leur onglet : on recentre alors.
+  }, [tab, guestTotal, urgentTasks]);
 
   function showTab(id: TabId) {
     setParams(
@@ -479,6 +487,17 @@ function EventDetailsView({ details }: { details: EventDetails }) {
             >
               <Icon aria-hidden />
               {label}
+              {id === 'checklist' && urgentTasks > 0 && (
+                <>
+                  <span
+                    aria-hidden
+                    className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-cta px-1.5 text-[13px] font-extrabold text-cta-foreground"
+                  >
+                    {urgentTasks}
+                  </span>
+                  <span className="sr-only"> ({urgentTasks} à faire maintenant)</span>
+                </>
+              )}
               {id === 'invites' && guestTotal !== undefined && guestTotal > 0 && (
                 <>
                   <span
@@ -504,6 +523,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
             {aside}
           </div>
         </TabsContent>
+        <TabsContent value="checklist" className="mt-4">
+          <ChecklistTab event={event} />
+        </TabsContent>
         <TabsContent value="budget" className="mt-4">
           <BudgetTab details={details} />
         </TabsContent>
@@ -526,9 +548,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           (`EventsLayout`, un `transform` sur <main>) déplacerait sinon une barre `fixed` avec la page. Leur place
           est réservée en bas de la page (`data-phone-action-bar`, `index.css`) : le dernier prestataire et le pied
           de page ne passent pas dessous. */}
-      {/* « Invités » et « Budget » ont leurs propres actions (`GuestsTab`, `BudgetTab`). */}
-      {tab !== 'invites' &&
-        tab !== 'budget' &&
+      {/* « Checklist », « Budget » et « Invités » ont leurs propres actions (`ChecklistTab`…). */}
+      {(tab === 'apercu' || tab === 'prestataires') &&
         createPortal(
           <div
             data-phone-action-bar

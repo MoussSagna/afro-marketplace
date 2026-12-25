@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addDaysToDateTime, daysBetween, parseIsoDate, toIsoDate } from './dates';
+import {
+  addDays,
+  addDaysToDateTime,
+  addMonths,
+  daysBetween,
+  parseIsoDate,
+  toIsoDate,
+} from './dates';
 
 describe('outils de dates', () => {
   it('convertit une date en jour ISO (UTC)', () => {
@@ -13,6 +20,12 @@ describe('outils de dates', () => {
   it('ajoute des jours en changeant de mois et d’année', () => {
     expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('ajoute des mois, sans dépasser la fin du mois', () => {
+    expect(addMonths('2026-12-25', 1)).toBe('2027-01-25');
+    expect(addMonths('2027-01-31', 1)).toBe('2027-02-28');
+    expect(addMonths('2027-03-10', -3)).toBe('2026-12-10');
   });
 
   it('ne se trompe pas au changement d’heure', () => {
