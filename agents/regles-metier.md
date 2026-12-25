@@ -164,6 +164,8 @@ Règles pures : `rules/eventFinances.ts`. Serveur : fonctions SQL de `2026122810
   dépasse le montant prévu, jamais orange.
 - **Postes** : familles souhaitées ou utilisées, puis postes du client, puis « Autre ». Un prestataire va dans la famille de sa
   première catégorie (`providerGroupId`). Retirer un poste du client envoie ses dépenses dans « Autre ».
+- **« Si tu l'acceptes »** (`projectQuote`) : engagé + montant du devis, comparé au total et au montant prévu du poste. Rien n'est
+  enregistré.
 - **« Pas encore réparti »** = total − montants prévus (négatif si trop réparti).
 - **Dépense issue d'une réservation** : montant figé, le client note seulement ses paiements.
 - **À payer** : l'acompte du devis (dès maintenant), puis le solde, attendu au plus tard le jour de l'événement ; une dépense

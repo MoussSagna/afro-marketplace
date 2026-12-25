@@ -135,14 +135,15 @@ test('accessibilité : « Mon événement » (aperçu, onglet Budget, menu Optio
     await expect(page.getByRole('dialog')).toBeHidden();
   }
 
-  // Une dépense avec un acompte : « À payer », ses paiements, noter le solde, en retirer un.
+  // Une grosse dépense avec un acompte : alerte de dépassement, « À payer », ses paiements, noter le solde, en retirer un.
   await page.getByRole('button', { name: 'Ajouter une dépense' }).click();
   await page.getByLabel('C’est pour quoi ?').fill('Salle');
-  await page.getByLabel('Montant', { exact: true }).fill('900');
+  await page.getByLabel('Montant', { exact: true }).fill('16000');
   await page.getByText('Un acompte').click();
   await page.getByLabel('Acompte versé').fill('300');
   await page.getByRole('dialog').getByRole('button', { name: 'Ajouter' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText(/Tu dépasses ton budget de/)).toBeVisible();
   await expectNoSeriousViolations(page);
   await page
     .getByRole('region', { name: 'À payer' })

@@ -292,3 +292,100 @@ describe('onglet Budget : paiements', () => {
     expect(screen.queryByText('Payé, puis annulé')).toBeNull();
   });
 });
+
+describe('onglet Budget : effet d’un devis et dépassement', () => {
+  const effect = () => screen.getByRole('region', { name: /^Devis de/ });
+
+  async function spend(label: string, amount: string) {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    const panel = await dialog('Ajouter une dépense');
+    await user.type(within(panel).getByLabelText('C’est pour quoi ?'), label);
+    await user.type(within(panel).getByLabelText('Montant'), amount);
+    await user.selectOptions(
+      within(panel).getByLabelText('Poste'),
+      within(panel).getByRole('option', { name: 'Musique & animation' }),
+    );
+    await user.click(within(panel).getByRole('button', { name: 'Ajouter' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  }
+
+  it('« Si tu l’acceptes » : l’engagé, le reste et la marge du poste, puis les dépassements', async () => {
+    await openBudget();
+    expect(effect()).toHaveAccessibleName('Devis de Compagnie Akwaba');
+    let text = normalize(effect().textContent);
+    expect(text).toContain('Musique & animation · 550 €');
+    expect(text).toContain('Budget engagé0 →  % puis 4 %');
+    expect(text).toContain('Il te restera14 450 €');
+    expect(text).toContain('Poste Musique & animation950 € de marge');
+    expect(within(effect()).getByRole('link', { name: 'Voir le devis' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/espace\/demandes\//),
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    // Pas encore dépassé, mais ce devis ferait dépasser le total et le poste.
+    await spend('Orchestre', '14800');
+    text = normalize(effect().textContent);
+    expect(text).toContain('Tu dépasseras de350 €');
+    expect(text).toContain('13 850 € de trop');
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    await spend('Sono', '700');
+    const alert = screen.getByRole('alert');
+    expect(normalize(alert.textContent)).toContain(
+      'Tu dépasses ton budget de 500 €.Un poste est au-dessus : Musique & animation.',
+    );
+    expect(within(alert).getByRole('link', { name: 'Augmenter mon budget' })).toHaveAttribute(
+      'href',
+      `/evenements/${EVENT}/modifier?etape=4`,
+    );
+  });
+
+  it('plusieurs devis reçus : on choisit lequel regarder', async () => {
+    mockDb.update((data) => {
+      const link = data.eventProviders.find(
+        (l) =>
+          l.eventId === EVENT &&
+          data.quotes.some((q) => q.quoteRequestId === l.quoteRequestId && q.status === 'sent'),
+      )!;
+      const request = data.quoteRequests.find((r) => r.id === link.quoteRequestId)!;
+      const quote = data.quotes.find(
+        (q) => q.quoteRequestId === request.id && q.status === 'sent',
+      )!;
+      const other = data.providers.find(
+        (p) =>
+          p.status === 'published' &&
+          !data.eventProviders.some((l) => l.eventId === EVENT && l.providerId === p.id),
+      )!;
+      other.displayName = 'Autre Troupe';
+      data.quoteRequests.push({ ...request, id: 'qr-other', providerId: other.id });
+      data.quotes.push({
+        ...quote,
+        id: 'q-other',
+        quoteRequestId: 'qr-other',
+        totalAmount: 90_000,
+      });
+      data.eventProviders.push({
+        ...link,
+        id: 'evp-other',
+        providerId: other.id,
+        quoteRequestId: 'qr-other',
+      });
+    });
+    await openBudget();
+    const select = within(effect()).getByLabelText('Devis à regarder');
+    const option = within(select).getByRole('option', { name: /Autre Troupe/ });
+    await userEvent.selectOptions(select, option);
+    expect(effect()).toHaveAccessibleName('Devis de Autre Troupe');
+    expect(normalize(effect().textContent)).toContain('Il te restera14 100 €');
+  });
+
+  it('aucun devis à étudier : pas de carte', async () => {
+    mockDb.update((data) => {
+      data.eventProviders = data.eventProviders.filter((l) => l.eventId !== EVENT);
+    });
+    await openBudget();
+    expect(screen.queryByText('Si tu l’acceptes')).toBeNull();
+  });
+});

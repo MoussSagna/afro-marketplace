@@ -52,9 +52,13 @@ describe('BudgetRing', () => {
   });
 
   it('orange à l’approche du budget ; devis reçus hachurés à la suite, dits aux lecteurs d’écran', () => {
-    render(<BudgetRing percent={80} level="warning" committed={80} total={100} quoted={10_000} />);
+    const { container } = render(
+      <BudgetRing percent={80} level="warning" committed={80} total={100} quoted={10_000} />,
+    );
     expect(screen.getByTestId('budget-ring-progress')).toHaveClass('stroke-title-accent');
-    expect(screen.getByTestId('budget-ring-quoted')).toBeInTheDocument();
+    // Le cercle est tourné, et son masque avec lui : tourné aussi, il décalerait les hachures d'un quart de tour.
+    expect(screen.getByTestId('budget-ring-quoted')).toHaveAttribute('transform');
+    expect(container.querySelector('mask circle')).not.toHaveAttribute('transform');
     expect(normalize(screen.getByRole('img').getAttribute('aria-label'))).toMatch(
       /, 100 € en devis reçus$/,
     );

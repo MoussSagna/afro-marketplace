@@ -69,13 +69,13 @@ export function BudgetRing({
         <circle {...circle} className="stroke-muted" />
         {quotedOffset && (
           <>
+            {/* Pas de rotation ici : le masque suit déjà celle du cercle qui l'utilise. */}
             <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={size} height={size}>
               <circle
                 {...circle}
                 stroke="white"
                 strokeDasharray={circumference}
                 strokeDashoffset={quotedOffset.dashOffset}
-                transform={start}
               />
             </mask>
             <circle

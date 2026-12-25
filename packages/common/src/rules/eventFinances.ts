@@ -265,6 +265,25 @@ export function summarizeEventFinances({
   };
 }
 
+/** Ce que deviendrait le budget en acceptant un devis reçu (`amount`), rangé dans `post`. */
+export function projectQuote(
+  summary: Pick<EventFinancesSummary, 'total' | 'committed'>,
+  post: Pick<BudgetPost, 'planned' | 'committed'>,
+  amount: number,
+) {
+  const { total } = summary;
+  const committed = summary.committed + amount;
+  return {
+    committed,
+    percent: total === null ? null : budgetPercent(total, committed),
+    level: budgetLevel(total, committed),
+    /** Négatif : le budget total serait dépassé. `null` sans total. */
+    remaining: total === null ? null : total - committed,
+    /** Négatif : le poste serait dépassé. `null` sans montant prévu. */
+    postMargin: post.planned === null ? null : post.planned - post.committed - amount,
+  };
+}
+
 export type PaymentDenial = 'payment_too_high' | 'payment_in_future';
 
 /**
