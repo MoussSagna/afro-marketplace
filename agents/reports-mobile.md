@@ -185,3 +185,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | #    | Report                                                                                                                                                                                                                                                                                                                                                               |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-26 | Écrans « Publier un besoin » (client) et « Opportunités » (prestataire), une fois faits sur le site. Les données et l'API sont prêtes dans `@afro/common` (`useEventNeeds.ts`, `useOpportunities.ts`). À ajouter alors : les notifications `new_need`, `new_proposal`, `need_filled` sur le téléphone (coupées dans `queue_notification`). App en pause (24/12/2026) |
+
+## Budget détaillé d'un événement (site, 25/12/2026)
+
+| #    | Report                                                                                                                                                                                                                 |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-27 | Postes, dépenses et paiements dans l'onglet Budget, une fois faits sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventFinances.ts`, `summarizeEventFinances`). App en pause (24/12/2026) |

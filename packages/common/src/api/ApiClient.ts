@@ -5,6 +5,11 @@ import type {
   EventGuestImportResult,
   EventGuestInput,
   EventInput,
+  EventFinances,
+  AddEventExpenseInput,
+  AddEventPaymentInput,
+  SaveEventBudgetPostsInput,
+  UpdateEventExpenseInput,
   EventNeedInput,
   EventNeedSummary,
   EventProposal,
@@ -284,6 +289,29 @@ export interface ApiClient {
   ): Promise<EventGuestImportResult>;
 
   // --- Besoins publiés pour un événement (24/12/2026), côté client. Seul l'organisateur y a accès.
+  /**
+   * Le budget détaillé d'un événement à soi : postes, dépenses ajoutées à la main, réservations et
+   * paiements notés. Les totaux se calculent avec `summarizeEventFinances`. Les actions ci-dessous
+   * renvoient toutes le budget à jour.
+   */
+  getEventFinances(eventId: string): Promise<EventFinances>;
+  /** Enregistre la liste COMPLÈTE des postes ; les dépenses d'un poste retiré passent dans « Autre ». */
+  saveEventBudgetPosts(eventId: string, input: SaveEventBudgetPostsInput): Promise<EventFinances>;
+  /** Ajoute une dépense hors Wenzee, avec ce qui est déjà payé. */
+  addEventExpense(eventId: string, input: AddEventExpenseInput): Promise<EventFinances>;
+  /** Modifie une dépense ; un montant sous ce qui est déjà payé est refusé (422 `amount_below_paid`). */
+  updateEventExpense(
+    eventId: string,
+    expenseId: string,
+    input: UpdateEventExpenseInput,
+  ): Promise<EventFinances>;
+  /** Supprime une dépense et ses paiements. */
+  deleteEventExpense(eventId: string, expenseId: string): Promise<EventFinances>;
+  /** Note un paiement, jamais au-delà de ce qui reste à payer (422 `payment_too_high`). */
+  addEventPayment(eventId: string, input: AddEventPaymentInput): Promise<EventFinances>;
+  /** Retire un paiement (erreur de saisie, ou remboursement reçu). */
+  deleteEventPayment(eventId: string, paymentId: string): Promise<EventFinances>;
+
   /** Les besoins de l'événement (ouverts et fermés), du premier publié au dernier. */
   listEventNeeds(eventId: string): Promise<EventNeedSummary[]>;
   /** Publie un besoin : il devient visible des prestataires concernés (`canSeeNeed`). */

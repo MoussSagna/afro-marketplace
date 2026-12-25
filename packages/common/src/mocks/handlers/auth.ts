@@ -278,6 +278,10 @@ export function authHandlers(db: MockDb) {
           data.events.filter((e) => e.clientId === user.id).map((e) => e.id),
         );
         data.eventGuests = data.eventGuests.filter((g) => !myEvents.has(g.eventId));
+        // Le budget détaillé de ses événements.
+        data.eventBudgetPosts = data.eventBudgetPosts.filter((p) => !myEvents.has(p.eventId));
+        data.eventExpenses = data.eventExpenses.filter((e) => !myEvents.has(e.eventId));
+        data.eventPayments = data.eventPayments.filter((p) => !myEvents.has(p.eventId));
         // Ses besoins publiés (et leurs propositions), et les propositions qu'il a envoyées.
         const myNeeds = new Set(
           data.eventNeeds.filter((n) => myEvents.has(n.eventId)).map((n) => n.id),

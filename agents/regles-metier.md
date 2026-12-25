@@ -138,7 +138,8 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   mariage = lieux, traiteur, musique, déco, photo, mode, beauté ; soirée = lieux, traiteur, musique, déco ;
   baptême = lieux, traiteur, déco, photo ; anniversaire = traiteur, musique, déco ; conférence = lieux, traiteur,
   services, photo ; autre = lieux, traiteur.
-- `computeEventBudget` : `committed` = somme des derniers devis **acceptés** des prestataires de l'événement ;
+- `computeEventBudget` : `committed` = somme des derniers devis **acceptés** des prestataires de l'événement (sauf
+  réservation annulée) et des dépenses ajoutées à la main (`manualExpenses`, 25/12/2026) ;
   `remaining = total − committed` (négatif si dépassement, `overBudget`) ; `percent` arrondi. Sans total : seulement
   l'engagé. Total à 0 € : 0 %, ou 100 % (dépassé) dès qu'un devis est accepté. `pending` (PR 3) = somme des
   derniers devis **envoyés** pas encore acceptés (« Devis reçus ») : affichée à part, **jamais** comptée dans l'engagé.
@@ -149,6 +150,29 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   l'ordre du catalogue..
 - `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
   `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
+
+## Budget détaillé d'un événement (25/12/2026)
+
+Règles pures : `rules/eventFinances.ts`. Serveur : fonctions SQL de `20261228100000_budget_evenement.sql` et
+`mocks/handlers/eventFinances.ts`. **Privé** à l'organisateur, comme le montant exact (décision n° 58).
+
+- **Trois montants à ne pas confondre** : devis **reçu** (jamais une dépense), **engagé** (réservations non annulées +
+  dépenses ajoutées à la main), **payé** (ce que le client a noté ; Wenzee n'encaisse rien).
+- **Reste du budget** = total − engagé (négatif en cas de dépassement). **Reste à payer** = somme, dépense par dépense, du
+  montant moins ses paiements : l'acompte versé à l'un ne paie pas l'autre.
+- **Jauge du total** (`budgetLevel`) : orange dès 80 %, rouge au-delà de 100 %. **Poste** : rouge seulement si l'engagé
+  dépasse le montant prévu, jamais orange.
+- **Postes** : familles souhaitées ou utilisées, puis postes du client, puis « Autre ». Un prestataire va dans la famille de sa
+  première catégorie (`providerGroupId`). Retirer un poste du client envoie ses dépenses dans « Autre ».
+- **« Pas encore réparti »** = total − montants prévus (négatif si trop réparti).
+- **Dépense issue d'une réservation** : montant figé, le client note seulement ses paiements.
+- **À payer** : l'acompte du devis (dès maintenant), puis le solde, attendu au plus tard le jour de l'événement ; une dépense
+  ajoutée à la main suit sa date, si elle en a une.
+- **Paiement** : refusé au-delà du reste à payer (422 `payment_too_high`) ou dans le futur (422 `payment_in_future`). Une dépense
+  ne descend pas sous ce qui est déjà payé (422 `amount_below_paid`).
+- **Réservation annulée** : elle sort de l'engagé et du reste à payer ; ses paiements restent comptés dans « payé »
+  (`cancelled`) jusqu'à ce que le client les retire.
+- Limites : 30 postes, 200 dépenses et 500 paiements par événement.
 
 ## Période d'un événement et budget du résumé (« Mes événements », 11/12/2026)
 

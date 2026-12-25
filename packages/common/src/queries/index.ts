@@ -10,6 +10,7 @@ export * from './useMyProvider';
 export * from './useQuoteRequests';
 export * from './useReviews';
 export * from './useAdmin';
+export * from './useEventFinances';
 export * from './useEventGuests';
 export * from './useEventNeeds';
 export * from './useOpportunities';

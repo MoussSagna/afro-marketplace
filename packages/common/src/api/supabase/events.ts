@@ -65,6 +65,8 @@ const linkNotFound = () =>
 interface MyEventRow {
   id: string;
   event: EventRow;
+  /** La somme des dépenses ajoutées à la main. */
+  manual_expenses: number;
   providers: {
     link: EventProviderRow;
     request_status: QuoteRequestStatus | null;
@@ -94,12 +96,14 @@ function toDetails(row: MyEventRow): EventDetails {
     }),
   }));
   const statuses = providers.map((p) => p.status);
+  const manualExpenses = row.manual_expenses;
   return {
     event,
     providerIds: providers.map((p) => p.link.providerId),
     status: computeEventStatus(event, statuses, today()),
     counts: countEventProviders(statuses),
-    budget: summarizeEventBudget({ event, providers }),
+    budget: summarizeEventBudget({ event, providers, manualExpenses }),
+    manualExpenses,
     providers,
   };
 }
@@ -177,8 +181,8 @@ export function eventsApi(supabase: SupabaseClient): EventsApi {
         .order('date');
       if (error) throw fromDbError(error);
       return (data as MyEventRow[]).map((row) => {
-        const { event, providerIds, status, counts, budget } = toDetails(row);
-        return { event, providerIds, status, counts, budget };
+        const { providers: _providers, ...summary } = toDetails(row);
+        return summary;
       });
     },
 

@@ -5,6 +5,7 @@ import { adminApi } from './admin';
 import { bookingsApi } from './bookings';
 import { catalogueApi } from './catalogue';
 import { eventsApi } from './events';
+import { eventFinancesApi } from './eventFinances';
 import { eventGuestsApi } from './eventGuests';
 import { eventNeedsApi } from './eventNeeds';
 import { favoritesApi } from './favorites';
@@ -67,6 +68,7 @@ export function supabaseOperations(supabase: SupabaseClient): Partial<ApiClient>
     ...eventsApi(supabase), // S8 : planificateur d'événements
     ...adminApi(supabase), // S9 : administration
     ...favoritesApi(supabase), // S10b : favoris du compte
+    ...eventFinancesApi(supabase), // Budget détaillé d'un événement (25/12/2026)
     ...eventGuestsApi(supabase), // Invités d'un événement (17/12/2026)
     ...eventNeedsApi(supabase), // Besoins publiés et propositions (24/12/2026)
     ...pushDevicesApi(supabase), // Téléphones prévenus par notification push (24/12/2026)

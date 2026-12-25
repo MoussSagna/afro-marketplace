@@ -104,6 +104,7 @@ export function eventsContract(h: ContractHarness) {
           status: 'preparation',
           counts: { providers: 0, requested: 0, received: 0, retained: 0 },
           budget: { total: null, committed: 0 },
+          manualExpenses: 0,
         },
       ]);
       expect((await client.getEvent(event.id)).providers).toEqual([]);

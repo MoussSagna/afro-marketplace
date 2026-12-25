@@ -178,7 +178,7 @@ export function resolveEventBudget(
 export interface EventBudgetSummary {
   /** Le budget exact du client ; `null` s'il n'en a pas donné. */
   total: number | null;
-  /** Engagé : la somme des devis acceptés (réservations) des prestataires de l'événement. */
+  /** Engagé : les devis acceptés (réservations) et les dépenses ajoutées à la main. */
   committed: number;
   /**
    * Devis reçus : la somme des derniers devis envoyés mais pas encore acceptés. Ne compte PAS dans
@@ -196,6 +196,8 @@ export interface EventBudgetSummary {
 export interface EventBudgetInput {
   event: Pick<PlannedEvent, 'budgetAmount'>;
   providers: readonly Pick<EventDetails['providers'][number], 'latestQuote'>[];
+  /** La somme des dépenses ajoutées à la main (`EventSummary.manualExpenses`). */
+  manualExpenses?: number;
 }
 
 /**
@@ -213,7 +215,7 @@ export function computeEventBudget(details: EventBudgetInput): EventBudgetSummar
       (sum, p) => sum + (p.latestQuote?.status === status ? p.latestQuote.totalAmount : 0),
       0,
     );
-  const committed = sumOf('accepted');
+  const committed = sumOf('accepted') + (details.manualExpenses ?? 0);
   const pending = sumOf('sent');
   const total = details.event.budgetAmount;
   if (total === null) {
