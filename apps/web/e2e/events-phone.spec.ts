@@ -32,7 +32,7 @@ test.describe('téléphone (390 × 844)', () => {
 
     // Ni navbar ni bouton Hamburger : l'en-tête de page à leur place.
     await expect(page.getByRole('banner')).toBeHidden();
-    await expect(page.getByRole('button', { name: /menu/i })).toBeHidden();
+    await expect(page.getByRole('button', { name: /\bmenu\b/i })).toBeHidden();
     const header = page.getByTestId('mobile-page-header');
     await expect(header).toHaveCSS('position', 'fixed');
     await expect(header).toHaveAttribute('data-solid', 'false');

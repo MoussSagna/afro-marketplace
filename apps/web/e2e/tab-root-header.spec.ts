@@ -56,6 +56,8 @@ test.describe('téléphone (390 × 844)', () => {
   test('Favoris (avec un cœur)', async ({ page }) => {
     await page.goto('/recherche');
     await page.getByRole('button', { name: 'Favori : Saveurs de Dakar' }).click();
+    // Atteindre le cœur peut faire défiler la page : la barre d'onglets se réduit alors en rond. Remonter la redéplie.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await tabBar(page).getByRole('link', { name: 'Favoris' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Favoris' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Saveurs de Dakar' })).toBeVisible();
