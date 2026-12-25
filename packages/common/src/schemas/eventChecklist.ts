@@ -70,5 +70,16 @@ export const startEventChecklistInputSchema = z.object({
   tasks: z.array(eventTaskInputSchema).max(EVENT_TASKS_MAX, `${EVENT_TASKS_MAX} tâches maximum`),
 });
 
+/**
+ * Décaler des tâches quand la date de l'événement change (`planTaskShift`). `dueOn: null` : « Dès que possible ».
+ * Seules les tâches qui suivent la date de l'événement (avec un délai conseillé) bougent.
+ */
+export const moveEventTasksInputSchema = z.object({
+  moves: z
+    .array(z.object({ taskId: idSchema, dueOn: isoDateSchema.nullable() }))
+    .min(1)
+    .max(EVENT_TASKS_MAX),
+});
+
 /** Cocher ou décocher ; `null` : rendre la main au calcul (voir `taskDoneChoice`). */
 export const setEventTaskDoneInputSchema = z.object({ done: z.boolean().nullable() });

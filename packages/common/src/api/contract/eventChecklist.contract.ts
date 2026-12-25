@@ -133,6 +133,41 @@ export function eventChecklistContract(h: ContractHarness) {
       ).toMatchObject(gone);
     });
 
+    it('décaler : seulement les tâches qui suivent la date de l’événement', async () => {
+      const { client, event } = await clientWithEvent();
+      await client.addEventTask(event.id, { label: 'Déco', dueOn: '2027-01-10', offset: '2m' });
+      await client.addEventTask(event.id, { label: 'Traiteur', dueOn: '2026-12-10', offset: '3m' });
+      const { tasks } = await client.addEventTask(event.id, {
+        label: 'Minibus',
+        dueOn: '2027-01-20',
+      });
+      const [deco, caterer, minibus] = tasks.map((t) => t.id) as [string, string, string];
+      const moves = [
+        { taskId: deco, dueOn: '2027-02-10' },
+        { taskId: caterer, dueOn: null },
+        { taskId: minibus, dueOn: '2027-02-20' },
+      ];
+      const moved = await client.moveEventTasks(event.id, { moves });
+      expect(moved.tasks).toEqual([
+        { id: deco, label: 'Déco', dueOn: '2027-02-10', offset: '2m' },
+        { id: caterer, label: 'Traiteur', offset: '3m' },
+        { id: minibus, label: 'Minibus', dueOn: '2027-01-20' },
+      ]);
+      expect(await client.getEventChecklist(event.id)).toEqual(moved);
+
+      const other = await clientWithEvent();
+      expect(await errorOf(other.client.moveEventTasks(event.id, { moves }))).toMatchObject({
+        status: 404,
+        code: 'event_not_found',
+      });
+      // Depuis son propre événement, les tâches d'un autre sont ignorées.
+      await other.client.moveEventTasks(other.event.id, { moves: [{ taskId: deco, dueOn: null }] });
+      expect(await client.getEventChecklist(event.id)).toEqual(moved);
+      expect(await errorOf(client.moveEventTasks(event.id, { moves: [] }))).toMatchObject({
+        status: 400,
+      });
+    });
+
     it('saisie refusée et limite de tâches ; ajouter une tâche commence la checklist', async () => {
       const { client, event } = await clientWithEvent();
       const invalid = { status: 400, code: 'invalid_input' };

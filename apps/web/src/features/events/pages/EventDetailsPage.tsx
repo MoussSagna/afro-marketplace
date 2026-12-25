@@ -65,6 +65,7 @@ import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
 import { GuestsTab } from '../components/guests/GuestsTab';
 import { DeleteEventDialog } from '../components/DeleteEventDialog';
+import { UpcomingTasksCard } from '../components/checklist/UpcomingTasksCard';
 import { ChecklistTab } from '../components/checklist/ChecklistTab';
 import { BudgetTab } from '../components/budget/BudgetTab';
 import { EventBudgetCard } from '../components/EventBudgetCard';
@@ -89,11 +90,12 @@ import { groupOfCategory, isOpenToday } from '../lib/needDisplay';
 export function EventDetailsPage() {
   const { eventId = '' } = useParams();
   const details = useEvent(eventId);
-  // Chargés avec l'événement : arrivés après coup, ils pousseraient la liste des prestataires vers le bas.
+  // Chargés avec l'événement : arrivés après coup, ils pousseraient le reste de la page vers le bas.
   const needs = useEventNeeds(eventId);
+  const checklist = useEventChecklist(eventId);
   usePageMeta(details.data?.event.name ?? 'Mon événement');
 
-  if (details.isPending || (details.isSuccess && needs.isPending)) {
+  if (details.isPending || (details.isSuccess && (needs.isPending || checklist.isPending))) {
     return (
       <div role="status" aria-label="Chargement" className="flex flex-col gap-5">
         <Skeleton className="h-52 rounded-[22px]" />
@@ -140,6 +142,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   const tab: TabId = isTab(asked) ? asked : 'apercu';
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // La tâche choisie dans « À faire bientôt », ouverte dans l'onglet « Checklist ».
+  const [openTaskId, setOpenTaskId] = useState<string>();
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
@@ -190,7 +194,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     // Les pastilles arrivent après coup et élargissent leur onglet : on recentre alors.
   }, [tab, guestTotal, urgentTasks]);
 
-  function showTab(id: TabId) {
+  function showTab(id: TabId, taskId?: string) {
+    setOpenTaskId(taskId);
     setParams(
       (p) => {
         if (id === 'apercu') p.delete('onglet');
@@ -516,6 +521,14 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         <TabsContent value="apercu" className="mt-4">
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="flex min-w-0 flex-col gap-5">
+              {checklist && (
+                <UpcomingTasksCard
+                  event={event}
+                  checklist={checklist}
+                  categories={categories}
+                  onShowChecklist={(taskId) => showTab('checklist', taskId)}
+                />
+              )}
               <EventBudgetCard details={details} onShowDetail={() => showTab('budget')} />
               {needsSection}
               {providersSection(OVERVIEW_PROVIDERS)}
@@ -524,7 +537,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           </div>
         </TabsContent>
         <TabsContent value="checklist" className="mt-4">
-          <ChecklistTab event={event} />
+          <ChecklistTab event={event} initialTaskId={openTaskId} />
         </TabsContent>
         <TabsContent value="budget" className="mt-4">
           <BudgetTab details={details} />

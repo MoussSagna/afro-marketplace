@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { taskDoneChoice } from '../rules/eventChecklist';
-import type { EventChecklist, EventTaskInput, StartEventChecklistInput } from '../types';
+import type {
+  EventChecklist,
+  EventTaskInput,
+  MoveEventTasksInput,
+  StartEventChecklistInput,
+} from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
 
@@ -49,6 +54,13 @@ export function useUpdateEventTask(eventId: string) {
     eventId,
     ({ taskId, input }: { taskId: string; input: EventTaskInput }) =>
       api.updateEventTask(eventId, taskId, input),
+  );
+}
+
+export function useMoveEventTasks(eventId: string) {
+  const api = useApiClient();
+  return useChecklistMutation(eventId, (input: MoveEventTasksInput) =>
+    api.moveEventTasks(eventId, input),
   );
 }
 

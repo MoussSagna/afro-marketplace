@@ -65,4 +65,32 @@ for (const [label, size] of [
     await page.goBack();
     await expect(page.getByRole('region', { name: 'En retard' })).toBeVisible();
   });
+
+  test(`sur ${label} : la date du mariage change, les tâches suivent`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await signIn(page, '/evenements/evt-mariage-aissatou');
+    const upcoming = page.getByRole('region', { name: 'À faire bientôt' });
+    await expect(upcoming.getByRole('checkbox')).toHaveCount(3);
+    await page.getByRole('link', { name: 'Modifier', exact: true }).click();
+    await page.getByRole('radio', { name: /Mariage/ }).waitFor();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    const date = page.getByLabel('Date', { exact: true });
+    const later = new Date(`${await date.inputValue()}T00:00:00Z`);
+    later.setUTCDate(later.getUTCDate() + 31);
+    await date.fill(later.toISOString().slice(0, 10));
+    for (let step = 2; step <= 5; step++) {
+      await page.getByRole('button', { name: 'Continuer' }).click();
+    }
+    await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Décaler aussi tes tâches ?' });
+    await expect(dialog).toContainText('Envoyer les invitations');
+    await dialog.getByRole('button', { name: /^Décaler/ }).click();
+    await expect(page).toHaveURL('/evenements/evt-mariage-aissatou');
+    await expect(page.getByText('Ta checklist suit la nouvelle date.')).toBeVisible();
+    // Plus rien dans les 7 jours : l'invitation est partie plus loin.
+    await upcoming.getByRole('button', { name: /Tout voir/ }).click();
+    await expect(page.getByRole('region', { name: 'En retard' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Dans les 7 jours' })).toBeHidden();
+  });
 }
