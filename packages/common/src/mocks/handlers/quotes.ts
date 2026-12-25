@@ -11,6 +11,7 @@ import type { Quote } from '../../types';
 import { formatPrice } from '../../utils/formatPrice';
 import { postMessage } from '../conversations';
 import type { MockDb } from '../db';
+import { fillNeedOfRequest } from './eventNeeds';
 import { apiError, currentUser, invalidInput } from './http';
 
 /** Devis : création (S4), acceptation (règle n° 5) et refus par le client (C3). Lot 5. */
@@ -133,6 +134,7 @@ export function quoteHandlers(db: MockDb) {
         Object.assign(found.request, result.request);
         data.bookings.push(result.booking);
         data.unavailabilities.push(result.unavailability);
+        fillNeedOfRequest(data, found.request.id, now.toISOString());
         postMessage(db, conversationOf(found.request.id), user.id, result.systemMessage, 'system');
         return result.booking;
       });

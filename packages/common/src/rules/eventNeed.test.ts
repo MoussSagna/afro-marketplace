@@ -5,6 +5,7 @@ import {
   canPublishNeed,
   canSeeNeed,
   canSendProposal,
+  filledNeedId,
   coversEvent,
   guestRangeOf,
   isNeedOpen,
@@ -150,5 +151,18 @@ describe('guestRangeOf', () => {
     [401, 'over_400'],
   ])('%i invités → %s', (count, range) => {
     expect(guestRangeOf(count)).toBe(range);
+  });
+});
+
+describe('filledNeedId', () => {
+  const dj = { needId: 'need-dj', quoteRequestId: 'req-1' };
+
+  it('le besoin de la proposition dont vient la demande', () => {
+    expect(filledNeedId([dj, { needId: 'need-buffet' }], 'req-1')).toBe('need-dj');
+  });
+
+  it('aucun si la demande ne vient pas d’une proposition, ou de plusieurs à la fois', () => {
+    expect(filledNeedId([dj], 'req-2')).toBeUndefined();
+    expect(filledNeedId([dj, { ...dj, needId: 'need-show' }], 'req-1')).toBeUndefined();
   });
 });

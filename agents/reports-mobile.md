@@ -182,6 +182,6 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Publier un besoin (site, 24/12/2026)
 
-| #    | Report                                                                                                                                                                                                                           |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-26 | Écrans « Publier un besoin » (client) et « Opportunités » (prestataire), une fois faits sur le site. Les données et l'API sont prêtes dans `@afro/common` (`useEventNeeds.ts`, `useOpportunities.ts`). App en pause (24/12/2026) |
+| #    | Report                                                                                                                                                                                                                                                                                                                                                               |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-26 | Écrans « Publier un besoin » (client) et « Opportunités » (prestataire), une fois faits sur le site. Les données et l'API sont prêtes dans `@afro/common` (`useEventNeeds.ts`, `useOpportunities.ts`). À ajouter alors : les notifications `new_need`, `new_proposal`, `need_filled` sur le téléphone (coupées dans `queue_notification`). App en pause (24/12/2026) |

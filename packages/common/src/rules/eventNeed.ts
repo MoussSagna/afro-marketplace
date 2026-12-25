@@ -6,6 +6,7 @@ import {
 } from '../schemas/eventNeed';
 import type {
   EventNeed,
+  EventProposal,
   EventProposalStatus,
   GuestRange,
   PlannedEvent,
@@ -141,4 +142,16 @@ export function guestRangeOf(guestCount: number): GuestRange {
   if (guestCount <= 200) return '100_200';
   if (guestCount <= 400) return '200_400';
   return 'over_400';
+}
+
+/**
+ * Le client accepte un devis : quel besoin est « Pourvu » ? Celui de la proposition dont vient la demande. Si le
+ * prestataire s'était proposé pour plusieurs besoins de l'événement, on ne devine pas : le client ferme lui-même.
+ */
+export function filledNeedId(
+  proposals: readonly Pick<EventProposal, 'needId' | 'quoteRequestId'>[],
+  quoteRequestId: string,
+): string | undefined {
+  const linked = proposals.filter((p) => p.quoteRequestId === quoteRequestId);
+  return linked.length === 1 ? linked[0]!.needId : undefined;
 }

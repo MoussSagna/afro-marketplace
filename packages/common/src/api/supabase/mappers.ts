@@ -710,6 +710,7 @@ export interface EventProposalRow {
   message: string;
   price_from: number | null;
   status: string;
+  quote_request_id: string | null;
   sent_at: string;
   created_at: string;
   updated_at: string;
@@ -723,6 +724,7 @@ export const toEventProposal = (row: EventProposalRow) =>
     message: row.message,
     priceFrom: optional(row.price_from),
     status: row.status,
+    quoteRequestId: optional(row.quote_request_id),
     sentAt: toIso(row.sent_at),
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
@@ -745,6 +747,7 @@ export interface OpportunityRow {
   client_name: string;
   proposal_count: number;
   is_open: boolean;
+  is_filled: boolean;
   my_proposal: EventProposalRow | null;
   created_at: string;
 }
@@ -766,6 +769,7 @@ export const toOpportunity = (row: OpportunityRow) =>
     clientName: row.client_name,
     proposalCount: row.proposal_count,
     isOpen: row.is_open,
+    isFilled: row.is_filled,
     myProposal: row.my_proposal ? toEventProposal(row.my_proposal) : undefined,
     createdAt: toIso(row.created_at),
   });

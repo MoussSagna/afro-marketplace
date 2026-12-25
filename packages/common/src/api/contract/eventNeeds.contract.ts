@@ -185,6 +185,7 @@ export function eventNeedsContract(h: ContractHarness) {
         clientName: 'Awa T.',
         proposalCount: 0,
         isOpen: true,
+        isFilled: false,
         createdAt: need.createdAt,
       });
       expect(await dj.listOpportunities()).toContainEqual(opportunity);
@@ -300,6 +301,52 @@ export function eventNeedsContract(h: ContractHarness) {
       expect((await dj.listMyProposals()).some((o) => o.id === need.id)).toBe(false);
       expect(await errorOf(dj.getOpportunity(need.id))).toMatchObject({ code: 'need_not_found' });
       // Efface aussi les propositions du test : sinon la limite par jour finirait par bloquer.
+      await client.deleteMe();
+    });
+
+    it('demander le devis, l’accepter : le besoin est pourvu', async () => {
+      const { client, event, eventInput } = await clientWithEvent();
+      // Une date à part : la réservation occupe l'agenda du DJ jusqu'à la fin du test.
+      await client.updateEvent(event.id, { ...eventInput, date: addDays(today(), 211) });
+      const need = await client.createEventNeed(event.id, needInput());
+      const dj = await signedInAs('dj-makossa-vibes');
+      const kofi = await signedInAs('afro-beats-by-kofi');
+      const proposal = await dj.sendEventProposal(need.id, { message });
+      expect(proposal.quoteRequestId).toBeUndefined();
+      await kofi.sendEventProposal(need.id, { message });
+
+      const request = await client.requestEventQuote(event.id, {
+        providerId: proposal.providerId,
+        message: 'Votre proposition nous plaît, on aimerait un devis pour la soirée.',
+      });
+      // Des deux côtés, la proposition mène à la demande ; celle de Kofi ne change pas.
+      expect(await dj.getOpportunity(need.id)).toMatchObject({
+        isOpen: true,
+        isFilled: false,
+        myProposal: { quoteRequestId: request.id },
+      });
+      const received = await client.listNeedProposals(event.id, need.id);
+      expect(received.map((r) => r.proposal.quoteRequestId)).toEqual([undefined, request.id]);
+
+      const quote = await dj.createQuote({
+        quoteRequestId: request.id,
+        lines: [{ label: 'Soirée', quantity: 1, unitPrice: 60_000 }],
+        depositRate: 30,
+        validUntil: addDays(today(), 15),
+      });
+      const booking = await client.acceptQuote(quote.id, {
+        eventAddress: '5 rue Oberkampf, Paris',
+      });
+
+      expect((await client.listEventNeeds(event.id))[0]).toMatchObject({ status: 'filled' });
+      expect(await kofi.getOpportunity(need.id)).toMatchObject({ isOpen: false, isFilled: true });
+      expect(await sees(kofi, need.id)).toBe(false);
+      expect(await errorOf(client.closeEventNeed(event.id, need.id))).toMatchObject({
+        status: 409,
+        code: 'need_closed',
+      });
+
+      await client.cancelBooking(booking.id, { reason: 'Fin du test, on libère la date.' });
       await client.deleteMe();
     });
 

@@ -19,7 +19,7 @@ function notification(
   };
 }
 
-describe('les 4 e-mails de notification', () => {
+describe('les e-mails de notification', () => {
   it('nouvelle demande → le prestataire, avec le lien vers la demande dans son espace', () => {
     const email = renderNotificationEmail(
       notification('new_request', {
@@ -93,6 +93,52 @@ describe('les 4 e-mails de notification', () => {
     const client = renderNotificationEmail(notification('booking_confirmed', payload), SITE);
     expect(client.subject).toBe('Ta réservation avec Saveurs de Dakar est confirmée');
     expect(client.html).toContain('href="https://wenzee.test/espace/reservations"');
+  });
+
+  it('nouveau besoin → les prestataires concernés, avec le lien vers l’opportunité', () => {
+    const email = renderNotificationEmail(
+      notification('new_need', {
+        needId: 'n-7',
+        categoryName: 'DJ',
+        eventType: 'wedding',
+        eventDate: '2027-06-12',
+        eventCity: 'Paris',
+        closesOn: '2027-01-08',
+      }),
+      SITE,
+    );
+    expect(email.subject).toBe('Un client cherche un prestataire comme toi le samedi 12 juin 2027');
+    expect(email.text).toContain('Recherche : DJ');
+    expect(email.text).toContain('jusqu’au vendredi 8 janvier 2027');
+    expect(email.html).toContain('href="https://wenzee.test/pro/opportunites/n-7"');
+  });
+
+  it('nouvelle proposition → le client, avec le lien vers son besoin', () => {
+    const payload = {
+      eventId: 'e-1',
+      needId: 'n-7',
+      needTitle: 'DJ pour notre mariage',
+      providerName: 'DJ Makossa Vibes',
+      priceFrom: 55000,
+    };
+    const email = renderNotificationEmail(notification('new_proposal', payload), SITE);
+    expect(email.subject).toBe('DJ Makossa Vibes se propose pour ton événement');
+    expect(email.text).toContain('Ton besoin : DJ pour notre mariage');
+    expect(email.text).toContain('Prix : à partir de 550\u00a0€');
+    expect(email.html).toContain('href="https://wenzee.test/evenements/e-1/besoins/n-7"');
+    expect(email.text).toContain('https://wenzee.test/espace/compte?rubrique=notifications');
+    // Sans prix : pas de ligne vide.
+    const free = notification('new_proposal', { ...payload, priceFrom: null });
+    expect(renderNotificationEmail(free, SITE).text).not.toContain('Prix');
+  });
+
+  it('besoin pourvu → les prestataires pas retenus', () => {
+    const email = renderNotificationEmail(
+      notification('need_filled', { needId: 'n-7', needTitle: 'DJ pour notre mariage' }),
+      SITE,
+    );
+    expect(email.subject).toBe('Un besoin auquel tu as répondu est pourvu');
+    expect(email.html).toContain('href="https://wenzee.test/pro/opportunites"');
   });
 
   it('échappe ce qu’écrivent les utilisateurs (pas de HTML glissé dans un e-mail)', () => {

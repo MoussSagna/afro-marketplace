@@ -7,7 +7,7 @@ import {
   type EventProposal,
   type Opportunity,
 } from '@afro/common';
-import { ArrowLeft, CalendarX2, CircleCheck, Send, Undo2, X } from 'lucide-react';
+import { ArrowLeft, CalendarX2, CircleCheck, FileText, Send, Undo2, X } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router';
@@ -201,7 +201,9 @@ function Unavailable({ opportunity }: { opportunity: Opportunity }) {
       <p className="text-[15px] text-muted-foreground">
         {opportunity.isOpen
           ? `Le ${formatEventDay(opportunity.eventDate).toLowerCase()} est indisponible dans ton agenda.`
-          : 'Ce besoin ne reçoit plus de propositions.'}
+          : opportunity.isFilled
+            ? 'Le client a trouvé son prestataire.'
+            : 'Ce besoin ne reçoit plus de propositions.'}
       </p>
       {opportunity.isOpen && (
         <Button asChild variant="outline" className="h-11 rounded-full font-bold">
@@ -212,7 +214,7 @@ function Unavailable({ opportunity }: { opportunity: Opportunity }) {
   );
 }
 
-/** Ma proposition envoyée, que je peux retirer tant que le besoin est ouvert. */
+/** Ma proposition envoyée : à retirer tant que le besoin est ouvert, ou la demande de devis qu'elle a value. */
 function MyProposal({
   opportunity,
   proposal,
@@ -228,7 +230,7 @@ function MyProposal({
         <h2 id="my-proposal-title" className="font-sans text-lg font-extrabold">
           Ma proposition
         </h2>
-        <ProposalStateBadge proposal={proposal} isOpen={opportunity.isOpen} />
+        <ProposalStateBadge opportunity={opportunity} />
       </div>
       <p className="text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
         {proposal.message}
@@ -236,7 +238,15 @@ function MyProposal({
       {proposal.priceFrom !== undefined && (
         <p className="font-extrabold">à partir de {formatPrice(proposal.priceFrom)}</p>
       )}
-      {proposal.status === 'sent' && opportunity.isOpen && (
+      {proposal.quoteRequestId && (
+        <Button asChild className="h-11 rounded-full font-bold">
+          <Link to={`/pro/demandes/${proposal.quoteRequestId}`}>
+            <FileText aria-hidden />
+            Voir la demande de devis
+          </Link>
+        </Button>
+      )}
+      {proposal.status === 'sent' && opportunity.isOpen && !proposal.quoteRequestId && (
         <Button
           variant="outline"
           className="h-11 rounded-full font-bold"

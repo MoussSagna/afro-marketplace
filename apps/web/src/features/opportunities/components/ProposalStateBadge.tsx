@@ -1,17 +1,11 @@
-import type { EventProposal } from '@afro/common';
+import type { Opportunity } from '@afro/common';
 import { TONE_CLASSES } from '@/features/events/lib/eventDisplay';
 import { cn } from '@/lib/utils';
 import { proposalStateOf } from '../lib/opportunityDisplay';
 
-/** « Envoyée », « Pas retenue » ou « Besoin fermé ». */
-export function ProposalStateBadge({
-  proposal,
-  isOpen,
-}: {
-  proposal: EventProposal;
-  isOpen: boolean;
-}) {
-  const { label, tone, icon: Icon } = proposalStateOf(proposal.status, isOpen);
+/** « Envoyée », « Devis demandé », « Pas retenue », « Besoin pourvu » ou « Besoin fermé ». */
+export function ProposalStateBadge({ opportunity }: { opportunity: Opportunity }) {
+  const { label, tone, icon: Icon } = proposalStateOf(opportunity);
   return (
     <span
       className={cn(

@@ -195,7 +195,8 @@ schéma et la même règle de date que l'API, sur le site et dans l'app.
 
 ## Publier un besoin (24/12/2026)
 
-`rules/eventNeed.ts`, et les mêmes règles en SQL (`20261225100000_besoins_evenement.sql`).
+`rules/eventNeed.ts`, et les mêmes règles en SQL (`20261225100000_besoins_evenement.sql`,
+`20261227100000_besoin_pourvu.sql`).
 
 - **Qui voit un besoin** (`canSeeNeed`) : un prestataire publié, de la même sous-catégorie, qui va jusqu'à l'événement
   (`coversEvent` : même ville, ou événement dans son rayon ; sans coordonnées d'un côté, même département). La liste
@@ -207,6 +208,11 @@ schéma et la même règle de date que l'API, sur le site et dans l'app.
 - **Publier** (`canPublishNeed`) : date limite entre aujourd'hui et le jour de l'événement, 10 besoins ouverts au plus.
 - **Se proposer** (`canSendProposal`) : une seule proposition par besoin (renvoi possible si on l'a retirée, pas si elle est
   déclinée), libre à la date, 25 propositions par besoin et 10 par jour au plus.
+- **Pourvu** (`filledNeedId`) : le client accepte le devis d'un prestataire qui s'était proposé. Si ce prestataire s'était
+  proposé pour plusieurs besoins de l'événement, on ne devine pas lequel : le client ferme lui-même. Un besoin pourvu ne se
+  rouvre pas, même si la réservation est annulée ensuite.
+- **Prévenir** : nouveau besoin → les prestataires concernés et libres (5 e-mails par personne sur 24 h au plus, sans le texte
+  du client) ; première proposition d'un prestataire → le client ; besoin pourvu → les autres prestataires en attente.
 - Changer la ville de l'événement efface les coordonnées de ses besoins. Supprimer son compte efface ses besoins et ses
   propositions.
 

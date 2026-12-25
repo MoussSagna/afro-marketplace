@@ -1,5 +1,5 @@
 import type { Category, EventNeedSummary, PlannedEvent } from '@afro/common';
-import { Plus } from 'lucide-react';
+import { CircleCheck, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { groupIcon } from '@/features/search/lib/searchDraft';
@@ -55,7 +55,10 @@ export function EventNeedsSection({
           return (
             <li
               key={need.id}
-              className={cn('flex flex-wrap items-center gap-3 py-3.5', !open && 'opacity-80')}
+              className={cn(
+                'flex flex-wrap items-center gap-3 py-3.5',
+                !open && need.status !== 'filled' && 'opacity-80',
+              )}
             >
               <span
                 aria-hidden
@@ -67,13 +70,20 @@ export function EventNeedsSection({
                 <h3 className="font-sans text-base leading-snug font-bold [overflow-wrap:anywhere]">
                   {need.title}
                 </h3>
-                <p className="text-sm text-muted-foreground">{needDeadlineLabel(need, event)}</p>
+                {need.status === 'filled' ? (
+                  <p className="flex items-center gap-1.5 text-sm font-bold text-success">
+                    <CircleCheck className="size-4 shrink-0" aria-hidden />
+                    {needDeadlineLabel(need, event)}
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{needDeadlineLabel(need, event)}</p>
+                )}
               </div>
               <div className="flex items-center justify-between gap-3 max-sm:w-full">
                 <span
                   className={cn(
                     'rounded-full px-3 py-1 text-[13px] font-extrabold',
-                    need.proposalCount > 0
+                    need.proposalCount > 0 && need.status !== 'filled'
                       ? 'bg-cta text-cta-foreground'
                       : 'bg-muted text-muted-foreground',
                   )}

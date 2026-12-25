@@ -22,7 +22,7 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
           {opportunity.title}
         </h2>
         {proposal ? (
-          <ProposalStateBadge proposal={proposal} isOpen={opportunity.isOpen} />
+          <ProposalStateBadge opportunity={opportunity} />
         ) : (
           isNew(opportunity) && (
             <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[13px] font-extrabold text-accent-foreground">

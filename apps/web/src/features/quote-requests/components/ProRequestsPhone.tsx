@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { FromProposalBadge } from '@/features/opportunities/components/FromProposalBadge';
 import { formatDayShortWithYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { eventPhoto } from '../lib/eventPhotos';
@@ -288,6 +289,7 @@ function PhoneRequestCard({ summary, now }: { summary: QuoteRequestSummary; now:
         </div>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </div>
+      <FromProposalBadge requestId={request.id} className="mt-2.5" />
       <div className="mt-2.5 flex items-center justify-between gap-3">
         {flag ? (
           <span

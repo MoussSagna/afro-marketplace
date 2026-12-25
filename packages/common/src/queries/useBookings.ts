@@ -6,7 +6,7 @@ import { queryKeys } from './queryKeys';
 
 /**
  * Un devis accepté ou une réservation annulée touchent beaucoup d'écrans :
- * demandes, messages (message système), réservations, tableau de bord, agenda.
+ * demandes, messages (message système), réservations, tableau de bord, agenda, événements (un besoin « Pourvu »).
  * On recharge tout ce petit monde.
  */
 function useInvalidateDeals() {
@@ -19,6 +19,7 @@ function useInvalidateDeals() {
         queryKeys.bookings.all,
         queryKeys.myProvider.all,
         queryKeys.providers.all,
+        queryKeys.events.all,
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
 }
