@@ -158,6 +158,9 @@ Règles pures : `rules/eventChecklist.ts` et `rules/eventChecklistTemplates.ts`.
 
 - **Liste proposée** (`buildChecklist`) : selon le type d'événement et, pour un mariage, les moments prévus. On la commence
   une seule fois (409 `checklist_already_started`), ou on part d'une liste vide. 100 tâches maximum.
+- **La date de l'événement change** (`planTaskShift`) : chaque tâche avec un délai conseillé est recalculée sur la nouvelle
+  date (délai déjà passé : « Dès que possible »), faites comprises. Une date choisie par le client ne bouge jamais ; la base
+  le vérifie aussi. Le client peut garder les anciennes dates : on ne le redemande qu'au prochain changement.
 - **Modifier une tâche** (`taskFormSchema`) : le délai conseillé n'est gardé que si la date ne change pas. Une date choisie par
   le client est donc reconnaissable (pas de délai) et ne bougera pas toute seule. « Cette semaine » = dimanche.
 - **Date conseillée** = date de l'événement moins un délai (« 3m », « 2w »). Délai déjà passé à la création : pas de date,

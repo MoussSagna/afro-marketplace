@@ -340,6 +340,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
         eventChecklistSchema,
         input,
       ),
+    moveEventTasks: (eventId, input) =>
+      request('PUT', `/events/${id(eventId)}/checklist/dates`, eventChecklistSchema, input),
     deleteEventTask: (eventId, taskId) =>
       request(
         'DELETE',

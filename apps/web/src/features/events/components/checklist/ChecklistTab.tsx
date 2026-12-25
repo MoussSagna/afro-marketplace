@@ -7,7 +7,13 @@ import { ChecklistView } from './ChecklistView';
  * L'onglet « Checklist » de « Mon événement » (maquette validée le 25/12/2026) : d'abord la liste proposée, puis
  * les tâches à faire. Les règles sont dans `rules/eventChecklist.ts` (@afro/common).
  */
-export function ChecklistTab({ event }: { event: PlannedEvent }) {
+export function ChecklistTab({
+  event,
+  initialTaskId,
+}: {
+  event: PlannedEvent;
+  initialTaskId?: string;
+}) {
   const checklist = useEventChecklist(event.id);
   const categories = useCategories();
 
@@ -27,7 +33,12 @@ export function ChecklistTab({ event }: { event: PlannedEvent }) {
     );
   }
   return checklist.data.started ? (
-    <ChecklistView event={event} checklist={checklist.data} categories={categories.data} />
+    <ChecklistView
+      event={event}
+      checklist={checklist.data}
+      categories={categories.data}
+      initialTaskId={initialTaskId}
+    />
   ) : (
     <ChecklistStart event={event} facts={checklist.data.facts} />
   );

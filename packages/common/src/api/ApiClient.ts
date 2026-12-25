@@ -8,6 +8,7 @@ import type {
   EventChecklist,
   EventFinances,
   EventTaskInput,
+  MoveEventTasksInput,
   SetEventTaskDoneInput,
   StartEventChecklistInput,
   AddEventExpenseInput,
@@ -334,6 +335,8 @@ export interface ApiClient {
     taskId: string,
     input: SetEventTaskDoneInput,
   ): Promise<EventChecklist>;
+  /** Change la date des tâches qui suivent celle de l'événement (`planTaskShift`). Les autres sont ignorées. */
+  moveEventTasks(eventId: string, input: MoveEventTasksInput): Promise<EventChecklist>;
   deleteEventTask(eventId: string, taskId: string): Promise<EventChecklist>;
 
   /** Les besoins de l'événement (ouverts et fermés), du premier publié au dernier. */

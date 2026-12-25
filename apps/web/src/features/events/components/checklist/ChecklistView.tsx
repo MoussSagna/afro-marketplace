@@ -1,10 +1,8 @@
 import {
-  ApiError,
   EVENT_TASKS_MAX,
   summarizeEventChecklist,
   useAddEventTask,
   useDeleteEventTask,
-  useToggleEventTask,
   useUpdateEventTask,
   type Category,
   type ChecklistItem,
@@ -13,7 +11,7 @@ import {
   type PlannedEvent,
 } from '@afro/common';
 import { ListChecks, PartyPopper, Plus, Sparkles, Trash2, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { useIsPhone } from '@/hooks/useIsPhone';
@@ -27,6 +25,7 @@ import { ChecklistProgress } from './ChecklistProgress';
 import { TaskDetails } from './TaskDetails';
 import { TaskForm } from './TaskForm';
 import { TaskRow } from './TaskRow';
+import { useTaskToggling } from './useTaskToggling';
 
 /** La fenêtre ouverte. `form` sans tâche : on en ajoute une. */
 type Panel = { kind: 'task'; id: string } | { kind: 'form'; task?: EventTask } | null;
@@ -36,18 +35,22 @@ export function ChecklistView({
   event,
   checklist,
   categories,
+  initialTaskId,
 }: {
   event: PlannedEvent;
   checklist: EventChecklist;
   categories: Category[];
+  /** La tâche ouverte en arrivant (« À faire bientôt »). */
+  initialTaskId?: string;
 }) {
   const isPhone = useIsPhone();
   const today = todayInParis();
   const summary = summarizeEventChecklist(checklist, today);
   const [showDone, setShowDone] = useState(false);
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(
+    initialTaskId ? { kind: 'task', id: initialTaskId } : null,
+  );
   const [deleting, setDeleting] = useState<EventTask | null>(null);
-  const toggle = useToggleEventTask(event.id);
   const add = useAddEventTask(event.id);
   const update = useUpdateEventTask(event.id);
   const remove = useDeleteEventTask(event.id);
@@ -61,43 +64,7 @@ export function ChecklistView({
   const editing = panel?.kind === 'form' ? panel.task : undefined;
   const actionOf = ({ task }: ChecklistItem) => taskAction(task, event, categories);
 
-  // Une tâche cochée quitte la liste, avec le focus du clavier : on le pose sur la case voisine.
-  const listRef = useRef<HTMLDivElement>(null);
-  const leaving = useRef<{ id: string; neighbor?: string } | null>(null);
-  useEffect(() => {
-    const left = leaving.current;
-    if (!left || shown.some((i) => i.task.id === left.id)) return;
-    leaving.current = null;
-    const target = left.neighbor ? `[data-task="${left.neighbor}"]` : 'button[aria-pressed="true"]';
-    listRef.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
-  }, [shown]);
-
-  function setDone({ task }: ChecklistItem, done: boolean) {
-    const onError = (error: unknown) =>
-      toast({
-        tone: 'info',
-        title: 'La tâche n’a pas pu être enregistrée',
-        description: error instanceof ApiError && error.status < 500 ? error.message : 'Réessaie.',
-      });
-    toggle.mutate({ taskId: task.id, done }, { onError });
-    toast({
-      title: done ? 'C’est fait' : 'Remise à faire',
-      description: `« ${task.label} »`,
-      action: {
-        label: 'Annuler',
-        onClick: () => toggle.mutate({ taskId: task.id, done: !done }, { onError }),
-      },
-    });
-  }
-
-  function toggleRow(item: ChecklistItem, done: boolean) {
-    const index = shown.indexOf(item);
-    leaving.current = {
-      id: item.task.id,
-      neighbor: (shown[index + 1] ?? shown[index - 1])?.task.id,
-    };
-    setDone(item, done);
-  }
+  const { listRef, setDone, toggleRow } = useTaskToggling(event.id, shown);
 
   const rows = (items: readonly ChecklistItem[]) => (
     <ul className="divide-y border-t">

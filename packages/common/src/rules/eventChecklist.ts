@@ -2,6 +2,7 @@ import type { EventChecklist, EventChecklistFacts, EventTask } from '../types';
 import { daysBetween } from '../utils/dates';
 import {
   CHECKLIST_TASKS,
+  suggestedDueOn,
   type ChecklistAutoRule,
   type ChecklistTask,
 } from './eventChecklistTemplates';
@@ -127,5 +128,33 @@ export function summarizeEventChecklist(
     late,
     soon,
     urgent: late + soon,
+  };
+}
+
+export interface TaskShift {
+  /** Les tâches qui changent de date ; `dueOn: null` : le nouveau délai est déjà passé, « Dès que possible ». */
+  moves: { task: EventTask; dueOn: string | null; done: boolean }[];
+  /** Les tâches à faire dont le client a choisi la date : on n'y touche pas. */
+  kept: EventTask[];
+}
+
+/**
+ * La date de l'événement change : les tâches dont la date vient de la liste proposée la suivent. Celles déjà
+ * faites aussi, pour rester justes si on les décoche.
+ */
+export function planTaskShift(
+  checklist: Pick<EventChecklist, 'tasks' | 'facts'>,
+  eventDate: string,
+  today: string,
+): TaskShift {
+  const { todo, done } = summarizeEventChecklist(checklist, today);
+  const moves = [...todo, ...done].flatMap(({ task, done }) => {
+    if (!task.offset) return [];
+    const dueOn = suggestedDueOn(eventDate, task.offset, today);
+    return dueOn === (task.dueOn ?? null) ? [] : [{ task, dueOn, done }];
+  });
+  return {
+    moves,
+    kept: todo.map(({ task }) => task).filter((task) => task.dueOn && !task.offset),
   };
 }

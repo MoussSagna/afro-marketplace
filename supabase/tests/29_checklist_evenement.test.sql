@@ -3,7 +3,7 @@
 -- Aïssatou (cliente) : ae57538d-… ; Ibrahim (client) : 14c72e08-… ; Saveurs de Dakar (traiteur) : 4c57866f-… ;
 -- « Mariage de Aïssatou » : 4e8f5c2e-…
 begin;
-select plan(17);
+select plan(20);
 
 -- Point de départ connu, quelle que soit la démo.
 delete from public.event_checklists where event_id = '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c';
@@ -14,6 +14,10 @@ select throws_ok('select * from public.event_tasks', '42501', null, 'Non connect
 select throws_ok(
   $$ select public.event_checklist('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c') $$,
   '42501', null, 'Ni aucune checklist'
+);
+select throws_ok(
+  $$ select public.move_event_tasks('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '[]') $$,
+  '42501', null, 'Et il ne décale rien'
 );
 
 -- ------------------------------------------------ Aïssatou, organisatrice
@@ -65,6 +69,10 @@ select throws_ok(
   $$ select public.add_event_task('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '{"label": "Pirate"}') $$,
   'P0001', 'Événement introuvable.', 'Il n’y ajoute rien non plus'
 );
+select throws_ok(
+  $$ select public.move_event_tasks('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '[]') $$,
+  'P0001', 'Événement introuvable.', 'Et ne décale rien'
+);
 
 -- ------------------------------------------------ Un prestataire
 select set_config('request.jwt.claims', '{"sub": "4c57866f-9825-4603-b41e-a352c0a571e9", "role": "authenticated"}', true);
@@ -77,6 +85,11 @@ select throws_ok(
   $$ select public.add_event_task('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '{"label": "Pirate"}') $$,
   'P0001', 'Réservé aux comptes client : un compte prestataire ne peut pas faire ça.',
   'Et n’en ajoute pas'
+);
+select throws_ok(
+  $$ select public.move_event_tasks('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '[]') $$,
+  'P0001', 'Réservé aux comptes client : un compte prestataire ne peut pas faire ça.',
+  'Et n’en décale pas'
 );
 
 -- ------------------------------------------------ Suppression du compte (RGPD)

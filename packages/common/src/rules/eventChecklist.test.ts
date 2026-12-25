@@ -3,6 +3,7 @@ import { startEventChecklistInputSchema, plannedEventTypeSchema } from '../schem
 import { buildSeed } from '../mocks/seed/buildSeed';
 import type { EventChecklistFacts, EventTask } from '../types';
 import {
+  planTaskShift,
   summarizeEventChecklist,
   taskAutoReason,
   taskDoneChoice,
@@ -200,5 +201,43 @@ describe('summarizeEventChecklist', () => {
       soon: 0,
       urgent: 0,
     });
+  });
+});
+
+describe('planTaskShift : la date de l’événement change', () => {
+  const tasks = [
+    task('traiteur', { offset: '3m', dueOn: '2026-12-10' }),
+    task('déco', { offset: '2m', dueOn: '2027-01-10' }),
+    task('salle', { offset: '6m' }),
+    task('faite', { offset: '1w', dueOn: '2027-03-03', done: true }),
+    task('minibus', { dueOn: '2027-01-20' }),
+    task('sans date'),
+  ];
+  const plan = (eventDate: string) => {
+    const { moves, kept } = planTaskShift({ tasks, facts: NO_FACTS }, eventDate, TODAY);
+    return { moves: moves.map((m) => [m.task.id, m.dueOn, m.done]), kept: kept.map((t) => t.id) };
+  };
+
+  it('plus tard : les dates conseillées suivent, celles du client restent', () => {
+    expect(plan('2027-04-10')).toEqual({
+      moves: [
+        ['traiteur', '2027-01-10', false],
+        ['déco', '2027-02-10', false],
+        ['faite', '2027-04-03', true],
+      ],
+      kept: ['minibus'],
+    });
+  });
+
+  it('beaucoup plus tard : « Dès que possible » retrouve une date', () => {
+    expect(plan('2027-09-10').moves).toContainEqual(['salle', '2027-03-10', false]);
+  });
+
+  it('plus tôt : un délai déjà passé devient « Dès que possible », pas un retard', () => {
+    expect(plan('2027-01-31').moves).toEqual([
+      ['traiteur', null, false],
+      ['déco', null, false],
+      ['faite', '2027-01-24', true],
+    ]);
   });
 });

@@ -4,16 +4,19 @@ import {
   categoryGroups,
   emptyEventFlowDraft,
   flowDraftFromEvent,
+  planTaskShift,
   suggestedGroups,
   toEventInput,
   useAddEventProvider,
   useCategories,
   useCreateEvent,
   useEvent,
+  useEventChecklist,
   useUpdateEvent,
   type EventDraft,
   type PlannedEvent,
   type PlannedEventType,
+  type TaskShift,
 } from '@afro/common';
 import { ArrowRight, CircleAlert, LogOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -30,6 +33,7 @@ import { cn } from '@/lib/utils';
 import { useHideMobileTabBar } from '@/stores/mobileTabBar';
 import { useHidePhoneNavbar } from '@/stores/phoneNavbar';
 import { toast } from '@/stores/toasts';
+import { ShiftTasksPanel } from '../components/checklist/ShiftTasksPanel';
 import { EventCreatedScreen } from '../components/flow/EventCreatedScreen';
 import { PhoneFlowHeader, ProgressBar, StepsSidebar } from '../components/flow/EventFlowChrome';
 import {
@@ -169,6 +173,13 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
   );
   const create = useCreateEvent();
   const update = useUpdateEvent(existing?.id ?? '');
+  // Modification : si la date change, les tâches de la checklist peuvent suivre.
+  const checklist = useEventChecklist(existing?.id ?? '').data;
+  const [dateChange, setDateChange] = useState<{
+    from: string;
+    to: string;
+    shift: TaskShift;
+  } | null>(null);
   const addProvider = useAddEventProvider();
   const pending = create.isPending || update.isPending || addProvider.isPending;
   const today = todayInParis();
@@ -301,6 +312,11 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
   const stepValid = Object.keys(stepErrors).length === 0;
   const reachable = (n: number) => firstIncompleteStep(n, draft, today, keepDate) === n;
 
+  function leaveSaved(name: string) {
+    toast({ title: 'Modifications enregistrées', description: `« ${name} » est à jour.` });
+    exitFlow(back);
+  }
+
   async function submit() {
     setServerError(null);
     const input = toEventInput(draft);
@@ -309,11 +325,14 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
         await update.mutateAsync(input);
         saved.current = true;
         clearDraft();
-        toast({
-          title: 'Modifications enregistrées',
-          description: `« ${input.name} » est à jour.`,
-        });
-        exitFlow(`/evenements/${existing.id}`);
+        const shift =
+          checklist && input.date !== existing.date
+            ? planTaskShift(checklist, input.date, today)
+            : null;
+        // Le message attend la réponse : sur téléphone, il cacherait les boutons de `ShiftTasksPanel`.
+        if (shift?.moves.some((m) => !m.done)) {
+          setDateChange({ from: existing.date, to: input.date, shift });
+        } else leaveSaved(input.name);
         return;
       }
       const created = await create.mutateAsync(input);
@@ -505,6 +524,13 @@ function EventForm({ existing }: { existing?: PlannedEvent }) {
           )}
         </form>
       </OnPhoneAboveAll>
+      {existing && dateChange && (
+        <ShiftTasksPanel
+          eventId={existing.id}
+          {...dateChange}
+          onClose={(moved) => (moved ? exitFlow(back) : leaveSaved(existing.name))}
+        />
+      )}
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => {

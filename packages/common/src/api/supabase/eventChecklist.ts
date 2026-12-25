@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   eventChecklistSchema,
   eventTaskInputSchema,
+  moveEventTasksInputSchema,
   setEventTaskDoneInputSchema,
   startEventChecklistInputSchema,
 } from '../../schemas';
@@ -16,6 +17,7 @@ type EventChecklistApi = Pick<
   | 'addEventTask'
   | 'updateEventTask'
   | 'setEventTaskDone'
+  | 'moveEventTasks'
   | 'deleteEventTask'
 >;
 
@@ -71,6 +73,14 @@ export function eventChecklistApi(supabase: SupabaseClient): EventChecklistApi {
       const { done } = parseInput(setEventTaskDoneInputSchema, input);
       requireTaskId(taskId);
       return call('set_event_task_done', eventId, { p_task_id: taskId, p_done: done });
+    },
+
+    async moveEventTasks(eventId, input) {
+      const { moves } = parseInput(moveEventTasksInputSchema, input);
+      for (const { taskId } of moves) requireTaskId(taskId);
+      return call('move_event_tasks', eventId, {
+        p_moves: moves.map(({ taskId, dueOn }) => ({ id: taskId, due_on: dueOn })),
+      });
     },
 
     async deleteEventTask(eventId, taskId) {

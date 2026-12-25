@@ -4,6 +4,7 @@ import { canAccessClientArea } from '../../rules/accountType';
 import {
   EVENT_TASKS_MAX,
   eventTaskInputSchema,
+  moveEventTasksInputSchema,
   setEventTaskDoneInputSchema,
   startEventChecklistInputSchema,
 } from '../../schemas';
@@ -151,6 +152,23 @@ export function eventChecklistHandlers(db: MockDb) {
       db.update(() => {
         if (done === null) delete task.done;
         else task.done = done;
+      });
+      return reply(event);
+    }),
+
+    http.put('*/api/events/:eventId/checklist/dates', async ({ params, request }) => {
+      await delay();
+      const { event, error } = access(request, params.eventId, true);
+      if (error) return error;
+      const body = await parseBody(request, moveEventTasksInputSchema);
+      if (body.error) return body.error;
+      db.update(() => {
+        for (const { taskId, dueOn } of body.data.moves) {
+          const task = taskOf(event.id, taskId);
+          if (!task?.offset) continue;
+          if (dueOn === null) delete task.dueOn;
+          else task.dueOn = dueOn;
+        }
       });
       return reply(event);
     }),

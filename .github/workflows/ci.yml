@@ -58,6 +58,10 @@ jobs:
     name: Back-end Supabase (base locale)
     runs-on: ubuntu-latest
     steps:
+      # Les ports de Supabase (54320 à 54329) sont dans la plage que Linux donne au hasard aux connexions
+      # sortantes : pris par un téléchargement, l'un d'eux empêchait la base de démarrer (« address already in use »).
+      - name: Réserver les ports de Supabase
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4

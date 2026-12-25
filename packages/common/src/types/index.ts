@@ -196,6 +196,7 @@ export type EventChecklistFacts = z.infer<typeof s.eventChecklistFactsSchema>;
 export type EventChecklist = z.infer<typeof s.eventChecklistSchema>;
 export type EventTaskInput = z.input<typeof s.eventTaskInputSchema>;
 export type StartEventChecklistInput = z.input<typeof s.startEventChecklistInputSchema>;
+export type MoveEventTasksInput = z.input<typeof s.moveEventTasksInputSchema>;
 export type SetEventTaskDoneInput = z.input<typeof s.setEventTaskDoneInputSchema>;
 
 export type EventNeed = z.infer<typeof s.eventNeedSchema>;

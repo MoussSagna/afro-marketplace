@@ -203,6 +203,12 @@ export function offsetDate(eventDate: string, offset: string): string {
   return offset.endsWith('w') ? addDays(eventDate, -7 * count) : addMonths(eventDate, -count);
 }
 
+/** La date conseillée, ou `null` si elle est déjà passée (« Dès que possible »). */
+export function suggestedDueOn(eventDate: string, offset: string, today: string): string | null {
+  const dueOn = offsetDate(eventDate, offset);
+  return daysBetween(today, dueOn) >= 0 ? dueOn : null;
+}
+
 /**
  * La liste proposée pour un événement, dans l'ordre des dates. Un délai déjà passé donne une tâche sans date
  * (« Dès que possible ») : une liste créée tard ne commence pas par des retards.
@@ -215,12 +221,12 @@ export function buildChecklist(
   return TEMPLATES[event.type]
     .filter(([, , moment]) => !moment || moments.includes(moment))
     .map(([offset, key]) => {
-      const dueOn = offsetDate(event.date, offset);
+      const dueOn = suggestedDueOn(event.date, offset, today);
       return {
         label: CHECKLIST_TASKS[key].label,
         templateKey: key,
         offset,
-        ...(daysBetween(today, dueOn) >= 0 && { dueOn }),
+        ...(dueOn && { dueOn }),
       };
     });
 }
