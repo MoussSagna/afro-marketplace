@@ -28,6 +28,7 @@ export const eventNeedMessages = {
   categoryRequired: 'Choisis ce que tu cherches',
   titleTooShort: 'Donne un titre à ton besoin (5 caractères minimum)',
   descriptionTooShort: 'Décris ton besoin (20 caractères minimum)',
+  budgetInvalid: 'Montant invalide (ex. : 400)',
   budgetOrder: 'Le budget maximum doit dépasser le minimum',
   deadlineRequired: 'Choisis une date limite',
   deadlineRange: 'Choisis une date entre aujourd’hui et le jour de l’événement',
@@ -58,7 +59,7 @@ export const eventNeedInputSchema = z
     /** Montrer le budget aux prestataires. */
     showBudget: z.boolean().default(true),
     /** Le dernier jour pour se proposer. */
-    closesOn: z.iso.date({ error: eventNeedMessages.deadlineRequired }),
+    closesOn: z.iso.date({ error: eventNeedMessages.deadlineRequired, abort: true }),
     /**
      * Le centre de la ville de l'événement (`findCityCenter`), pour savoir quels prestataires se
      * déplacent jusque-là. Absent : on se rabat sur le département (`coversEvent`).

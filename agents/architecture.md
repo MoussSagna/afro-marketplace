@@ -154,16 +154,16 @@ Dans les tests web, `apps/web/src/test/setup.ts` appelle `mockDb.reset()` après
 
 ### Routes et espaces (lot 2)
 
-| Espace           | Préfixe                                                                                         | Garde                                                            | Gabarit                                   |
-| ---------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
-| Public (client)  | `/`, `/recherche`, `/categories/:slug`, `/favoris`                                              | `<ClientSideOnly />` : prestataire connecté → `/pro`             | `PublicLayout`                            |
-| Public           | `/prestataires/:slug`, `/comment-ca-marche`, `/faq`, pages légales, `/deconnexion`              | aucune (fiche : un prestataire ne voit que la sienne, en aperçu) | `PublicLayout`                            |
-| Visiteurs        | `/devenir-prestataire`                                                                          | `<VisitorOnly />` : connecté → son espace                        | `PublicLayout`                            |
-| Authentification | `/connexion`, `/inscription`, `/mot-de-passe-oublie`                                            | aucune                                                           | `AuthLayout` (écran partagé, sans navbar) |
-| Client           | `/espace/…` (demandes, reservations, messages, avis, compte), `/prestataires/:slug/demande`     | `<RequireAuth area="client" />` : prestataire → `/pro`           | `ClientLayout` (onglets)                  |
-| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, devis ; `ajouter` redirige)  | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
-| Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, compte, onboarding) | `<RequireAuth area="provider" />` : client → `/espace/demandes`  | `ProLayout` (menu latéral)                |
-| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                           | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu brun, sans pied)      |
+| Espace           | Préfixe                                                                                                     | Garde                                                            | Gabarit                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
+| Public (client)  | `/`, `/recherche`, `/categories/:slug`, `/favoris`                                                          | `<ClientSideOnly />` : prestataire connecté → `/pro`             | `PublicLayout`                            |
+| Public           | `/prestataires/:slug`, `/comment-ca-marche`, `/faq`, pages légales, `/deconnexion`                          | aucune (fiche : un prestataire ne voit que la sienne, en aperçu) | `PublicLayout`                            |
+| Visiteurs        | `/devenir-prestataire`                                                                                      | `<VisitorOnly />` : connecté → son espace                        | `PublicLayout`                            |
+| Authentification | `/connexion`, `/inscription`, `/mot-de-passe-oublie`                                                        | aucune                                                           | `AuthLayout` (écran partagé, sans navbar) |
+| Client           | `/espace/…` (demandes, reservations, messages, avis, compte), `/prestataires/:slug/demande`                 | `<RequireAuth area="client" />` : prestataire → `/pro`           | `ClientLayout` (onglets)                  |
+| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, devis, `besoins/…` ; `ajouter` redirige) | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
+| Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, compte, onboarding)             | `<RequireAuth area="provider" />` : client → `/espace/demandes`  | `ProLayout` (menu latéral)                |
+| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                                       | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu brun, sans pied)      |
 
 Comptes séparés (V2-1a) : les gardes et les menus s'appuient sur les fonctions pures de
 `src/features/auth/lib/areaAccess.ts` (`areaRedirect`, `clientSideRedirect`, `visitorOnlyRedirect`, `homeFor`,
@@ -239,7 +239,7 @@ d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un comp
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`
   pour les décisions à motif.
 - `src/features/events/` (planificateur, page « Événements ») : `EventsPage`, `EventFormPage` (création ET
-  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `AddProviderRedirect`
+  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `EventNeedFormPage` et `EventNeedPage` (publier un besoin, `components/needs/`), `AddProviderRedirect`
   (ancienne adresse `/ajouter` → recherche « pour un événement »), `RequestQuotesPage` ; `components/AddToEventButton`
   (fiche prestataire), `EventSearchBanner` et `AddToEventCardButton` (recherche « pour un événement »,
   `lib/eventSearch.ts`, `lib/useEventSearchContext.ts`).

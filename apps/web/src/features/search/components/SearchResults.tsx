@@ -47,6 +47,8 @@ interface SearchResultsProps {
   cardAction?: (provider: ProviderCardData) => ReactNode;
   /** L'adresse de la fiche de chaque carte (par défaut `/prestataires/<slug>`). */
   profileHref?: (provider: ProviderCardData) => string;
+  /** Aucun résultat : ce qu'on propose à la place (recherche « pour un événement » : « Publier un besoin »). */
+  emptySuggestion?: { description: string; action: ReactNode };
 }
 
 /** Les colonnes de la grille : 1 sur téléphone, 2 sur tablette, 3 sur grand écran. */
@@ -70,6 +72,7 @@ export function SearchResults({
   banner,
   cardAction,
   profileHref,
+  emptySuggestion,
 }: SearchResultsProps) {
   const id = useId();
   const search = useProviderSearch(filters);
@@ -283,11 +286,17 @@ export function SearchResults({
             <EmptyState
               icon={SearchX}
               title="Aucun prestataire ne correspond"
-              description="Essaie d’élargir ta recherche : une autre date, une autre ville, ou moins de filtres."
+              description={
+                emptySuggestion?.description ??
+                'Essaie d’élargir ta recherche : une autre date, une autre ville, ou moins de filtres.'
+              }
               action={
-                <Button variant="outline" onClick={onReset}>
-                  Effacer les filtres
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2.5">
+                  {emptySuggestion?.action}
+                  <Button variant="outline" onClick={onReset}>
+                    Effacer les filtres
+                  </Button>
+                </div>
               }
             />
           )}

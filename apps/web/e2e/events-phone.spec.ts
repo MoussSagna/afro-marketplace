@@ -77,10 +77,12 @@ test.describe('téléphone (390 × 844)', () => {
     page,
   }) => {
     await signIn(page, WEDDING);
-    await page
+    const tab = page
       .getByRole('tablist', { name: 'Sections de l’événement' })
-      .getByRole('tab', { name: 'Prestataires' })
-      .click();
+      .getByRole('tab', { name: 'Prestataires' });
+    await tab.click();
+    // La « Vue d'ensemble » a la même carte : on attend que l'onglet ait vraiment changé avant de mesurer.
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
     const name = page.getByRole('link', { name: 'Wax & Wedding Déco' });
     const card = page.getByRole('listitem').filter({ has: name });
     await expect(card).toBeVisible();

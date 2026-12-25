@@ -8,6 +8,7 @@ import type {
   EventPeriod,
   EventType,
   PlannedEventType,
+  GuestRange,
   LegalType,
   PricingType,
   ProviderSort,
@@ -132,6 +133,9 @@ export const EVENT_BUDGET_LABELS: Record<EventBudget, string> = valeursFr.eventB
 
 /** La période d'un événement (`eventPeriod`) : pastilles de « Mes événements ». */
 export const EVENT_PERIOD_LABELS: Record<EventPeriod, string> = valeursFr.eventPeriods;
+
+/** Le nombre d'invités vu par un prestataire : « 100 à 200 invités ». */
+export const GUEST_RANGE_LABELS: Record<GuestRange, string> = valeursFr.guestRanges;
 
 /** Les puces de « Mes événements ». */
 export const EVENT_FILTER_LABELS: Record<EventFilter, string> = valeursFr.eventFilters;

@@ -279,6 +279,19 @@ export const routes: RouteObject[] = [
                     .AddProviderRedirect,
                 }),
               },
+              ...[':eventId/besoins/nouveau', ':eventId/besoins/:needId/modifier'].map((path) => ({
+                path,
+                lazy: async () => ({
+                  Component: (await import('@/features/events/pages/EventNeedFormPage'))
+                    .EventNeedFormPage,
+                }),
+              })),
+              {
+                path: ':eventId/besoins/:needId',
+                lazy: async () => ({
+                  Component: (await import('@/features/events/pages/EventNeedPage')).EventNeedPage,
+                }),
+              },
               {
                 path: ':eventId/devis',
                 lazy: async () => ({
