@@ -90,6 +90,7 @@ export function authHandlers(db: MockDb) {
             marketing: channels(false),
           },
           tutorialPending: true,
+          gettingStartedPending: true,
           createdAt: at,
           updatedAt: at,
         };
@@ -210,6 +211,17 @@ export function authHandlers(db: MockDb) {
       if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
       db.update(() => {
         user.tutorialPending = false;
+      });
+      return new HttpResponse(null, { status: 204 });
+    }),
+
+    // La carte « Premiers pas » est masquée, ou finie.
+    http.post('*/api/me/getting-started-dismissed', async ({ request }) => {
+      await delay();
+      const user = currentUser(db, request);
+      if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      db.update(() => {
+        user.gettingStartedPending = false;
       });
       return new HttpResponse(null, { status: 204 });
     }),

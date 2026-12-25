@@ -12,6 +12,8 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { personInitials } from '@/lib/initials';
 import { OpportunitiesBanner } from '@/features/opportunities/components/OpportunitiesBanner';
 import { ProfileStatusBanner } from '@/features/provider-onboarding/components/ProfileStatusBanner';
+import { GettingStartedCard } from '@/features/tutorial/components/GettingStartedCard';
+import { useProviderGettingStarted } from '@/features/tutorial/lib/useGettingStarted';
 import { useSessionStore } from '@/stores/session';
 import {
   DashboardStats,
@@ -28,16 +30,20 @@ import {
  * Téléphone (sprint T1, 16/12/2026, maquette `maquette-espace-pro/telephone-tableau/`) : en-tête avec le logo et
  * l'avatar, chiffres en 2 × 2, titres au-dessus des cartes, « Voir ma page publique » en pleine largeur et la carte
  * « Booste ta visibilité » en bas (sur ordinateur, elle est dans le menu).
+ * Compte neuf : la carte « Premiers pas » prend la place du bandeau « pas encore en ligne » (25/12/2026).
  */
 export function DashboardPage({ now = new Date() }: { now?: Date }) {
   const dashboard = useProviderDashboard();
   const myProfile = useMyProviderProfile();
+  const gettingStarted = useProviderGettingStarted();
   const user = useSessionStore((state) => state.user);
   const firstName = user?.firstName;
   usePageMeta('Tableau de bord');
 
-  // V2-1a : un prestataire tout neuf n'a pas encore de profil → on commence par le créer.
-  if (myProfile.error instanceof ApiError && myProfile.error.status === 404) {
+  // V2-1a : un prestataire tout neuf n'a pas encore de profil → on commence par le créer, sauf s'il a passé le
+  // tutoriel (« Plus tard ») : la carte « Premiers pas » l'y mène, et le reste du tableau de bord attend.
+  const noProfile = myProfile.error instanceof ApiError && myProfile.error.status === 404;
+  if (noProfile && (!gettingStarted.visible || user?.tutorialPending)) {
     return <Navigate to="/pro/onboarding" replace />;
   }
   const profile = myProfile.data?.profile;
@@ -88,13 +94,21 @@ export function DashboardPage({ now = new Date() }: { now?: Date }) {
           </Link>
         )}
       </div>
-      <ProfileStatusBanner />
+      {gettingStarted.visible ? (
+        <GettingStartedCard
+          title="4 étapes avant ta première demande"
+          steps={gettingStarted.steps}
+          onDismiss={gettingStarted.dismiss}
+        />
+      ) : (
+        <ProfileStatusBanner />
+      )}
       <OpportunitiesBanner />
 
-      {dashboard.isPending && (
+      {!noProfile && dashboard.isPending && (
         <Skeleton className="h-28 rounded-xl" role="status" aria-label="Chargement" />
       )}
-      {dashboard.isError && (
+      {!noProfile && dashboard.isError && (
         <p role="alert" className="rounded-lg bg-red-50 p-4 text-destructive">
           Impossible de charger le tableau de bord.
         </p>

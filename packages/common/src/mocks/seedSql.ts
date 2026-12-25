@@ -497,6 +497,7 @@ update public.profiles set
   status = ${sqlText(user.status)},
   notification_prefs = ${sqlText(JSON.stringify(user.notificationPrefs))},
   tutorial_pending = false,
+  getting_started_pending = false,
   created_at = ${created},
   updated_at = ${updated}
 where id = ${id};`;

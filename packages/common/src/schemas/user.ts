@@ -60,6 +60,8 @@ export const userSchema = z.object({
   notificationPrefs: notificationPrefsSchema,
   /** Compte neuf qui n'a pas encore vu le tutoriel de bienvenue du site. Absent ou faux : rien à montrer. */
   tutorialPending: z.boolean().optional(),
+  /** Compte neuf à qui on montre la carte « Premiers pas ». Absent ou faux : masquée, ou les 4 étapes sont finies. */
+  gettingStartedPending: z.boolean().optional(),
   ...timestamps,
 });
 

@@ -138,6 +138,7 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     getMe: () => get('/me', userSchema),
     updateMe: (input) => request('PATCH', '/me', userSchema, input),
     markTutorialSeen: () => request('POST', '/me/tutorial-seen', noContent),
+    dismissGettingStarted: () => request('POST', '/me/getting-started-dismissed', noContent),
     deleteMe: () => request('DELETE', '/me', noContent),
     changePassword: (input) => request('POST', '/me/password', noContent, input),
 

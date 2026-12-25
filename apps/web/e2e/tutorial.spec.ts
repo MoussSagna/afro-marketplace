@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectNoSeriousViolations } from './axe';
 
 /** Crée un compte neuf, client ou prestataire, avec le code de démo. */
 async function signUp(page: Page, query = '') {
@@ -65,4 +66,43 @@ test('« Revoir le tutoriel » depuis « Mon compte »', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL('/espace/compte');
+});
+
+test('client neuf : la carte « Premiers pas » se coche toute seule, puis se masque', async ({
+  page,
+}) => {
+  await signUp(page, '?retour=%2Fespace%2Fdemandes');
+  await page.getByTestId('tutorial').getByRole('button', { name: 'Passer' }).click();
+  const card = page.getByRole('region', { name: '4 étapes pour bien démarrer' });
+  await expect(card).toContainText('1 sur 4');
+  await expectNoSeriousViolations(page);
+
+  // Un favori : l'étape est faite au retour.
+  await card.getByRole('link', { name: /^Chercher/ }).click();
+  await page
+    .getByRole('button', { name: /favori/i })
+    .first()
+    .click();
+  await page.goto('/espace/demandes');
+  await expect(card).toContainText('2 sur 4');
+
+  await card.getByRole('button', { name: 'Masquer les premiers pas' }).click();
+  await expect(card).toBeHidden();
+  await expect(page.getByTestId('stat-card')).toHaveCount(3);
+  await page.reload();
+  await expect(page.getByTestId('stat-card')).toHaveCount(3);
+  await expect(card).toBeHidden();
+});
+
+test('prestataire neuf : la carte remplace le bandeau du tableau de bord', async ({ page }) => {
+  await signUp(page, '?type=prestataire&retour=%2Fpro%2Fonboarding');
+  const dialog = page.getByTestId('tutorial');
+  await dialog.getByRole('button', { name: 'Suivant' }).click();
+  await dialog.getByRole('button', { name: 'Suivant' }).click();
+  await dialog.getByRole('button', { name: 'Plus tard' }).click();
+  const card = page.getByRole('region', { name: '4 étapes avant ta première demande' });
+  await expect(card).toContainText('1 sur 4');
+  await expectNoSeriousViolations(page);
+  await card.getByRole('link', { name: /^(Commencer|Continuer)/ }).click();
+  await expect(page).toHaveURL('/pro/onboarding');
 });
