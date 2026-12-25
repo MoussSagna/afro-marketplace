@@ -147,10 +147,9 @@ function NeedForm({
         ? { title: 'Besoin modifié' }
         : {
             title: 'Ton besoin est en ligne',
-            description:
-              'Seuls les prestataires concernés le voient. Leurs propositions arriveront dans ton événement.',
+            description: 'Seuls les prestataires concernés le voient.',
             action: {
-              label: 'Voir mon besoin',
+              label: 'Voir',
               onClick: () => void navigate(needUrl(event.id, saved.id)),
             },
           },

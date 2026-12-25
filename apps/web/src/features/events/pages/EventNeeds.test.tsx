@@ -102,7 +102,7 @@ describe('« Publier un besoin »', () => {
       location: { lat: 48.8534, lng: 2.3488 },
     });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Voir mon besoin' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Voir' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Coiffure de la mariée' }),
     ).toBeVisible();
