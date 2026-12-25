@@ -8,6 +8,7 @@
 
 import { eventTypeLabel, formatDayInParis, formatEventDate, formatPrice } from './format.ts';
 import { type EmailLayout, renderLayout, renderText } from './layout.ts';
+import { weeklyTasksEmail } from './weekly.ts';
 
 export const NOTIFICATION_TYPES = [
   'new_request',
@@ -17,6 +18,7 @@ export const NOTIFICATION_TYPES = [
   'new_need',
   'new_proposal',
   'need_filled',
+  'weekly_tasks',
 ] as const;
 type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -64,6 +66,7 @@ const SPACE: Record<NotificationType, '/pro' | '/espace'> = {
   new_need: '/pro',
   new_proposal: '/espace',
   need_filled: '/pro',
+  weekly_tasks: '/espace',
 };
 
 function content(n: NotificationToSend, siteUrl: string): { subject: string; layout: EmailLayout } {
@@ -191,6 +194,8 @@ function content(n: NotificationToSend, siteUrl: string): { subject: string; lay
         },
       };
     }
+    case 'weekly_tasks':
+      return weeklyTasksEmail({ payload: p, hello, siteUrl, footer });
     case 'need_filled':
       return {
         subject: 'Un besoin auquel tu as répondu est pourvu',

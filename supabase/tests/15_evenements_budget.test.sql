@@ -14,12 +14,12 @@ select is(
   array['events'],
   'Seule la table events a une colonne budget_amount (protégée par la RLS)'
 );
--- event_checklist() regarde seulement si le montant est rempli (vrai ou faux) : prouvé dans
--- 29_checklist_evenement.test.sql, qui vérifie aussi que l'organisatrice est la seule à pouvoir l'appeler.
+-- event_checklist_facts() (checklist et rappel du lundi) regarde seulement si le montant est rempli (vrai ou faux) : prouvé dans
+-- 29_checklist_evenement.test.sql et 30_rappel_lundi.test.sql ; le site ne peut pas l'appeler.
 select is(
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosrc ilike '%budget_amount%'
-     and p.proname not in ('check_event_budget_groups', 'event_checklist')),
+     and p.proname not in ('check_event_budget_groups', 'event_checklist_facts')),
   0::bigint,
   'Aucune fonction ne lit le montant exact (demandes de devis : la fourchette seulement)'
 );

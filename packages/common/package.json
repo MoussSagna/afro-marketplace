@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./mocks": "./src/mocks/index.ts",
     "./i18n": "./src/i18n/index.ts",
+    "./rules": "./src/rules/index.ts",
     "./supabase": "./src/api/supabase/index.ts"
   },
   "scripts": {
