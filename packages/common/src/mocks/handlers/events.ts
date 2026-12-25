@@ -9,6 +9,7 @@ import {
   computeEventProviderStatus,
   computeEventStatus,
   countEventProviders,
+  effectiveQuoteStatus,
   summarizeEventBudget,
   isValidEventDate,
   resolveEventBudget,
@@ -34,6 +35,7 @@ import { categoryGroups, suggestedGroups } from '../../utils/eventPlanning';
 import { expireStaleQuoteRequests } from '../conversations';
 import type { MockDb } from '../db';
 import { toProviderCard } from '../mappers';
+import { linkProposalToRequest } from './eventNeeds';
 import { accountTypeError, apiError, currentUser, invalidInput } from './http';
 import { sendQuoteRequest } from './quoteRequests';
 
@@ -63,17 +65,31 @@ export function eventHandlers(db: MockDb) {
     });
   }
 
-  /** Le dernier devis (montant et statut) de la demande liée à un prestataire de l'événement. */
+  /** Le dernier devis de la demande liée à un prestataire de l'événement. */
   function latestQuoteOf(link: EventProvider) {
+    // Réservation annulée : son devis reste « accepté », mais il n'engage plus rien.
+    const cancelled = db.data.bookings.some(
+      (b) => b.quoteRequestId === link.quoteRequestId && b.status === 'cancelled',
+    );
+    if (cancelled) return undefined;
     const quote = db.data.quotes
       .filter((q) => link.quoteRequestId && q.quoteRequestId === link.quoteRequestId)
       .sort((a, b) => b.version - a.version)[0];
-    return quote && { totalAmount: quote.totalAmount, status: quote.status };
+    return (
+      quote && {
+        totalAmount: quote.totalAmount,
+        status: effectiveQuoteStatus(quote, today()),
+        validUntil: quote.validUntil,
+      }
+    );
   }
 
   function toSummary(event: PlannedEvent): EventSummary {
     const links = linksOf(event.id);
     const statuses = links.map(statusOf);
+    const manualExpenses = db.data.eventExpenses
+      .filter((e) => e.eventId === event.id)
+      .reduce((sum, e) => sum + e.amount, 0);
     return {
       event,
       providerIds: links.map((l) => l.providerId),
@@ -82,7 +98,9 @@ export function eventHandlers(db: MockDb) {
       budget: summarizeEventBudget({
         event,
         providers: links.map((link) => ({ latestQuote: latestQuoteOf(link) })),
+        manualExpenses,
       }),
+      manualExpenses,
     };
   }
 
@@ -193,7 +211,11 @@ export function eventHandlers(db: MockDb) {
       }
       const groupsError = invalidGroups(input.desiredGroups);
       if (groupsError) return groupsError;
-      db.update(() => {
+      db.update((data) => {
+        // Autre ville : les coordonnées des besoins publiés ne valent plus rien.
+        if (input.city !== event.city || input.postalCode !== event.postalCode) {
+          for (const need of data.eventNeeds) if (need.eventId === event.id) delete need.location;
+        }
         const { budget, budgetAmount } = resolveEventBudget(input, event);
         const { budget: _range, budgetAmount: _amount, desiredGroups, ...rest } = input;
         Object.assign(event, rest, {
@@ -351,6 +373,11 @@ export function eventHandlers(db: MockDb) {
             retained: false,
             updatedAt: db.now().toISOString(),
           });
+          linkProposalToRequest(db.data, {
+            eventId: event.id,
+            providerId,
+            requestId: sent.request.id,
+          });
         });
         result.sent.push({ providerId, quoteRequestId: sent.request.id });
       }
@@ -414,6 +441,11 @@ export function eventHandlers(db: MockDb) {
             updatedAt: at,
           });
         }
+        linkProposalToRequest(db.data, {
+          eventId: event.id,
+          providerId: input.providerId,
+          requestId: sent.request.id,
+        });
       });
       return HttpResponse.json(sent.request, { status: 201 });
     }),

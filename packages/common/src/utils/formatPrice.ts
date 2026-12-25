@@ -47,3 +47,17 @@ export function formatOfferingPrice(offering: {
   if (offering.pricingType === 'per_person') return `${price} / personne`;
   return price;
 }
+
+/**
+ * Une fourchette de budget dont chaque borne est facultative : « 400 à 700 € », « à partir de 400 € »,
+ * « jusqu’à 700 € ». `undefined` si aucune borne n'est donnée.
+ */
+export function formatBudgetSpan(min?: number, max?: number): string | undefined {
+  if (min !== undefined && max !== undefined) {
+    return min === max
+      ? formatPrice(min)
+      : `${formatPrice(min).replace(/\s?€$/, '')} à ${formatPrice(max)}`;
+  }
+  if (min !== undefined) return `à partir de ${formatPrice(min)}`;
+  return max === undefined ? undefined : `jusqu’à ${formatPrice(max)}`;
+}

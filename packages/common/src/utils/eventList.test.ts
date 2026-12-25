@@ -23,6 +23,7 @@ function summary(
     counts: { providers: 0, requested: 0, received: 0, retained: 0 },
     providerIds: [],
     budget: { total, committed },
+    manualExpenses: 0,
   } as EventSummary;
 }
 

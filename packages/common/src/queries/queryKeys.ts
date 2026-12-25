@@ -46,6 +46,21 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.events.all, 'detail', id] as const,
     /** Les invités d'un événement (onglet « Invités »). */
     guests: (id: string) => [...queryKeys.events.all, 'guests', id] as const,
+    /** Le budget détaillé d'un événement (onglet « Budget »). */
+    finances: (id: string) => [...queryKeys.events.all, 'finances', id] as const,
+    /** La checklist d'un événement (onglet « Checklist »). */
+    checklist: (id: string) => [...queryKeys.events.all, 'checklist', id] as const,
+    /** Les besoins publiés d'un événement, et les propositions reçues pour l'un d'eux. */
+    needs: (id: string) => [...queryKeys.events.all, 'needs', id] as const,
+    proposals: (id: string, needId: string) =>
+      [...queryKeys.events.needs(id), 'proposals', needId] as const,
+  },
+  /** Côté prestataire : les besoins qui le concernent et ses propositions. */
+  opportunities: {
+    all: ['opportunities'] as const,
+    list: () => [...queryKeys.opportunities.all, 'list'] as const,
+    mine: () => [...queryKeys.opportunities.all, 'mine'] as const,
+    detail: (needId: string) => [...queryKeys.opportunities.all, 'detail', needId] as const,
   },
   quoteRequests: {
     all: ['quote-requests'] as const,

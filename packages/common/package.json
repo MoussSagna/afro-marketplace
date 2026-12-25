@@ -1,6 +1,6 @@
 {
   "name": "@afro/common",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./mocks": "./src/mocks/index.ts",
     "./i18n": "./src/i18n/index.ts",
+    "./rules": "./src/rules/index.ts",
     "./supabase": "./src/api/supabase/index.ts"
   },
   "scripts": {

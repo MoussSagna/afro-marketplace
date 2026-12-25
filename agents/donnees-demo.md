@@ -74,6 +74,24 @@ budget »). Les dates sont en UTC (`day(0)`) ; le site lit le jour à Paris : en
 attendues (dont 4 enfants) pour 150 invités prévus. Groupes Famille Ndiaye, Famille du marié, Amis, Collègues ;
 des invités sans e-mail ou sans téléphone, un numéro sénégalais (Rokhaya Sy), des régimes alimentaires.
 
+### Budget par poste
+
+« Mariage de Aïssatou » : 14 500 € répartis sur 15 000 € (traiteur 6 000, lieux 3 000, musique, déco et tenues 1 500 chacun,
+photo 1 000), aucune dépense. « Anniversaire 30 ans » n'a pas de budget total.
+
+### Checklist
+
+« Mariage de Aïssatou » : liste proposée commencée il y a 10 jours (mairie, dot, soirée dansante) et deux tâches ajoutées.
+23 tâches, 7 faites (dont le budget et les invités, cochées toutes seules), 1 en retard, 3 à faire maintenant.
+« Anniversaire 30 ans » n'a pas de checklist : on y voit la liste proposée.
+
+### Besoins publiés
+
+- « DJ afro pour notre soirée de mariage » (`need-dj-mariage`, 400 à 700 €) : 2 propositions, DJ Makossa Vibes (550 €) et
+  Afro Beats by Kofi (450 €).
+- « Buffet sénégalais pour un anniversaire » (`need-buffet-anniversaire`, budget caché) : aucune proposition. C'est
+  l'opportunité que voit Saveurs de Dakar.
+
 ## Côté Saveurs de Dakar
 
 Demandes reçues d'Aïssatou (`pending`), Kévin (`pending`), Ibrahim (`quoted`, client pro), Grace (réservation

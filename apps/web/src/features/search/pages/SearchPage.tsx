@@ -1,7 +1,11 @@
-import { useSearchParams } from 'react-router';
+import { Megaphone } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { AddToEventCardButton } from '@/features/events/components/AddToEventCardButton';
 import { EventSearchBanner } from '@/features/events/components/EventSearchBanner';
 import { EVENT_SEARCH_PARAM, withEventContext } from '@/features/events/lib/eventSearch';
+import { todayInParis } from '@/features/events/lib/eventDisplay';
+import { publishNeedUrl } from '@/features/events/lib/needDisplay';
 import { useEventSearchContext } from '@/features/events/lib/useEventSearchContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { STATIC_PAGE_META } from '@/lib/pageMeta';
@@ -40,6 +44,21 @@ export function SearchPage() {
           cardAction: (provider) => <AddToEventCardButton details={context} provider={provider} />,
           profileHref: (provider) =>
             withEventContext(`/prestataires/${provider.slug}`, context.event.id),
+          // Personne ne correspond : les prestataires peuvent venir à l'événement (sauf s'il est passé).
+          ...(context.event.date >= todayInParis() && {
+            emptySuggestion: {
+              description:
+                'Publie ton besoin : les prestataires concernés te font une proposition. Ou élargis ta recherche : une autre date, une autre ville, moins de filtres.',
+              action: (
+                <Button asChild variant="cta">
+                  <Link to={publishNeedUrl(context.event.id, filters.category)}>
+                    <Megaphone aria-hidden />
+                    Publier un besoin
+                  </Link>
+                </Button>
+              ),
+            },
+          }),
         })}
       />
     </div>

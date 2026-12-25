@@ -179,3 +179,33 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | #    | Report                                                                                                                                                                                                                                                                                          |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-21 | Écran « Mes avis » ouvert depuis « Mon compte » : avis à laisser (vers `/avis/[id]`, déjà fait) et avis laissés avec la réponse du prestataire. Prêt dans `@afro/common` : `useBookings('client')` et `groupClientReviews` ✅ Fait le 23/12/2026, avec « Mes réservations » dans « Mon compte » |
+
+## Publier un besoin (site, 24/12/2026)
+
+| #    | Report                                                                                                                                                                                                                                                                                                                                                               |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-26 | Écrans « Publier un besoin » (client) et « Opportunités » (prestataire), une fois faits sur le site. Les données et l'API sont prêtes dans `@afro/common` (`useEventNeeds.ts`, `useOpportunities.ts`). À ajouter alors : les notifications `new_need`, `new_proposal`, `need_filled` sur le téléphone (coupées dans `queue_notification`). App en pause (24/12/2026) |
+
+## Budget détaillé d'un événement (site, 25/12/2026)
+
+| #    | Report                                                                                                                                                                                                                                                         |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-27 | Postes, dépenses et paiements dans l'onglet Budget, une fois faits sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventFinances.ts`, `summarizeEventFinances`, formulaires dans `utils/budgetForm.ts`). App en pause (24/12/2026) |
+
+## Checklist d'un événement (site, 25/12/2026)
+
+| #    | Report                                                                                                                                                                                                                                                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-28 | Onglet Checklist, une fois fait sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventChecklist.ts`, `buildChecklist`, `summarizeEventChecklist`). Avec le réglage « Rappel du lundi » (`wantsChecklistReminder`, `setChecklistReminder`), absent aussi de l'écran Notifications de l'app. App en pause (24/12/2026) |
+
+## Comparer les devis (site, 25/12/2026)
+
+| #    | Report                                                                                                                                                                                                                                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-29 | Entrée et écran « Comparer » (deux devis à la fois), une fois finis sur le site. Règles prêtes dans `@afro/common` (`quoteComparison.ts`). Un devis expiré ne compte déjà plus dans le budget de l'app, mais sa ligne ne dit pas encore « devis expiré ». App en pause (24/12/2026) |
+
+## Tutoriel de bienvenue (site, 25/12/2026)
+
+| #    | Report                                                                                                                                                                                                                                                                                                                                              |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-30 | Les trois fenêtres du tutoriel à la première connexion, puis la carte « Premiers pas ». « Déjà vu » est prêt dans `@afro/common` (`user.tutorialPending`, `useMarkTutorialSeen` ; carte : `user.gettingStartedPending`, `useDismissGettingStarted`) et partagé avec le site : vu sur l'un, il ne revient pas sur l'autre. App en pause (24/12/2026) |

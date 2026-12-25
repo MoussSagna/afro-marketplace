@@ -50,6 +50,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { formatInstantDayMonthYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { BookingPanel } from '@/features/bookings/components/BookingPanel';
+import { FromProposalBadge } from '@/features/opportunities/components/FromProposalBadge';
 import { QuoteCard } from '@/features/quotes/components/QuoteCard';
 import { DeclineDialog } from '../components/DeclineDialog';
 import { RequestStatusBadge } from '../components/RequestStatusBadge';
@@ -193,6 +194,7 @@ function Detail({ details, now }: { details: QuoteRequestDetails; now: Date }) {
               ) : (
                 <RequestStatusBadge request={request} side="provider" className="self-start" />
               )}
+              <FromProposalBadge requestId={request.id} className="self-start bg-white" />
               <h1
                 ref={titleRef}
                 id="request-title"

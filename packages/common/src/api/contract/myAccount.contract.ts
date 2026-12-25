@@ -84,6 +84,39 @@ export function myAccountContract(h: ContractHarness) {
     });
   });
 
+  describe('tutoriel de bienvenue', () => {
+    it('à voir pour un compte neuf, puis plus jamais une fois vu', async () => {
+      const { api, me } = await signedUp();
+      expect(me.tutorialPending).toBe(true);
+      await api.markTutorialSeen();
+      expect((await api.getMe()).tutorialPending).toBe(false);
+      // Modifier son compte ne le fait pas revenir.
+      expect((await api.updateMe(accountForm(me))).tutorialPending).toBe(false);
+    });
+
+    it('jamais pour un compte d’avant ; refusé sans connexion', async () => {
+      expect((await (await demo('user-aissatou')).getMe()).tutorialPending ?? false).toBe(false);
+      expect(await errorOf(h.newClient().markTutorialSeen())).toMatchObject({ status: 401 });
+    });
+  });
+
+  describe('carte « Premiers pas »', () => {
+    it('à montrer pour un compte neuf, puis plus jamais une fois masquée ; à part du tutoriel', async () => {
+      const { api, me } = await signedUp();
+      expect(me.gettingStartedPending).toBe(true);
+      await api.markTutorialSeen();
+      expect((await api.getMe()).gettingStartedPending).toBe(true);
+      await api.dismissGettingStarted();
+      expect((await api.getMe()).gettingStartedPending).toBe(false);
+    });
+
+    it('jamais pour un compte d’avant ; refusé sans connexion', async () => {
+      const me = await (await demo('user-aissatou')).getMe();
+      expect(me.gettingStartedPending ?? false).toBe(false);
+      expect(await errorOf(h.newClient().dismissGettingStarted())).toMatchObject({ status: 401 });
+    });
+  });
+
   describe('supprimer son compte (RGPD)', () => {
     it('anonymise le compte, annule ses demandes et coupe la connexion', async () => {
       const { api, email, me } = await signedUp('Mariama');

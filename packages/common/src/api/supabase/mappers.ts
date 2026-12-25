@@ -10,6 +10,9 @@ import {
   quoteRequestSchema,
   culturalOriginSchema,
   eventGuestSchema,
+  eventNeedSummarySchema,
+  eventProposalSchema,
+  opportunitySchema,
   eventProviderSchema,
   eventSchema,
   mediaSchema,
@@ -34,7 +37,7 @@ import { summarize } from '../../utils/summarize';
 
 /** Les colonnes de public.profiles qu'on lit pour construire un User. */
 export const PROFILE_COLUMNS =
-  'id, email, first_name, last_name, phone, avatar_url, city, account_type, is_admin, auth_provider, status, notification_prefs, created_at, updated_at';
+  'id, email, first_name, last_name, phone, avatar_url, city, account_type, is_admin, auth_provider, status, notification_prefs, tutorial_pending, getting_started_pending, created_at, updated_at';
 
 export interface ProfileRow {
   id: string;
@@ -49,6 +52,8 @@ export interface ProfileRow {
   auth_provider: string;
   status: string;
   notification_prefs: unknown;
+  tutorial_pending: boolean;
+  getting_started_pending: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -73,6 +78,8 @@ export function toUser(row: ProfileRow): User {
     authProvider: row.auth_provider,
     status: row.status,
     notificationPrefs: row.notification_prefs,
+    tutorialPending: row.tutorial_pending,
+    gettingStartedPending: row.getting_started_pending,
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   });
@@ -663,6 +670,113 @@ export function toEventGuest(row: EventGuestRow) {
     updatedAt: toIso(row.updated_at),
   });
 }
+
+export interface EventNeedRow {
+  id: string;
+  event_id: string;
+  category_id: string;
+  title: string;
+  description: string;
+  budget_min: number | null;
+  budget_max: number | null;
+  show_budget: boolean;
+  closes_on: string;
+  lat: number | null;
+  lng: number | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  event_proposals: { count: number }[];
+}
+
+export const toEventNeed = (row: EventNeedRow) =>
+  eventNeedSummarySchema.parse({
+    id: row.id,
+    eventId: row.event_id,
+    categoryId: row.category_id,
+    title: row.title,
+    description: row.description,
+    budgetMin: optional(row.budget_min),
+    budgetMax: optional(row.budget_max),
+    showBudget: row.show_budget,
+    closesOn: row.closes_on,
+    location: row.lat !== null && row.lng !== null ? { lat: row.lat, lng: row.lng } : undefined,
+    status: row.status,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+    proposalCount: row.event_proposals[0]?.count ?? 0,
+  });
+
+export interface EventProposalRow {
+  id: string;
+  need_id: string;
+  provider_id: string;
+  message: string;
+  price_from: number | null;
+  status: string;
+  quote_request_id: string | null;
+  sent_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const toEventProposal = (row: EventProposalRow) =>
+  eventProposalSchema.parse({
+    id: row.id,
+    needId: row.need_id,
+    providerId: row.provider_id,
+    message: row.message,
+    priceFrom: optional(row.price_from),
+    status: row.status,
+    quoteRequestId: optional(row.quote_request_id),
+    sentAt: toIso(row.sent_at),
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+  });
+
+/** Ce que renvoie `opportunity_json` (déjà limité à ce que le prestataire a le droit de voir). */
+export interface OpportunityRow {
+  id: string;
+  category_id: string;
+  title: string;
+  description: string;
+  budget_min: number | null;
+  budget_max: number | null;
+  closes_on: string;
+  event_type: string;
+  event_date: string;
+  city: string;
+  distance_km: number | null;
+  guest_range: string;
+  client_name: string;
+  proposal_count: number;
+  is_open: boolean;
+  is_filled: boolean;
+  my_proposal: EventProposalRow | null;
+  created_at: string;
+}
+
+export const toOpportunity = (row: OpportunityRow) =>
+  opportunitySchema.parse({
+    id: row.id,
+    categoryId: row.category_id,
+    title: row.title,
+    description: row.description,
+    budgetMin: optional(row.budget_min),
+    budgetMax: optional(row.budget_max),
+    closesOn: row.closes_on,
+    eventType: row.event_type,
+    eventDate: row.event_date,
+    city: row.city,
+    distanceKm: optional(row.distance_km),
+    guestRange: row.guest_range,
+    clientName: row.client_name,
+    proposalCount: row.proposal_count,
+    isOpen: row.is_open,
+    isFilled: row.is_filled,
+    myProposal: row.my_proposal ? toEventProposal(row.my_proposal) : undefined,
+    createdAt: toIso(row.created_at),
+  });
 
 export interface ReportRow {
   id: string;

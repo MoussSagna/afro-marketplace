@@ -93,11 +93,13 @@ export function ProviderProfilePage({
   const provider = useProvider(slug);
   const categories = useCategories();
   const origins = useCulturalOrigins();
-  // Après « Publier mon avis » (C6), on arrive sur l'onglet Avis.
+  // Après « Publier mon avis » (C6) ou avec `?onglet=avis` (comparateur de devis), on arrive sur l'onglet Avis.
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const reviewPublished = (location.state as { reviewPublished?: boolean } | null)?.reviewPublished;
-  const [tab, setTab] = useState<ProfileTab>(reviewPublished ? 'avis' : 'presentation');
+  const [tab, setTab] = useState<ProfileTab>(
+    reviewPublished || searchParams.get('onglet') === 'avis' ? 'avis' : 'presentation',
+  );
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const navigate = useNavigate();
   const isPhone = useIsPhone();

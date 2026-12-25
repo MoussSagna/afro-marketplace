@@ -89,6 +89,8 @@ export function authHandlers(db: MockDb) {
             bookings: channels(true),
             marketing: channels(false),
           },
+          tutorialPending: true,
+          gettingStartedPending: true,
           createdAt: at,
           updatedAt: at,
         };
@@ -202,6 +204,28 @@ export function authHandlers(db: MockDb) {
       return HttpResponse.json(user);
     }),
 
+    // Le tutoriel de bienvenue est vu (ou passé).
+    http.post('*/api/me/tutorial-seen', async ({ request }) => {
+      await delay();
+      const user = currentUser(db, request);
+      if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      db.update(() => {
+        user.tutorialPending = false;
+      });
+      return new HttpResponse(null, { status: 204 });
+    }),
+
+    // La carte « Premiers pas » est masquée, ou finie.
+    http.post('*/api/me/getting-started-dismissed', async ({ request }) => {
+      await delay();
+      const user = currentUser(db, request);
+      if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      db.update(() => {
+        user.gettingStartedPending = false;
+      });
+      return new HttpResponse(null, { status: 204 });
+    }),
+
     // C8 : changer son mot de passe. Simulé : Supabase Auth (updateUser) prendra le relais au lot 10.
     http.post('*/api/me/password', async ({ request }) => {
       await delay();
@@ -278,6 +302,21 @@ export function authHandlers(db: MockDb) {
           data.events.filter((e) => e.clientId === user.id).map((e) => e.id),
         );
         data.eventGuests = data.eventGuests.filter((g) => !myEvents.has(g.eventId));
+        // Le budget détaillé de ses événements.
+        data.eventBudgetPosts = data.eventBudgetPosts.filter((p) => !myEvents.has(p.eventId));
+        data.eventExpenses = data.eventExpenses.filter((e) => !myEvents.has(e.eventId));
+        data.eventPayments = data.eventPayments.filter((p) => !myEvents.has(p.eventId));
+        // Leurs checklists.
+        data.eventChecklists = data.eventChecklists.filter((c) => !myEvents.has(c.eventId));
+        data.eventTasks = data.eventTasks.filter((t) => !myEvents.has(t.eventId));
+        // Ses besoins publiés (et leurs propositions), et les propositions qu'il a envoyées.
+        const myNeeds = new Set(
+          data.eventNeeds.filter((n) => myEvents.has(n.eventId)).map((n) => n.id),
+        );
+        data.eventNeeds = data.eventNeeds.filter((n) => !myNeeds.has(n.id));
+        data.eventProposals = data.eventProposals.filter(
+          (p) => !myNeeds.has(p.needId) && p.providerId !== provider?.id,
+        );
         // Les demandes encore ouvertes sont annulées.
         for (const request of data.quoteRequests) {
           const mine = request.clientId === user.id || request.providerId === provider?.id;

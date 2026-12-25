@@ -43,6 +43,22 @@ export function formatDayInParis(isoDateTime: string): string {
   return dayInParis.format(new Date(isoDateTime));
 }
 
+const dayMonth = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/** « 2026-12-30 » → « 30 déc. ». */
+export function formatDayMonth(isoDate: string): string {
+  return dayMonth.format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** De « 2026-12-28 » à « 2026-12-30 » → 2. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
 /** Les types d'événement, comme `eventTypes` de @afro/common/i18n (vérifié par un test). */
 export const EVENT_TYPE_LABELS: Record<string, string> = {
   wedding: 'Mariage',

@@ -32,6 +32,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = 'ae57538d-15ec-4915-ae3e-dc28f5f33d53';
@@ -61,6 +63,8 @@ update public.profiles set
   is_admin = true,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = '61e91c19-97ac-428d-99fe-05a4395f324f';
@@ -90,6 +94,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = '14c72e08-5d82-471c-a037-b54d4b29bb4a';
@@ -119,6 +125,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = 'f65b126c-45fb-4c84-91de-17319b415bee';
@@ -148,6 +156,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = 'f2a28c4a-acba-4d92-a9af-459f6d902af8';
@@ -177,6 +187,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = 'd7525013-5fc7-4887-92b8-5c6eee2342ed';
@@ -206,6 +218,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = '90dc4445-7cd1-4c65-8972-13780e0baccb';
@@ -235,6 +249,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = '523f9ced-4418-400d-9985-38b8eef15a33';
@@ -264,6 +280,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = '50bfdf06-fdfd-44e6-a03f-67a37e535664';
@@ -293,6 +311,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = '5faffc6a-66aa-4c26-8070-45b743f90438';
@@ -322,6 +342,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '36295200 seconds',
   updated_at = now() - interval '36295200 seconds'
 where id = '1faf7fe0-e4c3-4ad4-969d-941563c80442';
@@ -351,6 +373,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '34567200 seconds',
   updated_at = now() - interval '34567200 seconds'
 where id = '4c57866f-9825-4603-b41e-a352c0a571e9';
@@ -380,6 +404,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '34135200 seconds',
   updated_at = now() - interval '34135200 seconds'
 where id = '87bb0f7d-52ad-454d-b678-cc488f9a3cc3';
@@ -409,6 +435,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '33703200 seconds',
   updated_at = now() - interval '33703200 seconds'
 where id = '87a755ec-a606-48ec-a6fe-fb21928fa1ae';
@@ -438,6 +466,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '33271200 seconds',
   updated_at = now() - interval '33271200 seconds'
 where id = 'a04f5938-729a-4818-bb94-3f4d9952b17a';
@@ -467,6 +497,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '32839200 seconds',
   updated_at = now() - interval '32839200 seconds'
 where id = '4d486a6a-1ab1-4622-be04-7537d5ab8d78';
@@ -496,6 +528,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '32407200 seconds',
   updated_at = now() - interval '32407200 seconds'
 where id = 'ad20a1bb-a808-406f-8c32-a6364e85ba15';
@@ -525,6 +559,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '31975200 seconds',
   updated_at = now() - interval '31975200 seconds'
 where id = '295cc0c7-5388-4c0f-ad32-ac6a72e37541';
@@ -554,6 +590,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '31543200 seconds',
   updated_at = now() - interval '31543200 seconds'
 where id = '85618db1-5ddf-4259-9eb1-6fbcc3d6c307';
@@ -583,6 +621,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '31111200 seconds',
   updated_at = now() - interval '31111200 seconds'
 where id = '2b8a6d60-1343-48b8-b4fb-7dcd9aa2a1e2';
@@ -612,6 +652,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '30679200 seconds',
   updated_at = now() - interval '30679200 seconds'
 where id = '820db023-6998-4e97-84c3-fa3e34fbc0bd';
@@ -641,6 +683,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '30247200 seconds',
   updated_at = now() - interval '30247200 seconds'
 where id = '1aca3c42-1855-4e7a-aa01-c24741f51e70';
@@ -670,6 +714,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '29815200 seconds',
   updated_at = now() - interval '29815200 seconds'
 where id = 'de54f49c-e2a5-48b0-8387-51717e83421e';
@@ -699,6 +745,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '29383200 seconds',
   updated_at = now() - interval '29383200 seconds'
 where id = 'b633a928-5eb5-4144-b77b-8ebd63f7c04a';
@@ -728,6 +776,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '28951200 seconds',
   updated_at = now() - interval '28951200 seconds'
 where id = '4af57557-e806-4417-b4af-ec9aa6f99bd1';
@@ -757,6 +807,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '28519200 seconds',
   updated_at = now() - interval '28519200 seconds'
 where id = 'c5d6cfb7-6921-4307-a0ac-1dd282caf171';
@@ -786,6 +838,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '28087200 seconds',
   updated_at = now() - interval '28087200 seconds'
 where id = '2887120a-86b3-49de-8946-4e57cd9cb218';
@@ -815,6 +869,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '27655200 seconds',
   updated_at = now() - interval '27655200 seconds'
 where id = 'c1a6b53d-6bfd-4909-b683-ab1058fc7ec3';
@@ -844,6 +900,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '27223200 seconds',
   updated_at = now() - interval '27223200 seconds'
 where id = 'bf0c95d5-526f-414d-9777-4e007fc6eb9b';
@@ -873,6 +931,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '26791200 seconds',
   updated_at = now() - interval '26791200 seconds'
 where id = 'ebd69786-9801-40ae-bbac-a933d7efa664';
@@ -902,6 +962,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '26359200 seconds',
   updated_at = now() - interval '26359200 seconds'
 where id = '1c26710a-417f-400a-9765-66878c515578';
@@ -931,6 +993,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '25927200 seconds',
   updated_at = now() - interval '25927200 seconds'
 where id = '104691da-0cdb-453e-ae52-f97f661f3708';
@@ -960,6 +1024,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '25495200 seconds',
   updated_at = now() - interval '25495200 seconds'
 where id = '5eaa8b5f-fd91-4f5b-97cb-120ae317bf19';
@@ -989,6 +1055,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '25063200 seconds',
   updated_at = now() - interval '25063200 seconds'
 where id = '662aff1e-22e9-4012-9773-bfeb548c363c';
@@ -1018,6 +1086,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '24631200 seconds',
   updated_at = now() - interval '24631200 seconds'
 where id = '9f7ac825-48f9-4331-bd25-11b062eda50b';
@@ -1047,6 +1117,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '24199200 seconds',
   updated_at = now() - interval '24199200 seconds'
 where id = '68415482-c9dc-449a-9a2a-60bf6e70e550';
@@ -1076,6 +1148,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '23767200 seconds',
   updated_at = now() - interval '23767200 seconds'
 where id = '46244707-af68-4dfb-a29f-c45a13288481';
@@ -1105,6 +1179,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '23335200 seconds',
   updated_at = now() - interval '23335200 seconds'
 where id = '3f6015cb-146b-4e97-a185-a2be31860605';
@@ -1134,6 +1210,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '22903200 seconds',
   updated_at = now() - interval '22903200 seconds'
 where id = '8df955a6-2843-412e-9b19-4fbb3f8810c4';
@@ -1163,6 +1241,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '22471200 seconds',
   updated_at = now() - interval '22471200 seconds'
 where id = '824ae2b5-099a-4361-a0a4-1358deb086bb';
@@ -1192,6 +1272,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '22039200 seconds',
   updated_at = now() - interval '22039200 seconds'
 where id = 'fdb12d58-5e50-41fc-a781-042db45eebda';
@@ -1221,6 +1303,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '21607200 seconds',
   updated_at = now() - interval '21607200 seconds'
 where id = 'e6b7346d-23d1-49a1-8f41-5a1884013253';
@@ -1250,6 +1334,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '21175200 seconds',
   updated_at = now() - interval '21175200 seconds'
 where id = 'b6e20fb9-b336-4529-9244-d7c43c9c1e6f';
@@ -1279,6 +1365,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '20743200 seconds',
   updated_at = now() - interval '20743200 seconds'
 where id = 'b37df0cc-6d50-4e90-aa12-8209ee43478e';
@@ -1308,6 +1396,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '20311200 seconds',
   updated_at = now() - interval '20311200 seconds'
 where id = 'ec5c348e-195f-468e-9c44-7aab322b89ac';
@@ -1337,6 +1427,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '19879200 seconds',
   updated_at = now() - interval '19879200 seconds'
 where id = '478765c1-cde2-4291-a974-2684b8b8fa17';
@@ -1366,6 +1458,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '19447200 seconds',
   updated_at = now() - interval '19447200 seconds'
 where id = 'c4c776a4-9bff-4134-ab55-389150e32bc6';
@@ -1395,6 +1489,8 @@ update public.profiles set
   is_admin = false,
   status = 'active',
   notification_prefs = '{"quotes":{"email":true,"push":false,"sms":false},"messages":{"email":true,"push":false,"sms":false},"bookings":{"email":true,"push":false,"sms":false},"marketing":{"email":false,"push":false,"sms":false}}',
+  tutorial_pending = false,
+  getting_started_pending = false,
   created_at = now() - interval '19015200 seconds',
   updated_at = now() - interval '19015200 seconds'
 where id = 'ebf59100-be8b-4164-bd45-f9550c7b0242';
@@ -3668,5 +3764,63 @@ insert into public.event_guests (id, event_id, first_name, last_name, email, pho
 alter table public.event_guests enable trigger event_guests_check;
 
 alter table public.event_guests enable trigger event_guests_client_only;
+
+-- ------------------------------------------------------------ Budget par poste
+
+insert into public.event_budget_posts (id, event_id, group_id, label, planned_amount, position) values
+  ('18866412-35f3-4ebe-af1e-66cf72c361a0', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '0fcfb260-24ee-4d88-9635-31dd5ce05262', null, 300000, 0),
+  ('01265491-cbf9-4b65-9148-5e043b1e07e7', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'd8fe14ef-b220-409f-abea-bc22ede1c949', null, 600000, 1),
+  ('05aac1d8-06b4-43a0-8686-a155d6730f1a', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '822b0b4c-37c1-4de0-8617-563909b8bc6e', null, 150000, 2),
+  ('b828c69f-d327-4177-b7de-4322b90cda99', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'd548d3f4-722f-4cec-b7a5-6339ecdd5336', null, 150000, 3),
+  ('4fc74cbe-ea09-425a-9fea-079b6c77287c', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'ec1ebef7-e418-4307-97a5-b44a00f3b851', null, 150000, 4),
+  ('e2c26d9d-6c25-4381-b039-db00bd1f4e23', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '2f3148ff-ddf1-42bf-83a7-627205ebc2f9', null, 100000, 5);
+
+-- ------------------------------------------------------------ Checklist
+
+insert into public.event_checklists (event_id, created_at) values
+  ('4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', now() - interval '874800 seconds');
+
+insert into public.event_tasks (id, event_id, label, due_on, due_offset, template_key, assignee, done, position) values
+  ('d590efb7-d01f-40b7-8213-1b5a8d77cc11', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Fixer ton budget', null, '6m', 'budget', null, null, 0),
+  ('73f74c1c-73ea-474c-b1d7-5599546e843e', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver la salle', null, '6m', 'venue', null, true, 1),
+  ('74dace75-691d-42c1-bca0-bbf8658012fb', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Commencer la liste des invités', null, '4m', 'guest-list', null, null, 2),
+  ('938f296a-32eb-4dfe-8cdf-b7c7973508b8', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le photographe', null, '4m', 'photographer', null, null, 3),
+  ('d0972dfb-2d98-4b2b-950e-e6fedd37de15', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Choisir les tenues et le tissu des familles', null, '4m', 'outfits', null, true, 4),
+  ('ed02afd0-03ac-42e0-8f16-d1ed7c1e43f2', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réunir les deux familles pour la dot', null, '4m', 'dowry-families', null, true, 5),
+  ('28a268e9-c8f2-4aa5-8a64-42fc6312f6df', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le traiteur', null, '3m', 'caterer', null, null, 6),
+  ('6ecc5e3e-e5ae-4842-9d2c-b0db7e42a55c', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le DJ ou le groupe', null, '3m', 'music', null, true, 7),
+  ('d72dd81f-9b2a-4a1f-b520-ec62e74eb8f9', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Déposer le dossier à la mairie', null, '3m', 'town-hall', null, true, 8),
+  ('2be9220b-fc2d-43af-8ba7-ae6ee9a4fd25', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Envoyer les invitations', current_date + 5, '10w', 'invitations', null, null, 9),
+  ('c449d73a-a116-4e92-bb1a-0cb7a68f5608', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver la décoration', current_date + 13, '2m', 'decoration', null, null, 10),
+  ('23e1b0b9-5109-4559-a285-b8ecb96b94af', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver la coiffure et le maquillage', current_date + 13, '2m', 'beauty', null, null, 11),
+  ('c25390e0-34c3-4704-8ac7-019d08436982', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Commander le gâteau', current_date + 13, '2m', 'cake', null, null, 12),
+  ('03068907-0648-4d63-a151-028ad5e6bc61', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Acheter les cadeaux de la dot', current_date + 44, '1m', 'dowry-gifts', null, null, 13),
+  ('cf99a7e6-8210-4a96-ac45-ed0363d0fa44', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Relancer les invités sans réponse', current_date + 44, '1m', 'guest-reminder', null, null, 14),
+  ('8f75f3c5-86fd-4bdd-a085-6ca89f88ddcb', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Faire le plan de table', current_date + 44, '1m', 'seating', null, null, 15),
+  ('3f1436ac-96f9-4e38-a780-678983b6eece', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Donner la playlist au DJ', current_date + 44, '1m', 'playlist', null, null, 16),
+  ('a27d71d3-1f56-43c7-b7b3-02b6a777f90d', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Donner le nombre final d’invités au traiteur', current_date + 61, '2w', 'final-count', null, null, 17),
+  ('3c2ca622-e92d-4a6a-bfb4-e2ff72b9b310', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Confirmer l’heure d’arrivée des prestataires', current_date + 61, '2w', 'arrivals', null, null, 18),
+  ('1526fab6-13a3-45ba-b6c2-815baaf8e8d4', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Préparer les derniers paiements', current_date + 68, '1w', 'last-payments', null, null, 19),
+  ('26eab017-4a17-4bd7-8eb6-bce2faec59b1', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Confier les alliances à un proche', current_date + 68, '1w', 'rings', null, null, 20),
+  ('eb5a867c-0963-4dec-bbd1-08416c95f9de', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Goûter les menus avec les parents', current_date - 2, null, null, 'Moussa', null, 21),
+  ('467e36d5-6aa0-4661-8712-54c06f40cf9b', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'Réserver le minibus pour la famille de Lyon', current_date + 26, null, null, null, null, 22);
+
+-- ------------------------------------------------------------ Besoins publiés et propositions
+
+alter table public.event_needs disable trigger event_needs_check;
+
+alter table public.event_needs disable trigger event_needs_client_only;
+
+insert into public.event_needs (id, event_id, category_id, title, description, budget_min, budget_max, show_budget, closes_on, lat, lng, status, created_at, updated_at) values
+  ('28a14d7e-d768-4b1e-b1c0-d9c3b65bcdfc', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'ad690ce9-1aaf-43b1-92a5-eeec3cfcc99f', 'DJ afro pour notre soirée de mariage', 'On cherche un DJ qui sait passer de l’afrobeats au zouk et au mbalax, pour le dîner et la soirée (19 h à 2 h). La salle n’a pas de sono.', 40000, 70000, true, current_date + 20, 48.8589, 2.347, 'open', now() - interval '349200 seconds', now() - interval '349200 seconds'),
+  ('ebd84035-d9c2-46cd-bddf-6048c462769b', '72047550-16c2-4838-b52c-761d505e2e52', 'af969b47-e88c-43bb-bc5c-d21aca4502e1', 'Buffet sénégalais pour un anniversaire', 'Thiéboudienne, yassa et pastels pour un buffet debout. Il faudrait aussi une option végétarienne et le service sur place.', 100000, 160000, false, current_date + 40, 48.9356, 2.3539, 'open', now() - interval '151200 seconds', now() - interval '151200 seconds');
+
+alter table public.event_needs enable trigger event_needs_check;
+
+alter table public.event_needs enable trigger event_needs_client_only;
+
+insert into public.event_proposals (id, need_id, provider_id, message, price_from, status, sent_at, created_at, updated_at) values
+  ('5a182fd3-6554-400b-84c0-ea7edd9066ad', '28a14d7e-d768-4b1e-b1c0-d9c3b65bcdfc', '5e9871a4-357f-4a48-82d4-bf69ba832a06', 'Félicitations ! Mbalax, zouk et afrobeats, c’est ma base. Je viens avec sono et lumières, et j’anime aussi au micro.', 55000, 'sent', now() - interval '266400 seconds', now() - interval '266400 seconds', now() - interval '266400 seconds'),
+  ('5bced468-54ba-41c0-bec8-d56d8e122baa', '28a14d7e-d768-4b1e-b1c0-d9c3b65bcdfc', 'ab015584-2535-4d9c-93b1-d5890957ab26', 'Dispo ce jour-là. Set afrobeats, amapiano et highlife, avec votre playlist pour l’ouverture du bal.', 45000, 'sent', now() - interval '54000 seconds', now() - interval '54000 seconds', now() - interval '54000 seconds');
 
 alter table public.profiles enable trigger profiles_set_updated_at;

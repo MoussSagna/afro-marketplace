@@ -53,6 +53,11 @@ export const createQuoteInputSchema = z.object({
   conditions: text(0, 2000, '').optional(),
 });
 
+/** « Refuser leurs devis », après avoir réservé un autre prestataire. */
+export const declineOtherQuotesInputSchema = z.object({
+  quoteIds: z.array(idSchema).min(1).max(50),
+});
+
 /** Les messages d'erreur d'acceptation (traduits via errorKeyOf, voir i18n/fr.ts). */
 export const acceptQuoteMessages = {
   eventAddressRequired: 'Indique l’adresse de l’événement',

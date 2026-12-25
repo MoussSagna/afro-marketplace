@@ -178,6 +178,38 @@ export type ImportEventGuestsInput = z.input<typeof s.importEventGuestsInputSche
 export type EventGuestImportSkipReason = z.infer<typeof s.eventGuestImportSkipReasonSchema>;
 export type EventGuestImportResult = z.infer<typeof s.eventGuestImportResultSchema>;
 
+// Besoins publiés pour un événement et propositions des prestataires
+export type EventBudgetPost = z.infer<typeof s.eventBudgetPostSchema>;
+export type EventPayment = z.infer<typeof s.eventPaymentSchema>;
+export type EventPaymentMethod = z.infer<typeof s.eventPaymentMethodSchema>;
+export type EventExpense = z.infer<typeof s.eventExpenseSchema>;
+export type EventBudgetBooking = z.infer<typeof s.eventBudgetBookingSchema>;
+export type EventFinances = z.infer<typeof s.eventFinancesSchema>;
+export type SaveEventBudgetPostsInput = z.input<typeof s.saveEventBudgetPostsInputSchema>;
+export type AddEventExpenseInput = z.input<typeof s.addEventExpenseInputSchema>;
+export type UpdateEventExpenseInput = z.input<typeof s.updateEventExpenseInputSchema>;
+export type AddEventPaymentInput = z.input<typeof s.addEventPaymentInputSchema>;
+
+// La checklist d'un événement
+export type EventTask = z.infer<typeof s.eventTaskSchema>;
+export type EventChecklistFacts = z.infer<typeof s.eventChecklistFactsSchema>;
+export type EventChecklist = z.infer<typeof s.eventChecklistSchema>;
+export type EventTaskInput = z.input<typeof s.eventTaskInputSchema>;
+export type StartEventChecklistInput = z.input<typeof s.startEventChecklistInputSchema>;
+export type MoveEventTasksInput = z.input<typeof s.moveEventTasksInputSchema>;
+export type SetEventTaskDoneInput = z.input<typeof s.setEventTaskDoneInputSchema>;
+
+export type EventNeed = z.infer<typeof s.eventNeedSchema>;
+export type EventNeedStatus = z.infer<typeof s.eventNeedStatusSchema>;
+export type EventNeedSummary = z.infer<typeof s.eventNeedSummarySchema>;
+export type EventNeedInput = z.input<typeof s.eventNeedInputSchema>;
+export type EventProposal = z.infer<typeof s.eventProposalSchema>;
+export type EventProposalStatus = z.infer<typeof s.eventProposalStatusSchema>;
+export type EventProposalInput = z.input<typeof s.eventProposalInputSchema>;
+export type ReceivedProposal = z.infer<typeof s.receivedProposalSchema>;
+export type GuestRange = z.infer<typeof s.guestRangeSchema>;
+export type Opportunity = z.infer<typeof s.opportunitySchema>;
+
 // Communes (autocomplétion des villes, API Géo)
 export type Commune = z.infer<typeof s.communeSchema>;
 /** Des coordonnées GPS ({ lat, lng }). */

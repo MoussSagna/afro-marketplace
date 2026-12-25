@@ -6,7 +6,7 @@ import { queryKeys } from './queryKeys';
 
 /**
  * Un devis accepté ou une réservation annulée touchent beaucoup d'écrans :
- * demandes, messages (message système), réservations, tableau de bord, agenda.
+ * demandes, messages (message système), réservations, tableau de bord, agenda, événements (un besoin « Pourvu »).
  * On recharge tout ce petit monde.
  */
 function useInvalidateDeals() {
@@ -19,6 +19,7 @@ function useInvalidateDeals() {
         queryKeys.bookings.all,
         queryKeys.myProvider.all,
         queryKeys.providers.all,
+        queryKeys.events.all,
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
 }
@@ -50,6 +51,16 @@ export function useDeclineQuote(quoteId: string) {
   return useMutation({ mutationFn: () => api.declineQuote(quoteId), onSuccess: invalidate });
 }
 
+/** Après une réservation : refuser les autres devis, en prévenant leurs prestataires. */
+export function useDeclineOtherQuotes() {
+  const api = useApiClient();
+  const invalidate = useInvalidateDeals();
+  return useMutation({
+    mutationFn: (quoteIds: string[]) => api.declineOtherQuotes(quoteIds),
+    onSuccess: invalidate,
+  });
+}
+
 /** Mes réservations (client) ou les réservations reçues (prestataire). */
 export function useBookings(side: Side) {
   const api = useApiClient();
@@ -79,11 +90,15 @@ export function useProviderDashboard(options: { enabled?: boolean } = {}) {
 }
 
 /** S6 : les dates bloquées (à la main ou par une réservation) sur une période. */
-export function useMyUnavailabilities(range: { from: string; to: string }) {
+export function useMyUnavailabilities(
+  range: { from: string; to: string },
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const api = useApiClient();
   return useQuery({
     queryKey: queryKeys.myProvider.unavailabilities(range),
     queryFn: () => api.listMyUnavailabilities(range),
+    enabled,
   });
 }
 

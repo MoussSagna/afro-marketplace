@@ -6,6 +6,7 @@ import type {
   EventPeriod,
   EventProviderStatus,
   EventType,
+  GuestRange,
   LegalType,
   PlannedEventType,
   PricingType,
@@ -103,6 +104,8 @@ interface Valeurs {
   quoteDetailIdeas: Record<'schedule' | 'venue' | 'mood' | 'constraints', string>;
   eventBudgets: Record<EventBudget, string>;
   eventPeriods: Record<EventPeriod, string>;
+  /** Le nombre d'invités vu par un prestataire (« Publier un besoin »). */
+  guestRanges: Record<GuestRange, string>;
   eventFilters: Record<EventFilter, string>;
   /** « Retenu » n'est pas « Réservé » : la réservation vient de l'acceptation d'un devis. */
   eventProviderStatuses: Record<EventProviderStatus, string>;
@@ -255,6 +258,13 @@ export const valeursFr = {
     undecided: 'À définir',
   },
   eventPeriods: { upcoming: 'À venir', ongoing: 'En cours', past: 'Passé' },
+  guestRanges: {
+    up_to_50: 'jusqu’à 50 invités',
+    '50_100': '50 à 100 invités',
+    '100_200': '100 à 200 invités',
+    '200_400': '200 à 400 invités',
+    over_400: 'plus de 400 invités',
+  },
   eventFilters: { tous: 'Tous', 'a-venir': 'À venir', 'en-cours': 'En cours', passes: 'Passés' },
   eventProviderStatuses: {
     added: 'Ajouté',
@@ -463,6 +473,13 @@ export const valeursEn: Valeurs = {
     undecided: 'To be decided',
   },
   eventPeriods: { upcoming: 'Upcoming', ongoing: 'Today', past: 'Past' },
+  guestRanges: {
+    up_to_50: 'up to 50 guests',
+    '50_100': '50 to 100 guests',
+    '100_200': '100 to 200 guests',
+    '200_400': '200 to 400 guests',
+    over_400: 'over 400 guests',
+  },
   eventFilters: { tous: 'All', 'a-venir': 'Upcoming', 'en-cours': 'Today', passes: 'Past' },
   eventProviderStatuses: {
     added: 'Added',

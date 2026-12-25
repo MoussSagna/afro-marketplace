@@ -132,6 +132,8 @@ export const updateProviderProfileInputSchema = z
     eventTypes: z.array(eventTypeSchema).max(6),
     city: text(1, 80, 'Indique ta ville'),
     postalCode: postalCodeSchema,
+    /** Le centre de la ville, trouvé par `withCityLocation` : il ne se saisit pas. */
+    location: locationSchema,
     travelRadiusKm: z.number().int().min(0).max(1000),
     maxBookingsPerDay: z.number().int().min(1).max(20),
     cancellationPolicy: cancellationPolicySchema,

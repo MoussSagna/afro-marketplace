@@ -6,7 +6,6 @@ import {
   REQUEST_DATE_FILTER_LABELS,
   REQUEST_SORT_LABELS,
   defaultRequestSort,
-  formatEventDate,
   formatTimeAgo,
   groupProviderRequests,
   matchesRequestDate,
@@ -30,8 +29,10 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { FromProposalBadge } from '@/features/opportunities/components/FromProposalBadge';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatDayShortWithYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { ProRequestsPhone } from '../components/ProRequestsPhone';
 import { RequestStatusBadge } from '../components/RequestStatusBadge';
@@ -283,10 +284,13 @@ export function ProRequestsPage({ now: fixedNow }: { now?: Date }) {
 const TH = 'px-4 py-3 text-left text-xs font-bold tracking-wider text-muted-foreground uppercase';
 const TD = 'px-4 py-4 align-middle';
 
-/** Le tableau des demandes (ordinateur). Chaque ligne s'ouvre en cliquant sur le nom du client. */
+/**
+ * Le tableau des demandes (ordinateur). Chaque ligne s'ouvre en cliquant sur le nom du client. Écran étroit : sans
+ * « Budget » ni « Reçue », pour que « Faire un devis » reste visible.
+ */
 function RequestsTable({ items, now }: { items: QuoteRequestSummary[]; now: Date }) {
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card shadow-card">
+    <div className="overflow-x-auto rounded-2xl border bg-card shadow-card">
       <table className="w-full text-[15px]">
         <thead className="border-b">
           <tr>
@@ -299,10 +303,10 @@ function RequestsTable({ items, now }: { items: QuoteRequestSummary[]; now: Date
             <th scope="col" className={TH}>
               Lieu
             </th>
-            <th scope="col" className={cn(TH, 'hidden xl:table-cell')}>
+            <th scope="col" className={cn(TH, 'hidden min-[1440px]:table-cell')}>
               Budget
             </th>
-            <th scope="col" className={TH}>
+            <th scope="col" className={cn(TH, 'hidden xl:table-cell')}>
               Reçue
             </th>
             <th scope="col" className={TH}>
@@ -353,15 +357,19 @@ function RequestRow({ summary, now }: { summary: QuoteRequestSummary; now: Date 
               {name}
             </Link>
             <p className="text-sm text-muted-foreground">{details}</p>
+            <FromProposalBadge
+              requestId={request.id}
+              className="mt-1 max-xl:rounded-lg max-xl:whitespace-normal"
+            />
           </div>
         </div>
       </td>
-      <td className={cn(TD, 'whitespace-nowrap')}>{formatEventDate(request.eventDate)}</td>
+      <td className={cn(TD, 'whitespace-nowrap')}>{formatDayShortWithYear(request.eventDate)}</td>
       <td className={TD}>{request.eventCity}</td>
-      <td className={cn(TD, 'hidden whitespace-nowrap xl:table-cell')}>
+      <td className={cn(TD, 'hidden whitespace-nowrap min-[1440px]:table-cell')}>
         {requestBudgetLabel(request)}
       </td>
-      <td className={cn(TD, 'whitespace-nowrap text-muted-foreground')}>
+      <td className={cn(TD, 'hidden whitespace-nowrap text-muted-foreground xl:table-cell')}>
         {formatTimeAgo(request.createdAt, now)}
       </td>
       <td className={TD}>

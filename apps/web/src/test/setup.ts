@@ -10,6 +10,7 @@ import { useSearchDraft } from '@/features/search/lib/searchDraft';
 import { useAuthModalStore } from '@/stores/authModal';
 import { useFavoritesStore } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
+import { useTutorialStore } from '@/stores/tutorial';
 import { useToastStore } from '@/stores/toasts';
 import { routes } from '@/app/routes';
 import { preloadLazyRoutes } from './preloadRoutes';
@@ -93,6 +94,7 @@ afterEach(() => {
   mockDb.reset(); // chaque test repart des données de démo
   useSessionStore.getState().signOut(); // et sans personne de connecté
   localStorage.clear();
+  useTutorialStore.getState().stopReplay();
   useSearchDraft.getState().reset(); // la recherche guidée repart vide
   useFavoritesStore.getState().clear(); // aucun favori
   useAuthModalStore.setState({ open: false, tab: 'sign-in', returnFocusTo: null }); // modal de connexion fermée

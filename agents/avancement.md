@@ -1,11 +1,245 @@
 # Avancement
 
-Dernière mise à jour : 24/12/2026 (version 0.7.1 préparée) ; 24/12/2026 (site : suivi des erreurs, newsletter retirée) ; 24/12/2026 (mise en production 0.7.0) ; 24/12/2026 (app mobile : projet Expo relié) ; 24/12/2026 (app mobile : notifications push) ; 24/12/2026 (notifications push : envoi) ; 24/12/2026 (notifications push : téléphones enregistrés) ; 24/12/2026 (app mobile : build de test Android) ; 24/12/2026 (app mobile : inscription du prestataire) ; 24/12/2026 (app mobile : photos du profil prestataire) ; 24/12/2026 (app mobile : avertissement Reanimated des panneaux du bas) ; 24/12/2026 (app mobile : animations) ; 24/12/2026 (app mobile : accessibilité) ; 24/12/2026 (app mobile : hors ligne) ; 24/12/2026 (app mobile : pastille « Réservations » des Messages) ; 24/12/2026 (app mobile : barre du haut des onglets au défilement) ; 24/12/2026 (app mobile : page publique du prestataire) ; 24/12/2026 (app mobile : Expo 58.1.5 et paquets liés alignés) ; 24/12/2026 (app mobile : messages du prestataire) ; 24/12/2026 (app mobile : agenda du prestataire) ; 23/12/2026 (app mobile : réservations du prestataire) ; 23/12/2026 (app mobile : détail d'une demande reçue) ; 23/12/2026 (app mobile : le même panneau du bas partout) ; 23/12/2026 (app mobile : demandes reçues du prestataire) ; 23/12/2026 (app mobile : tableau de bord du prestataire) ; 23/12/2026 (app mobile : importer des invités depuis un fichier CSV) ; 23/12/2026 (app mobile : sélection de plusieurs invités et export CSV) ; 23/12/2026 (app mobile : ajouter, modifier et supprimer un invité) ; 23/12/2026 (app mobile : liste des invités et réponses) ; 23/12/2026 (app mobile : partager une fiche, événements acceptés) ; 23/12/2026 (app mobile : filtres enrichis de la recherche) ; 23/12/2026 (app mobile : « Ajuster pour ce prestataire ») ; 23/12/2026 (app mobile : demande de devis reprise de l'événement) ; 23/12/2026 (app mobile : « Mes événements » par période) ; 23/12/2026 (app mobile : « Mon événement » et sa jauge du budget) ; 23/12/2026 (app mobile : villes proposées pendant la frappe) ; 23/12/2026 (app mobile : créer un événement en 5 étapes) ; 23/12/2026 (app mobile : « Mes avis ») ; 23/12/2026 (app mobile : comptes client et prestataire séparés) ; 23/12/2026 (page « Mes avis » du client) ; 21/12/2026 (filtres enrichis, PR 4 : type d'événement) ; 21/12/2026 (fiche prestataire : « Ajouter à un événement » au style des autres boutons) ; 21/12/2026 (filtres enrichis, PR 3 : zone de déplacement) ; 21/12/2026 (filtres enrichis, PR 2 : plusieurs sous-catégories et langues parlées) ; 20/12/2026 (demande de devis reprise de l'événement, PR 3 : ajuster pour un prestataire, idées de précisions) ; 20/12/2026 (demande de devis reprise de l'événement, PR 2 : la nouvelle page) ; 20/12/2026 (demande de devis reprise de l'événement, PR 1 : données et API) ; 20/12/2026 (fiche prestataire : bouton « Partager » sur ordinateur) ; 20/12/2026 (page Messages du client sur ordinateur comme celle du prestataire) ; 20/12/2026 (« Messages » dans le menu du site, retiré des onglets de l'espace client) ; 20/12/2026 (mise en production 0.6.0 préparée : référencement + grand ménage) ; 20/12/2026 (grand ménage du code du site, PR R3 : formulaires de connexion et d'inscription partagés) ; 20/12/2026 (référencement, PR SEO-5 : contrôle SEO automatique à chaque PR) ; 20/12/2026 (grand ménage du code du site, PR R2 : formats de dates regroupés) ; 20/12/2026 (référencement, PR SEO-4 : plan du site tiré de la base) ; 20/12/2026 (grand ménage du code du site, PR R1 : utilitaires en double) ; 20/12/2026 (référencement, PR SEO-3 : les fiches prestataires préparées par une fonction Vercel) ; 20/12/2026 (référencement, PR SEO-2 : pages fixes et catégories pré-générées au build) ; 20/12/2026 (référencement, PR SEO-1 : balises complètes et aperçus de partage) ; 19/12/2026 (flèche de retour sur « Mes demandes » et « Mes réservations » sur téléphone) ; 19/12/2026 (accès direct à « Mes demandes » sur téléphone) ; 19/12/2026 (textes légaux complets : CGU, mentions légales, confidentialité) ; 19/12/2026 (mise en ligne des Edge Functions : confirmation automatique) ; 19/12/2026 (mise en ligne des Edge Functions : jeton Supabase vérifié) ; 19/12/2026 (e-mails de notification, PR E3 : envoi chaque minute et mise en ligne) ; 19/12/2026 (e-mails de notification, PR E2 : l'envoi avec Brevo) ; 19/12/2026 (skills Claude Code installés en local, ignorés par git) ; 19/12/2026 (e-mails de notification, PR E1 : la file d'attente en base) ; 19/12/2026 (mise en production 0.5.0 préparée : invités + base de production) ; 18/12/2026 (production prête pour la vraie base : `wenzee-prod` sans démo, workflow « Base production ») ; 18/12/2026 (invités d'un événement, PR 5b : sélection et import sur téléphone) ; 18/12/2026 (invités d'un événement, PR 5a : version téléphone, cartes, fiche, formulaire) ; 18/12/2026 (invités d'un événement, PR 4b : fenêtre d'import CSV en 4 étapes) ; 18/12/2026 (invités d'un événement, PR 4a : import groupé côté serveur) ; 17/12/2026 (invités d'un événement, PR 3 : sélection, actions groupées, export CSV) ; 17/12/2026 (invités d'un événement, PR 2 : onglet « Invités » sur ordinateur) ; 17/12/2026 (invités d'un événement, PR 1 : données et API) ; 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
+Dernière mise à jour : 25/12/2026 (mise en production 0.8.0 préparée) ; 25/12/2026 (tutoriel de bienvenue, PR 2 : la carte « Premiers pas ») ; 25/12/2026 (PR 1 : les trois fenêtres) ; 25/12/2026 (comparer les devis, PR 2 : « Accepter » et « Prévenir les autres ») ; 25/12/2026 (comparer les devis, PR 1 : la page « Comparer » et les devis expirés) ; 25/12/2026 (checklist d'un événement, PR 4 : l'e-mail du lundi) ; 25/12/2026 (checklist d'un événement, PR 3 : « À faire bientôt » et décalage des tâches) ; 25/12/2026 (checklist d'un événement, PR 2 : l'onglet « Checklist ») ; 25/12/2026 (checklist d'un événement, PR 1 : données et calculs) ; 25/12/2026 (budget détaillé d'un événement, PR 4 : effet d'un devis et dépassement) ; 25/12/2026 (budget détaillé d'un événement, PR 3 : paiements et « À payer ») ; 25/12/2026 (budget détaillé d'un événement, PR 2 : postes et dépenses à l'écran) ; 25/12/2026 (budget détaillé d'un événement, PR 1 : données et calculs) ; 25/12/2026 (publier un besoin : parcours testé contre la vraie base) ; 25/12/2026 (publier un besoin, PR 4 : « Pourvu » et notifications) ; 25/12/2026 (publier un besoin, PR 3 : écrans du prestataire) ; 25/12/2026 (publier un besoin, PR 2 : écrans du client) ; 24/12/2026 (position des prestataires enregistrée) ; 24/12/2026 (publier un besoin, PR 1 : données et API) ; 24/12/2026 (version 0.7.1 préparée) ; 24/12/2026 (site : suivi des erreurs, newsletter retirée) ; 24/12/2026 (mise en production 0.7.0) ; 24/12/2026 (app mobile : projet Expo relié) ; 24/12/2026 (app mobile : notifications push) ; 24/12/2026 (notifications push : envoi) ; 24/12/2026 (notifications push : téléphones enregistrés) ; 24/12/2026 (app mobile : build de test Android) ; 24/12/2026 (app mobile : inscription du prestataire) ; 24/12/2026 (app mobile : photos du profil prestataire) ; 24/12/2026 (app mobile : avertissement Reanimated des panneaux du bas) ; 24/12/2026 (app mobile : animations) ; 24/12/2026 (app mobile : accessibilité) ; 24/12/2026 (app mobile : hors ligne) ; 24/12/2026 (app mobile : pastille « Réservations » des Messages) ; 24/12/2026 (app mobile : barre du haut des onglets au défilement) ; 24/12/2026 (app mobile : page publique du prestataire) ; 24/12/2026 (app mobile : Expo 58.1.5 et paquets liés alignés) ; 24/12/2026 (app mobile : messages du prestataire) ; 24/12/2026 (app mobile : agenda du prestataire) ; 23/12/2026 (app mobile : réservations du prestataire) ; 23/12/2026 (app mobile : détail d'une demande reçue) ; 23/12/2026 (app mobile : le même panneau du bas partout) ; 23/12/2026 (app mobile : demandes reçues du prestataire) ; 23/12/2026 (app mobile : tableau de bord du prestataire) ; 23/12/2026 (app mobile : importer des invités depuis un fichier CSV) ; 23/12/2026 (app mobile : sélection de plusieurs invités et export CSV) ; 23/12/2026 (app mobile : ajouter, modifier et supprimer un invité) ; 23/12/2026 (app mobile : liste des invités et réponses) ; 23/12/2026 (app mobile : partager une fiche, événements acceptés) ; 23/12/2026 (app mobile : filtres enrichis de la recherche) ; 23/12/2026 (app mobile : « Ajuster pour ce prestataire ») ; 23/12/2026 (app mobile : demande de devis reprise de l'événement) ; 23/12/2026 (app mobile : « Mes événements » par période) ; 23/12/2026 (app mobile : « Mon événement » et sa jauge du budget) ; 23/12/2026 (app mobile : villes proposées pendant la frappe) ; 23/12/2026 (app mobile : créer un événement en 5 étapes) ; 23/12/2026 (app mobile : « Mes avis ») ; 23/12/2026 (app mobile : comptes client et prestataire séparés) ; 23/12/2026 (page « Mes avis » du client) ; 21/12/2026 (filtres enrichis, PR 4 : type d'événement) ; 21/12/2026 (fiche prestataire : « Ajouter à un événement » au style des autres boutons) ; 21/12/2026 (filtres enrichis, PR 3 : zone de déplacement) ; 21/12/2026 (filtres enrichis, PR 2 : plusieurs sous-catégories et langues parlées) ; 20/12/2026 (demande de devis reprise de l'événement, PR 3 : ajuster pour un prestataire, idées de précisions) ; 20/12/2026 (demande de devis reprise de l'événement, PR 2 : la nouvelle page) ; 20/12/2026 (demande de devis reprise de l'événement, PR 1 : données et API) ; 20/12/2026 (fiche prestataire : bouton « Partager » sur ordinateur) ; 20/12/2026 (page Messages du client sur ordinateur comme celle du prestataire) ; 20/12/2026 (« Messages » dans le menu du site, retiré des onglets de l'espace client) ; 20/12/2026 (mise en production 0.6.0 préparée : référencement + grand ménage) ; 20/12/2026 (grand ménage du code du site, PR R3 : formulaires de connexion et d'inscription partagés) ; 20/12/2026 (référencement, PR SEO-5 : contrôle SEO automatique à chaque PR) ; 20/12/2026 (grand ménage du code du site, PR R2 : formats de dates regroupés) ; 20/12/2026 (référencement, PR SEO-4 : plan du site tiré de la base) ; 20/12/2026 (grand ménage du code du site, PR R1 : utilitaires en double) ; 20/12/2026 (référencement, PR SEO-3 : les fiches prestataires préparées par une fonction Vercel) ; 20/12/2026 (référencement, PR SEO-2 : pages fixes et catégories pré-générées au build) ; 20/12/2026 (référencement, PR SEO-1 : balises complètes et aperçus de partage) ; 19/12/2026 (flèche de retour sur « Mes demandes » et « Mes réservations » sur téléphone) ; 19/12/2026 (accès direct à « Mes demandes » sur téléphone) ; 19/12/2026 (textes légaux complets : CGU, mentions légales, confidentialité) ; 19/12/2026 (mise en ligne des Edge Functions : confirmation automatique) ; 19/12/2026 (mise en ligne des Edge Functions : jeton Supabase vérifié) ; 19/12/2026 (e-mails de notification, PR E3 : envoi chaque minute et mise en ligne) ; 19/12/2026 (e-mails de notification, PR E2 : l'envoi avec Brevo) ; 19/12/2026 (skills Claude Code installés en local, ignorés par git) ; 19/12/2026 (e-mails de notification, PR E1 : la file d'attente en base) ; 19/12/2026 (mise en production 0.5.0 préparée : invités + base de production) ; 18/12/2026 (production prête pour la vraie base : `wenzee-prod` sans démo, workflow « Base production ») ; 18/12/2026 (invités d'un événement, PR 5b : sélection et import sur téléphone) ; 18/12/2026 (invités d'un événement, PR 5a : version téléphone, cartes, fiche, formulaire) ; 18/12/2026 (invités d'un événement, PR 4b : fenêtre d'import CSV en 4 étapes) ; 18/12/2026 (invités d'un événement, PR 4a : import groupé côté serveur) ; 17/12/2026 (invités d'un événement, PR 3 : sélection, actions groupées, export CSV) ; 17/12/2026 (invités d'un événement, PR 2 : onglet « Invités » sur ordinateur) ; 17/12/2026 (invités d'un événement, PR 1 : données et API) ; 17/12/2026 (mise en production, version 0.4.0 : refonte du back-office admin) ; 17/12/2026 (back-office admin : « Avertir l'auteur » d'un signalement) ; 17/12/2026 (back-office admin : signalements, liens, compteurs et confirmation) ; 17/12/2026 (back-office admin : fiche d'un compte) ; 17/12/2026 (back-office admin : page « Utilisateurs », onglets par type, statut et tri) ; 17/12/2026 (feuille de route V2 : `docs/V2/ROADMAP-V2.md`) ; 17/12/2026 (back-office admin : page « Prestataires », les actions du menu ⋮) ; 17/12/2026 (back-office admin : page « Prestataires », la liste) ; 17/12/2026 (back-office admin : « Voir le site » retiré du menu) ; 17/12/2026 (back-office admin : gabarit comme l'espace pro) ; 17/12/2026 (app mobile : Expo 58.1.4 et paquets liés alignés) ; 17/12/2026 (mise en production, version 0.3.0 : refonte de l'espace pro) ; 17/12/2026 (espace pro sur téléphone, sprint T7 : ma page publique) ; 17/12/2026 (espace pro sur téléphone, sprint T6 : messages) ; 17/12/2026 (espace pro sur téléphone, sprint T5 : agenda) ; 17/12/2026 (Profil prestataire sur téléphone : flèche de retour dans chaque rubrique) ; 17/12/2026 (espace pro sur téléphone, sprint T4 : réservations) ; 17/12/2026 (espace pro sur téléphone, sprint T3 : détail d'une demande) ; 16/12/2026 (espace pro sur téléphone, sprint T2 : demandes reçues) ; 16/12/2026 (espace pro sur téléphone, sprint T1 : tableau de bord) ; 16/12/2026 (espace pro sur ordinateur, sprint 7 : messagerie refaite) ; 16/12/2026 (espace pro sur ordinateur, sprint 6 : nouvel agenda) ; 16/12/2026 (plan de l'espace pro : sprint 7 « Messages » ajouté) ; 16/12/2026 (espace pro sur ordinateur : menu latéral rétractable) ; 15/12/2026 (espace pro sur ordinateur, sprint 5 : « Ma page publique » en aperçu) ; 15/12/2026 (espace pro sur ordinateur : la zone de droite fait au moins la hauteur de l'écran) ; 15/12/2026 (espace pro sur ordinateur, sprint 4 : nouvelle page « Réservations ») ; 15/12/2026 (espace pro sur ordinateur, sprint 3 : détail d'une demande) ; 15/12/2026 (espace pro sur ordinateur, sprint 2 : « Demandes reçues » en tableau, 5 onglets, recherche, filtre et tri) ; 15/12/2026 (espace pro sur ordinateur, sprint 1 : menu latéral brun et nouveau tableau de bord) ; 15/12/2026 (espace pro sur téléphone : barre d'onglets du mode pro) ; 12/12/2026 (mise en production, version 0.2.1 : comptes de démo cachés en prod) ; 11/12/2026 (comptes de démo jamais affichés sur le site de production) ; 11/12/2026 (mise en production, version 0.2.0) ; 11/12/2026 (même modal de connexion sur téléphone que sur ordinateur) ; 11/12/2026 (« Mon événement » : carte prestataire sans badge « Ajouté », croix en haut sur téléphone, carte cliquable) ; 11/12/2026 (champ « Nom » à l'inscription) ; 11/12/2026 (inscription directe sans code quand Supabase ne demande pas de confirmer l'email) ; 11/12/2026 (emails Supabase aux couleurs de Wenzee) ; 11/12/2026 (site prêt pour les vraies données : rappels de démo cachés en mode Supabase) ; 11/12/2026 (ménage du code mort du site, PR 3 : knip dans la CI) ; 11/12/2026 (retour après la création ou la modification d'un événement : le parcours ne reste plus dans l'historique) ; 11/12/2026 (textes mutualisés site + app, étape 2 : onglets, tri, statuts d'une demande) ; 11/12/2026 (ménage du code mort du site, PR 2 : `export` superflus) ; 11/12/2026 (ménage du code mort du site, PR 1) ; 11/12/2026 (textes mutualisés site + app, étape 1 : noms des valeurs codées écrits une seule fois) ; 11/12/2026 (Profil du site sur téléphone : carte « Mon activité » retirée ; parcours « Créer un événement », étape Budget : le bloc « À définir » n'est plus grisé) ; 11/12/2026 (barre du parcours d'événement cachée quand le clavier est ouvert). Les entrées sont rangées de la plus récente à la plus ancienne.
 
 > Ce fichier garde l'historique **depuis le 06/12/2026** et l'état d'ensemble (lots, back-end, app mobile, écarts).
 > Le détail plus ancien (lots 1 à 9, lots M1 à M15c, S1 à S12, PR du 26/11 au 04/12) est dans
 > [`archives/avancement-jusqu-au-04-12-2026.md`](archives/avancement-jusqu-au-04-12-2026.md) : ne le lis que si tu
 > touches à l'un de ces sujets.
+
+## Mise en production 0.8.0 (préparée le 25/12/2026)
+
+Demandée par Mouss après ses essais sur le site de test. Contenu : publier un besoin, budget, checklist, comparer les
+devis, tutoriel et « Premiers pas » (#290 à #307). Deux PR jumelles depuis la même branche, vers `main` et vers `dev`.
+
+- **Base** : 11 migrations pour `wenzee-prod` (`20261225100000` à `20270104100000`), appliquées par le workflow « Base
+  production » à la fusion dans `main`. Elles ajoutent des tables, des colonnes et des fonctions ; aucune donnée effacée.
+- **E-mails en production : aucun ne part**, anciens ou nouveaux (rappel du lundi compris). Les Edge Functions ne sont pas
+  en ligne sur `wenzee-prod` (erreur 403 : le compte du jeton `SUPABASE_ACCESS_TOKEN` n'a pas les droits sur ce projet).
+  Le travail « Edge Functions sur wenzee-prod » sera donc rouge à la fusion, sans gêner les migrations. À faire ensuite :
+  « Brancher les e-mails de notification avec Brevo » (`commandes.md`) sur `wenzee-prod`.
+- **Comptes déjà créés** : ils ne voient ni le tutoriel ni « Premiers pas ». Un prestataire déjà inscrit doit enregistrer à
+  nouveau sa ville pour que son rayon de déplacement compte (#291).
+
+## Tutoriel de bienvenue, PR 2 : la carte « Premiers pas » (25/12/2026)
+
+Dernière PR du tutoriel. Site seulement.
+
+- **La carte** (`GettingStartedCard`) : 4 étapes, cochées par des faits (`lib/gettingStarted.ts`), jamais à la main. La
+  prochaine chose à faire est mise en avant.
+  - Client, dans « Mes demandes », à la place des trois zéros : créer ton compte, créer ton événement, garder un
+    prestataire en favori, demander ton premier devis. Les chiffres reviennent dès que l'un d'eux n'est plus à zéro.
+  - Prestataire, sur le tableau de bord, à la place du bandeau « pas encore en ligne » : créer ton compte, compléter ta
+    page (ou la corriger), relecture par notre équipe, bloquer tes jours indisponibles.
+- **Quand** (`lib/useGettingStarted.ts`) : comptes neufs seulement, jusqu'à « Masquer » ou la 4e étape. Profil en pause,
+  refusé ou suspendu : le bandeau habituel.
+- **« Plus tard »** (dernière fenêtre du prestataire) : tant que sa page n'est pas commencée, `/pro` le renvoyait à la
+  création. Avec la carte, il reste sur le tableau de bord (carte seule).
+- **Retenu dans le compte** (`gettingStartedPending`, `dismissGettingStarted`) : migration
+  `20270104100000_premiers_pas.sql`.
+- `e2e/axe.ts` : la vérification d'accessibilité, sortie de `a11y.spec.ts` pour servir à d'autres parcours.
+
+## Tutoriel de bienvenue, PR 1 : les trois fenêtres (25/12/2026)
+
+Maquette validée par Mouss le 25/12/2026 (`/mnt/project-files/maquette-tutoriel/`). Site seulement, client et prestataire.
+
+- **Les fenêtres** (`features/tutorial/`, `TutorialDialog`) : trois étapes, « Passer », puis une première action (« Créer mon
+  événement » / « Voir les prestataires », ou « Créer ma page » / « Plus tard »). Plein écran sur téléphone. Textes :
+  `lib/tutorialSteps.ts`.
+- **Quand** (`TutorialSlot`, monté dans `RootRoute`) : une fois, pour un compte neuf, sur une page d'arrivée
+  (`lib/tutorialPages.ts`). Inscrit pendant une demande de devis : jamais, on ne coupe pas la demande.
+- **« Déjà vu »** est retenu dans le compte (`tutorialPending`, `markTutorialSeen`), pas dans le navigateur : migration
+  `20270103100000_tutoriel_bienvenue.sql`. Les comptes déjà créés ne le voient pas.
+- **« Revoir le tutoriel »** dans « Mon compte » (menu sur ordinateur, « Aide » sur téléphone).
+- **Suite** : PR 2, juste au-dessus.
+
+## Comparer les devis, PR 2 : « Accepter » et « Prévenir les autres » (25/12/2026)
+
+Dernière PR du comparateur sur le site.
+
+- **Accepter** (`AcceptQuotePanel`) : total, acompte, ce qui reste au budget, adresse, annulation en dates. Panneau du bas sur
+  téléphone. La page d'une demande garde sa fenêtre (`AcceptQuoteDialog`).
+- **Prévenir les autres** (`WarnOthersPanel`) : une fois un prestataire réservé, on propose de refuser les autres devis encore
+  valables, en une fois. Jamais automatique : « Plus tard », puis « Prévenir les autres » sur la page du comparateur.
+- Serveur : `declineOtherQuotes`, migration `20270102100000_refuser_autres_devis.sql`. Chacun reçoit dans la conversation
+  « Aïssatou a choisi un autre prestataire. Merci pour ton devis. »
+
+## Comparer les devis, PR 1 : la page « Comparer » et les devis expirés (25/12/2026)
+
+Maquette validée par Mouss le 25/12/2026. Site seulement (ordinateur et téléphone).
+
+- **L'entrée** (`CompareQuotesCard`) : onglet Prestataires, dès 2 devis reçus du même métier (« Compare tes 3 devis de traiteur »).
+- **La page** (`CompareQuotesPage`, `/evenements/:id/comparer/:metier`) : du moins cher au plus cher. Budget, prestations telles
+  que le prestataire les a écrites, précisions, avis, acompte, annulation en dates, validité. On retient, accepte, questionne
+  ou refuse sur place. Ordinateur : un tableau (`CompareTable`) ; téléphone : deux devis à la fois (`ComparePhone`).
+- **Devis expirés** : grisés dans la comparaison, « devis expiré » dans la liste, et **retirés des devis reçus du budget** (ils y
+  restaient). La vue `my_events` donne la date de validité : migration `20270101100000_devis_expires.sql`.
+- Règles : `rules/quoteComparison.ts`. `?onglet=avis` ouvre la fiche d'un prestataire sur ses avis.
+- La démo n'a pas deux devis du même métier : les tests les ajoutent (`apps/web/src/test/caterersToCompare.ts`).
+- App mobile : M-29 de
+  [`reports-mobile.md`](reports-mobile.md).
+
+## Checklist d'un événement, PR 4 : l'e-mail du lundi (25/12/2026)
+
+Dernière PR de la checklist sur le site.
+
+- **L'e-mail** : le lundi à 8 h (Paris), un seul par client, avec ce qui est à faire pour tous ses événements à venir. Rien à
+  faire : pas d'e-mail. Migration `20261231100000_rappel_lundi.sql` (`queue_weekly_task_emails`, tâche
+  `wenzee-rappel-lundi`), texte dans `_shared/emails/weekly.ts`. L'envoi passe par la file habituelle : rien à régler.
+- **« Rappel du lundi »** dans l'onglet Checklist (`ReminderSettings`) : l'aperçu du prochain e-mail et l'interrupteur, aussi
+  dans Mon compte → Notifications (clients seulement).
+- Pas encore repris dans l'app mobile (en pause) : M-28 de [`reports-mobile.md`](reports-mobile.md).
+
+## Checklist d'un événement, PR 3 : « À faire bientôt » et décalage des tâches (25/12/2026)
+
+- **« À faire bientôt »** (`UpcomingTasksCard`), en haut de la vue d'ensemble : la progression et les 3 prochaines tâches, à
+  cocher sur place ; une tâche s'ouvre dans l'onglet Checklist. Checklist pas commencée : une invitation à voir la liste.
+- **La date de l'événement change** (`ShiftTasksPanel`) : après l'enregistrement, on propose de décaler les tâches qui suivent
+  la date. Celles que le client a datées ne bougent pas. Règle : `planTaskShift`.
+- Serveur : `moveEventTasks`, migration `20261230100000_checklist_decaler.sql` (toutes les dates en une fois).
+- **Suite** : PR 4, l'e-mail du lundi.
+
+## Checklist d'un événement, PR 2 : l'onglet « Checklist » (25/12/2026)
+
+Deuxième onglet de « Mon événement » (`features/events/components/checklist/`, `ChecklistTab`).
+
+- **Au départ** (`ChecklistStart`) : la liste proposée selon l'événement, avec ses dates ; pour un mariage, on coche ce qui
+  est prévu. « Utiliser cette liste » ou « Partir d'une liste vide ».
+- **Ensuite** (`ChecklistView`) : progression, filtres « À faire » / « Faites », tâches rangées par échéance (en retard, dès
+  que possible, dans les 7 jours, puis par mois). Une pastille sur l'onglet compte ce qui presse.
+- **Une tâche** (`TaskDetails`) : chercher un prestataire, publier un besoin, ouvrir les invités ou le budget ; changer sa date
+  ou qui s'en occupe ; « C'est fait » (annulable) ; « Pas besoin de cette tâche » (avec confirmation).
+- Formulaire partagé avec la future app : `utils/checklistForm.ts`. La fenêtre du budget devient commune : `EventPanel`.
+- Démo : la checklist du mariage d'Aïssatou est commencée. E2e : `event-checklist.spec.ts`.
+- **Pas encore là** : « Rappel du lundi » (PR 4), « À faire bientôt » et le décalage des tâches (PR 3).
+
+## Checklist d'un événement, PR 1 : données et calculs (25/12/2026)
+
+Maquette validée par Mouss le 25/12/2026 (site, ordinateur et téléphone). **Rien de visible encore.**
+
+- **Données** : une checklist par événement et ses tâches (date, délai conseillé, qui s'en occupe). Migration
+  `20261229100000_checklist_evenement.sql`, `EventChecklist`, hooks `useEventChecklist.ts`.
+- **Listes proposées** pour les 6 types d'événement (`rules/eventChecklistTemplates.ts`). Celle du mariage est validée et
+  s'adapte à ce qui est prévu (mairie, religieux, dot, henné, soirée) ; les 5 autres sont à relire (question n° 141).
+- **Tâches cochées toutes seules** : calculées à la lecture (budget fixé, liste d'invités commencée, prestataire réservé),
+  jamais recopiées. Règles dans [`regles-metier.md`](regles-metier.md).
+- **Suite** : PR 2 l'onglet ; PR 3 « À faire bientôt » et le décalage quand la date change ; PR 4 l'e-mail du lundi.
+
+## Budget détaillé d'un événement, PR 4 : effet d'un devis et dépassement (25/12/2026)
+
+Dernière PR du budget détaillé sur le site.
+
+- **« Si tu l'acceptes »** (`QuoteEffectCard`) : pour un devis reçu, l'engagé avant et après, ce qu'il restera (ou le
+  dépassement) et la marge du poste. Plusieurs devis : une liste pour choisir lequel regarder. Règle : `projectQuote`.
+- **Alerte de dépassement** (`OverBudgetAlert`) : de combien, quels postes, et « Augmenter mon budget » (étape Budget de la
+  modification, puis retour à l'onglet).
+- **Défaut corrigé** (PR 2) : dans la jauge, les hachures des devis reçus étaient décalées d'un quart de tour.
+- Pas encore repris dans l'app mobile (en pause) : M-27 de [`reports-mobile.md`](reports-mobile.md).
+
+## Budget détaillé d'un événement, PR 3 : paiements et « À payer » (25/12/2026)
+
+- **Une dépense s'ouvre sur ses paiements** (`LinePayments`), qu'elle vienne d'un devis accepté ou qu'elle soit ajoutée à la
+  main : ce qui est payé, ce qui reste (acompte, solde) et quand. « Modifier la dépense » est dans cette fenêtre, seulement
+  pour une dépense ajoutée à la main ; sinon « Voir la réservation » mène à la demande.
+- **« J'ai payé l'acompte / le solde »** (`PaymentForm`) : montant et date préremplis, moyen de paiement facultatif. Un
+  paiement se retire, avec une confirmation sur place.
+- **« À payer »** (`DueCard`) : les acomptes, puis par date, puis sans date ; une date passée est « En retard ».
+- **« Payé, puis annulé »** : une réservation annulée sur laquelle un paiement est noté, à retirer une fois remboursé.
+- Formulaire partagé avec la future app : `initialPaymentForm`, `paymentFormSchema` (`utils/budgetForm.ts`).
+
+## Budget détaillé d'un événement, PR 2 : postes et dépenses à l'écran (25/12/2026)
+
+L'onglet « Budget » de « Mon événement » est refait (`features/events/components/budget/`, `BudgetTab`).
+
+- **En haut** : ce qui reste en grand, la jauge (verte, orange dès 80 %, rouge au-delà), les devis reçus hachurés à la suite,
+  puis déjà payé / à payer. Sans aucun montant par poste, une invitation à répartir.
+- **Par poste** : engagé sur prévu ; la ligne se déplie sur ses dépenses et ses devis (dépliée d'office s'il y a un devis à
+  étudier ou un dépassement).
+- **« Répartir mon budget »** : un montant facultatif par poste, ses propres postes, « Pas encore réparti » en direct.
+- **« Ajouter une dépense »** : poste, déjà payé (rien, un acompte, tout), échéance facultative ; modifier et supprimer.
+- Fenêtre au centre sur ordinateur, panneau du bas sur téléphone (`BudgetPanel`).
+- Formulaires partagés avec la future app : `utils/budgetForm.ts`. Démo : le budget du mariage d'Aïssatou est réparti.
+- E2e : `event-budget.spec.ts`.
+
+## Budget détaillé d'un événement, PR 1 : données et calculs (25/12/2026)
+
+Maquette validée par Mouss le 25/12/2026 (site, ordinateur et téléphone). **Rien de visible encore**, sauf un défaut corrigé.
+
+- **Données** : postes (montant prévu), dépenses ajoutées à la main, paiements notés. Migration
+  `20261228100000_budget_evenement.sql`, `EventFinances`, hooks `useEventFinances.ts`.
+- **Une réservation n'est pas recopiée en dépense** : elle est lue directement, donc une annulation la retire toute seule.
+- **Calculs** : `summarizeEventFinances` (`rules/eventFinances.ts`), testé avec les 7 scénarios chiffrés de la feuille de
+  route V2 (§ 10.2). Règles dans [`regles-metier.md`](regles-metier.md).
+- **Défaut corrigé** : une réservation annulée comptait encore dans « Engagé » (« Mon événement » et « Mes événements »).
+
+## Publier un besoin : parcours testé contre la vraie base (25/12/2026)
+
+- `apps/web/e2e-supabase/besoins.spec.ts`, contre Supabase **local** (aussi dans la CI « Back-end Supabase ») : événement,
+  besoin publié, deux propositions, devis demandé, envoyé et accepté, besoin « Pourvu », puis les notifications préparées en
+  base (`new_need`, `new_proposal`, `need_filled`). Aucun défaut trouvé, le code du site n'a pas changé.
+
+## Publier un besoin, PR 4 : « Pourvu » et notifications (25/12/2026)
+
+Dernière PR de « Publier un besoin ». Migration `20261227100000_besoin_pourvu.sql`.
+
+- **De la proposition au devis** : une demande envoyée depuis l'événement est notée sur la proposition du prestataire
+  (`EventProposal.quoteRequestId`). Il voit « Vient de ta proposition » dans ses demandes, et « Devis demandé » dans « Mes
+  propositions », avec un lien vers la demande.
+- **« Pourvu »** (statut `filled`) : posé par la base quand le client accepte le devis (`filledNeedId`). Le besoin ne reçoit
+  plus de propositions et ne se modifie plus.
+- **3 e-mails** (interrupteur « Demandes et devis ») : `new_need` aux prestataires concernés et libres (5 par jour au plus),
+  `new_proposal` au client, `need_filled` aux prestataires pas retenus. Pas de notification sur le téléphone : l'app n'a pas
+  ces écrans.
+- E2e : `need-filled.spec.ts`, le parcours complet.
+
+## Publier un besoin, PR 3 : écrans du prestataire (25/12/2026)
+
+- **« Opportunités »** (`/pro/opportunites`, `features/opportunities/`) : « Pour moi » (métier, zone, dates libres, avec tri) et
+  « Mes propositions » (envoyée, pas retenue, besoin fermé).
+- **Le besoin** (`/pro/opportunites/:needId`) : ce que le client a accepté de montrer, « Me proposer » (colonne de droite sur
+  ordinateur, panneau du bas sur téléphone), retirer sa proposition. Date prise dans l'agenda : pas de formulaire.
+- **Y aller** : menu latéral (avec pastille), carte du tableau de bord, et « Mon espace pro » du Profil sur téléphone. Pas de
+  nouvel onglet en bas.
+
+## Publier un besoin, PR 2 : écrans du client (25/12/2026)
+
+Maquettes validées par Mouss le 24/12/2026 (ordinateur et téléphone, `/mnt/project-files/maquette-publier-besoin/`).
+
+- **« Mon événement »** : « Mes besoins publiés » (date limite, nombre de propositions) et « À trouver » avec « Chercher » ou
+  « Publier un besoin ». Une famille dont un besoin est ouvert sort de « À trouver ».
+- **Publier / Modifier** (`EventNeedFormPage`) : date, lieu et invités repris de l'événement. L'aperçu montre ce que verra un
+  prestataire : en direct dans la colonne de droite sur ordinateur, dans un panneau du bas sur téléphone.
+- **Un besoin** (`EventNeedPage`) : propositions triées, « Demander le devis » (la page de demande existante, reprise de
+  l'événement), décliner, fermer.
+- **Recherche « pour un événement » sans résultat** : propose de publier un besoin.
+- Formulaire commun site et app : `utils/needForm.ts`. La position de la ville est ajoutée par les hooks.
+
+## Position des prestataires enregistrée (24/12/2026)
+
+Trouvé en préparant « Publier un besoin » : le profil d'un vrai prestataire n'avait jamais de coordonnées GPS (seule la
+démo en avait). Le filtre « Se déplace jusqu'à… », en production depuis la 0.7.0, ne pouvait donc ajouter personne.
+
+- `useUpdateMyProviderProfile` cherche le centre de la ville (API Géo, code postal pris en compte) et l'enregistre avec le
+  profil : `withCityLocation` dans `geoClient.ts`. Rien ne change à l'écran, sur le site comme dans l'app.
+- API Géo en panne ou plus lente que 4 s : le profil est enregistré sans position. Changer de ville efface l'ancienne.
+- Migration `20261226100000_position_prestataire.sql` : le prestataire a le droit d'écrire `lat` et `lng`.
+- **Profils déjà créés** : la position s'ajoute quand le prestataire réenregistre la rubrique de sa ville.
+
+## Publier un besoin, PR 1 : données et API (24/12/2026)
+
+Demande de Mouss : un client publie ce qui manque à son événement, les prestataires concernés se proposent. Maquettes dans
+`/mnt/project-files/maquette-publier-besoin/`. **Aucun écran dans cette PR.** Plan validé par Mouss, en 4 PR : 1 données et
+API ; 2 écrans du client ; 3 écrans du prestataire ; 4 « Demander le devis », « Pourvu » et notifications. Chaque écran sur
+ordinateur et sur téléphone (le site, pas l'app).
+
+- **Modèle** (`schemas/eventNeed.ts`) : `EventNeed` (le besoin), `Opportunity` (ce que le prestataire en voit) et
+  `EventProposal` (message + prix indicatif, pas un devis).
+- **API** : 6 opérations côté client, 5 côté prestataire, dans le faux serveur et dans Supabase, avec leurs hooks
+  (`useEventNeeds.ts`, `useOpportunities.ts`).
+- **Base** : migration `20261225100000_besoins_evenement.sql`. Un prestataire ne lit jamais les tables : des fonctions lui
+  renvoient seulement les champs permis.
+- **Démo** : deux besoins d'Aïssatou (voir `donnees-demo.md`).
+- **Trouvé au passage** : le profil d'un vrai prestataire n'enregistrait pas sa position. Corrigé juste après (voir plus haut).
 
 ## Version 0.7.1 pour la production (24/12/2026)
 

@@ -29,6 +29,8 @@ export const notificationPrefsSchema = z.object({
   /** Confirmations, rappels avant l'événement, invitation à laisser un avis */
   bookings: notificationChannelsSchema,
   marketing: notificationChannelsSchema,
+  /** Le rappel du lundi (checklist). Absent pour les comptes d'avant : lire avec `wantsChecklistReminder`. */
+  checklist: notificationChannelsSchema.optional(),
 });
 
 /** Téléphone français : 06 12 34 56 78, 0612345678, +33 6 12 34 56 78… */
@@ -56,6 +58,10 @@ export const userSchema = z.object({
   /** « deleted » = compte anonymisé (RGPD) sans casser l'historique. */
   status: userStatusSchema,
   notificationPrefs: notificationPrefsSchema,
+  /** Compte neuf qui n'a pas encore vu le tutoriel de bienvenue du site. Absent ou faux : rien à montrer. */
+  tutorialPending: z.boolean().optional(),
+  /** Compte neuf à qui on montre la carte « Premiers pas ». Absent ou faux : masquée, ou les 4 étapes sont finies. */
+  gettingStartedPending: z.boolean().optional(),
   ...timestamps,
 });
 

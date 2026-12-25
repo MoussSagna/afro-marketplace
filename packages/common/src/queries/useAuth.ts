@@ -40,6 +40,18 @@ export function useUpdateMe() {
   return useMutation({ mutationFn: (input: UpdateMeInput) => api.updateMe(input) });
 }
 
+/** Le tutoriel de bienvenue est vu : retenu dans le compte. Le web met ensuite sa session à jour. */
+export function useMarkTutorialSeen() {
+  const api = useApiClient();
+  return useMutation({ mutationFn: () => api.markTutorialSeen() });
+}
+
+/** La carte « Premiers pas » est masquée ou finie : retenu dans le compte. */
+export function useDismissGettingStarted() {
+  const api = useApiClient();
+  return useMutation({ mutationFn: () => api.dismissGettingStarted() });
+}
+
 /** C8 : changer son mot de passe (le mot de passe actuel est vérifié par le serveur). */
 export function useChangePassword() {
   const api = useApiClient();

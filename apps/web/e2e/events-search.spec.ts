@@ -57,11 +57,11 @@ for (const { name, mobile, size } of [
       await expectNoHorizontalOverflow(page);
     });
 
-    test('« Trouver » une famille, ajouter depuis une carte, retour à l’événement', async ({
+    test('« Chercher » une famille, ajouter depuis une carte, retour à l’événement', async ({
       page,
     }) => {
       await signIn(page, WEDDING);
-      await page.getByRole('link', { name: 'Trouver : Organisation & lieux' }).click();
+      await page.getByRole('link', { name: 'Chercher : Organisation & lieux' }).click();
       await expect(page).toHaveURL(/categorie=organisation-lieux/);
       await expect(banner(page)).toBeVisible();
 

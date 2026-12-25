@@ -129,4 +129,39 @@ describe('envoi des e-mails contre Supabase local', () => {
     expect(aissatouEmail.endsWith('@example.com')).toBe(true);
     expect(calls).toBe(0);
   });
+
+  it('l’e-mail du lundi : de la checklist d’Aïssatou à sa boîte mail', async () => {
+    // Le prochain lundi à 8 h à Paris (7 h UTC en hiver, 6 h en été : la base accepte celle des deux qui convient).
+    const monday = new Date();
+    monday.setUTCDate(monday.getUTCDate() + ((8 - monday.getUTCDay()) % 7 || 7));
+    let queued = 0;
+    for (const hour of [6, 7]) {
+      monday.setUTCHours(hour, 0, 0, 0);
+      const { data, error } = await admin.rpc('queue_weekly_task_emails', {
+        p_now: monday.toISOString(),
+      });
+      if (error) throw error;
+      queued += data as number;
+    }
+    expect(queued).toBeGreaterThan(0);
+    const rows = await admin.from('notifications').select('id').eq('type', 'weekly_tasks');
+    ids.push(...(rows.data ?? []).map((row) => row.id as string));
+
+    const sent: OutgoingEmail[] = [];
+    await processEmailQueue({
+      queue,
+      send: async (email) => {
+        sent.push(email);
+        return { ok: true };
+      },
+      siteUrl: 'https://wenzee.test',
+      ignoredDomains: [],
+    });
+    const mine = sent.filter((e) => e.tag === 'weekly_tasks' && e.to.email === aissatouEmail);
+    expect(mine).toHaveLength(1);
+    expect(mine[0]?.subject).toMatch(/^Cette semaine : \d+ choses? pour /);
+    expect(mine[0]?.text).toContain('Bonjour Aïssatou');
+    expect(mine[0]?.text).toContain('- Réserver le traiteur (Dès que possible)');
+    expect(mine[0]?.text).not.toMatch(/undefined|NaN/);
+  });
 });

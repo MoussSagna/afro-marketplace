@@ -1,6 +1,6 @@
 import { ApiError, useMyProviderProfile, type User } from '@afro/common';
 import { ChevronRight, LogOut, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useTabRootHeader } from '@/components/layout/useTabRootHeader';
@@ -11,6 +11,7 @@ import {
   cityAndMemberSince,
 } from '../lib/accountHome';
 import { personInitials } from '@/lib/initials';
+import { useTutorialStore } from '@/stores/tutorial';
 import { memberSince } from '../lib/accountSections';
 import { useSaveAccount } from '../lib/useSaveAccount';
 import { ProfilePhotoEditor } from './ProfilePhotoEditor';
@@ -22,7 +23,7 @@ const ROW =
 /**
  * L'accueil de « Mon compte » sur TÉLÉPHONE (adresse sans `?rubrique=`), comme l'app : la photo et le nom en
  * haut, puis des cartes de lignes (une par rubrique, une par page d'aide), et « Se déconnecter ».
- * Chaque ligne est un vrai lien ; une rubrique s'ouvre en plein écran (`AccountSectionScreen`).
+ * Chaque ligne est un vrai lien (sauf « Revoir le tutoriel », un bouton) ; une rubrique s'ouvre en plein écran (`AccountSectionScreen`).
  * Le titre « Mon compte » reste pour les lecteurs d'écran (h1 masqué), comme sur la maquette.
  */
 export function AccountHome({ user, base }: { user: User; base: string }) {
@@ -88,7 +89,7 @@ export function AccountHome({ user, base }: { user: User; base: string }) {
           <ul className={`${CARD} divide-y divide-border/70`}>
             {group.rows.map(({ id, label, description, href, icon: Icon }) => (
               <li key={id}>
-                <Link to={href} className={ROW}>
+                <HomeRow href={href}>
                   <span
                     aria-hidden
                     className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
@@ -104,7 +105,7 @@ export function AccountHome({ user, base }: { user: User; base: string }) {
                     strokeWidth={2.2}
                     aria-hidden
                   />
-                </Link>
+                </HomeRow>
               </li>
             ))}
           </ul>
@@ -134,6 +135,23 @@ export function AccountHome({ user, base }: { user: User; base: string }) {
         }}
       />
     </div>
+  );
+}
+
+/** Une ligne : un lien vers sa page, ou un bouton pour « Revoir le tutoriel » (sans adresse). */
+function HomeRow({ href, children }: { href?: string; children: ReactNode }) {
+  const replayTutorial = useTutorialStore((state) => state.replay);
+  if (href) {
+    return (
+      <Link to={href} className={ROW}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={replayTutorial} className={`${ROW} w-full text-left`}>
+      {children}
+    </button>
   );
 }
 

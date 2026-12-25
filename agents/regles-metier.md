@@ -20,7 +20,7 @@ et où elles vivent dans `packages/common/src/rules/`. Toutes sont des fonctions
 | Fonction                                                                                                        | Rôle                                                        | Fichier              |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------- |
 | `computePriceFrom`, `minimumOfferingPrice`                                                                      | Prix « à partir de » (par personne × invités minimum)       | `offering.ts`        |
-| `computeQuoteTotal`, `computeDepositAmount`, `isQuoteExpired`, `nextQuoteVersion`                               | Calculs de devis                                            | `quote.ts`           |
+| `computeQuoteTotal`, `computeDepositAmount`, `isQuoteExpired`, `effectiveQuoteStatus`, `nextQuoteVersion`       | Calculs de devis                                            | `quote.ts`           |
 | `computeQuoteRequestExpiresAt`, `shouldExpireQuoteRequest`, `canChangeQuoteRequestStatus`, `isQuoteRequestOpen` | Cycle de vie des demandes (expiration à 7 jours)            | `quoteRequest.ts`    |
 | `isProviderPublic`                                                                                              | Seuls les profils `published` sont visibles et contactables | `providerProfile.ts` |
 
@@ -138,7 +138,8 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   mariage = lieux, traiteur, musique, déco, photo, mode, beauté ; soirée = lieux, traiteur, musique, déco ;
   baptême = lieux, traiteur, déco, photo ; anniversaire = traiteur, musique, déco ; conférence = lieux, traiteur,
   services, photo ; autre = lieux, traiteur.
-- `computeEventBudget` : `committed` = somme des derniers devis **acceptés** des prestataires de l'événement ;
+- `computeEventBudget` : `committed` = somme des derniers devis **acceptés** des prestataires de l'événement (sauf
+  réservation annulée) et des dépenses ajoutées à la main (`manualExpenses`, 25/12/2026) ;
   `remaining = total − committed` (négatif si dépassement, `overBudget`) ; `percent` arrondi. Sans total : seulement
   l'engagé. Total à 0 € : 0 %, ou 100 % (dépassé) dès qu'un devis est accepté. `pending` (PR 3) = somme des
   derniers devis **envoyés** pas encore acceptés (« Devis reçus ») : affichée à part, **jamais** comptée dans l'engagé.
@@ -149,6 +150,71 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
   l'ordre du catalogue..
 - `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
   `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
+
+## Comparer les devis (25/12/2026)
+
+Règles pures : `rules/quoteComparison.ts`.
+
+- **Même métier** (`groupEventQuotes`) : la première sous-catégorie du prestataire, pas la famille. Un devis refusé, remplacé ou
+  accepté n'y est plus. Du moins cher au plus cher, les expirés à la fin. Proposé dès 2 devis, dont un encore valable.
+- **« Le moins cher », « Le mieux noté »** (`quoteHighlights`) : parmi les devis valables, s'il y en a au moins 2. Rien en cas
+  d'égalité (à note égale, le plus d'avis l'emporte).
+- **Devis expiré** (`effectiveQuoteStatus`) : `sent` en base, mais montré `expired` dès le lendemain de `validUntil` (jour UTC,
+  comme le serveur). Il ne compte plus dans les devis reçus du budget. « Plus que N jours » dès 7 jours.
+- **Refuser les autres** (`declineOtherQuotes`) : proposé après une réservation, jamais automatique. Tout ou rien (404 si un devis
+  n'est pas au client) ; un devis qui n'attend plus de réponse est ignoré. La demande reste ouverte, comme après un refus simple.
+- **Annulation** (`cancellationDeadlines`) : les tranches en dates, sans celles déjà passées.
+
+## Checklist d'un événement (25/12/2026)
+
+Règles pures : `rules/eventChecklist.ts` et `rules/eventChecklistTemplates.ts`. Serveur : fonctions SQL de
+`20261229100000_checklist_evenement.sql` et `mocks/handlers/eventChecklist.ts`. **Privée** à l'organisateur.
+
+- **Liste proposée** (`buildChecklist`) : selon le type d'événement et, pour un mariage, les moments prévus. On la commence
+  une seule fois (409 `checklist_already_started`), ou on part d'une liste vide. 100 tâches maximum.
+- **La date de l'événement change** (`planTaskShift`) : chaque tâche avec un délai conseillé est recalculée sur la nouvelle
+  date (délai déjà passé : « Dès que possible »), faites comprises. Une date choisie par le client ne bouge jamais ; la base
+  le vérifie aussi. Le client peut garder les anciennes dates : on ne le redemande qu'au prochain changement.
+- **Modifier une tâche** (`taskFormSchema`) : le délai conseillé n'est gardé que si la date ne change pas. Une date choisie par
+  le client est donc reconnaissable (pas de délai) et ne bougera pas toute seule. « Cette semaine » = dimanche.
+- **Date conseillée** = date de l'événement moins un délai (« 3m », « 2w »). Délai déjà passé à la création : pas de date,
+  la tâche est « Dès que possible ». Le délai est retiré quand le client choisit sa propre date.
+- **Cochée toute seule** (`taskAutoReason`) : budget exact fixé, au moins un invité, ou un prestataire **réservé** dans la
+  bonne catégorie (un devis reçu ne suffit pas). Réservation annulée : elle se décoche.
+- **Le choix du client l'emporte** (`done`). S'il dit la même chose que les faits, il n'est pas enregistré
+  (`taskDoneChoice`) : une case cochée puis décochée par erreur se cochera encore toute seule.
+- **À faire maintenant** (`urgent`, la pastille de l'onglet) = en retard + dès que possible + dans les 7 jours.
+- **Progression** = tâches faites / toutes les tâches, sans pondération (D4).
+- **Clés des tâches** (`CHECKLIST_TASKS`) : enregistrées en base, ne jamais en renommer une.
+- **Rappel du lundi** (`queue_weekly_task_emails`) : un e-mail par client et par semaine, le lundi à 8 h à Paris, avec les tâches
+  `urgent` de ses événements à venir (5 montrées par événement). Rien à faire : pas d'e-mail. Allumé par défaut
+  (`notificationPrefs.checklist`, absent = allumé).
+- **Changer ce qui coche une tâche** (`auto`) : le faire aussi dans `event_task_auto_done` (SQL) ; un test compare les deux.
+
+## Budget détaillé d'un événement (25/12/2026)
+
+Règles pures : `rules/eventFinances.ts`. Serveur : fonctions SQL de `20261228100000_budget_evenement.sql` et
+`mocks/handlers/eventFinances.ts`. **Privé** à l'organisateur, comme le montant exact (décision n° 58).
+
+- **Trois montants à ne pas confondre** : devis **reçu** (jamais une dépense), **engagé** (réservations non annulées +
+  dépenses ajoutées à la main), **payé** (ce que le client a noté ; Wenzee n'encaisse rien).
+- **Reste du budget** = total − engagé (négatif en cas de dépassement). **Reste à payer** = somme, dépense par dépense, du
+  montant moins ses paiements : l'acompte versé à l'un ne paie pas l'autre.
+- **Jauge du total** (`budgetLevel`) : orange dès 80 %, rouge au-delà de 100 %. **Poste** : rouge seulement si l'engagé
+  dépasse le montant prévu, jamais orange.
+- **Postes** : familles souhaitées ou utilisées, puis postes du client, puis « Autre ». Un prestataire va dans la famille de sa
+  première catégorie (`providerGroupId`). Retirer un poste du client envoie ses dépenses dans « Autre ».
+- **« Si tu l'acceptes »** (`projectQuote`) : engagé + montant du devis, comparé au total et au montant prévu du poste. Rien n'est
+  enregistré.
+- **« Pas encore réparti »** = total − montants prévus (négatif si trop réparti).
+- **Dépense issue d'une réservation** : montant figé, le client note seulement ses paiements.
+- **À payer** : l'acompte du devis (dès maintenant), puis le solde, attendu au plus tard le jour de l'événement ; une dépense
+  ajoutée à la main suit sa date, si elle en a une.
+- **Paiement** : refusé au-delà du reste à payer (422 `payment_too_high`) ou dans le futur (422 `payment_in_future`). Une dépense
+  ne descend pas sous ce qui est déjà payé (422 `amount_below_paid`).
+- **Réservation annulée** : elle sort de l'engagé et du reste à payer ; ses paiements restent comptés dans « payé »
+  (`cancelled`) jusqu'à ce que le client les retire.
+- Limites : 30 postes, 200 dépenses et 500 paiements par événement.
 
 ## Période d'un événement et budget du résumé (« Mes événements », 11/12/2026)
 
@@ -192,6 +258,29 @@ schéma et la même règle de date que l'API, sur le site et dans l'app.
 - Contexte **ignoré sans erreur** (la recherche marche normalement) : visiteur non connecté, compte prestataire,
   événement introuvable, supprimé ou d'un autre compte (le serveur répond 404).
 - `/evenements/:id/ajouter` n'est plus une page : redirection vers `eventSearchUrl(event, categorie)`.
+
+## Publier un besoin (24/12/2026)
+
+`rules/eventNeed.ts`, et les mêmes règles en SQL (`20261225100000_besoins_evenement.sql`,
+`20261227100000_besoin_pourvu.sql`).
+
+- **Qui voit un besoin** (`canSeeNeed`) : un prestataire publié, de la même sous-catégorie, qui va jusqu'à l'événement
+  (`coversEvent` : même ville, ou événement dans son rayon ; sans coordonnées d'un côté, même département). La liste
+  retire aussi ceux qui ne sont pas libres ce jour-là. Pour les autres, le besoin « n'existe pas » (404).
+- **Ce qu'il voit** : titre, description, type et date de l'événement, ville, distance, fourchette d'invités
+  (`guestRangeOf`), « Prénom N. », budget du besoin si le client le montre. Jamais le nom complet, le code postal, le
+  nombre exact d'invités ni le budget de l'événement.
+- **Ouvert** (`isNeedOpen`) : non fermé, date limite et événement pas passés, événement non supprimé.
+- **Publier** (`canPublishNeed`) : date limite entre aujourd'hui et le jour de l'événement, 10 besoins ouverts au plus.
+- **Se proposer** (`canSendProposal`) : une seule proposition par besoin (renvoi possible si on l'a retirée, pas si elle est
+  déclinée), libre à la date, 25 propositions par besoin et 10 par jour au plus.
+- **Pourvu** (`filledNeedId`) : le client accepte le devis d'un prestataire qui s'était proposé. Si ce prestataire s'était
+  proposé pour plusieurs besoins de l'événement, on ne devine pas lequel : le client ferme lui-même. Un besoin pourvu ne se
+  rouvre pas, même si la réservation est annulée ensuite.
+- **Prévenir** : nouveau besoin → les prestataires concernés et libres (5 e-mails par personne sur 24 h au plus, sans le texte
+  du client) ; première proposition d'un prestataire → le client ; besoin pourvu → les autres prestataires en attente.
+- Changer la ville de l'événement efface les coordonnées de ses besoins. Supprimer son compte efface ses besoins et ses
+  propositions.
 
 ## Comptes séparés client / prestataire (V2-1a, 09/12/2026)
 

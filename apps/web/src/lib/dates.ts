@@ -48,6 +48,9 @@ export const formatDayMonthYear = dayFormat({ day: 'numeric', month: 'short', ye
 /** « 2027-06-12 » → « juin 2027 ». */
 export const formatMonthYear = dayFormat({ month: 'long', year: 'numeric' });
 
+/** « 2027-06-12 » → « juin ». */
+export const formatMonthLong = dayFormat({ month: 'long' });
+
 /** « 2027-06-12 » → « sam. ». */
 export const formatWeekdayShort = dayFormat({ weekday: 'short' });
 

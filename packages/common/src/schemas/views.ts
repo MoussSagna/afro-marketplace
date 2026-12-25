@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { bookingSchema } from './booking';
 import { mediaSchema, offeringSchema } from './catalogue';
-import { amountInCentsSchema, idSchema, isoDateTimeSchema, paginated } from './common';
+import {
+  amountInCentsSchema,
+  idSchema,
+  isoDateSchema,
+  isoDateTimeSchema,
+  paginated,
+} from './common';
 import { conversationSchema, messageSchema } from './messaging';
 import {
   providerCardSchema,
@@ -310,13 +316,15 @@ export const eventSummarySchema = z.object({
   providerIds: z.array(idSchema),
   /**
    * Le budget de la carte de « Mes événements », en centimes, calculé par `computeEventBudget` :
-   * `total` = le budget exact (`null` sans budget), `committed` = la somme des devis acceptés.
+   * `total` = le budget exact (`null` sans budget), `committed` = devis acceptés et dépenses ajoutées à la main.
    * Le budget exact est privé : ce résumé n'existe que dans les vues du client (ses propres événements).
    */
   budget: z.object({
     total: amountInCentsSchema.nullable(),
     committed: amountInCentsSchema,
   }),
+  /** La somme des dépenses ajoutées à la main (onglet « Budget »), déjà comprise dans `budget.committed`. */
+  manualExpenses: amountInCentsSchema.default(0),
 });
 
 /** Le détail d'un événement : ses prestataires, chacun avec son statut calculé. */
@@ -327,11 +335,16 @@ export const eventDetailsSchema = eventSummarySchema.extend({
       status: eventProviderStatusSchema,
       provider: providerCardSchema,
       /**
-       * Le dernier devis de la demande liée (montant et statut), pour le budget de l'événement :
-       * « engagé » = devis acceptés (`computeEventBudget`).
+       * Le dernier devis de la demande liée, pour le budget de l'événement (« engagé » = devis acceptés,
+       * `computeEventBudget`) et pour comparer. Son statut tient compte de la date de validité : un devis
+       * envoyé mais dépassé est « expired » (`effectiveQuoteStatus`), il ne compte plus nulle part.
        */
       latestQuote: z
-        .object({ totalAmount: amountInCentsSchema, status: quoteStatusSchema })
+        .object({
+          totalAmount: amountInCentsSchema,
+          status: quoteStatusSchema,
+          validUntil: isoDateSchema,
+        })
         .optional(),
     }),
   ),

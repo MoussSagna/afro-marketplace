@@ -182,5 +182,8 @@ test('inscription : le choix « Je suis prestataire » mène à la création du 
   await page.getByRole('button', { name: 'Confirmer' }).click();
 
   await expect(page).toHaveURL('/pro/onboarding');
+  // Compte neuf : le tutoriel du prestataire d'abord (voir tutorial.spec.ts).
+  await expect(page.getByRole('dialog', { name: 'Crée ta page en 10 minutes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Passer' }).click();
   await expect(page.getByRole('heading', { name: 'Qui es-tu ?' })).toBeVisible();
 });

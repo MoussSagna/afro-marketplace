@@ -1,5 +1,5 @@
 import { communeListSchema } from '../schemas/geo';
-import type { Commune, Location } from '../types';
+import type { Commune, Location, UpdateProviderProfileInput } from '../types';
 
 /**
  * L'API Géo de l'État : gratuite, sans clé, faite pour l'autocomplétion des communes.
@@ -72,25 +72,76 @@ const ILE_DE_FRANCE = new Set(['75', '77', '78', '91', '92', '93', '94', '95']);
  * recherche. On garde la commune dont le nom est exactement celui cherché ; entre homonymes, celle
  * d'Île-de-France (« Saint-Denis » → celle du 93, pas de La Réunion), sinon la plus peuplée.
  * Aucun nom exact : la première proposée. `undefined` : introuvable.
+ * `postalCode` : la commune qui a ce code postal passe devant (« Saint-Denis » 97400 → La Réunion).
  */
 export async function findCityCenter(
   city: string,
-  { signal, fetchFn = fetch }: Omit<SearchCommunesOptions, 'limit'> = {},
+  {
+    signal,
+    fetchFn = fetch,
+    postalCode,
+  }: Omit<SearchCommunesOptions, 'limit'> & { postalCode?: string } = {},
 ): Promise<Location | undefined> {
   const query = city.trim();
   if (query.length < COMMUNE_SEARCH_MIN_LENGTH) return undefined;
   const params = new URLSearchParams({
     nom: query,
-    fields: 'nom,codeDepartement,centre',
+    fields: 'nom,codeDepartement,codesPostaux,centre',
     boost: 'population',
     limit: '5',
+    ...(postalCode && { codePostal: postalCode }),
   });
   const response = await fetchFn(`${GEO_API_URL}/communes?${params}`, { signal });
   if (!response.ok) throw new Error(`API Géo : erreur ${response.status}`);
   const communes = communeListSchema.parse(await response.json());
   const exact = communes.filter((c) => plain(c.nom) === plain(query));
+  const byPostalCode =
+    postalCode && [...exact, ...communes].find((c) => c.codesPostaux.includes(postalCode));
+  // Code postal inconnu ou qui ne va pas avec la ville : on cherche par le nom seul.
+  if (postalCode && !byPostalCode) return findCityCenter(city, { signal, fetchFn });
   const commune =
-    exact.find((c) => ILE_DE_FRANCE.has(c.codeDepartement ?? '')) ?? exact[0] ?? communes[0];
+    (byPostalCode || exact.find((c) => ILE_DE_FRANCE.has(c.codeDepartement ?? ''))) ??
+    exact[0] ??
+    communes[0];
   const centre = commune?.centre?.coordinates;
   return centre && { lat: centre[1], lng: centre[0] };
+}
+
+/** Au-delà, on enregistre sans attendre l'API Géo : une position manquante vaut mieux qu'un blocage. */
+const LOCATE_TIMEOUT_MS = 4000;
+
+type LocateOptions = { fetchFn?: typeof fetch; timeoutMs?: number };
+
+/**
+ * Le centre d'une ville, au moment d'enregistrer un profil ou un besoin. API Géo en panne, trop lente
+ * ou ville inconnue : `undefined`, jamais d'erreur (l'enregistrement se fait sans position).
+ */
+export async function locateCity(
+  city: string,
+  postalCode?: string,
+  { fetchFn = fetch, timeoutMs = LOCATE_TIMEOUT_MS }: LocateOptions = {},
+): Promise<Location | undefined> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await findCityCenter(city, { postalCode, signal: controller.signal, fetchFn });
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Le profil d'un prestataire, avec la position de sa ville : sans elle, son rayon de déplacement ne
+ * sert à rien. Rien à faire si la ville n'est pas dans la saisie. Ville pas trouvée : le profil part
+ * sans position (le serveur efface l'ancienne si la ville a changé).
+ */
+export async function withCityLocation(
+  input: UpdateProviderProfileInput,
+  options?: LocateOptions,
+): Promise<UpdateProviderProfileInput> {
+  if (!input.city || input.location) return input;
+  const location = await locateCity(input.city, input.postalCode, options);
+  return location ? { ...input, location } : input;
 }

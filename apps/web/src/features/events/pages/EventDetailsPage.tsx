@@ -4,10 +4,15 @@ import {
   canRequestEventQuote,
   daysBetween,
   formatPrice,
+  groupEventQuotes,
   groupsToFind,
+  isWorthComparing,
+  summarizeEventChecklist,
   useCategories,
   useEvent,
+  useEventChecklist,
   useEventGuests,
+  useEventNeeds,
   useRemoveEventProvider,
   useSetEventProviderRetained,
   type Category,
@@ -21,6 +26,7 @@ import {
   Euro,
   FileText,
   LayoutGrid,
+  ListChecks,
   MapPin,
   Pencil,
   Plus,
@@ -53,7 +59,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { groupIcon } from '@/features/search/lib/searchDraft';
 import { useInView } from '@/hooks/useInView';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -62,7 +67,13 @@ import { toast } from '@/stores/toasts';
 import { EventProviderStatusBadge } from '../components/EventBadges';
 import { GuestsTab } from '../components/guests/GuestsTab';
 import { DeleteEventDialog } from '../components/DeleteEventDialog';
+import { UpcomingTasksCard } from '../components/checklist/UpcomingTasksCard';
+import { ChecklistTab } from '../components/checklist/ChecklistTab';
+import { BudgetTab } from '../components/budget/BudgetTab';
+import { CompareQuotesCard } from '../components/compare/CompareQuotesCard';
 import { EventBudgetCard } from '../components/EventBudgetCard';
+import { EventNeedsSection } from '../components/needs/EventNeedsSection';
+import { ToFindSection } from '../components/needs/ToFindSection';
 import { VerifiedIcon } from '../components/VerifiedIcon';
 import {
   EVENT_TYPE_ICONS,
@@ -73,17 +84,21 @@ import {
   todayInParis,
 } from '../lib/eventDisplay';
 import { eventSearchUrl } from '../lib/eventSearch';
+import { groupOfCategory, isOpenToday } from '../lib/needDisplay';
 
 /**
- * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Budget / Prestataires,
+ * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Checklist / Budget / Prestataires / Invités,
  * jauge du budget, prestataires avec leur devis, « À trouver » d'après les prestations souhaitées.
  */
 export function EventDetailsPage() {
   const { eventId = '' } = useParams();
   const details = useEvent(eventId);
+  // Chargés avec l'événement : arrivés après coup, ils pousseraient le reste de la page vers le bas.
+  const needs = useEventNeeds(eventId);
+  const checklist = useEventChecklist(eventId);
   usePageMeta(details.data?.event.name ?? 'Mon événement');
 
-  if (details.isPending) {
+  if (details.isPending || (details.isSuccess && (needs.isPending || checklist.isPending))) {
     return (
       <div role="status" aria-label="Chargement" className="flex flex-col gap-5">
         <Skeleton className="h-52 rounded-[22px]" />
@@ -105,9 +120,10 @@ export function EventDetailsPage() {
 
 type ProviderEntry = EventDetails['providers'][number];
 
-/** Les onglets de « Mon événement » (`?onglet=`). Tâches viendront plus tard (V2). */
+/** Les onglets de « Mon événement » (`?onglet=`). */
 const TABS = [
   { id: 'apercu', label: 'Vue d’ensemble', icon: LayoutGrid },
+  { id: 'checklist', label: 'Checklist', icon: ListChecks },
   { id: 'budget', label: 'Budget', icon: Euro },
   { id: 'prestataires', label: 'Prestataires', icon: Users },
   { id: 'invites', label: 'Invités', icon: UserRoundCheck },
@@ -121,12 +137,16 @@ const OVERVIEW_PROVIDERS = 3;
 function EventDetailsView({ details }: { details: EventDetails }) {
   const { event, providers } = details;
   const categories = useCategories().data ?? [];
+  const needsQuery = useEventNeeds(event.id);
+  const needs = needsQuery.data ?? [];
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const asked = params.get('onglet');
   const tab: TabId = isTab(asked) ? asked : 'apercu';
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // La tâche choisie dans « À faire bientôt », ouverte dans l'onglet « Checklist ».
+  const [openTaskId, setOpenTaskId] = useState<string>();
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
   const TypeIcon = EVENT_TYPE_ICONS[event.type];
@@ -134,6 +154,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   const location = useLocation();
   // Le nombre d'invités enregistrés, sur l'onglet (la liste est chargée une fois, partagée avec l'onglet).
   const guestTotal = useEventGuests(event.id).data?.length;
+  // Les tâches en retard ou à faire dans les 7 jours, sur l'onglet « Checklist ».
+  const checklist = useEventChecklist(event.id).data;
+  const urgentTasks = checklist ? summarizeEventChecklist(checklist, todayInParis()).urgent : 0;
   // Le h1 passé sous l'en-tête fixe du téléphone compte comme sorti de l'écran : le nom s'affiche au centre.
   const [titleRef, titleInView] = useInView<HTMLHeadingElement>(
     `-${MOBILE_PAGE_HEADER_HEIGHT}px 0px 0px 0px`,
@@ -142,12 +165,20 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   // « Mes événements ».
   const goBack = () => void (location.key === 'default' ? navigate('/evenements') : navigate(-1));
 
+  // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
+  const published = new Set(
+    needs
+      .filter((need) => isOpenToday(need, event))
+      .map((need) => groupOfCategory(need.categoryId, categories)?.id),
+  );
+  const canPublish = event.date >= todayInParis();
   const toFind = groupsToFind(
     event.desiredGroups,
     providers.map((p) => p.provider.categoryIds),
     categories,
-  );
+  ).filter((group) => !published.has(group.id));
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
+  const comparable = groupEventQuotes(providers, categories).filter(isWorthComparing);
   // « Ajouter un prestataire » et « Trouver » : la recherche du site « pour cet événement ».
   const addUrl = eventSearchUrl(event);
   const editUrl = `/evenements/${event.id}/modifier`;
@@ -164,10 +195,11 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     list.scrollTo?.({
       left: list.scrollLeft + item.left - box.left - (box.width - item.width) / 2,
     });
-    // Le nombre d'invités arrive après coup et élargit l'onglet : on recentre alors.
-  }, [tab, guestTotal]);
+    // Les pastilles arrivent après coup et élargissent leur onglet : on recentre alors.
+  }, [tab, guestTotal, urgentTasks]);
 
-  function showTab(id: TabId) {
+  function showTab(id: TabId, taskId?: string) {
+    setOpenTaskId(taskId);
     setParams(
       (p) => {
         if (id === 'apercu') p.delete('onglet');
@@ -296,38 +328,22 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     </section>
   );
 
+  const needsSection = needsQuery.isError ? (
+    <p role="alert" className="rounded-xl bg-red-50 p-4 text-destructive">
+      Impossible de charger tes besoins publiés. Réessaie dans un instant.
+    </p>
+  ) : (
+    <EventNeedsSection
+      event={event}
+      needs={needs}
+      categories={categories}
+      canPublish={canPublish}
+    />
+  );
+
   const aside = (
     <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
-      {toFind.length > 0 && (
-        <section aria-labelledby="to-find-title">
-          <h2 id="to-find-title" className="mb-2.5 px-0.5 font-sans text-lg font-extrabold">
-            À trouver
-          </h2>
-          <ul className="overflow-hidden rounded-[20px] bg-card shadow-card">
-            {toFind.map((group) => {
-              const Icon = groupIcon(group.slug);
-              return (
-                <li key={group.id} className="border-b last:border-b-0">
-                  <Link
-                    to={eventSearchUrl(event, group.slug)}
-                    aria-label={`Trouver : ${group.name}`}
-                    className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted"
-                  >
-                    <span
-                      aria-hidden
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-dashed border-title-accent text-title-accent"
-                    >
-                      <Icon className="size-[18px]" />
-                    </span>
-                    <b className="flex-1 text-[15px]">{group.name}</b>
-                    <span className="text-sm font-extrabold text-primary">Trouver</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <ToFindSection event={event} groups={toFind} canPublish={canPublish} />
       <div className="hidden flex-col gap-3 rounded-[20px] bg-card p-5 shadow-card sm:flex">
         {requestButton('w-full')}
         <Button
@@ -480,6 +496,17 @@ function EventDetailsView({ details }: { details: EventDetails }) {
             >
               <Icon aria-hidden />
               {label}
+              {id === 'checklist' && urgentTasks > 0 && (
+                <>
+                  <span
+                    aria-hidden
+                    className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-cta px-1.5 text-[13px] font-extrabold text-cta-foreground"
+                  >
+                    {urgentTasks}
+                  </span>
+                  <span className="sr-only"> ({urgentTasks} à faire maintenant)</span>
+                </>
+              )}
               {id === 'invites' && guestTotal !== undefined && guestTotal > 0 && (
                 <>
                   <span
@@ -498,27 +525,39 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         <TabsContent value="apercu" className="mt-4">
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="flex min-w-0 flex-col gap-5">
-              <EventBudgetCard
-                details={details}
-                categories={categories}
-                onShowDetail={() => showTab('budget')}
-              />
+              {checklist && (
+                <UpcomingTasksCard
+                  event={event}
+                  checklist={checklist}
+                  categories={categories}
+                  onShowChecklist={(taskId) => showTab('checklist', taskId)}
+                />
+              )}
+              <EventBudgetCard details={details} onShowDetail={() => showTab('budget')} />
+              {needsSection}
               {providersSection(OVERVIEW_PROVIDERS)}
             </div>
             {aside}
           </div>
         </TabsContent>
+        <TabsContent value="checklist" className="mt-4">
+          <ChecklistTab event={event} initialTaskId={openTaskId} />
+        </TabsContent>
         <TabsContent value="budget" className="mt-4">
-          <div className="max-w-[720px]">
-            <EventBudgetCard details={details} categories={categories} detailed />
-          </div>
+          <BudgetTab details={details} />
         </TabsContent>
         <TabsContent value="invites" className="mt-4">
           <GuestsTab event={event} />
         </TabsContent>
         <TabsContent value="prestataires" className="mt-4">
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-            {providersSection()}
+            <div className="flex min-w-0 flex-col gap-5">
+              {comparable.map((group) => (
+                <CompareQuotesCard key={group.category.id} eventId={event.id} group={group} />
+              ))}
+              {needsSection}
+              {providersSection()}
+            </div>
             {aside}
           </div>
         </TabsContent>
@@ -529,8 +568,8 @@ function EventDetailsView({ details }: { details: EventDetails }) {
           (`EventsLayout`, un `transform` sur <main>) déplacerait sinon une barre `fixed` avec la page. Leur place
           est réservée en bas de la page (`data-phone-action-bar`, `index.css`) : le dernier prestataire et le pied
           de page ne passent pas dessous. */}
-      {/* Sur l'onglet « Invités », ses propres actions (« Importer », « Ajouter un invité », `GuestsTab`). */}
-      {tab !== 'invites' &&
+      {/* « Checklist », « Budget » et « Invités » ont leurs propres actions (`ChecklistTab`…). */}
+      {(tab === 'apercu' || tab === 'prestataires') &&
         createPortal(
           <div
             data-phone-action-bar
@@ -613,13 +652,15 @@ function ProviderRow({
 }) {
   const { provider, status, link, latestQuote } = entry;
   const category = categories.find((c) => c.id === provider.categoryIds[0]);
-  // Le montant du dernier devis (envoyé ou accepté) ; « devis attendu » tant qu'il n'y en a pas.
+  // Le montant du dernier devis (envoyé ou accepté), « devis expiré » passé sa date de validité ; « devis attendu » tant qu'il n'y en a pas.
   const amount =
     latestQuote && (latestQuote.status === 'sent' || latestQuote.status === 'accepted')
       ? formatPrice(latestQuote.totalAmount)
-      : status === 'requested'
-        ? 'devis attendu'
-        : null;
+      : latestQuote?.status === 'expired'
+        ? 'devis expiré'
+        : status === 'requested'
+          ? 'devis attendu'
+          : null;
   // Une ligne d'actions seulement s'il y a quelque chose à montrer (un statut autre que « Ajouté », un bouton).
   const hasActions = status !== 'added' || Boolean(link.quoteRequestId);
   return (

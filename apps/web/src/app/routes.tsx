@@ -279,6 +279,26 @@ export const routes: RouteObject[] = [
                     .AddProviderRedirect,
                 }),
               },
+              ...[':eventId/besoins/nouveau', ':eventId/besoins/:needId/modifier'].map((path) => ({
+                path,
+                lazy: async () => ({
+                  Component: (await import('@/features/events/pages/EventNeedFormPage'))
+                    .EventNeedFormPage,
+                }),
+              })),
+              {
+                path: ':eventId/besoins/:needId',
+                lazy: async () => ({
+                  Component: (await import('@/features/events/pages/EventNeedPage')).EventNeedPage,
+                }),
+              },
+              {
+                path: ':eventId/comparer/:categorySlug',
+                lazy: async () => ({
+                  Component: (await import('@/features/events/pages/CompareQuotesPage'))
+                    .CompareQuotesPage,
+                }),
+              },
               {
                 path: ':eventId/devis',
                 lazy: async () => ({
@@ -370,6 +390,21 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import('@/features/provider-profile/pages/MyPublicPage'))
                     .MyPublicPage,
+                }),
+              },
+              {
+                // « Publier un besoin », côté prestataire : les besoins des clients qui le concernent.
+                path: 'opportunites',
+                lazy: async () => ({
+                  Component: (await import('@/features/opportunities/pages/OpportunitiesPage'))
+                    .OpportunitiesPage,
+                }),
+              },
+              {
+                path: 'opportunites/:needId',
+                lazy: async () => ({
+                  Component: (await import('@/features/opportunities/pages/OpportunityPage'))
+                    .OpportunityPage,
                 }),
               },
               {

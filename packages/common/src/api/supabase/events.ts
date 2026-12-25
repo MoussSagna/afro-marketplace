@@ -6,6 +6,7 @@ import {
   computeEventProviderStatus,
   computeEventStatus,
   countEventProviders,
+  effectiveQuoteStatus,
   resolveEventBudget,
   summarizeEventBudget,
   toQuoteEventType,
@@ -65,12 +66,14 @@ const linkNotFound = () =>
 interface MyEventRow {
   id: string;
   event: EventRow;
+  /** La somme des dépenses ajoutées à la main. */
+  manual_expenses: number;
   providers: {
     link: EventProviderRow;
     request_status: QuoteRequestStatus | null;
     provider: CardRow;
     /** Le dernier devis de la demande liée (montant et statut), s'il y en a un. */
-    latest_quote: { total_amount: number; status: QuoteStatus } | null;
+    latest_quote: { total_amount: number; status: QuoteStatus; valid_until: string } | null;
   }[];
 }
 
@@ -90,16 +93,25 @@ function toDetails(row: MyEventRow): EventDetails {
     }),
     provider: toProviderCard(p.provider),
     ...(p.latest_quote && {
-      latestQuote: { totalAmount: p.latest_quote.total_amount, status: p.latest_quote.status },
+      latestQuote: {
+        totalAmount: p.latest_quote.total_amount,
+        status: effectiveQuoteStatus(
+          { status: p.latest_quote.status, validUntil: p.latest_quote.valid_until },
+          today(),
+        ),
+        validUntil: p.latest_quote.valid_until,
+      },
     }),
   }));
   const statuses = providers.map((p) => p.status);
+  const manualExpenses = row.manual_expenses;
   return {
     event,
     providerIds: providers.map((p) => p.link.providerId),
     status: computeEventStatus(event, statuses, today()),
     counts: countEventProviders(statuses),
-    budget: summarizeEventBudget({ event, providers }),
+    budget: summarizeEventBudget({ event, providers, manualExpenses }),
+    manualExpenses,
     providers,
   };
 }
@@ -177,8 +189,8 @@ export function eventsApi(supabase: SupabaseClient): EventsApi {
         .order('date');
       if (error) throw fromDbError(error);
       return (data as MyEventRow[]).map((row) => {
-        const { event, providerIds, status, counts, budget } = toDetails(row);
-        return { event, providerIds, status, counts, budget };
+        const { providers: _providers, ...summary } = toDetails(row);
+        return summary;
       });
     },
 

@@ -11,15 +11,18 @@ export const EVENT_SEARCH_PARAM = 'evenement';
 
 /**
  * L'adresse de la recherche pour un événement : sa ville, sa date (seulement les prestataires
- * disponibles ce jour-là) et, si on la donne, une famille de prestations (`traiteur-boissons`…).
+ * disponibles ce jour-là) et, si on la donne, une famille (`traiteur-boissons`…) ou une sous-catégorie
+ * (`traiteurs`). `subcategories` : plusieurs sous-catégories de cette famille.
  */
 export function eventSearchUrl(
   event: Pick<PlannedEvent, 'id' | 'city' | 'date'>,
-  groupSlug?: string,
+  categorySlug?: string,
+  subcategories?: string[],
 ): string {
   const params = new URLSearchParams({ [EVENT_SEARCH_PARAM]: event.id });
   const filters = paramsFromFilters({
-    category: groupSlug || undefined,
+    category: categorySlug || undefined,
+    subcategories,
     city: event.city,
     date: event.date,
   });

@@ -23,6 +23,17 @@ export function addDays(isoDate: string, days: number): string {
   return toIsoDate(new Date(parseIsoDate(isoDate).getTime() + days * MS_PER_DAY));
 }
 
+/**
+ * Ajoute (ou retire) des mois à un jour ISO. Un jour qui n'existe pas devient le dernier du mois :
+ * un mois avant le 31 mars → 28 février.
+ */
+export function addMonths(isoDate: string, months: number): string {
+  const date = parseIsoDate(isoDate);
+  const [year, month] = [date.getUTCFullYear(), date.getUTCMonth() + months];
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return toIsoDate(new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), lastDay))));
+}
+
 /** Ajoute des jours à une date-heure, renvoie une date-heure ISO complète. */
 export function addDaysToDateTime(date: Date, days: number): string {
   return new Date(date.getTime() + days * MS_PER_DAY).toISOString();

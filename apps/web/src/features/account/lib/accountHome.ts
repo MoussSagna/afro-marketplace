@@ -4,7 +4,9 @@ import {
   CircleHelp,
   Eye,
   FileText,
+  GraduationCap,
   Inbox,
+  Megaphone,
   MessageSquareText,
   Star,
   Store,
@@ -12,12 +14,15 @@ import {
 } from 'lucide-react';
 import { accountSectionsFor, type AccountSectionId } from './accountSections';
 
-/** Une ligne de l'accueil du compte (téléphone) : icône, titre, phrase, et la page qu'elle ouvre. */
+/**
+ * Une ligne de l'accueil du compte (téléphone) : icône, titre, phrase, et la page qu'elle ouvre.
+ * Sans `href` : « Revoir le tutoriel », qui ouvre les fenêtres par-dessus la page.
+ */
 interface AccountHomeRow {
   id: string;
   label: string;
   description: string;
-  href: string;
+  href?: string;
   icon: LucideIcon;
 }
 
@@ -78,6 +83,12 @@ export function accountHomeGroups(
     id: 'aide',
     title: 'Aide',
     rows: [
+      {
+        id: 'tutoriel',
+        label: 'Revoir le tutoriel',
+        description: 'Wenzee en trois étapes',
+        icon: GraduationCap,
+      },
       {
         id: 'comment-ca-marche',
         label: 'Comment ça marche',
@@ -146,6 +157,13 @@ export function accountHomeGroups(
             },
           ]
         : []),
+      {
+        id: 'opportunites',
+        label: 'Opportunités',
+        description: 'Les besoins des clients près de chez toi',
+        href: '/pro/opportunites',
+        icon: Megaphone,
+      },
       {
         id: 'reservations',
         label: 'Réservations',

@@ -43,7 +43,7 @@ function acceptAkwabaQuote() {
 }
 
 describe('Mon événement : bandeau et onglets', () => {
-  it('type, nom, date, lieu, invités prévus, « Modifier » ; quatre onglets, « Vue d’ensemble » ouverte', async () => {
+  it('type, nom, date, lieu, invités prévus, « Modifier » ; cinq onglets, « Vue d’ensemble » ouverte', async () => {
     await showWedding();
     const h1 = screen.getByRole('heading', { level: 1 });
     const hero = h1.closest('header')!;
@@ -60,7 +60,13 @@ describe('Mon événement : bandeau et onglets', () => {
       within(tabs)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Vue d’ensemble', 'Budget', 'Prestataires', expect.stringMatching(/^Invités/)]);
+    ).toEqual([
+      'Vue d’ensemble',
+      expect.stringMatching(/^Checklist/),
+      'Budget',
+      'Prestataires',
+      expect.stringMatching(/^Invités/),
+    ]);
     expect(within(tabs).getByRole('tab', { name: 'Vue d’ensemble' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -79,7 +85,7 @@ describe('Mon événement : bandeau et onglets', () => {
       'aria-selected',
       'true',
     );
-    expect(await screen.findByRole('list', { name: 'Détail par prestataire' })).toBeVisible();
+    expect(await screen.findByRole('list', { name: 'Postes du budget' })).toBeVisible();
   });
 });
 
@@ -93,7 +99,7 @@ describe('Mon événement : carte Budget', () => {
     const card = screen.getByRole('region', { name: 'Budget de l’événement' });
     const text = normalize(card.textContent);
     expect(text).toContain('Budget total, privé15 000 €');
-    expect(text).toContain('Engagé (devis acceptés)0 €');
+    expect(text).toContain('Engagé0 €');
     expect(text).toContain('Reste15 000 €');
     expect(text).toContain('Devis reçus : 550 € (pas encore engagés)');
     expect(within(card).queryByRole('link', { name: 'Ajouter un budget' })).toBeNull();
@@ -133,35 +139,12 @@ describe('Mon événement : carte Budget', () => {
     expect(router.state.location.search).toBe('?etape=4');
   });
 
-  it('« Voir le détail du budget » : onglet Budget, détail par prestataire et rappel de la fourchette', async () => {
+  it('« Voir le détail du budget » ouvre l’onglet Budget', async () => {
     const { router } = await showWedding();
     await userEvent.click(screen.getByRole('button', { name: /Voir le détail du budget/ }));
     expect(screen.getByRole('tab', { name: 'Budget' })).toHaveAttribute('aria-selected', 'true');
     expect(router.state.location.search).toBe('?onglet=budget');
-
-    const lines = within(screen.getByRole('list', { name: 'Détail par prestataire' }))
-      .getAllByRole('listitem')
-      .map((li) => normalize(li.textContent));
-    // Akwaba : devis reçu ; Saveurs de Dakar : demande envoyée, pas encore de devis. Les deux autres
-    // ne sont pas encore contactés : pas de ligne.
-    expect(lines).toEqual([
-      'Saveurs de DakarTraiteursEn attente—',
-      'Compagnie AkwabaDanseDevis reçu550 €',
-    ]);
-    expect(
-      screen.getByText(/Les prestataires ne voient que la fourchette 10 000 – 20 000 €/),
-    ).toBeVisible();
-  });
-
-  it('onglet Budget : un devis accepté passe en « Engagé »', async () => {
-    acceptAkwabaQuote();
-    renderRoute(`${WEDDING}?onglet=budget`, { as: 'user-aissatou' });
-    const list = await screen.findByRole('list', { name: 'Détail par prestataire' });
-    const akwaba = within(list).getByText('Compagnie Akwaba').closest('li')!;
-    expect(normalize(akwaba.textContent)).toContain('Engagé550 €');
-    expect(normalize((await budgetRing()).getAttribute('aria-label'))).toBe(
-      'Budget engagé : 4 %, 550 € sur 15 000 €',
-    );
+    expect(await screen.findByRole('list', { name: 'Postes du budget' })).toBeVisible();
   });
 });
 
@@ -209,18 +192,17 @@ describe('Mon événement : prestataires et « À trouver »', () => {
     const section = screen.getByRole('region', { name: 'À trouver' });
     expect(
       within(section)
-        .getAllByRole('link')
+        .getAllByRole('link', { name: /^Chercher/ })
         .map((a) => a.getAttribute('aria-label')),
     ).toEqual([
-      'Trouver : Organisation & lieux',
-      'Trouver : Mode & tenues',
-      'Trouver : Beauté & soins',
+      'Chercher : Organisation & lieux',
+      'Chercher : Mode & tenues',
+      'Chercher : Beauté & soins',
     ]);
     const wedding = mockDb.data.events.find((e) => e.id === 'evt-mariage-aissatou')!;
-    expect(within(section).getByRole('link', { name: 'Trouver : Beauté & soins' })).toHaveAttribute(
-      'href',
-      eventSearchUrl(wedding, 'beaute-soins'),
-    );
+    expect(
+      within(section).getByRole('link', { name: 'Chercher : Beauté & soins' }),
+    ).toHaveAttribute('href', eventSearchUrl(wedding, 'beaute-soins'));
     // « Ajouter un prestataire » : la même recherche, sans famille (plus de page /ajouter).
     for (const link of screen.getAllByRole('link', { name: 'Ajouter un prestataire' })) {
       expect(link).toHaveAttribute('href', eventSearchUrl(wedding));
@@ -248,7 +230,7 @@ describe('Mon événement : prestataires et « À trouver »', () => {
     );
     // Plus de prestataire de la famille Traiteur : elle revient dans « À trouver ».
     expect(
-      await screen.findByRole('link', { name: 'Trouver : Traiteur & boissons' }),
+      await screen.findByRole('link', { name: 'Chercher : Traiteur & boissons' }),
     ).toBeVisible();
   });
 

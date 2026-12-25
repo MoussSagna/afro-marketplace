@@ -1,5 +1,29 @@
 # @afro/web
 
+## 0.8.0
+
+### Minor Changes
+
+- 7696899: Publier un besoin : la demande de devis dit qu'elle vient d'une proposition, le besoin passe en « Pourvu » quand un devis est accepté, et des e-mails préviennent le client et les prestataires.
+- 65516f8: Publier un besoin : depuis « Mon événement », décris ce qu’il te manque et reçois les propositions des prestataires concernés.
+- 56a620f: Mon événement, onglet Budget : voir ce qu'un devis reçu changerait avant de l'accepter, et être alerté quand le budget est dépassé, avec les postes en cause.
+- 8d1bc15: Mon événement, onglet Budget : noter ses paiements (acompte, solde), voir la liste « À payer » avec les dates, et retrouver ce qui a été versé sur une réservation annulée.
+- ee02e6f: Mon événement, onglet Budget : répartir son budget par poste, ajouter les dépenses faites hors de Wenzee, et voir d'un coup d'œil ce qui reste, ce qui est payé et ce qui dépasse.
+- dc3d9f8: Mon événement : « À faire bientôt » montre les prochaines tâches dès la vue d'ensemble, et si la date de l'événement change, tes tâches peuvent suivre en un clic.
+- 826f33d: Mon événement, nouvel onglet Checklist : une liste de tâches proposée selon l'événement, avec une date conseillée pour chacune, à cocher, modifier et compléter. Ce que tu fais sur Wenzee se coche tout seul.
+- 89618b2: Checklist d'un événement : le lundi matin, un seul e-mail rappelle ce qui est à faire cette semaine. Il se règle dans l'onglet Checklist ou dans Mon compte.
+- cfb505f: Comparer les devis : dès deux devis du même métier, on les voit côte à côte depuis « Mon événement ». Un devis expiré ne compte plus dans le budget.
+- 25bc3ef: Opportunités : les prestataires voient les besoins des clients qui les concernent (leur métier, leur zone, leurs dates libres) et se proposent.
+- 06660ff: Premiers pas : une carte montre à un nouveau client ou prestataire les 4 étapes pour démarrer. Elle se coche toute seule, se masque, et disparaît une fois finie.
+- 7395018: Comparer les devis : la fenêtre « Accepter » montre ce qui reste au budget, et on peut ensuite refuser les autres devis en une fois, en prévenant leurs prestataires.
+- e6982d9: Tutoriel de bienvenue : à la première connexion, trois fenêtres expliquent Wenzee au client ou au prestataire. On peut le passer, et le revoir depuis « Mon compte ».
+
+### Patch Changes
+
+- 5d0c181: Mon événement : une réservation annulée ne compte plus dans le montant engagé du budget.
+- b3dddc7: Recherche : le filtre « Se déplace jusqu’à… » trouve aussi les vrais prestataires, dont la position est maintenant enregistrée avec leur ville.
+- @afro/common@0.8.0
+
 ## 0.7.1
 
 ### Patch Changes

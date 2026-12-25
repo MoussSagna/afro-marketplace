@@ -61,7 +61,9 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   réservations, tableau de bord, vue `my_bookings`), `reviews.ts` (S7 : avis, réponses, vue
   `my_received_reviews`, signalements ; la note du prestataire est tenue à jour par un trigger), `events.ts` (S8 : planificateur,
   vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL
-  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur), `favorites.ts` (S10b :
+  avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur), `eventNeeds.ts` (besoins publiés :
+  le client par les tables, le prestataire par des fonctions SQL qui ne renvoient que les champs permis), `eventFinances.ts` (budget détaillé d'un
+  événement : fonctions SQL qui renvoient le budget à jour), `eventChecklist.ts` (checklist d'un événement, même principe), `favorites.ts` (S10b :
   favoris du compte, table `favorites`). Côté écrans, `queries/useFavoritesSync.ts` relie le store local des
   favoris (site et app) au compte connecté ; il est monté par `FavoritesSync` dans `AppProviders`. `errors.ts` traduit
   les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes
@@ -96,7 +98,7 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   résultat (`record_notification_email` : envoyé, à réessayer, abandonné, pas d'e-mail). Une action ne dépend donc
   jamais du service d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
   `notification_prefs_group`, un déclencheur, un test pgTAP, puis son modèle dans `_shared/emails/templates.ts` et
-  ses tests.
+  ses tests. L'e-mail du lundi (checklist) ne vient pas d'un déclencheur mais d'une tâche planifiée, `queue_weekly_task_emails`.
 - **Notifications push** (sprint 15, en cours) : la table `push_devices` garde les téléphones à prévenir. On n'y écrit que
   par `register_push_device`, qui reprend le jeton à l'ancien compte du téléphone. L'app doit appeler
   `unregisterPushDevice` **avant** `signOut` (après, il n'y a plus de session). L'envoi suit le même chemin que les e-mails, avec
@@ -153,16 +155,16 @@ Dans les tests web, `apps/web/src/test/setup.ts` appelle `mockDb.reset()` après
 
 ### Routes et espaces (lot 2)
 
-| Espace           | Préfixe                                                                                         | Garde                                                            | Gabarit                                   |
-| ---------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
-| Public (client)  | `/`, `/recherche`, `/categories/:slug`, `/favoris`                                              | `<ClientSideOnly />` : prestataire connecté → `/pro`             | `PublicLayout`                            |
-| Public           | `/prestataires/:slug`, `/comment-ca-marche`, `/faq`, pages légales, `/deconnexion`              | aucune (fiche : un prestataire ne voit que la sienne, en aperçu) | `PublicLayout`                            |
-| Visiteurs        | `/devenir-prestataire`                                                                          | `<VisitorOnly />` : connecté → son espace                        | `PublicLayout`                            |
-| Authentification | `/connexion`, `/inscription`, `/mot-de-passe-oublie`                                            | aucune                                                           | `AuthLayout` (écran partagé, sans navbar) |
-| Client           | `/espace/…` (demandes, reservations, messages, avis, compte), `/prestataires/:slug/demande`     | `<RequireAuth area="client" />` : prestataire → `/pro`           | `ClientLayout` (onglets)                  |
-| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, devis ; `ajouter` redirige)  | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
-| Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, compte, onboarding) | `<RequireAuth area="provider" />` : client → `/espace/demandes`  | `ProLayout` (menu latéral)                |
-| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                           | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu brun, sans pied)      |
+| Espace           | Préfixe                                                                                                     | Garde                                                            | Gabarit                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
+| Public (client)  | `/`, `/recherche`, `/categories/:slug`, `/favoris`                                                          | `<ClientSideOnly />` : prestataire connecté → `/pro`             | `PublicLayout`                            |
+| Public           | `/prestataires/:slug`, `/comment-ca-marche`, `/faq`, pages légales, `/deconnexion`                          | aucune (fiche : un prestataire ne voit que la sienne, en aperçu) | `PublicLayout`                            |
+| Visiteurs        | `/devenir-prestataire`                                                                                      | `<VisitorOnly />` : connecté → son espace                        | `PublicLayout`                            |
+| Authentification | `/connexion`, `/inscription`, `/mot-de-passe-oublie`                                                        | aucune                                                           | `AuthLayout` (écran partagé, sans navbar) |
+| Client           | `/espace/…` (demandes, reservations, messages, avis, compte), `/prestataires/:slug/demande`                 | `<RequireAuth area="client" />` : prestataire → `/pro`           | `ClientLayout` (onglets)                  |
+| Événements       | `/evenements/…` (planificateur : liste, nouveau, détail, modifier, devis, `besoins/…` ; `ajouter` redirige) | `<RequireAuth area="client" />`                                  | `EventsLayout` (navbar seule)             |
+| Prestataire      | `/pro/…` (tableau de bord, demandes, devis, messages, agenda, avis, profil, compte, onboarding)             | `<RequireAuth area="provider" />` : client → `/espace/demandes`  | `ProLayout` (menu latéral)                |
+| Admin            | `/admin/…` (prestataires, signalements, utilisateurs)                                                       | `<RequireAuth area="admin" />` → sinon « Accès refusé »          | `AdminLayout` (menu brun, sans pied)      |
 
 Comptes séparés (V2-1a) : les gardes et les menus s'appuient sur les fonctions pures de
 `src/features/auth/lib/areaAccess.ts` (`areaRedirect`, `clientSideRedirect`, `visitorOnlyRedirect`, `homeFor`,
@@ -238,11 +240,13 @@ d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un comp
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`
   pour les décisions à motif.
 - `src/features/events/` (planificateur, page « Événements ») : `EventsPage`, `EventFormPage` (création ET
-  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `AddProviderRedirect`
+  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `EventNeedFormPage` et `EventNeedPage` (publier un besoin, `components/needs/`), l'onglet Budget (`components/budget/`), `AddProviderRedirect`
   (ancienne adresse `/ajouter` → recherche « pour un événement »), `RequestQuotesPage` ; `components/AddToEventButton`
   (fiche prestataire), `EventSearchBanner` et `AddToEventCardButton` (recherche « pour un événement »,
   `lib/eventSearch.ts`, `lib/useEventSearchContext.ts`).
   Affichage : `lib/eventDisplay.ts` (icônes et photos par type, tons des statuts, familles conseillées).
+- `src/features/opportunities/` (« Publier un besoin », côté prestataire) : `OpportunitiesPage`, `OpportunityPage`,
+  `components/ProposalForm`, `lib/opportunityDisplay.ts` (tri, délai, état), `lib/useOpenOpportunities.ts` (pastille, tableau de bord).
 - `src/features/messaging/` (messagerie C4 / S5) : `MessagesPage` (liste OU fil sur téléphone, selon l'adresse) ; sur
   téléphone (`useIsPhone`), `PhoneConversationList` (titre, loupe, pastilles `?filtre=`, lignes façon app) et le fil en plein
   écran ; `lib/conversationFilters.ts` (filtres, recherche, étiquettes, séparateurs de jour). Le statut des demandes vient de

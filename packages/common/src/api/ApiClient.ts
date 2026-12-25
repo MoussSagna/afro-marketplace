@@ -5,6 +5,20 @@ import type {
   EventGuestImportResult,
   EventGuestInput,
   EventInput,
+  EventChecklist,
+  EventFinances,
+  EventTaskInput,
+  MoveEventTasksInput,
+  SetEventTaskDoneInput,
+  StartEventChecklistInput,
+  AddEventExpenseInput,
+  AddEventPaymentInput,
+  SaveEventBudgetPostsInput,
+  UpdateEventExpenseInput,
+  EventNeedInput,
+  EventNeedSummary,
+  EventProposal,
+  EventProposalInput,
   EventProvider,
   EventSummary,
   PlannedEvent,
@@ -45,6 +59,7 @@ import type {
   ModerateProviderInput,
   Offering,
   OfferingInput,
+  Opportunity,
   ProviderCard,
   ProviderDashboard,
   ProviderDetails,
@@ -57,6 +72,7 @@ import type {
   QuoteRequest,
   QuoteRequestDetails,
   QuoteRequestSummary,
+  ReceivedProposal,
   ReplyToReviewInput,
   ResendOtpInput,
   ResetPasswordInput,
@@ -103,6 +119,10 @@ export interface ApiClient {
   signInAsDemo(userId: string): Promise<Session>;
   getMe(): Promise<User>;
   updateMe(input: UpdateMeInput): Promise<User>;
+  /** Le tutoriel de bienvenue a été vu ou passé : il ne s'ouvrira plus tout seul, sur aucun appareil. */
+  markTutorialSeen(): Promise<void>;
+  /** La carte « Premiers pas » est masquée ou finie : elle ne revient pas, sur aucun appareil. */
+  dismissGettingStarted(): Promise<void>;
   /** Anonymise le compte (RGPD). */
   deleteMe(): Promise<void>;
   /** « Mon compte › Sécurité » : vérifie le mot de passe actuel puis le remplace. */
@@ -178,6 +198,11 @@ export interface ApiClient {
   /** Règle n° 5 : crée la réservation, bloque la date, remplace les autres versions. */
   acceptQuote(quoteId: string, input: AcceptQuoteInput): Promise<Booking>;
   declineQuote(quoteId: string): Promise<Quote>;
+  /**
+   * Le client a réservé quelqu'un d'autre : ces devis sont refusés ensemble, et chaque prestataire reçoit
+   * « … a choisi un autre prestataire ». Un devis qui n'attendait plus de réponse est ignoré.
+   */
+  declineOtherQuotes(quoteIds: string[]): Promise<void>;
   listBookings(side: Side): Promise<BookingSummary[]>;
   cancelBooking(bookingId: string, input: CancelBookingInput): Promise<Booking>;
   getProviderDashboard(): Promise<ProviderDashboard>;
@@ -276,6 +301,80 @@ export interface ApiClient {
     eventId: string,
     input: ImportEventGuestsInput,
   ): Promise<EventGuestImportResult>;
+
+  // --- Besoins publiés pour un événement (24/12/2026), côté client. Seul l'organisateur y a accès.
+  /**
+   * Le budget détaillé d'un événement à soi : postes, dépenses ajoutées à la main, réservations et
+   * paiements notés. Les totaux se calculent avec `summarizeEventFinances`. Les actions ci-dessous
+   * renvoient toutes le budget à jour.
+   */
+  getEventFinances(eventId: string): Promise<EventFinances>;
+  /** Enregistre la liste COMPLÈTE des postes ; les dépenses d'un poste retiré passent dans « Autre ». */
+  saveEventBudgetPosts(eventId: string, input: SaveEventBudgetPostsInput): Promise<EventFinances>;
+  /** Ajoute une dépense hors Wenzee, avec ce qui est déjà payé. */
+  addEventExpense(eventId: string, input: AddEventExpenseInput): Promise<EventFinances>;
+  /** Modifie une dépense ; un montant sous ce qui est déjà payé est refusé (422 `amount_below_paid`). */
+  updateEventExpense(
+    eventId: string,
+    expenseId: string,
+    input: UpdateEventExpenseInput,
+  ): Promise<EventFinances>;
+  /** Supprime une dépense et ses paiements. */
+  deleteEventExpense(eventId: string, expenseId: string): Promise<EventFinances>;
+  /** Note un paiement, jamais au-delà de ce qui reste à payer (422 `payment_too_high`). */
+  addEventPayment(eventId: string, input: AddEventPaymentInput): Promise<EventFinances>;
+  /** Retire un paiement (erreur de saisie, ou remboursement reçu). */
+  deleteEventPayment(eventId: string, paymentId: string): Promise<EventFinances>;
+
+  // --- Checklist d'un événement (25/12/2026), côté client. Seul l'organisateur y a accès.
+  /**
+   * Les tâches d'un événement à soi et les faits qui en cochent certaines toutes seules. Le retard et la
+   * progression se calculent avec `summarizeEventChecklist`. Les actions renvoient toutes la checklist à jour.
+   */
+  getEventChecklist(eventId: string): Promise<EventChecklist>;
+  /** Commence la checklist : la liste de `buildChecklist`, ou vide. Une seule fois (409 `checklist_already_started`). */
+  startEventChecklist(eventId: string, input: StartEventChecklistInput): Promise<EventChecklist>;
+  /** Ajoute une tâche (la checklist commence si besoin). */
+  addEventTask(eventId: string, input: EventTaskInput): Promise<EventChecklist>;
+  /** Remplace une tâche, sauf sa case à cocher. */
+  updateEventTask(eventId: string, taskId: string, input: EventTaskInput): Promise<EventChecklist>;
+  /** Coche ou décoche ; `null` laisse les faits décider (voir `taskDoneChoice`). */
+  setEventTaskDone(
+    eventId: string,
+    taskId: string,
+    input: SetEventTaskDoneInput,
+  ): Promise<EventChecklist>;
+  /** Change la date des tâches qui suivent celle de l'événement (`planTaskShift`). Les autres sont ignorées. */
+  moveEventTasks(eventId: string, input: MoveEventTasksInput): Promise<EventChecklist>;
+  deleteEventTask(eventId: string, taskId: string): Promise<EventChecklist>;
+
+  /** Les besoins de l'événement (ouverts et fermés), du premier publié au dernier. */
+  listEventNeeds(eventId: string): Promise<EventNeedSummary[]>;
+  /** Publie un besoin : il devient visible des prestataires concernés (`canSeeNeed`). */
+  createEventNeed(eventId: string, input: EventNeedInput): Promise<EventNeedSummary>;
+  /** Remplace toutes les informations d'un besoin ouvert (409 `need_closed` sinon). */
+  updateEventNeed(
+    eventId: string,
+    needId: string,
+    input: EventNeedInput,
+  ): Promise<EventNeedSummary>;
+  /** « J'ai trouvé » : le besoin n'est plus proposé à personne. */
+  closeEventNeed(eventId: string, needId: string): Promise<EventNeedSummary>;
+  /** Les propositions à lire, de la plus récente à la plus ancienne. */
+  listNeedProposals(eventId: string, needId: string): Promise<ReceivedProposal[]>;
+  /** Décline une proposition : elle quitte la liste, le prestataire ne peut pas la renvoyer. */
+  declineEventProposal(eventId: string, needId: string, proposalId: string): Promise<void>;
+
+  // --- Opportunités (24/12/2026), côté prestataire
+  /** Les besoins qui me concernent, du plus récent au plus ancien (vide si mon profil n'est pas publié). */
+  listOpportunities(): Promise<Opportunity[]>;
+  /** Un besoin qui me concerne, ou auquel j'ai répondu. 404 `need_not_found` sinon. */
+  getOpportunity(needId: string): Promise<Opportunity>;
+  /** Les besoins auxquels j'ai répondu (`myProposal` toujours présent), même fermés. */
+  listMyProposals(): Promise<Opportunity[]>;
+  sendEventProposal(needId: string, input: EventProposalInput): Promise<EventProposal>;
+  /** Retire ma proposition ; je peux la renvoyer tant que le besoin est ouvert. */
+  withdrawEventProposal(needId: string): Promise<void>;
 
   // --- Administration (lot 8)
   getAdminOverview(): Promise<AdminOverview>;

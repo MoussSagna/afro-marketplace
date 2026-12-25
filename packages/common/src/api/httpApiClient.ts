@@ -3,6 +3,12 @@ import {
   eventDetailsSchema,
   eventGuestImportResultSchema,
   eventGuestSchema,
+  eventChecklistSchema,
+  eventFinancesSchema,
+  eventNeedSummarySchema,
+  eventProposalSchema,
+  opportunitySchema,
+  receivedProposalSchema,
   idSchema,
   eventProviderSchema,
   eventSchema,
@@ -131,6 +137,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     signInAsDemo: (userId) => request('POST', '/auth/demo-sign-in', sessionSchema, { userId }),
     getMe: () => get('/me', userSchema),
     updateMe: (input) => request('PATCH', '/me', userSchema, input),
+    markTutorialSeen: () => request('POST', '/me/tutorial-seen', noContent),
+    dismissGettingStarted: () => request('POST', '/me/getting-started-dismissed', noContent),
     deleteMe: () => request('DELETE', '/me', noContent),
     changePassword: (input) => request('POST', '/me/password', noContent, input),
 
@@ -196,6 +204,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     acceptQuote: (quoteId, input) =>
       request('POST', `/quotes/${id(quoteId)}/accept`, bookingSchema, input),
     declineQuote: (quoteId) => request('POST', `/quotes/${id(quoteId)}/decline`, quoteSchema),
+    declineOtherQuotes: (quoteIds) =>
+      request('POST', '/quotes/decline-others', noContent, { quoteIds }),
     listBookings: (side) =>
       get(`/bookings${toQueryString({ side })}`, z.array(bookingSummarySchema)),
     cancelBooking: (bookingId, input) =>
@@ -287,6 +297,84 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       request('POST', `/events/${id(eventId)}/guests/delete`, noContent, { guestIds }),
     importEventGuests: (eventId, input) =>
       request('POST', `/events/${id(eventId)}/guests/import`, eventGuestImportResultSchema, input),
+
+    // Besoins publiés et propositions
+    getEventFinances: (eventId) => get(`/events/${id(eventId)}/finances`, eventFinancesSchema),
+    saveEventBudgetPosts: (eventId, input) =>
+      request('PUT', `/events/${id(eventId)}/finances/posts`, eventFinancesSchema, input),
+    addEventExpense: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/finances/expenses`, eventFinancesSchema, input),
+    updateEventExpense: (eventId, expenseId, input) =>
+      request(
+        'PUT',
+        `/events/${id(eventId)}/finances/expenses/${id(expenseId)}`,
+        eventFinancesSchema,
+        input,
+      ),
+    deleteEventExpense: (eventId, expenseId) =>
+      request(
+        'DELETE',
+        `/events/${id(eventId)}/finances/expenses/${id(expenseId)}`,
+        eventFinancesSchema,
+      ),
+    addEventPayment: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/finances/payments`, eventFinancesSchema, input),
+    deleteEventPayment: (eventId, paymentId) =>
+      request(
+        'DELETE',
+        `/events/${id(eventId)}/finances/payments/${id(paymentId)}`,
+        eventFinancesSchema,
+      ),
+    getEventChecklist: (eventId) => get(`/events/${id(eventId)}/checklist`, eventChecklistSchema),
+    startEventChecklist: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/checklist`, eventChecklistSchema, input),
+    addEventTask: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/checklist/tasks`, eventChecklistSchema, input),
+    updateEventTask: (eventId, taskId, input) =>
+      request(
+        'PUT',
+        `/events/${id(eventId)}/checklist/tasks/${id(taskId)}`,
+        eventChecklistSchema,
+        input,
+      ),
+    setEventTaskDone: (eventId, taskId, input) =>
+      request(
+        'PUT',
+        `/events/${id(eventId)}/checklist/tasks/${id(taskId)}/done`,
+        eventChecklistSchema,
+        input,
+      ),
+    moveEventTasks: (eventId, input) =>
+      request('PUT', `/events/${id(eventId)}/checklist/dates`, eventChecklistSchema, input),
+    deleteEventTask: (eventId, taskId) =>
+      request(
+        'DELETE',
+        `/events/${id(eventId)}/checklist/tasks/${id(taskId)}`,
+        eventChecklistSchema,
+      ),
+    listEventNeeds: (eventId) =>
+      get(`/events/${id(eventId)}/needs`, z.array(eventNeedSummarySchema)),
+    createEventNeed: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/needs`, eventNeedSummarySchema, input),
+    updateEventNeed: (eventId, needId, input) =>
+      request('PUT', `/events/${id(eventId)}/needs/${id(needId)}`, eventNeedSummarySchema, input),
+    closeEventNeed: (eventId, needId) =>
+      request('POST', `/events/${id(eventId)}/needs/${id(needId)}/close`, eventNeedSummarySchema),
+    listNeedProposals: (eventId, needId) =>
+      get(`/events/${id(eventId)}/needs/${id(needId)}/proposals`, z.array(receivedProposalSchema)),
+    declineEventProposal: (eventId, needId, proposalId) =>
+      request(
+        'POST',
+        `/events/${id(eventId)}/needs/${id(needId)}/proposals/${id(proposalId)}/decline`,
+        noContent,
+      ),
+    listOpportunities: () => get('/opportunities', z.array(opportunitySchema)),
+    listMyProposals: () => get('/opportunities/mine', z.array(opportunitySchema)),
+    getOpportunity: (needId) => get(`/opportunities/${id(needId)}`, opportunitySchema),
+    sendEventProposal: (needId, input) =>
+      request('POST', `/opportunities/${id(needId)}/proposal`, eventProposalSchema, input),
+    withdrawEventProposal: (needId) =>
+      request('DELETE', `/opportunities/${id(needId)}/proposal`, noContent),
 
     // Administration
     getAdminOverview: () => get('/admin/overview', adminOverviewSchema),
