@@ -60,6 +60,7 @@ export function googleHandlers(db: MockDb) {
             bookings: channels(true),
             marketing: channels(false),
           },
+          tutorialPending: true,
           createdAt: at,
           updatedAt: at,
         };

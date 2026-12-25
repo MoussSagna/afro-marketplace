@@ -40,6 +40,7 @@ type AccountsApi = Pick<
   | 'signInAsDemo'
   | 'getMe'
   | 'updateMe'
+  | 'markTutorialSeen'
   | 'deleteMe'
   | 'changePassword'
   | 'signUp'
@@ -296,6 +297,15 @@ export function accountsApi(supabase: SupabaseClient): AccountsApi {
         await supabase.storage.from(AVATARS_BUCKET).remove([oldPath]);
       }
       return toUser(data);
+    },
+
+    async markTutorialSeen() {
+      const userId = await currentUserId();
+      const { error } = await supabase
+        .from('profiles')
+        .update({ tutorial_pending: false })
+        .eq('id', userId);
+      if (error) throw fromDbError(error);
     },
 
     /*

@@ -137,6 +137,7 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     signInAsDemo: (userId) => request('POST', '/auth/demo-sign-in', sessionSchema, { userId }),
     getMe: () => get('/me', userSchema),
     updateMe: (input) => request('PATCH', '/me', userSchema, input),
+    markTutorialSeen: () => request('POST', '/me/tutorial-seen', noContent),
     deleteMe: () => request('DELETE', '/me', noContent),
     changePassword: (input) => request('POST', '/me/password', noContent, input),
 

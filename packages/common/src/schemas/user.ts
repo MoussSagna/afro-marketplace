@@ -58,6 +58,8 @@ export const userSchema = z.object({
   /** « deleted » = compte anonymisé (RGPD) sans casser l'historique. */
   status: userStatusSchema,
   notificationPrefs: notificationPrefsSchema,
+  /** Compte neuf qui n'a pas encore vu le tutoriel de bienvenue du site. Absent ou faux : rien à montrer. */
+  tutorialPending: z.boolean().optional(),
   ...timestamps,
 });
 

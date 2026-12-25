@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { TeamWarningDialog } from '@/components/TeamWarningDialog';
 import { Toaster } from '@/components/Toaster';
+import { TutorialSlot } from '@/features/tutorial/components/TutorialSlot';
 import { useAuthModalStore } from '@/stores/authModal';
 
 /**
@@ -33,6 +34,8 @@ export function RootRoute() {
       <AuthModalSlot />
       {/* Un avertissement de l'équipe pas encore lu (A3 bis) : affiché sur n'importe quelle page. */}
       <TeamWarningDialog />
+      {/* Le tutoriel de bienvenue d'un compte neuf, ou « Revoir le tutoriel » (« Mon compte »). */}
+      <TutorialSlot />
     </>
   );
 }

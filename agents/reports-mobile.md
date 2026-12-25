@@ -203,3 +203,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | #    | Report                                                                                                                                                                                                                                                                              |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-29 | Entrée et écran « Comparer » (deux devis à la fois), une fois finis sur le site. Règles prêtes dans `@afro/common` (`quoteComparison.ts`). Un devis expiré ne compte déjà plus dans le budget de l'app, mais sa ligne ne dit pas encore « devis expiré ». App en pause (24/12/2026) |
+
+## Tutoriel de bienvenue (site, 25/12/2026)
+
+| #    | Report                                                                                                                                                                                                                                                                           |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-30 | Les trois fenêtres du tutoriel à la première connexion, puis la carte « Premiers pas ». « Déjà vu » est prêt dans `@afro/common` (`user.tutorialPending`, `useMarkTutorialSeen`) et partagé avec le site : vu sur l'un, il ne revient pas sur l'autre. App en pause (24/12/2026) |

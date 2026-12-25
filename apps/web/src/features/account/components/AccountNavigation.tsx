@@ -1,8 +1,9 @@
-import { LogOut } from 'lucide-react';
+import { GraduationCap, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { cn } from '@/lib/utils';
+import { useTutorialStore } from '@/stores/tutorial';
 import {
   accountSectionHref,
   type AccountSection,
@@ -17,6 +18,7 @@ const ITEM_COMPACT = 'h-11 border px-4 lg:h-auto lg:border-0';
 /**
  * Le menu de « Mon compte » : une colonne à gauche sur ordinateur, une rangée de pastilles
  * qui défile sous 1024 px. Les rubriques sont des liens (`?rubrique=`), pas des ancres.
+ * « Revoir le tutoriel » ouvre les fenêtres de bienvenue par-dessus la page.
  * « Déconnexion » demande une confirmation puis passe par `/deconnexion`, comme le menu du compte.
  */
 export function AccountNavigation({
@@ -31,6 +33,7 @@ export function AccountNavigation({
   base: string;
 }) {
   const navigate = useNavigate();
+  const replayTutorial = useTutorialStore((state) => state.replay);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -77,6 +80,20 @@ export function AccountNavigation({
             </li>
           );
         })}
+        <li className="shrink-0">
+          <button
+            type="button"
+            onClick={replayTutorial}
+            className={cn(
+              ITEM,
+              ITEM_COMPACT,
+              'w-full border-border bg-card text-foreground hover:bg-muted lg:bg-transparent',
+            )}
+          >
+            <GraduationCap className="size-5 shrink-0 lg:size-6" strokeWidth={1.8} aria-hidden />
+            Revoir le tutoriel
+          </button>
+        </li>
         <li className="shrink-0">
           <button
             type="button"
