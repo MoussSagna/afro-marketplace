@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Onglet « Budget » de « Mon événement » : répartir le budget, ajouter une dépense avec un acompte, la retrouver
- * après un rechargement. Démo : 15 000 €, 14 500 € répartis, un devis de 550 € reçu, aucune dépense.
+ * après un rechargement, puis noter le solde. Démo : 15 000 €, 14 500 € répartis, un devis de 550 € reçu, aucune dépense.
  */
 const BUDGET = '/evenements/evt-mariage-aissatou?onglet=budget';
 
@@ -13,7 +13,9 @@ for (const [label, size] of [
   ['téléphone (390 × 844)', { width: 390, height: 844 }],
   ['ordinateur (1280 × 800)', { width: 1280, height: 800 }],
 ] as const) {
-  test(`sur ${label} : répartir, ajouter une dépense, dépasser un poste`, async ({ page }) => {
+  test(`sur ${label} : répartir, ajouter une dépense, dépasser un poste, payer le solde`, async ({
+    page,
+  }) => {
     await page.setViewportSize(size);
     await page.goto(`/connexion?retour=${encodeURIComponent(BUDGET)}`);
     await page.getByRole('button', { name: 'Se connecter : Aïssatou, cliente' }).click();
@@ -44,9 +46,22 @@ for (const [label, size] of [
     await expect(card).toContainText(/13\s500\s€encore disponibles/);
     await expect(card).toContainText(/500\s€ déjà payés/);
     await expect(post(page, 'Mode & tenues')).toContainText(/300\s€ de trop/);
-    await expect(page.getByRole('button', { name: /Robe et costumes/ })).toContainText(
-      /Reste 1\s000\s€/,
-    );
+    const line = post(page, 'Mode & tenues').getByRole('button', { name: /Robe et costumes/ });
+    await expect(line).toContainText(/Reste 1\s000\s€/);
+
+    // « À payer » : on note le solde, la dépense est payée.
+    const due = page.getByRole('region', { name: 'À payer' });
+    await due.getByRole('button', { name: /Robe et costumes/ }).click();
+    const payments = page.getByRole('dialog', { name: 'Robe et costumes' });
+    await payments.getByRole('button', { name: 'J’ai payé le solde' }).click();
+    await expect(payments.getByLabel('Montant payé')).toHaveValue('1000');
+    await payments.getByLabel(/Comment/).selectOption('Carte');
+    await payments.getByRole('button', { name: 'Enregistrer le paiement' }).click();
+    await expect(payments.getByText('Solde payé')).toBeVisible();
+    await payments.getByRole('button', { name: /Fermer|Close/ }).click();
+    await expect(payments).toBeHidden();
+    await expect(due).toBeHidden();
+    await expect(line).toContainText('Payé');
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

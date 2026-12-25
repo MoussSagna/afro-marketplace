@@ -92,7 +92,7 @@ export function BudgetSummaryCard({
         </Button>
       )}
 
-      {committed > 0 && (
+      {paid + toPay > 0 && (
         <div className="mt-4 border-t pt-4">
           <p className="flex justify-between gap-3 text-[15px]">
             <span>

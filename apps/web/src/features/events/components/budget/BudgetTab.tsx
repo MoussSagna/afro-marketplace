@@ -1,13 +1,17 @@
 import {
+  budgetPostName,
   formatPrice,
   initialBudgetSplit,
   summarizeEventFinances,
   useAddEventExpense,
+  useAddEventPayment,
   useCategories,
   useDeleteEventExpense,
+  useDeleteEventPayment,
   useEventFinances,
   useSaveEventBudgetPosts,
   useUpdateEventExpense,
+  type BudgetLine,
   type Category,
   type EventDetails,
   type EventExpense,
@@ -25,7 +29,9 @@ import { BudgetPanel } from './BudgetPanel';
 import { BudgetPostsCard } from './BudgetPostsCard';
 import { BudgetSplitForm } from './BudgetSplitForm';
 import { BudgetSummaryCard } from './BudgetSummaryCard';
+import { CancelledCard, DueCard } from './DueCard';
 import { ExpenseForm } from './ExpenseForm';
+import { LinePayments } from './LinePayments';
 
 /**
  * L'onglet « Budget » de « Mon événement » (maquette validée le 25/12/2026) : ce qui reste, les postes, les
@@ -53,8 +59,12 @@ export function BudgetTab({ details }: { details: EventDetails }) {
   return <BudgetView details={details} finances={finances.data} categories={categories.data} />;
 }
 
-/** La fenêtre ouverte. `expense` absent : on ajoute une dépense. */
-type Panel = { kind: 'split' } | { kind: 'expense'; expense?: EventExpense } | null;
+/** La fenêtre ouverte. `expense` absent : on ajoute une dépense. `line` : une dépense et ses paiements. */
+type Panel =
+  | { kind: 'split' }
+  | { kind: 'expense'; expense?: EventExpense }
+  | { kind: 'line'; id: string }
+  | null;
 
 function BudgetView({
   details,
@@ -74,6 +84,8 @@ function BudgetView({
   const addExpense = useAddEventExpense(event.id);
   const updateExpense = useUpdateEventExpense(event.id);
   const deleteExpense = useDeleteEventExpense(event.id);
+  const addPayment = useAddEventPayment(event.id);
+  const deletePayment = useDeleteEventPayment(event.id);
 
   const close = () => setPanel(null);
   const openSplit = () => setPanel({ kind: 'split' });
@@ -81,6 +93,16 @@ function BudgetView({
   const started = summary.committed > 0 || summary.quoted > 0;
   // Un seul bouton « Répartir » : dans la carte du haut tant que rien n'est réparti, puis dans « Par poste ».
   const inviteToSplit = summary.total !== null && !planned;
+  // Relue à chaque rendu : la fenêtre reste ouverte et suit le paiement que l'on vient de noter.
+  const linePost =
+    panel?.kind === 'line'
+      ? summary.posts.find((p) => p.lines.some((l) => l.id === panel.id))
+      : undefined;
+  const line =
+    panel?.kind === 'line'
+      ? [...(linePost?.lines ?? []), ...summary.cancelled].find((l) => l.id === panel.id)
+      : undefined;
+  const openLine = ({ id }: BudgetLine) => setPanel({ kind: 'line', id });
   const editing = panel?.kind === 'expense' ? panel.expense : undefined;
 
   const addButton = (
@@ -107,14 +129,16 @@ function BudgetView({
           summary={summary}
           categories={categories}
           onSplit={inviteToSplit ? undefined : openSplit}
-          onEditExpense={(id) =>
-            setPanel({ kind: 'expense', expense: finances.expenses.find((e) => e.id === id) })
-          }
+          onOpenLine={openLine}
         />
       </div>
       <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
         {!isPhone && addButton}
         {!started && <HowItFills />}
+        {summary.due.length > 0 && <DueCard due={summary.due} onOpenLine={openLine} />}
+        {summary.cancelled.length > 0 && (
+          <CancelledCard lines={summary.cancelled} onOpenLine={openLine} />
+        )}
         <p className="flex gap-3 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
           Les prestataires ne voient jamais ces montants. Seule ta fourchette de budget part avec
@@ -182,6 +206,45 @@ function BudgetView({
             });
           }}
         />
+      </BudgetPanel>
+
+      <BudgetPanel
+        open={!!line}
+        onOpenChange={(open) => !open && close()}
+        title={line?.label ?? ''}
+        description={
+          linePost
+            ? `${budgetPostName(linePost, categories)} · ${line?.source === 'manual' ? 'ajoutée par toi' : 'devis accepté'}`
+            : 'Réservation annulée'
+        }
+      >
+        {line && (
+          <LinePayments
+            key={line.id}
+            line={line}
+            cancelled={!linePost}
+            onEdit={
+              line.source === 'manual'
+                ? () =>
+                    setPanel({
+                      kind: 'expense',
+                      expense: finances.expenses.find((e) => e.id === line.id),
+                    })
+                : undefined
+            }
+            onAdd={async (input) => {
+              await addPayment.mutateAsync(input);
+              toast({
+                title: 'Paiement noté',
+                description: `${line.label} : ${formatPrice(input.amount)}`,
+              });
+            }}
+            onRemove={async (paymentId) => {
+              await deletePayment.mutateAsync(paymentId);
+              toast({ title: 'Paiement retiré' });
+            }}
+          />
+        )}
       </BudgetPanel>
 
       <ConfirmDialog

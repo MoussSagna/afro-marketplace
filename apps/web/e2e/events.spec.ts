@@ -296,7 +296,7 @@ test.describe('« Mon événement » : jauge du budget (refonte, PR 3)', () => {
       await expect(page).toHaveURL(`${WEDDING}?onglet=budget`);
       const music = page.getByTestId('budget-post').filter({ hasText: 'Musique & animation' });
       await music.getByRole('button', { name: /Musique & animation/ }).click();
-      await expect(music.getByRole('link', { name: /Compagnie Akwaba/ })).toContainText(
+      await expect(music.getByRole('button', { name: /Compagnie Akwaba/ })).toContainText(
         'Devis accepté',
       );
       await expectNoHorizontalOverflow(page);

@@ -8,6 +8,8 @@ import {
   expensePostOptions,
   initialBudgetSplit,
   initialExpenseForm,
+  initialPaymentForm,
+  paymentFormSchema,
   unallocatedOf,
   type BudgetSplitRow,
   type ExpenseFormValues,
@@ -141,5 +143,49 @@ describe('répartir mon budget', () => {
     const rows = [{ planned: '6000' }, { planned: '' }, { planned: 'abc' }];
     expect(unallocatedOf(1_500_000, rows)).toEqual({ planned: 600_000, unallocated: 900_000 });
     expect(unallocatedOf(null, rows).unallocated).toBeNull();
+  });
+});
+
+describe('formulaire d’un paiement', () => {
+  const TODAY = '2026-12-25';
+  const booking = {
+    source: 'booking' as const,
+    id: 'bk1',
+    remaining: 65_000,
+    due: [
+      { kind: 'deposit' as const, amount: 19_500 },
+      { kind: 'balance' as const, amount: 45_500, on: '2027-03-05' },
+    ],
+  };
+  const parse = (change: Partial<ReturnType<typeof initialPaymentForm>>) =>
+    paymentFormSchema(booking, TODAY).safeParse({
+      ...initialPaymentForm(booking, TODAY),
+      ...change,
+    });
+
+  it('pré-rempli avec l’acompte, payé aujourd’hui', () => {
+    expect(initialPaymentForm(booking, TODAY)).toEqual({
+      amount: '195',
+      paidOn: TODAY,
+      method: '',
+    });
+    expect(parse({}).data).toEqual({ bookingId: 'bk1', amount: 19_500, paidOn: TODAY });
+    expect(parse({ method: 'cash' }).data).toMatchObject({ method: 'cash' });
+    const expense = { ...booking, source: 'manual' as const, id: 'exp1' };
+    expect(
+      paymentFormSchema(expense, TODAY).safeParse(initialPaymentForm(expense, TODAY)).data,
+    ).toMatchObject({ expenseId: 'exp1' });
+  });
+
+  it.each([
+    [{ amount: '' }, 'amount', /Indique un montant/],
+    [{ amount: '650,01' }, 'amount', /dépasse ce qui reste à payer/],
+    [{ paidOn: '' }, 'paidOn', /Choisis une date/],
+    [{ paidOn: '2027-01-05' }, 'paidOn', /dans le futur/],
+  ])('%o : refusé sous le champ « %s »', (change, field, message) => {
+    const issues = parse(change).error!.issues;
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.path).toEqual([field]);
+    expect(issues[0]!.message).toMatch(message);
   });
 });
