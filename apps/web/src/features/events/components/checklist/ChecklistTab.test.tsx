@@ -190,3 +190,45 @@ describe('onglet Checklist : au départ', () => {
     expect(screen.getByRole('button', { name: 'Ajouter une tâche' })).toBeEnabled();
   });
 });
+
+describe('onglet Checklist : le rappel du lundi', () => {
+  const openReminder = async () => {
+    await open();
+    await userEvent.click(await screen.findByRole('button', { name: 'Régler mes rappels' }));
+    return dialog('Mes rappels');
+  };
+  const prefs = () => mockDb.data.users.find((u) => u.id === 'user-aissatou')!.notificationPrefs;
+
+  it('montre le prochain e-mail, se coupe, et reste coupé', async () => {
+    const panel = await openReminder();
+    const preview = within(panel).getByRole('region', { name: 'Aperçu de l’e-mail' });
+    expect(preview).toHaveTextContent(/^Lundi \d+ \S+, 8 h/);
+    expect(preview).toHaveTextContent(/Cette semaine : \d choses pour ton mariage/);
+    expect(preview).toHaveTextContent(/Bonjour Aïssatou, le mariage est dans \d+ jours/);
+    expect(preview).toHaveTextContent('Réserver le traiteurDès que possible');
+
+    const toggle = within(panel).getByRole('switch', { name: 'Un e-mail le lundi matin' });
+    expect(toggle).toBeChecked();
+    await userEvent.click(toggle);
+    await userEvent.click(within(panel).getByRole('button', { name: 'Enregistrer' }));
+    expect(await screen.findByText('Rappel du lundi coupé')).toBeVisible();
+    expect(prefs().checklist?.email).toBe(false);
+    expect(prefs().quotes.email).toBe(true);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Régler mes rappels' }));
+    expect(
+      within(await dialog('Mes rappels')).getByRole('switch', { name: 'Un e-mail le lundi matin' }),
+    ).not.toBeChecked();
+  });
+
+  it('« Annuler » ne change rien ; une erreur le dit et garde la fenêtre', async () => {
+    const panel = await openReminder();
+    await userEvent.click(within(panel).getByRole('switch'));
+    server.use(http.patch('*/me', () => HttpResponse.json({}, { status: 500 })));
+    await userEvent.click(within(panel).getByRole('button', { name: 'Enregistrer' }));
+    expect(await within(panel).findByRole('alert')).toHaveTextContent('n’a pas pu être enregistré');
+    await userEvent.click(within(panel).getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Mes rappels' })).toBeNull());
+    expect(prefs().checklist).toBeUndefined();
+  });
+});

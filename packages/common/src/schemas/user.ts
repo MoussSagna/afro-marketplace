@@ -29,6 +29,8 @@ export const notificationPrefsSchema = z.object({
   /** Confirmations, rappels avant l'événement, invitation à laisser un avis */
   bookings: notificationChannelsSchema,
   marketing: notificationChannelsSchema,
+  /** Le rappel du lundi (checklist). Absent pour les comptes d'avant : lire avec `wantsChecklistReminder`. */
+  checklist: notificationChannelsSchema.optional(),
 });
 
 /** Téléphone français : 06 12 34 56 78, 0612345678, +33 6 12 34 56 78… */

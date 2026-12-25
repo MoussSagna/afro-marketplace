@@ -52,6 +52,11 @@ describe('samePrefs', () => {
       false,
     );
   });
+
+  it('rappel du lundi absent (compte d’avant) : pareil qu’allumé', () => {
+    expect(samePrefs(prefs, { ...prefs, checklist: channels(true) })).toBe(true);
+    expect(samePrefs(prefs, { ...prefs, checklist: channels(false) })).toBe(false);
+  });
 });
 
 describe('accueil de « Mon compte » (téléphone)', () => {

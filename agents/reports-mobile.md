@@ -194,6 +194,6 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Checklist d'un événement (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-28 | Onglet Checklist, une fois fait sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventChecklist.ts`, `buildChecklist`, `summarizeEventChecklist`). App en pause (24/12/2026) |
+| #    | Report                                                                                                                                                                                                                                                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-28 | Onglet Checklist, une fois fait sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventChecklist.ts`, `buildChecklist`, `summarizeEventChecklist`). Avec le réglage « Rappel du lundi » (`wantsChecklistReminder`, `setChecklistReminder`), absent aussi de l'écran Notifications de l'app. App en pause (24/12/2026) |

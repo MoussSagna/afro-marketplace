@@ -1,19 +1,27 @@
-import type { NotificationPrefs } from '@afro/common';
-import { CalendarCheck, Megaphone, MessageCircle, type LucideIcon } from 'lucide-react';
+import type { AccountType, NotificationPrefs } from '@afro/common';
+import { CalendarCheck, ListChecks, Megaphone, MessageCircle, type LucideIcon } from 'lucide-react';
 
 export type NotificationTopic = keyof NotificationPrefs;
-export type NotificationChannel = keyof NotificationPrefs[NotificationTopic];
+export type NotificationChannel = keyof NotificationPrefs['quotes'];
 
 /**
  * Les préférences de notification, regroupées comme sur la maquette. Chaque ligne est un
- * SUJET réellement enregistré (`notificationPrefs` : quotes, messages, bookings, marketing) ;
+ * SUJET réellement enregistré (`notificationPrefs` : quotes, messages, bookings, marketing, checklist) ;
  * la description dit ce qu'il couvre. On n'invente pas de sujet que le modèle ne connaît pas.
  */
 export const NOTIFICATION_GROUPS: readonly {
   id: string;
   title: string;
   icon: LucideIcon;
-  topics: readonly { key: NotificationTopic; label: string; description: string }[];
+  /** Un groupe pour un seul type de compte (absent : pour tous). */
+  only?: AccountType;
+  topics: readonly {
+    key: NotificationTopic;
+    label: string;
+    description: string;
+    /** Les canaux possibles (absent : tous). */
+    channels?: readonly NotificationChannel[];
+  }[];
 }[] = [
   {
     id: 'messages',
@@ -41,6 +49,20 @@ export const NOTIFICATION_GROUPS: readonly {
         key: 'bookings',
         label: 'Réservations et rappels',
         description: 'Confirmation, modification ou annulation, rappel avant l’événement.',
+      },
+    ],
+  },
+  {
+    id: 'checklist',
+    title: 'Checklist',
+    icon: ListChecks,
+    only: 'client',
+    topics: [
+      {
+        key: 'checklist',
+        label: 'Rappel du lundi',
+        description: 'Un seul e-mail le lundi matin, avec ce qui est à faire pour vos événements.',
+        channels: ['email'],
       },
     ],
   },
@@ -75,9 +97,16 @@ export function visibleNotificationChannels(isPhone: boolean) {
   return isPhone ? NOTIFICATION_CHANNELS.filter((c) => c.key !== 'push') : NOTIFICATION_CHANNELS;
 }
 
+/** Un sujet absent (« checklist », comptes d'avant) : e-mail allumé, le reste coupé. */
+const MISSING_TOPIC = { email: true, push: false, sms: false };
+export const topicChannels = (prefs: NotificationPrefs, topic: NotificationTopic) =>
+  prefs[topic] ?? MISSING_TOPIC;
+
 /** Vrai si les deux jeux de préférences sont identiques (formulaire « modifié » ou non). */
 export function samePrefs(a: NotificationPrefs, b: NotificationPrefs): boolean {
-  return (Object.keys(a) as NotificationTopic[]).every((topic) =>
-    NOTIFICATION_CHANNELS.every(({ key }) => a[topic][key] === b[topic][key]),
+  return NOTIFICATION_GROUPS.flatMap((group) => group.topics).every((topic) =>
+    NOTIFICATION_CHANNELS.every(
+      ({ key }) => topicChannels(a, topic.key)[key] === topicChannels(b, topic.key)[key],
+    ),
   );
 }

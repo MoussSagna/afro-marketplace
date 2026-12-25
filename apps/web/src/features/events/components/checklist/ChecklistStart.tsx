@@ -14,6 +14,7 @@ import {
   Check,
   CircleCheck,
   Loader2,
+  Mail,
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
@@ -224,6 +225,7 @@ function HowItWorks({ date }: { date: string }) {
       text: `Les dates sont calculées à partir du ${formatDayMonth(date)}`,
     },
     { icon: Sparkles, text: 'Ce que tu fais sur Wenzee se coche tout seul' },
+    { icon: Mail, text: 'Le lundi, tu reçois ce qui est à faire par e-mail' },
   ];
   return (
     <section aria-labelledby="how-title" className="rounded-[20px] bg-card p-5 shadow-card">

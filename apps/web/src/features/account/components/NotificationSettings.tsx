@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import {
   NOTIFICATION_GROUPS,
   samePrefs,
+  topicChannels,
   visibleNotificationChannels,
   type NotificationChannel,
   type NotificationTopic,
@@ -41,7 +42,10 @@ export function NotificationSettings({ user }: { user: User }) {
 
   function toggle(topic: NotificationTopic, channel: NotificationChannel, on: boolean) {
     setStatus('idle');
-    setPrefs((current) => ({ ...current, [topic]: { ...current[topic], [channel]: on } }));
+    setPrefs((current) => ({
+      ...current,
+      [topic]: { ...topicChannels(current, topic), [channel]: on },
+    }));
   }
 
   async function onSubmit(event: React.FormEvent) {
@@ -89,53 +93,59 @@ export function NotificationSettings({ user }: { user: User }) {
           ))}
         </div>
 
-        {NOTIFICATION_GROUPS.map((group) => (
-          <section
-            key={group.id}
-            aria-labelledby={`notif-${group.id}`}
-            className="flex flex-col gap-3 border-t pt-5"
-          >
-            <AccountCardTitle id={`notif-${group.id}`} icon={group.icon} title={group.title} />
-            <ul className="flex flex-col gap-2">
-              {group.topics.map((topic) => (
-                <li
-                  key={topic.key}
-                  className={cn(
-                    ROW_GRID,
-                    'flex flex-col gap-3 rounded-xl px-1 py-2 md:gap-0 md:pl-13',
-                  )}
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <p className="font-medium">{topic.label}</p>
-                    <p className="text-sm text-muted-foreground">{topic.description}</p>
-                  </div>
-                  {/* Téléphone : une colonne par canal affiché, interrupteur au-dessus de son canal. */}
-                  <div className="grid grid-cols-2 gap-2 md:contents">
-                    {channels.map((channel) => {
-                      const id = `notif-${topic.key}-${channel.key}`;
-                      return (
-                        <div
-                          key={channel.key}
-                          className="flex flex-col items-start gap-1.5 md:items-center md:justify-center"
-                        >
-                          <Switch
-                            id={id}
-                            checked={prefs[topic.key][channel.key]}
-                            onCheckedChange={(on) => toggle(topic.key, channel.key, on)}
-                            aria-label={`${topic.label} par ${channel.label.toLowerCase()}`}
-                          />
-                          <label htmlFor={id} className="text-sm md:sr-only">
-                            {channel.label}
-                          </label>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {NOTIFICATION_GROUPS.filter((group) => !group.only || group.only === user.accountType).map(
+          (group) => (
+            <section
+              key={group.id}
+              aria-labelledby={`notif-${group.id}`}
+              className="flex flex-col gap-3 border-t pt-5"
+            >
+              <AccountCardTitle id={`notif-${group.id}`} icon={group.icon} title={group.title} />
+              <ul className="flex flex-col gap-2">
+                {group.topics.map((topic) => (
+                  <li
+                    key={topic.key}
+                    className={cn(
+                      ROW_GRID,
+                      'flex flex-col gap-3 rounded-xl px-1 py-2 md:gap-0 md:pl-13',
+                    )}
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <p className="font-medium">{topic.label}</p>
+                      <p className="text-sm text-muted-foreground">{topic.description}</p>
+                    </div>
+                    {/* Téléphone : une colonne par canal affiché, interrupteur au-dessus de son canal. */}
+                    <div className="grid grid-cols-2 gap-2 md:contents">
+                      {channels.map((channel) => {
+                        // La case reste vide : les autres colonnes gardent leur place.
+                        if (topic.channels && !topic.channels.includes(channel.key)) {
+                          return <span key={channel.key} aria-hidden />;
+                        }
+                        const id = `notif-${topic.key}-${channel.key}`;
+                        return (
+                          <div
+                            key={channel.key}
+                            className="flex flex-col items-start gap-1.5 md:items-center md:justify-center"
+                          >
+                            <Switch
+                              id={id}
+                              checked={topicChannels(prefs, topic.key)[channel.key]}
+                              onCheckedChange={(on) => toggle(topic.key, channel.key, on)}
+                              aria-label={`${topic.label} par ${channel.label.toLowerCase()}`}
+                            />
+                            <label htmlFor={id} className="text-sm md:sr-only">
+                              {channel.label}
+                            </label>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ),
+        )}
 
         {status === 'error' && (
           <p role="alert" className="text-sm text-destructive">

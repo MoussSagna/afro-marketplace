@@ -172,6 +172,10 @@ Règles pures : `rules/eventChecklist.ts` et `rules/eventChecklistTemplates.ts`.
 - **À faire maintenant** (`urgent`, la pastille de l'onglet) = en retard + dès que possible + dans les 7 jours.
 - **Progression** = tâches faites / toutes les tâches, sans pondération (D4).
 - **Clés des tâches** (`CHECKLIST_TASKS`) : enregistrées en base, ne jamais en renommer une.
+- **Rappel du lundi** (`queue_weekly_task_emails`) : un e-mail par client et par semaine, le lundi à 8 h à Paris, avec les tâches
+  `urgent` de ses événements à venir (5 montrées par événement). Rien à faire : pas d'e-mail. Allumé par défaut
+  (`notificationPrefs.checklist`, absent = allumé).
+- **Changer ce qui coche une tâche** (`auto`) : le faire aussi dans `event_task_auto_done` (SQL) ; un test compare les deux.
 
 ## Budget détaillé d'un événement (25/12/2026)
 

@@ -52,6 +52,27 @@ for (const [label, size] of [
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test(`sur ${label} : couper le rappel du lundi, le retrouver dans Mon compte`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await signIn(page, tab('evt-mariage-aissatou'));
+    await page.getByRole('button', { name: 'Régler mes rappels' }).click();
+    const settings = page.getByRole('dialog', { name: 'Mes rappels' });
+    await expect(settings.getByRole('region', { name: 'Aperçu de l’e-mail' })).toContainText(
+      /Cette semaine : \d+ choses pour ton mariage/,
+    );
+    await settings.getByRole('switch', { name: 'Un e-mail le lundi matin' }).click();
+    await settings.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(settings).toBeHidden();
+    await expect(page.getByText('Rappel du lundi coupé', { exact: true })).toBeVisible();
+
+    await page.goto('/espace/compte?rubrique=notifications');
+    await expect(
+      page.getByRole('switch', { name: 'Rappel du lundi par e-mail' }),
+    ).not.toBeChecked();
+  });
+
   test(`sur ${label} : d’une tâche à la recherche, puis retour`, async ({ page }) => {
     await page.setViewportSize(size);
     await signIn(page, tab('evt-mariage-aissatou'));

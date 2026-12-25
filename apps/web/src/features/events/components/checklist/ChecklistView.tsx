@@ -10,25 +10,36 @@ import {
   type EventTask,
   type PlannedEvent,
 } from '@afro/common';
-import { ListChecks, PartyPopper, Plus, Sparkles, Trash2, type LucideIcon } from 'lucide-react';
+import {
+  ListChecks,
+  Mail,
+  PartyPopper,
+  Plus,
+  Sparkles,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { cn } from '@/lib/utils';
+import { useSessionStore } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { groupTodo, taskAction, taskStatusLabel } from '../../lib/checklistDisplay';
 import { plural, todayInParis } from '../../lib/eventDisplay';
 import { EventPanel } from '../EventPanel';
 import { ChecklistActionBar } from './ChecklistActionBar';
 import { ChecklistProgress } from './ChecklistProgress';
+import { ReminderSettings } from './ReminderSettings';
 import { TaskDetails } from './TaskDetails';
 import { TaskForm } from './TaskForm';
 import { TaskRow } from './TaskRow';
 import { useTaskToggling } from './useTaskToggling';
 
 /** La fenêtre ouverte. `form` sans tâche : on en ajoute une. */
-type Panel = { kind: 'task'; id: string } | { kind: 'form'; task?: EventTask } | null;
+type Panel =
+  { kind: 'task'; id: string } | { kind: 'form'; task?: EventTask } | { kind: 'reminder' } | null;
 
 /** La checklist commencée : progression, tâches à faire par échéance, tâches faites. */
 export function ChecklistView({
@@ -44,6 +55,7 @@ export function ChecklistView({
   initialTaskId?: string;
 }) {
   const isPhone = useIsPhone();
+  const user = useSessionStore((state) => state.user);
   const today = todayInParis();
   const summary = summarizeEventChecklist(checklist, today);
   const [showDone, setShowDone] = useState(false);
@@ -179,6 +191,35 @@ export function ChecklistView({
       </div>
       <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
         {!isPhone && addButton}
+        <section
+          aria-labelledby="reminder-title"
+          className="flex flex-col gap-3.5 rounded-[20px] bg-card p-4 shadow-card md:p-5"
+        >
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary"
+            >
+              <Mail className="size-5" />
+            </span>
+            <div>
+              <h2 id="reminder-title" className="font-sans text-base font-extrabold">
+                Rappel du lundi
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Un seul e-mail par semaine, avec ce qui est à faire.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-11 w-full rounded-full font-bold"
+            onClick={() => setPanel({ kind: 'reminder' })}
+          >
+            Régler mes rappels
+          </Button>
+        </section>
         <p className="flex gap-3 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">
           <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
           Certaines tâches se cochent toutes seules : un devis accepté chez un traiteur coche «
@@ -233,6 +274,26 @@ export function ChecklistView({
             });
           }}
         />
+      </EventPanel>
+
+      <EventPanel
+        open={panel?.kind === 'reminder'}
+        onOpenChange={(open) => !open && close()}
+        title="Mes rappels"
+        description="Voici l’e-mail que tu recevras."
+      >
+        {user && (
+          <ReminderSettings
+            user={user}
+            event={event}
+            checklist={checklist}
+            onCancel={close}
+            onSaved={(on) => {
+              close();
+              toast({ title: on ? 'Rappel du lundi activé' : 'Rappel du lundi coupé' });
+            }}
+          />
+        )}
       </EventPanel>
 
       <ConfirmDialog

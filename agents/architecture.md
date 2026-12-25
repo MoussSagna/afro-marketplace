@@ -98,7 +98,7 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   résultat (`record_notification_email` : envoyé, à réessayer, abandonné, pas d'e-mail). Une action ne dépend donc
   jamais du service d'envoi. Pour une nouvelle notification : une valeur de `notification_type`, son groupe dans
   `notification_prefs_group`, un déclencheur, un test pgTAP, puis son modèle dans `_shared/emails/templates.ts` et
-  ses tests.
+  ses tests. L'e-mail du lundi (checklist) ne vient pas d'un déclencheur mais d'une tâche planifiée, `queue_weekly_task_emails`.
 - **Notifications push** (sprint 15, en cours) : la table `push_devices` garde les téléphones à prévenir. On n'y écrit que
   par `register_push_device`, qui reprend le jeton à l'ancien compte du téléphone. L'app doit appeler
   `unregisterPushDevice` **avant** `signOut` (après, il n'y a plus de session). L'envoi suit le même chemin que les e-mails, avec

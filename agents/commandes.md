@@ -156,6 +156,11 @@ where name = 'envoi_emails_secret';`.
    minute. En cas de doute, Supabase → _Table Editor_ → `notifications` : `email_status` (`sent`, `pending`,
    `failed` avec la raison dans `email_error`) ; journaux de la fonction dans Edge Functions → `envoyer-emails` → _Logs_.
 
+**E-mail du lundi** (checklist, 25/12/2026) : rien à ajouter non plus. Pour l'essayer sans attendre lundi, avec un vrai compte
+client qui a une tâche à faire cette semaine, dans _SQL Editor_ (adapter la date au lundi qui vient, 7 h UTC en hiver, 6 h en
+été) : `select public.queue_weekly_task_emails('2027-01-04 07:00Z');`. Attention : tous les clients concernés le reçoivent,
+et pas une deuxième fois ce lundi-là. À ne faire que sur le site de test.
+
 **Notifications push** (`envoyer-push`, 24/12/2026) : rien à ajouter, elles utilisent `ENVOI_EMAILS_SECRET` et les deux
 valeurs du coffre-fort ci-dessus. En cas de doute, table `notifications` : `push_status` et `push_error`. Seulement si
 « Enhanced push security » est activé dans le compte Expo : poser aussi le secret `EXPO_ACCESS_TOKEN`.
