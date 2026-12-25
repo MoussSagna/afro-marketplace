@@ -66,6 +66,11 @@ type AppBottomSheetProps = {
    * sans traits de séparation. Par défaut : titre centré, croix à gauche.
    */
   variant?: 'default' | 'settings';
+  /**
+   * Impossible à fermer à la main : ni croix, ni glissement, ni fond, ni bouton « retour » d'Android. Le contenu
+   * doit offrir la sortie (`dismiss()`). Seulement pour ce que la personne doit avoir lu. Avec « settings ».
+   */
+  locked?: boolean;
   testID?: string;
 };
 
@@ -92,6 +97,7 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
       snapPoints = ['92%'],
       fitContent = false,
       variant = 'default',
+      locked = false,
       testID,
     },
     ref,
@@ -111,11 +117,11 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
     useEffect(() => {
       if (!open) return;
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        modal.current?.dismiss();
+        if (!locked) modal.current?.dismiss();
         return true;
       });
       return () => subscription.remove();
-    }, [open]);
+    }, [open, locked]);
 
     useImperativeHandle(ref, () => ({
       present: () => modal.current?.present(),
@@ -129,10 +135,10 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
           appearsOnIndex={0}
           disappearsOnIndex={-1}
           opacity={0.45}
-          pressBehavior="close"
+          pressBehavior={locked ? 'none' : 'close'}
         />
       ),
-      [],
+      [locked],
     );
 
     const renderFooter = useCallback(
@@ -182,15 +188,17 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
                   </Text>
                 ) : null}
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={closeLabel ?? t('common.close')}
-                onPress={() => modal.current?.dismiss()}
-                hitSlop={8}
-                className="h-11 w-11 items-center justify-center rounded-full active:bg-muted"
-              >
-                <X size={24} color={colors.foreground} />
-              </Pressable>
+              {locked ? null : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={closeLabel ?? t('common.close')}
+                  onPress={() => modal.current?.dismiss()}
+                  hitSlop={8}
+                  className="h-11 w-11 items-center justify-center rounded-full active:bg-muted"
+                >
+                  <X size={24} color={colors.foreground} />
+                </Pressable>
+              )}
             </View>
           </View>
         ) : (
@@ -246,6 +254,7 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
         colors.border,
         colors.foreground,
         headerRight,
+        locked,
         onBack,
         subtitle,
         t,
@@ -258,6 +267,7 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
         ref={modal}
         snapPoints={fitContent ? undefined : snapPoints}
         enableDynamicSizing={fitContent}
+        enablePanDownToClose={!locked}
         maxDynamicContentSize={fitContent ? Math.round(screenHeight * 0.9) : undefined}
         backdropComponent={renderBackdrop}
         footerComponent={footer ? renderFooter : undefined}

@@ -302,6 +302,16 @@ la fois ; l'ordre est une proposition.
 **Sprint 15 en pause** (Mouss, 24/12/2026) : le site est lancé d'abord ; le compte Apple Developer et la publication de l'app
 viennent ensuite, si le site fonctionne.
 
+**Sprint 16, nouveautés du site** (repris par Mouss le 26/12/2026 ; les stores attendent toujours) :
+
+1. Avertissement de l'équipe (M-31) ✅ 26/12/2026
+2. Publier un besoin et « Opportunités » (M-26)
+3. Budget détaillé d'un événement (M-27)
+4. Comparer les devis (M-29)
+5. Checklist (M-28)
+6. Tutoriel de bienvenue et « Premiers pas » (M-30)
+7. Suivi des erreurs (M-32)
+
 À décider par Mouss : feed de photos (M-8), affichage grille / liste (M-7), recherche « pour un événement » (M-13).
 
 ---

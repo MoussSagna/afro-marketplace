@@ -5,12 +5,14 @@ import { AppBottomSheet, type AppBottomSheetRef } from './AppBottomSheet';
 type BottomSheetProps = {
   visible: boolean;
   /** Le panneau a été fermé par la croix, un glissement, le fond ou le bouton « retour » d'Android. */
-  onClose(): void;
+  onClose?(): void;
   title: string;
   /** Lu par VoiceOver sur la croix. */
-  closeLabel: string;
+  closeLabel?: string;
   /** Ce qui reste collé en bas du panneau (le bouton principal). */
   footer?: ReactNode;
+  /** Impossible à fermer à la main (voir `AppBottomSheet`) : l'écran ferme avec `visible`. */
+  locked?: boolean;
   children: ReactNode;
 };
 
@@ -25,6 +27,7 @@ export function BottomSheet({
   title,
   closeLabel,
   footer,
+  locked,
   children,
 }: BottomSheetProps) {
   const sheet = useRef<AppBottomSheetRef>(null);
@@ -56,10 +59,11 @@ export function BottomSheet({
       title={shown.title}
       closeLabel={closeLabel}
       footer={shown.footer}
+      locked={locked}
       onDismiss={() => {
         presented.current = false;
         // Fermé par l'écran lui-même (`visible` déjà faux) : il n'y a rien à lui dire.
-        if (visible) onClose();
+        if (visible) onClose?.();
       }}
     >
       <View className="gap-4 px-5 pt-1">{shown.children}</View>
