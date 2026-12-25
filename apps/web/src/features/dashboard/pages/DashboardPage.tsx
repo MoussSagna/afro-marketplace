@@ -10,6 +10,7 @@ import { Logo } from '@/components/Logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { personInitials } from '@/lib/initials';
+import { OpportunitiesBanner } from '@/features/opportunities/components/OpportunitiesBanner';
 import { ProfileStatusBanner } from '@/features/provider-onboarding/components/ProfileStatusBanner';
 import { useSessionStore } from '@/stores/session';
 import {
@@ -88,6 +89,7 @@ export function DashboardPage({ now = new Date() }: { now?: Date }) {
         )}
       </div>
       <ProfileStatusBanner />
+      <OpportunitiesBanner />
 
       {dashboard.isPending && (
         <Skeleton className="h-28 rounded-xl" role="status" aria-label="Chargement" />

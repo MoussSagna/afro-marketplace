@@ -5,6 +5,7 @@ import {
   Eye,
   FileText,
   Inbox,
+  Megaphone,
   MessageSquareText,
   Star,
   Store,
@@ -146,6 +147,13 @@ export function accountHomeGroups(
             },
           ]
         : []),
+      {
+        id: 'opportunites',
+        label: 'Opportunités',
+        description: 'Les besoins des clients près de chez toi',
+        href: '/pro/opportunites',
+        icon: Megaphone,
+      },
       {
         id: 'reservations',
         label: 'Réservations',

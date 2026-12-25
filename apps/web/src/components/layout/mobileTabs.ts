@@ -98,7 +98,8 @@ const PRO_ICONS: Record<ProTab['route'], LucideIcon> = {
 
 /** Les pages de l'espace pro où chaque onglet est actif. « Profil » couvre aussi la fiche, les avis et les réservations. */
 const PRO_MATCH: Record<ProTab['route'], RegExp> = {
-  index: /^\/pro\/?$/,
+  // « Opportunités » s'ouvre depuis le tableau de bord.
+  index: /^\/pro(\/opportunites)?\/?$/,
   demandes: /^\/pro\/demandes(\/|$)/,
   messages: /^\/pro\/messages$/,
   agenda: /^\/pro\/agenda(\/|$)/,
@@ -129,10 +130,10 @@ const WITHOUT_TAB_BAR = /^\/(prestataires\/|espace\/messages\/|evenements\/|deco
 
 /**
  * Espace pro : pas de barre sur une conversation (sa zone de saisie en bas), le détail d'une demande et son
- * formulaire de devis (leurs boutons du bas, sprint T3) et la création du profil (ses étapes), comme les écrans
+ * formulaire de devis (leurs boutons du bas, sprint T3), le détail d'une opportunité (« Me proposer ») et la création du profil (ses étapes), comme les écrans
  * de l'app qui s'ouvrent par-dessus les onglets.
  */
-const PRO_WITHOUT_TAB_BAR = /^\/pro\/(messages\/|demandes\/[^/]+|onboarding)/;
+const PRO_WITHOUT_TAB_BAR = /^\/pro\/(messages\/|demandes\/[^/]+|opportunites\/[^/]+|onboarding)/;
 
 /** Vrai si la barre d'onglets du bas s'affiche sur cette page (téléphone). */
 export function hasTabBar(pathname: string, side: TabBarSide = 'client') {

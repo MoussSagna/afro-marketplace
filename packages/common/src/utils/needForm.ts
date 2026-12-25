@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { isValidNeedDeadline } from '../rules/eventNeed';
-import { eventNeedInputSchema, eventNeedMessages } from '../schemas/eventNeed';
-import type { EventNeed, EventNeedInput } from '../types';
+import {
+  eventNeedInputSchema,
+  eventNeedMessages,
+  eventProposalInputSchema,
+} from '../schemas/eventNeed';
+import type { EventNeed, EventNeedInput, EventProposalInput } from '../types';
 import { addDays } from './dates';
 import { centsToEuros, eurosToCents } from './money';
 
@@ -86,3 +90,14 @@ export function initialNeedForm({
     closesOn: need?.closesOn ?? (inTwoWeeks < eventDate ? inTwoWeeks : eventDate),
   };
 }
+
+/** Le formulaire « Me proposer », tel que le prestataire le remplit (prix en texte, en euros). */
+export interface ProposalFormValues {
+  message: string;
+  priceFrom: string;
+}
+
+export const proposalFormSchema = z.object({
+  message: eventProposalInputSchema.shape.message,
+  priceFrom: optionalEuros,
+}) satisfies z.ZodType<EventProposalInput, ProposalFormValues>;

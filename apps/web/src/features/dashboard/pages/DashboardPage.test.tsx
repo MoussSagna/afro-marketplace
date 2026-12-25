@@ -24,6 +24,7 @@ describe('Espace pro, sprint 1 : menu latéral', () => {
     ).toEqual([
       '/pro',
       '/pro/demandes',
+      '/pro/opportunites',
       '/pro/reservations',
       '/pro/messages',
       '/pro/agenda',
