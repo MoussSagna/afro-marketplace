@@ -8,6 +8,7 @@ import {
   useCategories,
   useEvent,
   useEventGuests,
+  useEventNeeds,
   useRemoveEventProvider,
   useSetEventProviderRetained,
   type Category,
@@ -53,7 +54,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { groupIcon } from '@/features/search/lib/searchDraft';
 import { useInView } from '@/hooks/useInView';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -63,6 +63,8 @@ import { EventProviderStatusBadge } from '../components/EventBadges';
 import { GuestsTab } from '../components/guests/GuestsTab';
 import { DeleteEventDialog } from '../components/DeleteEventDialog';
 import { EventBudgetCard } from '../components/EventBudgetCard';
+import { EventNeedsSection } from '../components/needs/EventNeedsSection';
+import { ToFindSection } from '../components/needs/ToFindSection';
 import { VerifiedIcon } from '../components/VerifiedIcon';
 import {
   EVENT_TYPE_ICONS,
@@ -73,6 +75,7 @@ import {
   todayInParis,
 } from '../lib/eventDisplay';
 import { eventSearchUrl } from '../lib/eventSearch';
+import { groupOfCategory, isOpenToday } from '../lib/needDisplay';
 
 /**
  * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Budget / Prestataires,
@@ -81,9 +84,11 @@ import { eventSearchUrl } from '../lib/eventSearch';
 export function EventDetailsPage() {
   const { eventId = '' } = useParams();
   const details = useEvent(eventId);
+  // Chargés avec l'événement : arrivés après coup, ils pousseraient la liste des prestataires vers le bas.
+  const needs = useEventNeeds(eventId);
   usePageMeta(details.data?.event.name ?? 'Mon événement');
 
-  if (details.isPending) {
+  if (details.isPending || (details.isSuccess && needs.isPending)) {
     return (
       <div role="status" aria-label="Chargement" className="flex flex-col gap-5">
         <Skeleton className="h-52 rounded-[22px]" />
@@ -121,6 +126,8 @@ const OVERVIEW_PROVIDERS = 3;
 function EventDetailsView({ details }: { details: EventDetails }) {
   const { event, providers } = details;
   const categories = useCategories().data ?? [];
+  const needsQuery = useEventNeeds(event.id);
+  const needs = needsQuery.data ?? [];
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const asked = params.get('onglet');
@@ -142,11 +149,18 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   // « Mes événements ».
   const goBack = () => void (location.key === 'default' ? navigate('/evenements') : navigate(-1));
 
+  // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
+  const published = new Set(
+    needs
+      .filter((need) => isOpenToday(need, event))
+      .map((need) => groupOfCategory(need.categoryId, categories)?.id),
+  );
+  const canPublish = event.date >= todayInParis();
   const toFind = groupsToFind(
     event.desiredGroups,
     providers.map((p) => p.provider.categoryIds),
     categories,
-  );
+  ).filter((group) => !published.has(group.id));
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
   // « Ajouter un prestataire » et « Trouver » : la recherche du site « pour cet événement ».
   const addUrl = eventSearchUrl(event);
@@ -296,38 +310,22 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     </section>
   );
 
+  const needsSection = needsQuery.isError ? (
+    <p role="alert" className="rounded-xl bg-red-50 p-4 text-destructive">
+      Impossible de charger tes besoins publiés. Réessaie dans un instant.
+    </p>
+  ) : (
+    <EventNeedsSection
+      event={event}
+      needs={needs}
+      categories={categories}
+      canPublish={canPublish}
+    />
+  );
+
   const aside = (
     <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
-      {toFind.length > 0 && (
-        <section aria-labelledby="to-find-title">
-          <h2 id="to-find-title" className="mb-2.5 px-0.5 font-sans text-lg font-extrabold">
-            À trouver
-          </h2>
-          <ul className="overflow-hidden rounded-[20px] bg-card shadow-card">
-            {toFind.map((group) => {
-              const Icon = groupIcon(group.slug);
-              return (
-                <li key={group.id} className="border-b last:border-b-0">
-                  <Link
-                    to={eventSearchUrl(event, group.slug)}
-                    aria-label={`Trouver : ${group.name}`}
-                    className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted"
-                  >
-                    <span
-                      aria-hidden
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-dashed border-title-accent text-title-accent"
-                    >
-                      <Icon className="size-[18px]" />
-                    </span>
-                    <b className="flex-1 text-[15px]">{group.name}</b>
-                    <span className="text-sm font-extrabold text-primary">Trouver</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <ToFindSection event={event} groups={toFind} canPublish={canPublish} />
       <div className="hidden flex-col gap-3 rounded-[20px] bg-card p-5 shadow-card sm:flex">
         {requestButton('w-full')}
         <Button
@@ -503,6 +501,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
                 categories={categories}
                 onShowDetail={() => showTab('budget')}
               />
+              {needsSection}
               {providersSection(OVERVIEW_PROVIDERS)}
             </div>
             {aside}
@@ -518,7 +517,10 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         </TabsContent>
         <TabsContent value="prestataires" className="mt-4">
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-            {providersSection()}
+            <div className="flex min-w-0 flex-col gap-5">
+              {needsSection}
+              {providersSection()}
+            </div>
             {aside}
           </div>
         </TabsContent>

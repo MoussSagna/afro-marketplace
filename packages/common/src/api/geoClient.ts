@@ -110,28 +110,38 @@ export async function findCityCenter(
 /** Au-delà, on enregistre sans attendre l'API Géo : une position manquante vaut mieux qu'un blocage. */
 const LOCATE_TIMEOUT_MS = 4000;
 
+type LocateOptions = { fetchFn?: typeof fetch; timeoutMs?: number };
+
 /**
- * Le profil d'un prestataire, avec la position de sa ville : sans elle, son rayon de déplacement ne
- * sert à rien. Rien à faire si la ville n'est pas dans la saisie. API Géo en panne, trop lente ou ville
- * inconnue : le profil part sans position (le serveur efface l'ancienne si la ville a changé).
+ * Le centre d'une ville, au moment d'enregistrer un profil ou un besoin. API Géo en panne, trop lente
+ * ou ville inconnue : `undefined`, jamais d'erreur (l'enregistrement se fait sans position).
  */
-export async function withCityLocation(
-  input: UpdateProviderProfileInput,
-  { fetchFn = fetch, timeoutMs = LOCATE_TIMEOUT_MS } = {},
-): Promise<UpdateProviderProfileInput> {
-  if (!input.city || input.location) return input;
+export async function locateCity(
+  city: string,
+  postalCode?: string,
+  { fetchFn = fetch, timeoutMs = LOCATE_TIMEOUT_MS }: LocateOptions = {},
+): Promise<Location | undefined> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const location = await findCityCenter(input.city, {
-      postalCode: input.postalCode,
-      signal: controller.signal,
-      fetchFn,
-    });
-    return location ? { ...input, location } : input;
+    return await findCityCenter(city, { postalCode, signal: controller.signal, fetchFn });
   } catch {
-    return input;
+    return undefined;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Le profil d'un prestataire, avec la position de sa ville : sans elle, son rayon de déplacement ne
+ * sert à rien. Rien à faire si la ville n'est pas dans la saisie. Ville pas trouvée : le profil part
+ * sans position (le serveur efface l'ancienne si la ville a changé).
+ */
+export async function withCityLocation(
+  input: UpdateProviderProfileInput,
+  options?: LocateOptions,
+): Promise<UpdateProviderProfileInput> {
+  if (!input.city || input.location) return input;
+  const location = await locateCity(input.city, input.postalCode, options);
+  return location ? { ...input, location } : input;
 }

@@ -209,18 +209,17 @@ describe('Mon événement : prestataires et « À trouver »', () => {
     const section = screen.getByRole('region', { name: 'À trouver' });
     expect(
       within(section)
-        .getAllByRole('link')
+        .getAllByRole('link', { name: /^Chercher/ })
         .map((a) => a.getAttribute('aria-label')),
     ).toEqual([
-      'Trouver : Organisation & lieux',
-      'Trouver : Mode & tenues',
-      'Trouver : Beauté & soins',
+      'Chercher : Organisation & lieux',
+      'Chercher : Mode & tenues',
+      'Chercher : Beauté & soins',
     ]);
     const wedding = mockDb.data.events.find((e) => e.id === 'evt-mariage-aissatou')!;
-    expect(within(section).getByRole('link', { name: 'Trouver : Beauté & soins' })).toHaveAttribute(
-      'href',
-      eventSearchUrl(wedding, 'beaute-soins'),
-    );
+    expect(
+      within(section).getByRole('link', { name: 'Chercher : Beauté & soins' }),
+    ).toHaveAttribute('href', eventSearchUrl(wedding, 'beaute-soins'));
     // « Ajouter un prestataire » : la même recherche, sans famille (plus de page /ajouter).
     for (const link of screen.getAllByRole('link', { name: 'Ajouter un prestataire' })) {
       expect(link).toHaveAttribute('href', eventSearchUrl(wedding));
@@ -248,7 +247,7 @@ describe('Mon événement : prestataires et « À trouver »', () => {
     );
     // Plus de prestataire de la famille Traiteur : elle revient dans « À trouver ».
     expect(
-      await screen.findByRole('link', { name: 'Trouver : Traiteur & boissons' }),
+      await screen.findByRole('link', { name: 'Chercher : Traiteur & boissons' }),
     ).toBeVisible();
   });
 

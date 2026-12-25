@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatOfferingPrice, formatPrice } from './formatPrice';
+import { formatBudgetSpan, formatOfferingPrice, formatPrice } from './formatPrice';
 
 // Intl utilise des espaces insécables : on les normalise pour des tests lisibles.
 const normalize = (text: string) => text.replace(/\s/g, ' ');
@@ -30,5 +30,21 @@ describe('formatOfferingPrice', () => {
     [{ pricingType: 'on_quote' }, 'Sur devis'],
   ] as const)('%o → %s', (offering, expected) => {
     expect(normalize(formatOfferingPrice(offering))).toBe(expected);
+  });
+});
+
+describe('formatBudgetSpan', () => {
+  it.each([
+    [40_000, 70_000, '400 à 700 €'],
+    [100_000, 160_000, '1 000 à 1 600 €'],
+    [40_000, 40_000, '400 €'],
+    [40_000, undefined, 'à partir de 400 €'],
+    [undefined, 70_000, 'jusqu’à 700 €'],
+  ])('%s, %s → %s', (min, max, expected) => {
+    expect(normalize(formatBudgetSpan(min, max)!)).toBe(expected);
+  });
+
+  it('aucune borne : rien à afficher', () => {
+    expect(formatBudgetSpan()).toBeUndefined();
   });
 });

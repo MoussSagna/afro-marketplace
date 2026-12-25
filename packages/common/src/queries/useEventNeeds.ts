@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EventNeedInput } from '../types';
+import { locateCity } from '../api/geoClient';
+import type { EventNeedInput, PlannedEvent } from '../types';
 import { useApiClient } from './ApiClientContext';
 import { queryKeys } from './queryKeys';
 
@@ -14,6 +15,14 @@ function useRefreshNeeds(eventId: string) {
   return () => queryClient.invalidateQueries({ queryKey: queryKeys.events.needs(eventId) });
 }
 
+type NeedEvent = Pick<PlannedEvent, 'id' | 'city' | 'postalCode'>;
+
+/** Le besoin, avec la position de la ville de l'événement (pour trouver les prestataires assez près). */
+async function withEventLocation(event: NeedEvent, input: EventNeedInput): Promise<EventNeedInput> {
+  const location = input.location ?? (await locateCity(event.city, event.postalCode));
+  return location ? { ...input, location } : input;
+}
+
 export function useEventNeeds(eventId: string) {
   const api = useApiClient();
   return useQuery({
@@ -23,20 +32,21 @@ export function useEventNeeds(eventId: string) {
   });
 }
 
-export function useCreateEventNeed(eventId: string) {
+export function useCreateEventNeed(event: NeedEvent) {
   const api = useApiClient();
   return useMutation({
-    mutationFn: (input: EventNeedInput) => api.createEventNeed(eventId, input),
-    onSuccess: useRefreshNeeds(eventId),
+    mutationFn: async (input: EventNeedInput) =>
+      api.createEventNeed(event.id, await withEventLocation(event, input)),
+    onSuccess: useRefreshNeeds(event.id),
   });
 }
 
-export function useUpdateEventNeed(eventId: string) {
+export function useUpdateEventNeed(event: NeedEvent) {
   const api = useApiClient();
   return useMutation({
-    mutationFn: ({ needId, input }: { needId: string; input: EventNeedInput }) =>
-      api.updateEventNeed(eventId, needId, input),
-    onSuccess: useRefreshNeeds(eventId),
+    mutationFn: async ({ needId, input }: { needId: string; input: EventNeedInput }) =>
+      api.updateEventNeed(event.id, needId, await withEventLocation(event, input)),
+    onSuccess: useRefreshNeeds(event.id),
   });
 }
 
