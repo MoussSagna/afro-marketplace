@@ -202,6 +202,8 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
     acceptQuote: (quoteId, input) =>
       request('POST', `/quotes/${id(quoteId)}/accept`, bookingSchema, input),
     declineQuote: (quoteId) => request('POST', `/quotes/${id(quoteId)}/decline`, quoteSchema),
+    declineOtherQuotes: (quoteIds) =>
+      request('POST', '/quotes/decline-others', noContent, { quoteIds }),
     listBookings: (side) =>
       get(`/bookings${toQueryString({ side })}`, z.array(bookingSummarySchema)),
     cancelBooking: (bookingId, input) =>

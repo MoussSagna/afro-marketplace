@@ -3,6 +3,7 @@ import {
   acceptQuoteInputSchema,
   cancelBookingInputSchema,
   createQuoteInputSchema,
+  declineOtherQuotesInputSchema,
 } from '../../schemas';
 import type { BookingSummary } from '../../types';
 import { ApiError, type ApiClient, type Side } from '../ApiClient';
@@ -26,6 +27,7 @@ type BookingsApi = Pick<
   | 'createQuote'
   | 'acceptQuote'
   | 'declineQuote'
+  | 'declineOtherQuotes'
   | 'listBookings'
   | 'cancelBooking'
   | 'getProviderDashboard'
@@ -141,6 +143,14 @@ export function bookingsApi(supabase: SupabaseClient): BookingsApi {
         .single<{ id: string }>();
       if (error) throw fromDbError(error);
       return readQuote(data.id);
+    },
+
+    async declineOtherQuotes(quoteIds) {
+      await requireSession();
+      const input = parseInput(declineOtherQuotesInputSchema, { quoteIds });
+      if (!input.quoteIds.every((id) => UUID.test(id))) throw quoteNotFound();
+      const { error } = await supabase.rpc('decline_other_quotes', { p_quote_ids: input.quoteIds });
+      if (error) throw fromDbError(error);
     },
 
     listBookings,

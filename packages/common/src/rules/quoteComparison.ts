@@ -19,6 +19,8 @@ export interface EventQuoteGroup {
   received: ReceivedQuoteEntry[];
   /** Ceux qui n'ont pas encore répondu. */
   waiting: EventProviderEntry[];
+  /** Ceux déjà réservés pour ce métier. */
+  booked: EventProviderEntry[];
 }
 
 const isReceived = (entry: EventProviderEntry): entry is ReceivedQuoteEntry =>
@@ -43,6 +45,7 @@ export function groupEventQuotes(
               expired(a) - expired(b) || a.latestQuote.totalAmount - b.latestQuote.totalAmount,
           ),
         waiting: entries.filter((e) => e.status === 'requested'),
+        booked: entries.filter((e) => e.latestQuote?.status === 'accepted'),
       };
     })
     .filter((group) => group.received.length + group.waiting.length > 0);
@@ -83,6 +86,10 @@ export function quoteHighlights(group: Pick<EventQuoteGroup, 'received'>): {
     ),
   };
 }
+
+/** Le message reçu par les prestataires non choisis (écrit aussi dans la fonction SQL `decline_other_quotes`). */
+export const otherProviderChosenMessage = (clientFirstName: string) =>
+  `${clientFirstName} a choisi un autre prestataire. Merci pour ton devis.`;
 
 /** À partir de combien de jours restants on prévient qu'un devis va expirer. */
 export const QUOTE_EXPIRING_DAYS = 7;

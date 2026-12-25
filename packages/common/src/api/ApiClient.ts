@@ -194,6 +194,11 @@ export interface ApiClient {
   /** Règle n° 5 : crée la réservation, bloque la date, remplace les autres versions. */
   acceptQuote(quoteId: string, input: AcceptQuoteInput): Promise<Booking>;
   declineQuote(quoteId: string): Promise<Quote>;
+  /**
+   * Le client a réservé quelqu'un d'autre : ces devis sont refusés ensemble, et chaque prestataire reçoit
+   * « … a choisi un autre prestataire ». Un devis qui n'attendait plus de réponse est ignoré.
+   */
+  declineOtherQuotes(quoteIds: string[]): Promise<void>;
   listBookings(side: Side): Promise<BookingSummary[]>;
   cancelBooking(bookingId: string, input: CancelBookingInput): Promise<Booking>;
   getProviderDashboard(): Promise<ProviderDashboard>;

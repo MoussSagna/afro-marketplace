@@ -161,6 +161,8 @@ Règles pures : `rules/quoteComparison.ts`.
   d'égalité (à note égale, le plus d'avis l'emporte).
 - **Devis expiré** (`effectiveQuoteStatus`) : `sent` en base, mais montré `expired` dès le lendemain de `validUntil` (jour UTC,
   comme le serveur). Il ne compte plus dans les devis reçus du budget. « Plus que N jours » dès 7 jours.
+- **Refuser les autres** (`declineOtherQuotes`) : proposé après une réservation, jamais automatique. Tout ou rien (404 si un devis
+  n'est pas au client) ; un devis qui n'attend plus de réponse est ignoré. La demande reste ouverte, comme après un refus simple.
 - **Annulation** (`cancellationDeadlines`) : les tranches en dates, sans celles déjà passées.
 
 ## Checklist d'un événement (25/12/2026)

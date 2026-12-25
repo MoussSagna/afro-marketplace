@@ -106,24 +106,69 @@ describe('page « Comparer »', () => {
     );
   });
 
-  it('accepter un devis mène à la réservation confirmée', async () => {
-    const user = userEvent.setup();
-    const { router } = await openPage();
-    // Le bouton attend les conditions d'annulation du prestataire.
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Accepter ce devis : Saveurs/ })).toBeEnabled(),
-    );
+  /** Ouvre la fenêtre « Accepter » de Saveurs de Dakar, la vérifie, et confirme. */
+  async function acceptDakar(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole('button', { name: /Accepter ce devis : Saveurs/ }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Accepter le devis de Saveurs de Dakar',
     });
+    const text = normalize(dialog.textContent);
+    expect(text).toContain(', 150 invités');
+    expect(text).toContain('Total5 800 €Acompte à régler au prestataire1 740 €');
+    expect(text).toContain('Budget traiteur & boissons200 € de marge');
+    const confirm = within(dialog).getByRole('button', { name: 'Confirmer la réservation' });
+    // Pas de réservation sans avoir vu les conditions d'annulation, ni sans adresse.
+    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(dialog).toHaveTextContent(/Si tu annulesRemboursé en entier.*, puis plus rien\./);
+    await user.click(confirm);
+    expect(await within(dialog).findByText('Indique l’adresse de l’événement')).toBeVisible();
     await user.type(
       within(dialog).getByLabelText('Adresse de l’événement'),
       '5 rue Oberkampf, Paris',
     );
-    await user.click(within(dialog).getByRole('button', { name: 'Confirmer la réservation' }));
+    await user.click(confirm);
+    return screen.findByRole('dialog', { name: 'Saveurs de Dakar est réservé' });
+  }
+  const statusOf = (slug: string) =>
+    mockDb.data.quotes.find((q) => q.id === `quote-${slug}`)?.status;
+
+  it('accepter, puis refuser les autres devis : ils sont prévenus, et on arrive à la réservation', async () => {
+    const user = userEvent.setup();
+    const { router } = await openPage();
+    const panel = await acceptDakar(user);
+    expect(panel).toHaveTextContent('Prévenir les deux autres traiteurs ?');
+    const message = 'Aïssatou a choisi un autre prestataire. Merci pour ton devis.';
+    expect(panel).toHaveTextContent(`Ils recevront : « ${message} »`);
+    // Rien n'est parti tout seul.
+    expect(statusOf('chez-tantie-adjoua')).toBe('sent');
+
+    await user.click(within(panel).getByRole('button', { name: 'Refuser leurs devis' }));
     expect(await screen.findByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
     expect(router.state.location.pathname).toMatch(/^\/espace\/demandes\//);
+    expect(statusOf('saveurs-de-dakar')).toBe('accepted');
+    for (const slug of ['chez-tantie-adjoua', 'naija-kitchen-events']) {
+      expect(statusOf(slug)).toBe('declined');
+      expect(
+        mockDb.data.messages.filter((m) => m.conversationId === `conv-${slug}`).at(-1)?.body,
+      ).toBe(message);
+    }
+  });
+
+  it('« Plus tard » : aucun refus, et on peut prévenir les autres depuis la page', async () => {
+    const user = userEvent.setup();
+    const { router } = await openPage();
+    const panel = await acceptDakar(user);
+    await user.click(within(panel).getByRole('button', { name: 'Plus tard' }));
+    expect(await screen.findByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
+    expect(statusOf('naija-kitchen-events')).toBe('sent');
+
+    await router.navigate(PAGE);
+    expect(await screen.findByText('Saveurs de Dakar est réservé.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Prévenir les autres' }));
+    const again = await screen.findByRole('dialog', { name: 'Saveurs de Dakar est réservé' });
+    await user.click(within(again).getByRole('button', { name: 'Refuser leurs devis' }));
+    expect(await screen.findByText('Aucun devis à comparer')).toBeVisible();
+    expect(router.state.location.pathname).toBe(PAGE);
   });
 
   it('devis expiré : signalé, non compté, à relancer ou à retirer', async () => {

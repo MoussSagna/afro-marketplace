@@ -5,7 +5,7 @@ import { addCaterersToCompare } from '../src/test/caterersToCompare';
 
 /**
  * Comparer les devis côte à côte : trois traiteurs ajoutés au mariage d'Aïssatou (la démo n'a pas deux devis du
- * même métier), puis l'entrée, la page, « Retenir », et l'acceptation.
+ * même métier), puis l'entrée, la page, « Retenir », l'acceptation et le refus des autres.
  */
 const EVENT = '/evenements/evt-mariage-aissatou?onglet=prestataires';
 const STORAGE = 'afro-marketplace:mock-db:v4';
@@ -36,11 +36,11 @@ async function openEvent(page: Page, options?: { naijaExpired?: boolean }) {
   await page.reload();
 }
 
-async function capture(page: Page, name: string) {
+async function capture(page: Page, name: string, fullPage = true) {
   if (!CAPTURES) return;
   mkdirSync(CAPTURES, { recursive: true });
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `${CAPTURES}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${CAPTURES}/${name}.png`, fullPage });
 }
 
 async function expectReadable(page: Page) {
@@ -60,7 +60,7 @@ async function expectReadable(page: Page) {
   ).toEqual([]);
 }
 
-test('comparer trois traiteurs, en retenir un, puis accepter son devis', async ({
+test('comparer trois traiteurs, en retenir un, accepter son devis, prévenir les autres', async ({
   page,
   isMobile,
 }) => {
@@ -95,8 +95,19 @@ test('comparer trois traiteurs, en retenir un, puis accepter son devis', async (
   await expectReadable(page);
 
   await page.getByRole('button', { name: /^Accepter.* : Saveurs de Dakar/ }).click();
-  await page.getByLabel('Adresse de l’événement').fill('5 rue Oberkampf, 75011 Paris');
-  await page.getByRole('button', { name: 'Confirmer la réservation' }).click();
+  const accept = page.getByRole('dialog', { name: 'Accepter le devis de Saveurs de Dakar' });
+  await expect(accept).toContainText(/Budget traiteur & boissons200\s€ de marge/);
+  await accept.getByLabel('Adresse de l’événement').fill('5 rue Oberkampf, 75011 Paris');
+  await expect(accept.getByText(/puis plus rien/)).toBeVisible();
+  await capture(page, `${device}-4-accepter`, false);
+  await expectReadable(page);
+  await accept.getByRole('button', { name: 'Confirmer la réservation' }).click();
+
+  const others = page.getByRole('dialog', { name: 'Saveurs de Dakar est réservé' });
+  await expect(others).toContainText('Prévenir les deux autres traiteurs ?');
+  await capture(page, `${device}-5-prevenir`, false);
+  await expectReadable(page);
+  await others.getByRole('button', { name: 'Refuser leurs devis' }).click();
   await expect(page.getByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
 });
 

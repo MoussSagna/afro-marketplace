@@ -8,7 +8,6 @@ import {
   type Quote,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { FormDialog } from '@/components/FormDialog';
 import { Button } from '@/components/ui/button';
@@ -23,15 +22,9 @@ import { Input } from '@/components/ui/input';
 export function AcceptQuoteDialog({
   quote,
   cancellationPolicy,
-  trigger = <Button variant="cta">Accepter le devis</Button>,
-  title = `Accepter le devis n° ${quote.version}`,
-  onAccepted,
 }: {
   quote: Quote;
   cancellationPolicy: CancellationPolicy;
-  trigger?: ReactElement;
-  title?: string;
-  onAccepted?(): void;
 }) {
   const accept = useAcceptQuote(quote.id);
   const form = useForm({
@@ -42,8 +35,8 @@ export function AcceptQuoteDialog({
   return (
     <FormDialog
       form={form}
-      trigger={trigger}
-      title={title}
+      trigger={<Button variant="cta">Accepter le devis</Button>}
+      title={`Accepter le devis n° ${quote.version}`}
       description={
         <>
           Total {formatPrice(quote.totalAmount)}, dont un acompte de{' '}
@@ -52,10 +45,7 @@ export function AcceptQuoteDialog({
         </>
       }
       submitLabel="Confirmer la réservation"
-      onSubmit={async (values) => {
-        await accept.mutateAsync(values);
-        onAccepted?.();
-      }}
+      onSubmit={(values) => accept.mutateAsync(values)}
       errorFallback="L’acceptation a échoué."
     >
       <FormField

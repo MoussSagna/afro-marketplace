@@ -66,6 +66,7 @@ describe('groupEventQuotes', () => {
     );
     expect(ids(group.received)).toEqual(['retenu', 'cher', 'expire']);
     expect(ids(group.waiting)).toEqual(['attendu']);
+    expect(ids(group.booked)).toEqual(['reserve']);
   });
 
   it('à comparer dès 2 devis, dont un encore valable', () => {
