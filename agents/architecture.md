@@ -240,7 +240,7 @@ d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un comp
   `AdminTable` / `AdminRow` / `AdminCell` (cartes sous 768 px), `StatusPill`, `AdminFeedback` ; `ReasonDialog`
   pour les décisions à motif.
 - `src/features/events/` (planificateur, page « Événements ») : `EventsPage`, `EventFormPage` (création ET
-  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `EventNeedFormPage` et `EventNeedPage` (publier un besoin, `components/needs/`), `AddProviderRedirect`
+  modification, 3 étapes, `lib/eventDraft.ts`, `lib/eventSteps.ts`), `EventDetailsPage`, `EventNeedFormPage` et `EventNeedPage` (publier un besoin, `components/needs/`), l'onglet Budget (`components/budget/`), `AddProviderRedirect`
   (ancienne adresse `/ajouter` → recherche « pour un événement »), `RequestQuotesPage` ; `components/AddToEventButton`
   (fiche prestataire), `EventSearchBanner` et `AddToEventCardButton` (recherche « pour un événement »,
   `lib/eventSearch.ts`, `lib/useEventSearchContext.ts`).

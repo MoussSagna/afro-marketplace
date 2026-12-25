@@ -3669,6 +3669,16 @@ alter table public.event_guests enable trigger event_guests_check;
 
 alter table public.event_guests enable trigger event_guests_client_only;
 
+-- ------------------------------------------------------------ Budget par poste
+
+insert into public.event_budget_posts (id, event_id, group_id, label, planned_amount, position) values
+  ('18866412-35f3-4ebe-af1e-66cf72c361a0', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '0fcfb260-24ee-4d88-9635-31dd5ce05262', null, 300000, 0),
+  ('01265491-cbf9-4b65-9148-5e043b1e07e7', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'd8fe14ef-b220-409f-abea-bc22ede1c949', null, 600000, 1),
+  ('05aac1d8-06b4-43a0-8686-a155d6730f1a', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '822b0b4c-37c1-4de0-8617-563909b8bc6e', null, 150000, 2),
+  ('b828c69f-d327-4177-b7de-4322b90cda99', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'd548d3f4-722f-4cec-b7a5-6339ecdd5336', null, 150000, 3),
+  ('4fc74cbe-ea09-425a-9fea-079b6c77287c', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', 'ec1ebef7-e418-4307-97a5-b44a00f3b851', null, 150000, 4),
+  ('e2c26d9d-6c25-4381-b039-db00bd1f4e23', '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c', '2f3148ff-ddf1-42bf-83a7-627205ebc2f9', null, 100000, 5);
+
 -- ------------------------------------------------------------ Besoins publiés et propositions
 
 alter table public.event_needs disable trigger event_needs_check;

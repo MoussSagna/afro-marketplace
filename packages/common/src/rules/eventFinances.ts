@@ -42,6 +42,8 @@ export interface BudgetLine {
   /** L'identifiant de la réservation ou de la dépense. */
   id: string;
   label: string;
+  /** La demande de devis d'une réservation (son devis, la conversation). */
+  quoteRequestId?: string;
   amount: number;
   paid: number;
   /** Ce qui reste à payer (jamais négatif). */
@@ -123,6 +125,7 @@ function bookingLine(booking: EventBudgetBooking): BudgetLine {
   return {
     source: 'booking',
     id: booking.id,
+    quoteRequestId: booking.quoteRequestId,
     label: booking.providerName,
     amount: booking.totalAmount,
     paid,
