@@ -244,6 +244,8 @@ d'onglets du bas masquée (`mobileTabBar`) sont des compteurs « tant qu'un comp
   (fiche prestataire), `EventSearchBanner` et `AddToEventCardButton` (recherche « pour un événement »,
   `lib/eventSearch.ts`, `lib/useEventSearchContext.ts`).
   Affichage : `lib/eventDisplay.ts` (icônes et photos par type, tons des statuts, familles conseillées).
+- `src/features/opportunities/` (« Publier un besoin », côté prestataire) : `OpportunitiesPage`, `OpportunityPage`,
+  `components/ProposalForm`, `lib/opportunityDisplay.ts` (tri, délai, état), `lib/useOpenOpportunities.ts` (pastille, tableau de bord).
 - `src/features/messaging/` (messagerie C4 / S5) : `MessagesPage` (liste OU fil sur téléphone, selon l'adresse) ; sur
   téléphone (`useIsPhone`), `PhoneConversationList` (titre, loupe, pastilles `?filtre=`, lignes façon app) et le fil en plein
   écran ; `lib/conversationFilters.ts` (filtres, recherche, étiquettes, séparateurs de jour). Le statut des demandes vient de

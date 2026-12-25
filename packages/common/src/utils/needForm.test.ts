@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { eventNeedMessages } from '../schemas/eventNeed';
-import { initialNeedForm, needFormSchema, type NeedFormValues } from './needForm';
+import {
+  initialNeedForm,
+  needFormSchema,
+  proposalFormSchema,
+  type NeedFormValues,
+} from './needForm';
 
 const TODAY = '2026-12-25';
 const EVENT_DATE = '2027-03-05';
@@ -75,5 +80,19 @@ describe('initialNeedForm', () => {
       updatedAt: '2026-12-20T10:00:00Z',
     };
     expect(initialNeedForm({ ...dates, need })).toEqual({ ...values, budgetMax: '' });
+  });
+});
+
+describe('proposalFormSchema', () => {
+  const message = 'Bonjour, je suis libre ce jour-là et je viens avec ma sono.';
+
+  it('un message d’au moins 40 caractères, un prix facultatif', () => {
+    expect(proposalFormSchema.parse({ message, priceFrom: '550' }).priceFrom).toBe(55_000);
+    expect(proposalFormSchema.parse({ message, priceFrom: '' }).priceFrom).toBeUndefined();
+    const result = proposalFormSchema.safeParse({ message: 'Dispo !', priceFrom: 'cher' });
+    expect(result.error?.issues.map((i) => i.message)).toEqual([
+      eventNeedMessages.proposalTooShort,
+      eventNeedMessages.budgetInvalid,
+    ]);
   });
 });

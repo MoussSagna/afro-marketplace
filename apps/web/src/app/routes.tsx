@@ -386,6 +386,21 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                // « Publier un besoin », côté prestataire : les besoins des clients qui le concernent.
+                path: 'opportunites',
+                lazy: async () => ({
+                  Component: (await import('@/features/opportunities/pages/OpportunitiesPage'))
+                    .OpportunitiesPage,
+                }),
+              },
+              {
+                path: 'opportunites/:needId',
+                lazy: async () => ({
+                  Component: (await import('@/features/opportunities/pages/OpportunityPage'))
+                    .OpportunityPage,
+                }),
+              },
+              {
                 // Sprint 4 de la refonte de l'espace pro (15/12/2026) : les devis acceptés.
                 path: 'reservations',
                 lazy: async () => ({

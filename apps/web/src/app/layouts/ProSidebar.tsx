@@ -5,6 +5,7 @@ import {
   Eye,
   FileText,
   House,
+  Megaphone,
   MessageCircle,
   Rocket,
   Star,
@@ -16,6 +17,7 @@ import {
   SpaceSidebar,
   type SpaceSidebarItem,
 } from '@/components/layout/SpaceSidebar';
+import { useOpenOpportunities } from '@/features/opportunities/lib/useOpenOpportunities';
 import { cn } from '@/lib/utils';
 import { useProSidebarStore } from '@/stores/proSidebar';
 
@@ -34,6 +36,7 @@ import { useProSidebarStore } from '@/stores/proSidebar';
 export function ProSidebar({ className }: { className?: string }) {
   const unread = useUnreadCount('provider');
   const pending = useProviderDashboard().data?.pendingRequestsCount ?? 0;
+  const opportunities = useOpenOpportunities().length;
   const profile = useMyProviderProfile().data?.profile;
   const published = profile?.status === 'published';
   const collapsed = useProSidebarStore((state) => state.collapsed);
@@ -47,6 +50,13 @@ export function ProSidebar({ className }: { className?: string }) {
       icon: FileText,
       badge: pending,
       badgeHint: 'à traiter',
+    },
+    {
+      to: '/pro/opportunites',
+      label: 'Opportunités',
+      icon: Megaphone,
+      badge: opportunities,
+      badgeHint: 'à découvrir',
     },
     { to: '/pro/reservations', label: 'Réservations', icon: CalendarCheck },
     {
