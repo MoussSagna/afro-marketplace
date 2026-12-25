@@ -66,6 +66,11 @@ export function eventHandlers(db: MockDb) {
 
   /** Le dernier devis (montant et statut) de la demande liée à un prestataire de l'événement. */
   function latestQuoteOf(link: EventProvider) {
+    // Réservation annulée : son devis reste « accepté », mais il n'engage plus rien.
+    const cancelled = db.data.bookings.some(
+      (b) => b.quoteRequestId === link.quoteRequestId && b.status === 'cancelled',
+    );
+    if (cancelled) return undefined;
     const quote = db.data.quotes
       .filter((q) => link.quoteRequestId && q.quoteRequestId === link.quoteRequestId)
       .sort((a, b) => b.version - a.version)[0];
@@ -75,6 +80,9 @@ export function eventHandlers(db: MockDb) {
   function toSummary(event: PlannedEvent): EventSummary {
     const links = linksOf(event.id);
     const statuses = links.map(statusOf);
+    const manualExpenses = db.data.eventExpenses
+      .filter((e) => e.eventId === event.id)
+      .reduce((sum, e) => sum + e.amount, 0);
     return {
       event,
       providerIds: links.map((l) => l.providerId),
@@ -83,7 +91,9 @@ export function eventHandlers(db: MockDb) {
       budget: summarizeEventBudget({
         event,
         providers: links.map((link) => ({ latestQuote: latestQuoteOf(link) })),
+        manualExpenses,
       }),
+      manualExpenses,
     };
   }
 

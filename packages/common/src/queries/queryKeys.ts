@@ -46,6 +46,8 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.events.all, 'detail', id] as const,
     /** Les invités d'un événement (onglet « Invités »). */
     guests: (id: string) => [...queryKeys.events.all, 'guests', id] as const,
+    /** Le budget détaillé d'un événement (onglet « Budget »). */
+    finances: (id: string) => [...queryKeys.events.all, 'finances', id] as const,
     /** Les besoins publiés d'un événement, et les propositions reçues pour l'un d'eux. */
     needs: (id: string) => [...queryKeys.events.all, 'needs', id] as const,
     proposals: (id: string, needId: string) =>

@@ -6,6 +6,9 @@ import {
   conversationSchema,
   conversationStateSchema,
   culturalOriginSchema,
+  eventBudgetPostSchema,
+  eventExpenseSchema,
+  eventPaymentSchema,
   eventGuestSchema,
   eventNeedSchema,
   eventProposalSchema,
@@ -60,6 +63,22 @@ export const mockDataSchema = z.object({
   eventProviders: z.array(eventProviderSchema).default([]),
   /** Invités des événements (17/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
   eventGuests: z.array(eventGuestSchema).default([]),
+  /** Budget détaillé (25/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
+  eventBudgetPosts: z.array(eventBudgetPostSchema.extend({ eventId: z.string() })).default([]),
+  eventExpenses: z
+    .array(eventExpenseSchema.omit({ payments: true }).extend({ eventId: z.string() }))
+    .default([]),
+  /** Un paiement porte sur une dépense OU sur une réservation. */
+  eventPayments: z
+    .array(
+      eventPaymentSchema.extend({
+        eventId: z.string(),
+        expenseId: z.string().optional(),
+        bookingId: z.string().optional(),
+        createdAt: z.string(),
+      }),
+    )
+    .default([]),
   /** Besoins publiés et propositions (24/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
   eventNeeds: z.array(eventNeedSchema).default([]),
   eventProposals: z.array(eventProposalSchema).default([]),

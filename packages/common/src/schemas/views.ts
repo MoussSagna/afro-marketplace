@@ -310,13 +310,15 @@ export const eventSummarySchema = z.object({
   providerIds: z.array(idSchema),
   /**
    * Le budget de la carte de « Mes événements », en centimes, calculé par `computeEventBudget` :
-   * `total` = le budget exact (`null` sans budget), `committed` = la somme des devis acceptés.
+   * `total` = le budget exact (`null` sans budget), `committed` = devis acceptés et dépenses ajoutées à la main.
    * Le budget exact est privé : ce résumé n'existe que dans les vues du client (ses propres événements).
    */
   budget: z.object({
     total: amountInCentsSchema.nullable(),
     committed: amountInCentsSchema,
   }),
+  /** La somme des dépenses ajoutées à la main (onglet « Budget »), déjà comprise dans `budget.committed`. */
+  manualExpenses: amountInCentsSchema.default(0),
 });
 
 /** Le détail d'un événement : ses prestataires, chacun avec son statut calculé. */

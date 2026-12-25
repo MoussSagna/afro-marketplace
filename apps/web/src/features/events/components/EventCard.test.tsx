@@ -18,6 +18,7 @@ function renderCard(date: string, budget: EventSummary['budget'], onDelete: () =
     counts: { providers: 0, requested: 0, received: 0, retained: 0 },
     providerIds: [],
     budget,
+    manualExpenses: 0,
   } as EventSummary;
   render(
     <MemoryRouter>

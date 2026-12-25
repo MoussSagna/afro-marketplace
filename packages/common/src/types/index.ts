@@ -179,6 +179,17 @@ export type EventGuestImportSkipReason = z.infer<typeof s.eventGuestImportSkipRe
 export type EventGuestImportResult = z.infer<typeof s.eventGuestImportResultSchema>;
 
 // Besoins publiés pour un événement et propositions des prestataires
+export type EventBudgetPost = z.infer<typeof s.eventBudgetPostSchema>;
+export type EventPayment = z.infer<typeof s.eventPaymentSchema>;
+export type EventPaymentMethod = z.infer<typeof s.eventPaymentMethodSchema>;
+export type EventExpense = z.infer<typeof s.eventExpenseSchema>;
+export type EventBudgetBooking = z.infer<typeof s.eventBudgetBookingSchema>;
+export type EventFinances = z.infer<typeof s.eventFinancesSchema>;
+export type SaveEventBudgetPostsInput = z.input<typeof s.saveEventBudgetPostsInputSchema>;
+export type AddEventExpenseInput = z.input<typeof s.addEventExpenseInputSchema>;
+export type UpdateEventExpenseInput = z.input<typeof s.updateEventExpenseInputSchema>;
+export type AddEventPaymentInput = z.input<typeof s.addEventPaymentInputSchema>;
+
 export type EventNeed = z.infer<typeof s.eventNeedSchema>;
 export type EventNeedStatus = z.infer<typeof s.eventNeedStatusSchema>;
 export type EventNeedSummary = z.infer<typeof s.eventNeedSummarySchema>;

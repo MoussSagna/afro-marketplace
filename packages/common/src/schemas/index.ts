@@ -13,6 +13,7 @@ export * from './review';
 export * from './moderation';
 export * from './event';
 export * from './eventGuest';
+export * from './eventFinances';
 export * from './eventNeed';
 export * from './views';
 export * from './auth';

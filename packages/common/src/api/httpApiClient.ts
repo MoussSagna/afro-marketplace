@@ -3,6 +3,7 @@ import {
   eventDetailsSchema,
   eventGuestImportResultSchema,
   eventGuestSchema,
+  eventFinancesSchema,
   eventNeedSummarySchema,
   eventProposalSchema,
   opportunitySchema,
@@ -293,6 +294,32 @@ export function createHttpApiClient(options: HttpApiClientOptions = {}): ApiClie
       request('POST', `/events/${id(eventId)}/guests/import`, eventGuestImportResultSchema, input),
 
     // Besoins publiés et propositions
+    getEventFinances: (eventId) => get(`/events/${id(eventId)}/finances`, eventFinancesSchema),
+    saveEventBudgetPosts: (eventId, input) =>
+      request('PUT', `/events/${id(eventId)}/finances/posts`, eventFinancesSchema, input),
+    addEventExpense: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/finances/expenses`, eventFinancesSchema, input),
+    updateEventExpense: (eventId, expenseId, input) =>
+      request(
+        'PUT',
+        `/events/${id(eventId)}/finances/expenses/${id(expenseId)}`,
+        eventFinancesSchema,
+        input,
+      ),
+    deleteEventExpense: (eventId, expenseId) =>
+      request(
+        'DELETE',
+        `/events/${id(eventId)}/finances/expenses/${id(expenseId)}`,
+        eventFinancesSchema,
+      ),
+    addEventPayment: (eventId, input) =>
+      request('POST', `/events/${id(eventId)}/finances/payments`, eventFinancesSchema, input),
+    deleteEventPayment: (eventId, paymentId) =>
+      request(
+        'DELETE',
+        `/events/${id(eventId)}/finances/payments/${id(paymentId)}`,
+        eventFinancesSchema,
+      ),
     listEventNeeds: (eventId) =>
       get(`/events/${id(eventId)}/needs`, z.array(eventNeedSummarySchema)),
     createEventNeed: (eventId, input) =>
