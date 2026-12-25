@@ -18,6 +18,8 @@ Point 2 du sprint 16, PR 1 sur 3 (ensuite : « Opportunités » du prestataire, 
   bas habituel.
 - **Partagé avec le site** : état, tri et familles dans `rules/eventNeedList.ts` (déplacés de `needDisplay.ts` et de
   `EventDetailsPage`), noms des tris dans `i18n/valeurs.ts`.
+- **CI rouge entre minuit et 1 h (Paris)** : le test « Opportunités » du site cherchait « Nouveau » sur un besoin de démo
+  daté en UTC. Il fige maintenant l'horloge à midi (`pinClockAtNoonUtc`), comme ceux des événements.
 - `Calendar` de l'app a une option `lastDay` : la date limite ne dépasse pas le jour de l'événement.
 
 ## App mobile : avertissement de l'équipe (26/12/2026)

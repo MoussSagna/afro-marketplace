@@ -3,6 +3,7 @@ import { mockDb } from '@afro/common/mocks';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { pinClockAtNoonUtc } from '@/test/noonClock';
 import { renderRoute } from '@/test/renderRoute';
 import { sortOpportunities, timeLeftLabel } from '../lib/opportunityDisplay';
 
@@ -14,6 +15,9 @@ const PRO = { as: 'user-saveurs-de-dakar' } as const;
 const NEED = 'need-buffet-anniversaire';
 const DETAIL = `/pro/opportunites/${NEED}`;
 const MESSAGE = 'Bonjour ! Thiéboudienne et pastels pour 60 personnes, service compris.';
+
+// « Nouveau » compte les jours à Paris : entre minuit à Paris et minuit UTC, le besoin de démo a un jour de plus.
+pinClockAtNoonUtc();
 
 const provider = () => mockDb.data.providers.find((p) => p.slug === 'saveurs-de-dakar')!;
 const myProposal = () =>
