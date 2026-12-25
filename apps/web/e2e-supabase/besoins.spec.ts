@@ -54,7 +54,9 @@ test('besoin publié, propositions, devis accepté : le besoin est pourvu', asyn
     }),
   );
   // Des lettres seulement : une suite de chiffres serait masquée comme un numéro de téléphone.
-  const title = `DJ afro ${Math.random().toString(36).replace(/[^a-z]/g, '')}`;
+  const title = `DJ afro ${Math.random()
+    .toString(36)
+    .replace(/[^a-z]/g, '')}`;
 
   // La cliente crée un événement, puis publie un besoin.
   await signInAs(page, CLIENT, '/evenements/nouveau');
