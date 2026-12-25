@@ -51,6 +51,16 @@ export function useDeclineQuote(quoteId: string) {
   return useMutation({ mutationFn: () => api.declineQuote(quoteId), onSuccess: invalidate });
 }
 
+/** Après une réservation : refuser les autres devis, en prévenant leurs prestataires. */
+export function useDeclineOtherQuotes() {
+  const api = useApiClient();
+  const invalidate = useInvalidateDeals();
+  return useMutation({
+    mutationFn: (quoteIds: string[]) => api.declineOtherQuotes(quoteIds),
+    onSuccess: invalidate,
+  });
+}
+
 /** Mes réservations (client) ou les réservations reçues (prestataire). */
 export function useBookings(side: Side) {
   const api = useApiClient();

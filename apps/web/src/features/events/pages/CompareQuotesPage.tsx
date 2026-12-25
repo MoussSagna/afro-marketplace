@@ -17,7 +17,15 @@ import {
   type EventFinances,
   type QuoteRequestSummary,
 } from '@afro/common';
-import { ArrowLeft, Clock, FileX, Hourglass, Trash2, type LucideIcon } from 'lucide-react';
+import {
+  ArrowLeft,
+  CircleCheck,
+  Clock,
+  FileX,
+  Hourglass,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
@@ -28,8 +36,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { formatDayLong } from '@/lib/dates';
 import { toast } from '@/stores/toasts';
+import { AcceptQuotePanel } from '../components/compare/AcceptQuotePanel';
 import { ComparePhone } from '../components/compare/ComparePhone';
 import { CompareTable } from '../components/compare/CompareTable';
+import { WarnOthersPanel } from '../components/compare/WarnOthersPanel';
 import type { CompareColumn, CompareContext } from '../components/compare/compareRows';
 import { compareTitle, joinNames, waitingLabel } from '../lib/compareDisplay';
 import { plural } from '../lib/eventDisplay';
@@ -93,15 +103,18 @@ function CompareView({
     backTo,
     backLabel: 'Retour à l’événement',
   });
+  const [accepting, setAccepting] = useState<CompareColumn | null>(null);
+  // Le prestataire réservé pendant qu'on propose de prévenir les autres. `then` : où aller ensuite.
+  const [warning, setWarning] = useState<{ bookedName: string; then?: string } | null>(null);
   const [declining, setDeclining] = useState<CompareColumn | null>(null);
   const [removing, setRemoving] = useState<CompareColumn | null>(null);
   const decline = useDeclineQuote(declining?.quote.id ?? '');
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
 
-  const { received, waiting } = groupEventQuotes(details.providers, categories).find(
+  const { received, waiting, booked } = groupEventQuotes(details.providers, categories).find(
     (g) => g.category.id === category.id,
-  ) ?? { received: [], waiting: [] };
+  ) ?? { received: [], waiting: [], booked: [] };
   // Le devis complet (lignes, acompte, conditions) est dans la demande liée.
   const columns = received.flatMap((entry): CompareColumn[] => {
     const summary = requests.find((r) => r.request.id === entry.link.quoteRequestId);
@@ -118,6 +131,7 @@ function CompareView({
       : [];
   });
   const expired = columns.filter((c) => c.expired);
+  const valid = columns.filter((c) => !c.expired);
 
   const summary = summarizeEventFinances({ details, finances, categories });
   const groupId = providerGroupId([category.id], categories);
@@ -142,13 +156,20 @@ function CompareView({
             }),
         },
       ),
-    onAccepted: ({ entry, request }) => {
-      toast({ title: 'Réservation confirmée', description: `« ${entry.provider.displayName} »` });
-      void navigate(`/espace/demandes/${request.id}`);
-    },
+    onAccept: setAccepting,
     onDecline: setDeclining,
     onRemove: setRemoving,
   };
+
+  /** Réservé : s'il reste d'autres devis à refuser, on le propose avant d'aller à la réservation. */
+  function onAccepted({ entry, request }: CompareColumn) {
+    const bookedName = entry.provider.displayName;
+    const then = `/espace/demandes/${request.id}`;
+    setAccepting(null);
+    if (valid.some((c) => c.request.id !== request.id)) return setWarning({ bookedName, then });
+    toast({ title: 'Réservation confirmée', description: `« ${bookedName} »` });
+    void navigate(then);
+  }
 
   return (
     <section aria-labelledby="compare-title" className="flex flex-col gap-5">
@@ -178,6 +199,27 @@ function CompareView({
           </p>
         )}
       </header>
+
+      {booked.length > 0 && !warning && (
+        <Note icon={CircleCheck}>
+          <strong>
+            {joinNames(booked.map((e) => e.provider.displayName))}{' '}
+            {booked.length > 1 ? 'sont réservés.' : 'est réservé.'}
+          </strong>
+          {valid.length > 0 && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="font-extrabold text-primary underline underline-offset-4"
+                onClick={() => setWarning({ bookedName: booked[0]!.provider.displayName })}
+              >
+                {valid.length > 1 ? 'Prévenir les autres' : 'Prévenir l’autre'}
+              </button>
+            </>
+          )}
+        </Note>
+      )}
 
       {expired.length > 0 && (
         <Note icon={Clock}>
@@ -211,6 +253,25 @@ function CompareView({
         </Note>
       )}
 
+      {accepting && (
+        <AcceptQuotePanel
+          column={accepting}
+          ctx={ctx}
+          onClose={() => setAccepting(null)}
+          onAccepted={() => onAccepted(accepting)}
+        />
+      )}
+      {warning && valid.length > 0 && (
+        <WarnOthersPanel
+          bookedName={warning.bookedName}
+          category={category}
+          others={valid}
+          onDone={() => {
+            setWarning(null);
+            if (warning.then) void navigate(warning.then);
+          }}
+        />
+      )}
       <ConfirmDialog
         sheetOnPhone
         open={!!declining}

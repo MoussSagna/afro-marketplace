@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../../mocks/seed/buildSeed';
-import { computeCancellationRefund } from '../../rules';
+import { computeCancellationRefund, otherProviderChosenMessage } from '../../rules';
 import { DEMO_PASSWORD } from '../../schemas';
 import type { CreateQuoteInput } from '../../types';
 import { addDays } from '../../utils/dates';
@@ -241,6 +241,35 @@ export function bookingsContract(h: ContractHarness) {
       expect(twice).toMatchObject({ status: 409, code: 'quote_not_sent' });
       const next = await provider.createQuote(quoteInput(request.id));
       expect(next.version).toBe(2);
+    });
+  });
+
+  describe('refuser les autres devis, après une réservation', () => {
+    it('refusés ensemble, le prestataire est prévenu, la demande reste ouverte', async () => {
+      const { client, provider, request, quote } = await quoted();
+      await client.declineOtherQuotes([quote.id]);
+      const details = await client.getQuoteRequest(request.id);
+      expect(details.quotes[0]!.status).toBe('declined');
+      expect(details.request.status).toBe('quoted');
+      const messages = await provider.listMessages(details.conversationId);
+      expect(messages.at(-1)).toMatchObject({
+        kind: 'system',
+        body: otherProviderChosenMessage(details.client.firstName),
+      });
+      // Un devis déjà refusé est ignoré : pas de second message.
+      await client.declineOtherQuotes([quote.id]);
+      expect(await provider.listMessages(details.conversationId)).toHaveLength(messages.length);
+    });
+
+    it('seulement par le client, sur ses devis', async () => {
+      const { client, provider, request, quote } = await quoted();
+      const byProvider = await errorOf(provider.declineOtherQuotes([quote.id]));
+      expect(byProvider).toMatchObject({ status: 404, code: 'quote_not_found' });
+      const unknown = await errorOf(
+        client.declineOtherQuotes([quote.id, '00000000-0000-4000-8000-000000000000']),
+      );
+      expect(unknown).toMatchObject({ status: 404, code: 'quote_not_found' });
+      expect((await client.getQuoteRequest(request.id)).quotes[0]!.status).toBe('sent');
     });
   });
 

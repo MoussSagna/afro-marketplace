@@ -1,5 +1,6 @@
 import {
   budgetPostName,
+  formatPrice,
   quoteDaysLeft,
   type BudgetPost,
   type Category,
@@ -54,6 +55,20 @@ export function postBudgetTitle(
 ): string {
   const name = budgetPostName(post, categories);
   return `Budget ${name.charAt(0).toLowerCase()}${name.slice(1)}`;
+}
+
+/** « 200 € de marge », « 450 € de trop », « Pile le montant prévu ». */
+export const marginLabel = (margin: number) =>
+  margin === 0
+    ? 'Pile le montant prévu'
+    : `${formatPrice(Math.abs(margin))} ${margin < 0 ? 'de trop' : 'de marge'}`;
+
+/** « Prévenir les deux autres traiteurs ? », « Prévenir l’autre prestataire ? » (métier sans nom de personne). */
+export function warnOthersTitle({ slug }: Pick<Category, 'slug'>, count: number): string {
+  const [one, many] = TRADES[slug] ?? ['prestataire', 'prestataires'];
+  if (count === 1) return `Prévenir l’autre ${one} ?`;
+  const inWords = ['deux', 'trois', 'quatre', 'cinq', 'six'][count - 2] ?? count;
+  return `Prévenir les ${inWords} autres ${many} ?`;
 }
 
 /** « dernier jour », « encore 11 jours ». */

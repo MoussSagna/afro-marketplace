@@ -21,10 +21,9 @@ import { Link } from 'react-router';
 import { Rating } from '@/components/Rating';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AcceptQuoteDialog } from '@/features/quotes/components/AcceptQuoteDialog';
 import { formatDayMonth, formatDayMonthYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
-import { daysLeftLabel, postBudgetTitle, refundLabel } from '../../lib/compareDisplay';
+import { daysLeftLabel, marginLabel, postBudgetTitle, refundLabel } from '../../lib/compareDisplay';
 import { TONE_CLASSES, formatPercent, plural } from '../../lib/eventDisplay';
 
 /** Un devis à comparer : une colonne. */
@@ -50,7 +49,7 @@ export interface CompareContext {
   isPhone: boolean;
   busy: boolean;
   onRetain(column: CompareColumn): void;
-  onAccepted(column: CompareColumn): void;
+  onAccept(column: CompareColumn): void;
   onDecline(column: CompareColumn): void;
   onRemove(column: CompareColumn): void;
 }
@@ -147,9 +146,7 @@ function BudgetCell({ column, ctx }: { column: CompareColumn; ctx: CompareContex
     <>
       {postMargin !== null && (
         <p className={cn('font-extrabold', postMargin < 0 ? 'text-destructive' : 'text-success')}>
-          {postMargin === 0
-            ? 'Pile le montant prévu'
-            : `${formatPrice(Math.abs(postMargin))} ${postMargin < 0 ? 'de trop' : 'de marge'}`}
+          {marginLabel(postMargin)}
         </p>
       )}
       {remaining === null ? (
@@ -267,9 +264,8 @@ function ValidityCell({
 const ACTION = 'h-12 w-full rounded-full px-3 text-base font-bold';
 
 function ChoiceCell({ column, ctx }: { column: CompareColumn; ctx: CompareContext }) {
-  const { entry, quote, conversationId, expired } = column;
-  const { displayName, slug } = entry.provider;
-  const profile = useProvider(slug).data?.profile;
+  const { entry, conversationId, expired } = column;
+  const { displayName } = entry.provider;
   const { isPhone } = ctx;
   const conversation = `/espace/messages/${conversationId}`;
   if (expired) {
@@ -292,24 +288,12 @@ function ChoiceCell({ column, ctx }: { column: CompareColumn; ctx: CompareContex
       </div>
     );
   }
-  const accept = (
-    <Button variant="cta" className={ACTION} disabled={!profile}>
-      {isPhone ? 'Accepter' : 'Accepter ce devis'} <span className="sr-only">: {displayName}</span>
-    </Button>
-  );
   return (
     <div className="flex flex-col gap-2.5">
-      {profile ? (
-        <AcceptQuoteDialog
-          quote={quote}
-          cancellationPolicy={profile.cancellationPolicy}
-          trigger={accept}
-          title={`Accepter le devis de ${displayName}`}
-          onAccepted={() => ctx.onAccepted(column)}
-        />
-      ) : (
-        accept
-      )}
+      <Button variant="cta" className={ACTION} onClick={() => ctx.onAccept(column)}>
+        {isPhone ? 'Accepter' : 'Accepter ce devis'}{' '}
+        <span className="sr-only">: {displayName}</span>
+      </Button>
       <Button asChild variant="outline" className={ACTION}>
         <Link to={conversation}>
           <MessageCircle aria-hidden />

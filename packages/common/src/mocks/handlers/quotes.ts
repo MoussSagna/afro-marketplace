@@ -5,8 +5,13 @@ import {
   canChangeQuoteRequestStatus,
   computeQuoteTotal,
   nextQuoteVersion,
+  otherProviderChosenMessage,
 } from '../../rules';
-import { acceptQuoteInputSchema, createQuoteInputSchema } from '../../schemas';
+import {
+  acceptQuoteInputSchema,
+  createQuoteInputSchema,
+  declineOtherQuotesInputSchema,
+} from '../../schemas';
 import type { Quote } from '../../types';
 import { formatPrice } from '../../utils/formatPrice';
 import { postMessage } from '../conversations';
@@ -139,6 +144,30 @@ export function quoteHandlers(db: MockDb) {
         return result.booking;
       });
       return HttpResponse.json(booking, { status: 201 });
+    }),
+
+    http.post('*/api/quotes/decline-others', async ({ request: httpRequest }) => {
+      await delay();
+      const user = currentUser(db, httpRequest);
+      if (!user) return apiError(401, 'unauthenticated', 'Connecte-toi pour continuer.');
+      const parsed = declineOtherQuotesInputSchema.safeParse(
+        await httpRequest.json().catch(() => null),
+      );
+      if (!parsed.success) return invalidInput(parsed.error);
+      const found = [...new Set(parsed.data.quoteIds)].map(findQuote);
+      if (found.some((f) => f?.request.clientId !== user.id)) {
+        return apiError(404, 'quote_not_found', 'Devis introuvable.');
+      }
+      db.update(() => {
+        for (const item of found) {
+          if (item?.quote.status !== 'sent') continue;
+          item.quote.status = 'declined';
+          item.quote.updatedAt = db.now().toISOString();
+          const message = otherProviderChosenMessage(user.firstName);
+          postMessage(db, conversationOf(item.request.id), user.id, message, 'system');
+        }
+      });
+      return new HttpResponse(null, { status: 204 });
     }),
 
     http.post('*/api/quotes/:quoteId/decline', async ({ params, request: httpRequest }) => {
