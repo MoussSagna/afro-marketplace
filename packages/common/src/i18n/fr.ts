@@ -7,6 +7,7 @@ import { quoteRequestMessages } from '../schemas/quoteRequest';
 import { userMessages } from '../schemas/user';
 import { eventMessages } from '../schemas/event';
 import { eventGuestMessages } from '../schemas/eventGuest';
+import { eventNeedMessages } from '../schemas/eventNeed';
 import { eventGuestCsvMessages } from '../rules/eventGuestCsv';
 import { conversationSelectionTexts } from '../utils/conversationSelection';
 import { profileFormMessages } from '../utils/profileForms';
@@ -1162,6 +1163,7 @@ export const fr = {
     backToSearch: 'Retour à la recherche',
   },
   eventTypes: valeursFr.eventTypes,
+  guestRanges: valeursFr.guestRanges,
   clientTypes: valeursFr.clientTypes,
   /** L'agenda du prestataire (S6, lot M15a). */
   agenda: {
@@ -1340,6 +1342,98 @@ export const fr = {
     periods: valeursFr.eventPeriods,
     filters: valeursFr.eventFilters,
     providerStatus: valeursFr.eventProviderStatuses,
+    /** « Publier un besoin » : le formulaire, la liste dans « Mon événement », puis les propositions reçues. */
+    needs: {
+      publish: 'Publier un besoin',
+      publishLabel: 'Publier un besoin : {{group}}',
+      explainSearch: 'Trouver : tu choisis dans les fiches.',
+      explainPublish: 'Publier un besoin : les prestataires viennent à toi.',
+      title: 'Mes besoins publiés ({{count}})',
+      loading: 'Chargement de tes besoins',
+      until: 'Jusqu’au {{date}}',
+      expired: 'Date limite passée',
+      closed: 'Fermé',
+      filled: 'Pourvu',
+      proposals_one: '{{count}} proposition',
+      proposals_other: '{{count}} propositions',
+      waiting: 'En attente de propositions',
+      noProposal: 'Aucune proposition',
+      form: {
+        editTitle: 'Modifier le besoin',
+        subtitle:
+          'Décris ce que tu cherches : les prestataires de ta région te font une proposition.',
+        past: 'Cet événement est passé : tu ne peux plus publier de besoin.',
+        backToEvent: 'Retour à l’événement',
+        category: 'Que cherches-tu ?',
+        otherCategory: 'Autre prestation',
+        lockedCategory: 'Ce que tu cherches',
+        lockedCategoryHint:
+          'Des prestataires ont déjà répondu. Pour chercher autre chose, publie un nouveau besoin.',
+        titleField: 'Titre',
+        titlePlaceholder: 'Ex. DJ afro pour notre soirée',
+        description: 'Décris ton besoin',
+        descriptionPlaceholder: 'L’ambiance, les horaires, ce que la salle fournit ou non…',
+        budgetMin: 'Budget minimum (€)',
+        budgetMax: 'Budget maximum (€)',
+        optional: 'Facultatif',
+        showBudget: 'Montrer le budget aux prestataires',
+        showBudgetHint: 'Tu reçois des propositions plus justes.',
+        deadline: 'Recevoir des propositions jusqu’au',
+        deadlineTitle: 'Date limite',
+        close: 'Fermer',
+        preview: 'Voir l’aperçu',
+        submit: 'Publier mon besoin',
+        save: 'Enregistrer',
+        free: 'Gratuit et sans engagement. Tu peux le fermer quand tu veux.',
+        published: 'Ton besoin est en ligne',
+        publishedHint: 'Seuls les prestataires concernés le voient.',
+        see: 'Voir',
+        saved: 'Besoin modifié',
+      },
+      preview: {
+        title: 'Ce que verront les prestataires',
+        titleEmpty: 'Ton titre s’affichera ici',
+        noBudget: 'Budget non affiché',
+        never:
+          'Jamais montrés : ton nom complet, ton adresse, ton téléphone, ton e-mail et ton budget total.',
+      },
+      detail: {
+        header: 'Mon besoin',
+        notFound: 'Besoin introuvable',
+        notFoundHint: 'Il n’existe plus, ou il ne peut plus être modifié.',
+        budget: 'Budget : {{budget}}',
+        sort: 'Trier les propositions',
+        sorts: valeursFr.proposalSorts,
+        loadingProposals: 'Chargement des propositions',
+        empty: 'Pas encore de proposition',
+        emptyHint: 'Les prestataires concernés voient ton besoin. Leurs réponses arriveront ici.',
+        emptyClosedHint: 'Ce besoin ne reçoit plus de propositions.',
+        priceFrom: 'à partir de {{price}}',
+        askQuote: 'Demander le devis',
+        askQuoteLabel: 'Demander le devis à {{name}}',
+        profileLabel: 'Voir la fiche de {{name}}',
+        declineLabel: 'Décliner la proposition de {{name}}',
+        yourNeed: 'Ton besoin',
+        budgetHidden: 'Ton budget n’est pas montré aux prestataires.',
+        close: 'J’ai trouvé, fermer ce besoin',
+        next: 'Et ensuite ?',
+        nextQuote: 'Tu demandes un devis à ceux qui te plaisent.',
+        nextTalk: 'Vous échangez dans Messages. Avant ça, personne ne peut t’écrire.',
+        nextAccept:
+          'Tu acceptes un devis : ton besoin passe en « Pourvu » et les autres sont prévenus.',
+        closeTitle: 'Fermer ce besoin ?',
+        closeMessage:
+          'Il ne recevra plus de propositions. Celles déjà reçues restent visibles ici.',
+        closeNote: 'Un besoin fermé ne peut pas être rouvert.',
+        closeConfirm: 'Fermer le besoin',
+        closedToast: 'Besoin fermé',
+        declineTitle: 'Décliner la proposition ?',
+        declineMessage:
+          'La proposition de « {{name}} » sera retirée de ta liste, et ce prestataire ne pourra pas se proposer à nouveau.',
+        declineConfirm: 'Décliner',
+        declinedToast: 'Proposition déclinée',
+      },
+    },
     guestImport: {
       title: 'Importer des invités',
       open: 'Importer',
@@ -1784,6 +1878,14 @@ export const fr = {
     },
   },
   errors: {
+    needCategoryRequired: eventNeedMessages.categoryRequired,
+    needTitleTooShort: eventNeedMessages.titleTooShort,
+    needDescriptionTooShort: eventNeedMessages.descriptionTooShort,
+    needBudgetInvalid: eventNeedMessages.budgetInvalid,
+    needBudgetOrder: eventNeedMessages.budgetOrder,
+    needDeadlineRequired: eventNeedMessages.deadlineRequired,
+    needDeadlineRange: eventNeedMessages.deadlineRange,
+    needProposalTooShort: eventNeedMessages.proposalTooShort,
     plannedTypeRequired: eventMessages.typeRequired,
     plannedNameTooShort: eventMessages.nameTooShort,
     plannedDateRequired: eventMessages.dateRequired,
@@ -1819,6 +1921,12 @@ export const fr = {
   },
   /** Les erreurs renvoyées par le serveur, par leur code stable. */
   apiErrors: {
+    invalid_deadline: eventNeedMessages.deadlineRange,
+    too_many_needs: '10 besoins ouverts maximum par événement.',
+    need_closed: 'Ce besoin est fermé.',
+    need_not_found: 'Besoin introuvable.',
+    proposal_not_found: 'Proposition introuvable.',
+    event_not_found: 'Événement introuvable.',
     guest_not_found: 'Invité introuvable.',
     guest_email_taken: 'Un autre invité a déjà cette adresse e-mail.',
     guest_phone_taken: 'Un autre invité a déjà ce numéro de téléphone.',
