@@ -84,6 +84,8 @@ export function buildSeed(now: Date): MockData {
     eventBudgetPosts: [],
     eventExpenses: [],
     eventPayments: [],
+    eventChecklists: [],
+    eventTasks: [],
     eventNeeds: [],
     eventProposals: [],
     favorites: [],

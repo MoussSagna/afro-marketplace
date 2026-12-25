@@ -4,6 +4,7 @@ import { authHandlers } from './auth';
 import { bookingHandlers } from './bookings';
 import { catalogueHandlers } from './catalogue';
 import { eventHandlers } from './events';
+import { eventChecklistHandlers } from './eventChecklist';
 import { eventFinancesHandlers } from './eventFinances';
 import { eventGuestHandlers } from './eventGuests';
 import { eventNeedHandlers } from './eventNeeds';
@@ -43,6 +44,7 @@ export function createHandlers(db: MockDb) {
     ...myProviderHandlers(db),
     ...adminHandlers(db),
     ...eventHandlers(db),
+    ...eventChecklistHandlers(db),
     ...eventFinancesHandlers(db),
     ...eventGuestHandlers(db),
     ...eventNeedHandlers(db),

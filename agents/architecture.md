@@ -63,7 +63,7 @@ dans du code de production, seulement dans `apps/web/src/mocks` et les tests).
   vue `my_events`, statuts calculés par les règles TypeScript), `admin.ts` (S9 : décisions par fonctions SQL
   avec journal, écrans assemblés par `utils/adminViews.ts`, le même code que le faux serveur), `eventNeeds.ts` (besoins publiés :
   le client par les tables, le prestataire par des fonctions SQL qui ne renvoient que les champs permis), `eventFinances.ts` (budget détaillé d'un
-  événement : fonctions SQL qui renvoient le budget à jour), `favorites.ts` (S10b :
+  événement : fonctions SQL qui renvoient le budget à jour), `eventChecklist.ts` (checklist d'un événement, même principe), `favorites.ts` (S10b :
   favoris du compte, table `favorites`). Côté écrans, `queries/useFavoritesSync.ts` relie le store local des
   favoris (site et app) au compte connecté ; il est monté par `FavoritesSync` dans `AppProviders`. `errors.ts` traduit
   les erreurs Supabase en `ApiError` avec les **codes du faux serveur** ; `mappers.ts` convertit les lignes

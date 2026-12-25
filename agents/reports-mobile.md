@@ -191,3 +191,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | #    | Report                                                                                                                                                                                                                                                         |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-27 | Postes, dépenses et paiements dans l'onglet Budget, une fois faits sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventFinances.ts`, `summarizeEventFinances`, formulaires dans `utils/budgetForm.ts`). App en pause (24/12/2026) |
+
+## Checklist d'un événement (site, 25/12/2026)
+
+| #    | Report                                                                                                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-28 | Onglet Checklist, une fois fait sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventChecklist.ts`, `buildChecklist`, `summarizeEventChecklist`). App en pause (24/12/2026) |

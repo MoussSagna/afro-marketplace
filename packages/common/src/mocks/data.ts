@@ -9,6 +9,7 @@ import {
   eventBudgetPostSchema,
   eventExpenseSchema,
   eventPaymentSchema,
+  eventTaskSchema,
   eventGuestSchema,
   eventNeedSchema,
   eventProposalSchema,
@@ -79,6 +80,9 @@ export const mockDataSchema = z.object({
       }),
     )
     .default([]),
+  /** Checklists commencées et leurs tâches (25/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
+  eventChecklists: z.array(z.object({ eventId: z.string(), createdAt: z.string() })).default([]),
+  eventTasks: z.array(eventTaskSchema.extend({ eventId: z.string() })).default([]),
   /** Besoins publiés et propositions (24/12/2026). `.default([])` : une ancienne sauvegarde reste lisible. */
   eventNeeds: z.array(eventNeedSchema).default([]),
   eventProposals: z.array(eventProposalSchema).default([]),

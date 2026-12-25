@@ -151,6 +151,23 @@ Fonctions dans `rules/event.ts` (testées dans `event.test.ts`) :
 - `ringGeometry(percent, size, strokeWidth)` : centre, rayon `(size − strokeWidth) / 2`, circonférence, et
   `dashOffset = circonférence × (1 − min(percent, 100) / 100)` ; `null` ou négatif = anneau vide.
 
+## Checklist d'un événement (25/12/2026)
+
+Règles pures : `rules/eventChecklist.ts` et `rules/eventChecklistTemplates.ts`. Serveur : fonctions SQL de
+`20261229100000_checklist_evenement.sql` et `mocks/handlers/eventChecklist.ts`. **Privée** à l'organisateur.
+
+- **Liste proposée** (`buildChecklist`) : selon le type d'événement et, pour un mariage, les moments prévus. On la commence
+  une seule fois (409 `checklist_already_started`), ou on part d'une liste vide. 100 tâches maximum.
+- **Date conseillée** = date de l'événement moins un délai (« 3m », « 2w »). Délai déjà passé à la création : pas de date,
+  la tâche est « Dès que possible ». Le délai est retiré quand le client choisit sa propre date.
+- **Cochée toute seule** (`taskAutoReason`) : budget exact fixé, au moins un invité, ou un prestataire **réservé** dans la
+  bonne catégorie (un devis reçu ne suffit pas). Réservation annulée : elle se décoche.
+- **Le choix du client l'emporte** (`done`). S'il dit la même chose que les faits, il n'est pas enregistré
+  (`taskDoneChoice`) : une case cochée puis décochée par erreur se cochera encore toute seule.
+- **À faire maintenant** (`urgent`, la pastille de l'onglet) = en retard + dès que possible + dans les 7 jours.
+- **Progression** = tâches faites / toutes les tâches, sans pondération (D4).
+- **Clés des tâches** (`CHECKLIST_TASKS`) : enregistrées en base, ne jamais en renommer une.
+
 ## Budget détaillé d'un événement (25/12/2026)
 
 Règles pures : `rules/eventFinances.ts`. Serveur : fonctions SQL de `20261228100000_budget_evenement.sql` et
