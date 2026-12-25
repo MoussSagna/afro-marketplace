@@ -4,7 +4,9 @@ import {
   canRequestEventQuote,
   daysBetween,
   formatPrice,
+  groupEventQuotes,
   groupsToFind,
+  isWorthComparing,
   summarizeEventChecklist,
   useCategories,
   useEvent,
@@ -68,6 +70,7 @@ import { DeleteEventDialog } from '../components/DeleteEventDialog';
 import { UpcomingTasksCard } from '../components/checklist/UpcomingTasksCard';
 import { ChecklistTab } from '../components/checklist/ChecklistTab';
 import { BudgetTab } from '../components/budget/BudgetTab';
+import { CompareQuotesCard } from '../components/compare/CompareQuotesCard';
 import { EventBudgetCard } from '../components/EventBudgetCard';
 import { EventNeedsSection } from '../components/needs/EventNeedsSection';
 import { ToFindSection } from '../components/needs/ToFindSection';
@@ -175,6 +178,7 @@ function EventDetailsView({ details }: { details: EventDetails }) {
     categories,
   ).filter((group) => !published.has(group.id));
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
+  const comparable = groupEventQuotes(providers, categories).filter(isWorthComparing);
   // « Ajouter un prestataire » et « Trouver » : la recherche du site « pour cet événement ».
   const addUrl = eventSearchUrl(event);
   const editUrl = `/evenements/${event.id}/modifier`;
@@ -548,6 +552,9 @@ function EventDetailsView({ details }: { details: EventDetails }) {
         <TabsContent value="prestataires" className="mt-4">
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="flex min-w-0 flex-col gap-5">
+              {comparable.map((group) => (
+                <CompareQuotesCard key={group.category.id} eventId={event.id} group={group} />
+              ))}
               {needsSection}
               {providersSection()}
             </div>
@@ -645,13 +652,15 @@ function ProviderRow({
 }) {
   const { provider, status, link, latestQuote } = entry;
   const category = categories.find((c) => c.id === provider.categoryIds[0]);
-  // Le montant du dernier devis (envoyé ou accepté) ; « devis attendu » tant qu'il n'y en a pas.
+  // Le montant du dernier devis (envoyé ou accepté), « devis expiré » passé sa date de validité ; « devis attendu » tant qu'il n'y en a pas.
   const amount =
     latestQuote && (latestQuote.status === 'sent' || latestQuote.status === 'accepted')
       ? formatPrice(latestQuote.totalAmount)
-      : status === 'requested'
-        ? 'devis attendu'
-        : null;
+      : latestQuote?.status === 'expired'
+        ? 'devis expiré'
+        : status === 'requested'
+          ? 'devis attendu'
+          : null;
   // Une ligne d'actions seulement s'il y a quelque chose à montrer (un statut autre que « Ajouté », un bouton).
   const hasActions = status !== 'added' || Boolean(link.quoteRequestId);
   return (

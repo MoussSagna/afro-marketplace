@@ -31,7 +31,7 @@ function provider(id: string, slug: string, totalAmount: number, status: 'sent' 
   return {
     link: { quoteRequestId: `req-${id}` },
     provider: { id, displayName: id, categoryIds: [categoryIn(slug)] },
-    latestQuote: { totalAmount, status },
+    latestQuote: { totalAmount, status, validUntil: '2027-01-31' },
   } as unknown as Provider;
 }
 

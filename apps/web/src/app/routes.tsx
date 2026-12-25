@@ -293,6 +293,13 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: ':eventId/comparer/:categorySlug',
+                lazy: async () => ({
+                  Component: (await import('@/features/events/pages/CompareQuotesPage'))
+                    .CompareQuotesPage,
+                }),
+              },
+              {
                 path: ':eventId/devis',
                 lazy: async () => ({
                   Component: (await import('@/features/events/pages/RequestQuotesPage'))

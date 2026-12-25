@@ -5,7 +5,7 @@
 -- Compagnie Akwaba (profil 2511a0e5-…) : a envoyé un devis pour ce mariage.
 -- Groupes : Traiteur d8fe14ef-…, Photo 2f3148ff-… ; sous-catégorie « Coordinateurs jour J » f5fee220-….
 begin;
-select plan(16);
+select plan(17);
 
 -- ------------------------------------------------ Aucune autre vue ne montre le montant exact
 select is(
@@ -49,6 +49,13 @@ select is(
    where id = '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c'
      and p -> 'provider' ->> 'id' = '2511a0e5-594f-40b9-84db-e7a071b3854b'),
   'sent', 'my_events porte le dernier devis (Compagnie Akwaba : envoyé)'
+);
+select ok(
+  (select (p -> 'latest_quote' ->> 'valid_until')::date >= current_date
+   from public.my_events, jsonb_array_elements(providers) p
+   where id = '4e8f5c2e-a4d8-4942-bce1-ef93d486df8c'
+     and p -> 'provider' ->> 'id' = '2511a0e5-594f-40b9-84db-e7a071b3854b'),
+  'Et sa date de validité (le site en déduit qu’un devis est expiré)'
 );
 
 -- Le montant impose la fourchette, quelle que soit celle envoyée.

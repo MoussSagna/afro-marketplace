@@ -1,4 +1,4 @@
-import type { Quote, QuoteLine } from '../types';
+import type { Quote, QuoteLine, QuoteStatus } from '../types';
 
 /** Total d'un devis en centimes : somme de quantité × prix unitaire. */
 export function computeQuoteTotal(
@@ -22,6 +22,12 @@ export function isQuoteExpired(
 ): boolean {
   return quote.status === 'sent' && quote.validUntil < today;
 }
+
+/** Le statut à montrer : un devis envoyé et dépassé reste « sent » en base, ici il devient « expired ». */
+export const effectiveQuoteStatus = (
+  quote: Pick<Quote, 'status' | 'validUntil'>,
+  today: string,
+): QuoteStatus => (isQuoteExpired(quote, today) ? 'expired' : quote.status);
 
 /** Le numéro de la prochaine version de devis pour une demande (1 si c'est le premier). */
 export function nextQuoteVersion(existing: ReadonlyArray<Pick<Quote, 'version'>>): number {

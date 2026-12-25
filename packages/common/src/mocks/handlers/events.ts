@@ -9,6 +9,7 @@ import {
   computeEventProviderStatus,
   computeEventStatus,
   countEventProviders,
+  effectiveQuoteStatus,
   summarizeEventBudget,
   isValidEventDate,
   resolveEventBudget,
@@ -64,7 +65,7 @@ export function eventHandlers(db: MockDb) {
     });
   }
 
-  /** Le dernier devis (montant et statut) de la demande liée à un prestataire de l'événement. */
+  /** Le dernier devis de la demande liée à un prestataire de l'événement. */
   function latestQuoteOf(link: EventProvider) {
     // Réservation annulée : son devis reste « accepté », mais il n'engage plus rien.
     const cancelled = db.data.bookings.some(
@@ -74,7 +75,13 @@ export function eventHandlers(db: MockDb) {
     const quote = db.data.quotes
       .filter((q) => link.quoteRequestId && q.quoteRequestId === link.quoteRequestId)
       .sort((a, b) => b.version - a.version)[0];
-    return quote && { totalAmount: quote.totalAmount, status: quote.status };
+    return (
+      quote && {
+        totalAmount: quote.totalAmount,
+        status: effectiveQuoteStatus(quote, today()),
+        validUntil: quote.validUntil,
+      }
+    );
   }
 
   function toSummary(event: PlannedEvent): EventSummary {
