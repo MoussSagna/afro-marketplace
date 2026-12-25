@@ -996,6 +996,12 @@ export const fr = {
     leaveStay: 'Rester',
     leaveDiscard: 'Quitter',
   },
+  /** Un avertissement de l'équipe, à lire avant de continuer. */
+  teamWarning: {
+    title: 'Un message de l’équipe Wenzee',
+    acknowledge: 'J’ai compris',
+    error: 'Impossible d’enregistrer ta réponse. Réessaie.',
+  },
   guard: {
     title: 'Connecte-toi',
     signIn: 'Se connecter',

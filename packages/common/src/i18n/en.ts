@@ -949,6 +949,11 @@ export const en: Translations = {
     leaveStay: 'Stay',
     leaveDiscard: 'Leave',
   },
+  teamWarning: {
+    title: 'A message from the Wenzee team',
+    acknowledge: 'I understand',
+    error: 'We couldn’t save your response. Try again.',
+  },
   guard: {
     title: 'Sign in',
     signIn: 'Sign in',

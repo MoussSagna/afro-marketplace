@@ -7,6 +7,9 @@ On les note ici, et on les fera dans l'app plus tard, en lots dédiés (voir [`s
 > qui existe sur le site mais pas dans l'app est ajouté ici. Quand un report est fait, on le coche avec la date et le
 > numéro de PR.
 
+> **Report repris le 26/12/2026** (Mouss). Ordre : M-31, M-26, M-27, M-29, M-28, M-30, M-32. Les mentions « App en pause »
+> plus bas datent du 24/12.
+
 Rappels pour l'app : textes dans `packages/common/src/i18n/fr.ts` **et** `en.ts` ; tests Jest + Testing Library
 React Native ; les schémas, hooks et le faux serveur de `@afro/common` sont **déjà partagés** (rien à refaire côté
 données, seulement les écrans).
@@ -209,3 +212,10 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 | #    | Report                                                                                                                                                                                                                                                                                                                                              |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-30 | Les trois fenêtres du tutoriel à la première connexion, puis la carte « Premiers pas ». « Déjà vu » est prêt dans `@afro/common` (`user.tutorialPending`, `useMarkTutorialSeen` ; carte : `user.gettingStartedPending`, `useDismissGettingStarted`) et partagé avec le site : vu sur l'un, il ne revient pas sur l'autre. App en pause (24/12/2026) |
+
+## Écarts trouvés le 26/12/2026
+
+| #    | Report                                                                                                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
+| M-31 | Avertissement de l'équipe (`useMyWarnings`, `useAcknowledgeWarning`), affiché jusqu'à « J'ai compris » ✅ Fait le 26/12/2026 |
+| M-32 | Suivi des erreurs (Sentry), sur le site seulement depuis la #285                                                             |

@@ -8,6 +8,7 @@ import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Toaster } from '@/components/Toaster';
 import { PushNotifications } from '@/features/notifications/PushNotifications';
+import { TeamWarning } from '@/features/notifications/TeamWarning';
 import { SplashGate } from '@/features/splash/SplashGate';
 import { useAppReady } from '@/features/splash/useAppReady';
 import { AppProviders } from '@/providers/AppProviders';
@@ -42,6 +43,8 @@ export default function RootLayout() {
             <NetworkWatcher />
             {/* Enregistre le téléphone et ouvre le bon écran quand on touche une notification. */}
             <PushNotifications />
+            {/* Un avertissement de l'équipe, à lire avant de continuer. */}
+            <TeamWarning />
           </BottomSheetModalProvider>
         </AppProviders>
       </SplashGate>
