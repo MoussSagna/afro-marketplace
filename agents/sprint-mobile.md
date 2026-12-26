@@ -306,7 +306,7 @@ viennent ensuite, si le site fonctionne.
 
 1. Avertissement de l'équipe (M-31) ✅ 26/12/2026
 2. Publier un besoin et « Opportunités » (M-26) : client ✅ 26/12/2026 · prestataire ✅ 26/12/2026 · notifications ✅ 26/12/2026
-3. Budget détaillé d'un événement (M-27)
+3. Budget détaillé d'un événement (M-27) : postes et dépenses ✅ 26/12/2026 · paiements · effet d'un devis et dépassement
 4. Comparer les devis (M-29)
 5. Checklist (M-28)
 6. Tutoriel de bienvenue et « Premiers pas » (M-30)

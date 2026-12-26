@@ -9,6 +9,7 @@ import type { EventBudgetBooking, EventExpense, EventFinances, EventPayment } fr
 import { categoryGroups } from '../utils/eventPlanning';
 import {
   budgetLevel,
+  budgetPostBar,
   canRecordPayment,
   projectQuote,
   summarizeEventFinances,
@@ -353,5 +354,21 @@ describe('projectQuote : « si tu l’acceptes »', () => {
       level: after.level,
       remaining: after.remaining,
     });
+  });
+});
+
+describe('budgetPostBar', () => {
+  const bar = (planned: number | null, committed = 0, quoted = 0) =>
+    budgetPostBar({ planned, committed, quoted });
+
+  it('l’engagé puis les devis reçus, sans dépasser la barre', () => {
+    expect(bar(100_000, 60_000, 20_000)).toEqual({ committed: 60, quoted: 20 });
+    expect(bar(100_000, 60_000, 90_000)!.quoted).toBe(40);
+    expect(bar(100_000, 160_000)).toEqual({ committed: 100, quoted: 0 });
+  });
+
+  it('pas de barre sans montant prévu', () => {
+    expect(bar(null)).toBeNull();
+    expect(bar(0)).toBeNull();
   });
 });
