@@ -275,6 +275,40 @@ export function budgetPostBar(
   return { committed, quoted: Math.min(100 - committed, percent(post.quoted)) };
 }
 
+/** Ce qu'est un paiement noté : tout d'un coup, l'acompte, un versement de plus, ou le solde. */
+export type PaymentStep = 'full' | 'deposit' | 'installment' | 'balance';
+
+/** L'étape de chaque paiement noté, du plus ancien au plus récent. */
+export function paymentSteps(line: Pick<BudgetLine, 'amount' | 'payments'>): PaymentStep[] {
+  let paid = 0;
+  return line.payments.map((payment, index) => {
+    paid += payment.amount;
+    if (paid >= line.amount) return index === 0 ? 'full' : 'balance';
+    return index === 0 ? 'deposit' : 'installment';
+  });
+}
+
+/** Une somme à payer : l'acompte, le solde, ou le tout (`all`, rien n'est encore payé). En retard après sa date. */
+export function dueStep(
+  line: Pick<BudgetLine, 'paid' | 'due'>,
+  due: BudgetDue,
+  today: string,
+): { step: 'deposit' | 'balance' | 'all'; late: boolean } {
+  if (due.kind === 'deposit') return { step: 'deposit', late: false };
+  return {
+    step: line.paid > 0 || line.due.length > 1 ? 'balance' : 'all',
+    late: due.on !== undefined && due.on < today,
+  };
+}
+
+/** Ce que coche le prochain paiement (« J'ai payé l'acompte », « … le solde », ou « Noter un paiement »). */
+export function nextPaymentStep(
+  line: Pick<BudgetLine, 'paid' | 'due'>,
+): 'deposit' | 'balance' | 'all' {
+  if (line.due[0]?.kind === 'deposit') return 'deposit';
+  return line.paid > 0 ? 'balance' : 'all';
+}
+
 /** Ce que deviendrait le budget en acceptant un devis reçu (`amount`), rangé dans `post`. */
 export function projectQuote(
   summary: Pick<EventFinancesSummary, 'total' | 'committed'>,

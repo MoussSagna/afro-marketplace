@@ -1,9 +1,12 @@
 import {
+  dueStep,
   formatPrice,
+  nextPaymentStep,
+  paymentSteps,
   type BudgetDue,
   type BudgetLine,
   type BudgetPost,
-  type EventPaymentMethod,
+  type PaymentStep,
 } from '@afro/common';
 import { formatDayMonthYear } from '@/lib/dates';
 import { plural } from './eventDisplay';
@@ -27,15 +30,16 @@ export function budgetPostHint(post: BudgetPost): string {
   return quotes ? `${left} · ${quotes}` : left;
 }
 
+const PAYMENT_TITLES: Record<PaymentStep, string> = {
+  full: 'Payé en une fois',
+  deposit: 'Acompte payé',
+  installment: 'Versement payé',
+  balance: 'Solde payé',
+};
+
 /** Le nom de chaque paiement noté, du plus ancien au plus récent. */
-export function paymentTitles(line: Pick<BudgetLine, 'amount' | 'payments'>): string[] {
-  let paid = 0;
-  return line.payments.map((payment, index) => {
-    paid += payment.amount;
-    if (paid >= line.amount) return index === 0 ? 'Payé en une fois' : 'Solde payé';
-    return index === 0 ? 'Acompte payé' : 'Versement payé';
-  });
-}
+export const paymentTitles = (line: Pick<BudgetLine, 'amount' | 'payments'>): string[] =>
+  paymentSteps(line).map((step) => PAYMENT_TITLES[step]);
 
 /** Ce qui reste à payer, et quand. */
 export function dueDisplay(
@@ -43,29 +47,22 @@ export function dueDisplay(
   due: BudgetDue,
   today: string,
 ): { title: string; hint: string; late: boolean } {
-  if (due.kind === 'deposit') {
-    return { title: 'Acompte à payer', hint: 'Dès maintenant', late: false };
-  }
-  const title = line.paid > 0 || line.due.length > 1 ? 'Solde à payer' : 'À payer';
-  if (!due.on) return { title, hint: 'Pas de date notée', late: false };
+  const { step, late } = dueStep(line, due, today);
+  const title = { deposit: 'Acompte à payer', balance: 'Solde à payer', all: 'À payer' }[step];
+  if (step === 'deposit') return { title, hint: 'Dès maintenant', late };
+  if (!due.on) return { title, hint: 'Pas de date notée', late };
   const day = formatDayMonthYear(due.on);
-  const late = due.on < today;
   const when = line.source === 'booking' ? `Avant le ${day}` : `Le ${day}`;
   return { title, hint: late ? `En retard : prévu le ${day}` : when, late };
 }
 
 /** Le bouton qui note le prochain paiement. */
-export function payLabel(line: Pick<BudgetLine, 'paid' | 'due'>): string {
-  if (line.due[0]?.kind === 'deposit') return 'J’ai payé l’acompte';
-  return line.paid > 0 ? 'J’ai payé le solde' : 'Noter un paiement';
-}
-
-export const PAYMENT_METHOD_LABELS: Record<EventPaymentMethod, string> = {
-  transfer: 'Virement',
-  card: 'Carte',
-  cash: 'Espèces',
-  other: 'Autre',
-};
+export const payLabel = (line: Pick<BudgetLine, 'paid' | 'due'>): string =>
+  ({
+    deposit: 'J’ai payé l’acompte',
+    balance: 'J’ai payé le solde',
+    all: 'Noter un paiement',
+  })[nextPaymentStep(line)];
 
 /** « Un poste est au-dessus : Autre. », « 2 postes sont au-dessus : Photo & vidéo et Autre. » */
 export function overPostsLabel(names: string[]): string {

@@ -159,6 +159,16 @@ export function shortDate(iso: string, locale: string): string {
   }).format(noonUtc(iso));
 }
 
+/** « 6 déc. 2026 » / « 6 Dec 2026 » : une date ISO sans heure, avec l'année (paiement d'un budget). */
+export function shortDateWithYear(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(noonUtc(iso));
+}
+
 /** « 14 déc. à 22:00 » / « 14 Dec, 22:00 » : le jour et l'heure (heure du téléphone). */
 export function dayAndTime(isoDateTime: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {

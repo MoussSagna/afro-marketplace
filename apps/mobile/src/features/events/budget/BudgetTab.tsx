@@ -32,11 +32,14 @@ import { requestHref } from '../../requests/requestHref';
 import { BudgetPostsCard } from './BudgetPostsCard';
 import { BudgetSplitForm } from './BudgetSplitForm';
 import { BudgetSummaryCard } from './BudgetSummaryCard';
+import { CancelledCard, DueCard } from './DueCard';
 import { ExpenseForm } from './ExpenseForm';
+import { LinePayments } from './LinePayments';
+import { useBudgetPostName } from './useBudgetPostName';
 
 /**
- * L'onglet « Budget » de « Mon événement », comme sur le site : ce qui reste, les postes, les dépenses ajoutées à
- * la main. Les règles sont dans `rules/eventFinances.ts` (@afro/common). `adding` vient de l'écran : le bouton
+ * L'onglet « Budget » de « Mon événement », comme sur le site : ce qui reste, les postes, les dépenses et
+ * leurs paiements. Les règles sont dans `rules/eventFinances.ts` (@afro/common). `adding` vient de l'écran : le bouton
  * « Ajouter une dépense » est dans sa barre du bas.
  */
 export function BudgetTab({
@@ -73,8 +76,15 @@ export function BudgetTab({
   );
 }
 
-/** Le panneau ouvert : répartir, modifier une dépense, ou confirmer sa suppression (l'ajout vient de l'écran). */
-type Panel = { kind: 'split' } | { kind: 'edit' | 'delete'; expense: EventExpense } | null;
+/**
+ * Le panneau ouvert : répartir, une dépense et ses paiements (`line`), la modifier, ou confirmer sa suppression
+ * (l'ajout vient de l'écran).
+ */
+type Panel =
+  | { kind: 'split' }
+  | { kind: 'line'; id: string }
+  | { kind: 'edit' | 'delete'; expense: EventExpense }
+  | null;
 
 function BudgetView({
   details,
@@ -95,7 +105,19 @@ function BudgetView({
   const router = useRouter();
   const colors = useThemeColors();
   const summary = summarizeEventFinances({ details, finances, categories });
-  const [panel, setPanel] = useState<Panel>(null);
+  const postName = useBudgetPostName(categories);
+  const [asked, setPanel] = useState<Panel>(null);
+  // Relue à chaque rendu : le panneau reste ouvert et suit le paiement que l'on vient de noter.
+  const linePost =
+    asked?.kind === 'line'
+      ? summary.posts.find((p) => p.lines.some((l) => l.id === asked.id))
+      : undefined;
+  const line =
+    asked?.kind === 'line'
+      ? [...(linePost?.lines ?? []), ...summary.cancelled].find((l) => l.id === asked.id)
+      : undefined;
+  // Une réservation annulée disparaît avec son dernier paiement : le panneau se ferme.
+  const panel = asked?.kind === 'line' && !line ? null : asked;
   const savePosts = useSaveEventBudgetPosts(event.id);
   const addExpense = useAddEventExpense(event.id);
   const updateExpense = useUpdateEventExpense(event.id);
@@ -110,11 +132,17 @@ function BudgetView({
     onAddingChange(false);
   }
 
-  function openLine(line: BudgetLine) {
-    const expense = finances.expenses.find((e) => e.id === line.id);
+  const openLine = ({ id }: BudgetLine) => setPanel({ kind: 'line', id });
+
+  function editLine() {
+    const expense = finances.expenses.find((e) => e.id === line?.id);
     if (expense) setPanel({ kind: 'edit', expense });
-    // Une réservation : son montant est figé, on montre le devis accepté.
-    else if (line.quoteRequestId) router.push(requestHref(line.quoteRequestId));
+  }
+
+  function seeBooking() {
+    // Fermé d'abord : le panneau resterait par-dessus l'écran ouvert.
+    close();
+    if (line?.quoteRequestId) router.push(requestHref(line.quoteRequestId));
   }
 
   async function saveExpense({ paid, ...input }: AddEventExpenseInput) {
@@ -130,8 +158,9 @@ function BudgetView({
     });
   }
 
-  const title =
-    panel?.kind === 'split'
+  const title = line
+    ? line.label
+    : panel?.kind === 'split'
       ? t('events.budgetTab.split')
       : panel?.kind === 'delete'
         ? t('events.budgetTab.deleteTitle')
@@ -150,6 +179,10 @@ function BudgetView({
         onSplit={inviteToSplit ? undefined : openSplit}
         onOpenLine={openLine}
       />
+      {summary.due.length > 0 ? <DueCard due={summary.due} onOpenLine={openLine} /> : null}
+      {summary.cancelled.length > 0 ? (
+        <CancelledCard lines={summary.cancelled} onOpenLine={openLine} />
+      ) : null}
       {summary.committed === 0 && summary.quoted === 0 ? <HowItFills /> : null}
       <View className="flex-row gap-3 rounded-2xl bg-muted p-4">
         <Lock size={16} color={colors['muted-foreground']} />
@@ -164,7 +197,21 @@ function BudgetView({
         title={title}
         closeLabel={t('common.close')}
       >
-        {panel?.kind === 'split' ? (
+        {line ? (
+          <LinePayments
+            key={line.id}
+            eventId={event.id}
+            line={line}
+            subtitle={
+              linePost
+                ? `${postName(linePost)} · ${t(line.source === 'manual' ? 'events.budgetTab.byYou' : 'events.budgetTab.acceptedQuote').toLowerCase()}`
+                : t('events.budgetTab.cancelledBooking')
+            }
+            cancelled={!linePost}
+            onEdit={editLine}
+            onSeeBooking={seeBooking}
+          />
+        ) : panel?.kind === 'split' ? (
           <BudgetSplitForm
             initial={initialBudgetSplit(summary, event.desiredGroups, categories)}
             total={summary.total}

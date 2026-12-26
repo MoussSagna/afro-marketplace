@@ -173,6 +173,7 @@ describe('Onglet Budget : dépenses', () => {
     await openBudget(withVenue);
     await fireEvent.press(post('Organisation & lieux'));
     await press(/^Salle des fêtes, /);
+    await press('Modifier la dépense');
     expect(screen.queryByText('Déjà payé')).toBeNull();
     expect(screen.getByLabelText('Montant (€)')).toHaveDisplayValue('2800');
     await type('Montant (€)', '900');
@@ -188,6 +189,7 @@ describe('Onglet Budget : dépenses', () => {
     const { db } = await openBudget(withVenue);
     await fireEvent.press(post('Organisation & lieux'));
     await press(/^Salle des fêtes, /);
+    await press('Modifier la dépense');
     await press('Supprimer la dépense');
     expect(screen.getByText(/paiements notés sur cette dépense/)).toBeOnTheScreen();
     await press('Supprimer');
@@ -234,5 +236,130 @@ describe('Onglet Budget : répartir', () => {
     await press('Enregistrer');
     await waitFor(() => expect(lastToast()?.title).toBe('Budget réparti'));
     expect(db.data.eventBudgetPosts.some((p) => p.label === 'Alliances')).toBe(false);
+  });
+});
+
+describe('Onglet Budget : paiements', () => {
+  /** Le devis de Compagnie Akwaba (550 €, acompte de 165 €) est accepté. */
+  function bookAkwaba(change: { status?: 'cancelled'; paid?: number } = {}) {
+    return (data: MockDb['data']) => {
+      const link = data.eventProviders.find(
+        (l) =>
+          l.eventId === WEDDING &&
+          data.quotes.some((q) => q.quoteRequestId === l.quoteRequestId && q.status === 'sent'),
+      )!;
+      const quote = data.quotes.find(
+        (q) => q.quoteRequestId === link.quoteRequestId && q.status === 'sent',
+      )!;
+      quote.status = 'accepted';
+      data.bookings.push({
+        ...data.bookings[0]!,
+        id: 'book-akwaba',
+        quoteId: quote.id,
+        quoteRequestId: quote.quoteRequestId,
+        providerId: link.providerId,
+        eventDate: '2099-03-05',
+        totalAmount: 55_000,
+        depositAmount: 16_500,
+        status: change.status ?? 'confirmed',
+      });
+      if (change.paid) {
+        data.eventPayments.push({
+          id: 'pay-akwaba',
+          eventId: WEDDING,
+          bookingId: 'book-akwaba',
+          amount: change.paid,
+          paidOn: '2026-01-12',
+          method: 'transfer',
+          createdAt: '2026-01-12T10:00:00.000Z',
+        });
+      }
+    };
+  }
+
+  it('une réservation : l’acompte, puis le solde (pas plus que le reste), puis un paiement retiré', async () => {
+    const { db } = await openBudget(bookAkwaba());
+    db.now = () => new Date();
+    expect(screen.getByRole('header', { name: 'À payer' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: /^5 mars, Compagnie Akwaba, Solde à payer, 385\s€$/ }),
+    ).toBeOnTheScreen();
+    await press(/^Acompte, Compagnie Akwaba, 165\s€$/);
+    expect(screen.getByText('Musique & animation · devis accepté')).toBeOnTheScreen();
+    expect(screen.getByText('Avant le 5 mars 2099')).toBeOnTheScreen();
+    expect(screen.getByText(/il ne se modifie pas ici/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Modifier la dépense' })).toBeNull();
+
+    await press('J’ai payé l’acompte');
+    expect(screen.getByLabelText('Montant payé (€)')).toHaveDisplayValue('165');
+    await press('Virement');
+    await press('Enregistrer le paiement');
+    expect(await screen.findByText('Acompte payé')).toBeOnTheScreen();
+    expect(screen.getByText(/ · virement$/)).toBeOnTheScreen();
+    expect(db.data.eventPayments).toEqual([
+      expect.objectContaining({ bookingId: 'book-akwaba', amount: 16_500, method: 'transfer' }),
+    ]);
+    // La page suit, derrière le panneau resté ouvert.
+    expect(summary().getByText(/^385\s€ à payer$/)).toBeOnTheScreen();
+
+    await press('J’ai payé le solde');
+    await type('Montant payé (€)', '400');
+    await press('Enregistrer le paiement');
+    expect(await screen.findByText(/dépasse ce qui reste à payer/)).toBeOnTheScreen();
+    await type('Montant payé (€)', '385');
+    await press('Enregistrer le paiement');
+    expect(await screen.findByText('Solde payé')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^J’ai payé/ })).toBeNull();
+
+    await press(/^Retirer le paiement de 385/);
+    await press('Retirer');
+    expect(await screen.findByText('Solde à payer')).toBeOnTheScreen();
+    expect(db.data.eventPayments.map((p) => p.amount)).toEqual([16_500]);
+  });
+
+  it('« Voir la réservation » ouvre la demande', async () => {
+    const { db } = await openBudget(bookAkwaba());
+    await press(/^Acompte, Compagnie Akwaba/);
+    await press('Voir la réservation');
+    const { quoteRequestId } = db.data.bookings.find((b) => b.id === 'book-akwaba')!;
+    expect(screen).toHavePathname(`/demande/${quoteRequestId}`);
+  });
+
+  it('une dépense en retard ; dater le paiement d’un autre jour', async () => {
+    const { db } = await openBudget((data) => {
+      withVenue(data);
+      data.eventExpenses[0]!.dueOn = '2026-01-20';
+    });
+    db.now = () => new Date();
+    await press(/^20 janv\., Salle des fêtes, En retard, Solde à payer, 1\s800\s€$/);
+    expect(screen.getByText('En retard : prévu le 20 janv. 2026')).toBeOnTheScreen();
+    await press('J’ai payé le solde');
+    await press(/^Payé le : /);
+    // Le 14 du mois dernier : toujours dans le passé.
+    const now = new Date();
+    const past = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const day = isoDay(past.getFullYear(), past.getMonth(), 14);
+    await press('Mois précédent');
+    await press(longDay(day, 'fr-FR'));
+    await press('Enregistrer le paiement');
+    await waitFor(() => expect(db.data.eventPayments).toHaveLength(2));
+    expect(db.data.eventPayments[1]).toMatchObject({ amount: 180_000, paidOn: day });
+  });
+
+  it('réservation annulée avec un acompte versé : retirer le paiement ferme le panneau', async () => {
+    await openBudget(bookAkwaba({ status: 'cancelled', paid: 16_500 }));
+    expect(screen.queryByRole('header', { name: 'À payer' })).toBeNull();
+    expect(screen.getByRole('header', { name: 'Payé, puis annulé' })).toBeOnTheScreen();
+    await press(/^Annulée, Compagnie Akwaba, 165\s€$/);
+    expect(screen.getByText('Réservation annulée')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^J’ai payé|^Noter/ })).toBeNull();
+    await press(/^Retirer le paiement/);
+    await press('Retirer');
+    await waitFor(() =>
+      expect(screen.queryByRole('header', { name: 'Payé, puis annulé' })).toBeNull(),
+    );
+    // Le panneau suivant s'ouvre normalement.
+    await press('Ajouter une dépense');
+    expect(screen.getByLabelText('C’est pour quoi ?')).toBeOnTheScreen();
   });
 });

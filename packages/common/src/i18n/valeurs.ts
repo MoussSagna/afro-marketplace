@@ -3,6 +3,7 @@ import type {
   ClientType,
   EventBudget,
   EventGuestStatus,
+  EventPaymentMethod,
   EventPeriod,
   EventProviderStatus,
   EventType,
@@ -119,6 +120,8 @@ interface Valeurs {
   /** Les tris des propositions reçues pour un besoin publié. */
   proposalSorts: Record<ProposalSort, string>;
   /** « Opportunités » du prestataire : les tris, et l'état de sa proposition. */
+  /** Comment un paiement noté dans le budget a été fait. */
+  eventPaymentMethods: Record<EventPaymentMethod, string>;
   opportunitySorts: Record<OpportunitySort, string>;
   myProposalStates: Record<MyProposalState, string>;
   /** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
@@ -298,6 +301,7 @@ export const valeursFr = {
     status: 'Réponse',
   },
   proposalSorts: { recent: 'Les plus récentes', price: 'Prix croissant', rating: 'Mieux notés' },
+  eventPaymentMethods: { transfer: 'Virement', card: 'Carte', cash: 'Espèces', other: 'Autre' },
   opportunitySorts: {
     recent: 'Les plus récents',
     date: 'Date de l’événement',
@@ -526,6 +530,7 @@ export const valeursEn: Valeurs = {
     status: 'Reply',
   },
   proposalSorts: { recent: 'Most recent', price: 'Lowest price', rating: 'Top rated' },
+  eventPaymentMethods: { transfer: 'Bank transfer', card: 'Card', cash: 'Cash', other: 'Other' },
   opportunitySorts: { recent: 'Most recent', date: 'Event date', distance: 'Nearest' },
   myProposalStates: {
     declined: 'Not selected',
