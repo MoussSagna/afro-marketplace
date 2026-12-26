@@ -12,6 +12,7 @@ import { conversationHref } from '../../messaging/conversationHref';
 import { requestHref } from '../../requests/requestHref';
 import { clientName } from '../clientName';
 import { REQUEST_PHOTOS } from '../requestPhotos';
+import { FromProposalBadge } from '../opportunities/FromProposalBadge';
 import { requestUrgency } from '../requestUrgency';
 import { useBudgetLabel } from '../../requests/useBudgetLabel';
 
@@ -68,6 +69,7 @@ export function ProRequestCard({ summary, now }: { summary: QuoteRequestSummary;
           </Text>
         </View>
       </Pressable>
+      <FromProposalBadge requestId={request.id} />
       {request.status === 'pending' ? (
         <View className="flex-row gap-2">
           <Button

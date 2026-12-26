@@ -120,6 +120,7 @@ function Profile({ details }: { details: MyProviderDetails }) {
             onPress={() => router.push(profileHref(profile.slug))}
           />
         ) : null}
+        <Row label={t('opportunities.title')} onPress={() => router.push('/pro/opportunites')} />
         <Row label={t('proBookings.title')} onPress={() => router.push('/pro/reservations')} />
         <Row
           label={t('proProfile.reviews')}

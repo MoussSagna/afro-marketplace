@@ -305,7 +305,7 @@ viennent ensuite, si le site fonctionne.
 **Sprint 16, nouveautés du site** (repris par Mouss le 26/12/2026 ; les stores attendent toujours) :
 
 1. Avertissement de l'équipe (M-31) ✅ 26/12/2026
-2. Publier un besoin et « Opportunités » (M-26) : client ✅ 26/12/2026 · prestataire · notifications
+2. Publier un besoin et « Opportunités » (M-26) : client ✅ 26/12/2026 · prestataire ✅ 26/12/2026 · notifications
 3. Budget détaillé d'un événement (M-27)
 4. Comparer les devis (M-29)
 5. Checklist (M-28)
