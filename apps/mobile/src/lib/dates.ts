@@ -85,6 +85,14 @@ export function monthTitle(year: number, month: number, locale: string): string 
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** « Janvier » / « January » : le mois d'une date, seul. */
+export function monthName(iso: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
+    noonUtc(iso),
+  );
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /**
  * Les cases d'un mois, semaine par semaine, en commençant le lundi :
  * `null` pour les cases vides avant le 1er, puis les jours (1, 2, 3…).

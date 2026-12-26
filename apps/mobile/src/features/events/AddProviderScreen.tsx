@@ -53,6 +53,9 @@ export function AddProviderScreen() {
   const details = useEvent(eventId);
   const categories = useCategories();
   const groups = mainCategories(categories.data ?? []);
+  // `?categorie=` peut être un métier précis (« Traiteurs », depuis la checklist) : sa pastille s'ajoute aux familles.
+  const asked = categories.data?.find((c) => c.slug === categorie && c.parentId);
+  const chips = asked ? [asked, ...groups] : groups;
   const [text, setText] = useState('');
   const [category, setCategory] = useState(categorie ?? '');
   const [city, setCity] = useState('');
@@ -121,7 +124,7 @@ export function AddProviderScreen() {
             <Chip selected={!category} onPress={() => setCategory('')}>
               {t('events.add.allCategories')}
             </Chip>
-            {groups.map((group) => (
+            {chips.map((group) => (
               <Chip
                 key={group.id}
                 selected={category === group.slug}

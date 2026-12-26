@@ -1,10 +1,11 @@
-import type { EventChecklist, EventChecklistFacts, EventTask } from '../types';
+import type { Category, EventChecklist, EventChecklistFacts, EventTask } from '../types';
 import { daysBetween } from '../utils/dates';
 import {
   CHECKLIST_TASKS,
   suggestedDueOn,
   type ChecklistAutoRule,
   type ChecklistTask,
+  type ChecklistTaskKey,
 } from './eventChecklistTemplates';
 
 /*
@@ -48,10 +49,60 @@ export interface EventChecklistSummary {
   urgent: number;
 }
 
-function autoRuleOf(task: Pick<EventTask, 'templateKey'>): ChecklistAutoRule | undefined {
-  const known: Record<string, ChecklistTask> = CHECKLIST_TASKS;
-  const key = task.templateKey;
-  return key !== undefined && Object.hasOwn(known, key) ? known[key]?.auto : undefined;
+/** La tâche de la liste proposée d'où vient celle-ci ; absent si le client l'a ajoutée (ou si la clé est inconnue). */
+export const checklistTaskKey = ({
+  templateKey,
+}: Pick<EventTask, 'templateKey'>): ChecklistTaskKey | undefined =>
+  templateKey !== undefined && Object.hasOwn(CHECKLIST_TASKS, templateKey)
+    ? (templateKey as ChecklistTaskKey)
+    : undefined;
+
+/** Ce qui coche cette tâche toute seule, s'il y a quelque chose. */
+export function checklistAutoRule(
+  task: Pick<EventTask, 'templateKey'>,
+): ChecklistAutoRule | undefined {
+  const key = checklistTaskKey(task);
+  const { auto }: Partial<ChecklistTask> = key ? CHECKLIST_TASKS[key] : {};
+  return auto;
+}
+
+/** Où se fait une tâche dans Wenzee : fixer le budget, les invités, les dépenses, ou chercher un prestataire. */
+export type TaskTarget =
+  | { kind: 'budget' | 'guests' | 'expenses' }
+  | {
+      kind: 'find';
+      /** Les métiers qui conviennent, le principal d'abord. */
+      categorySlugs: readonly string[];
+      /** Plusieurs métiers (« DJ ou groupe ») : la famille qui les contient, à chercher d'un coup. */
+      groupSlug?: string;
+    };
+
+const TASK_TARGETS: Partial<Record<ChecklistTaskKey, 'budget' | 'guests' | 'expenses'>> = {
+  budget: 'budget',
+  'guest-list': 'guests',
+  invitations: 'guests',
+  'guest-reminder': 'guests',
+  'last-payments': 'expenses',
+};
+
+/** `null` : rien à faire dans Wenzee, à part cocher la tâche. */
+export function taskTarget(
+  task: Pick<EventTask, 'templateKey'>,
+  eventDate: string,
+  categories: readonly Category[],
+  today: string,
+): TaskTarget | null {
+  const key = checklistTaskKey(task);
+  const kind = key && TASK_TARGETS[key];
+  if (kind) return { kind };
+  const rule = checklistAutoRule(task);
+  // Un événement passé : on ne cherche plus de prestataire.
+  if (rule?.kind !== 'booked' || eventDate < today) return null;
+  const { categorySlugs } = rule;
+  const parentId = categories.find((c) => c.slug === categorySlugs[0])?.parentId;
+  const group =
+    categorySlugs.length > 1 ? categories.find((c) => c.id === parentId)?.slug : undefined;
+  return { kind: 'find', categorySlugs, ...(group && { groupSlug: group }) };
 }
 
 /** Le fait qui coche cette tâche, s'il y en a un. */
@@ -59,7 +110,7 @@ export function taskAutoReason(
   task: Pick<EventTask, 'templateKey'>,
   facts: EventChecklistFacts,
 ): TaskAutoReason | null {
-  const rule = autoRuleOf(task);
+  const rule = checklistAutoRule(task);
   switch (rule?.kind) {
     case 'budget':
       return facts.budgetSet ? { kind: 'budget' } : null;
@@ -130,6 +181,29 @@ export function summarizeEventChecklist(
     urgent: late + soon,
   };
 }
+
+export interface ChecklistGroup {
+  /** Le classement, ou le mois (« 2027-01 ») pour ce qui vient plus tard. */
+  id: string;
+  timing: TaskTiming;
+  items: ChecklistItem[];
+}
+
+/** Les tâches à faire, déjà triées, rangées : en retard, dès que possible, dans les 7 jours, par mois, sans date. */
+export function groupTodo(todo: readonly ChecklistItem[]): ChecklistGroup[] {
+  const groups = new Map<string, ChecklistGroup>();
+  for (const item of todo) {
+    const { timing, task } = item;
+    const id = timing === 'later' ? task.dueOn!.slice(0, 7) : timing;
+    const group = groups.get(id);
+    if (group) group.items.push(item);
+    else groups.set(id, { id, timing, items: [item] });
+  }
+  return [...groups.values()];
+}
+
+/** À partir de combien de jours un mois s'écrit avec son année : « Janvier » seul serait ambigu. */
+export const FAR_MONTH_DAYS = 330;
 
 export interface TaskShift {
   /** Les tâches qui changent de date ; `dueOn: null` : le nouveau délai est déjà passé, « Dès que possible ». */

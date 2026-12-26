@@ -1,9 +1,12 @@
 import {
-  CHECKLIST_TASKS,
+  FAR_MONTH_DAYS,
+  checklistAutoRule,
+  checklistTaskKey,
   daysBetween,
+  taskTarget,
   type Category,
+  type ChecklistGroup,
   type ChecklistItem,
-  type ChecklistTask,
   type ChecklistTaskKey,
   type EventTask,
   type PlannedEvent,
@@ -96,15 +99,11 @@ const PROVIDER_NOUNS: Partial<Record<ChecklistTaskKey, string>> = {
   'henna-artist': 'un artiste henné',
 };
 
-/** Les tâches qui se font dans un autre onglet de l'événement. */
-const TASK_TABS: Partial<
-  Record<ChecklistTaskKey, { tab: 'invites' | 'budget'; short: string; long: string }>
-> = {
-  'guest-list': { tab: 'invites', short: 'Voir', long: 'Ouvrir la liste des invités' },
-  invitations: { tab: 'invites', short: 'Inviter', long: 'Ouvrir la liste des invités' },
-  'guest-reminder': { tab: 'invites', short: 'Voir', long: 'Ouvrir la liste des invités' },
-  'last-payments': { tab: 'budget', short: 'Voir', long: 'Ouvrir le budget' },
-};
+/** Le bouton d'une tâche qui se fait dans un autre onglet de l'événement. */
+const TASK_TABS = {
+  guests: { tab: 'invites', short: 'Voir', long: 'Ouvrir la liste des invités' },
+  expenses: { tab: 'budget', short: 'Voir', long: 'Ouvrir le budget' },
+} as const;
 
 /** Ce que Wenzee permet de faire pour une tâche ; absent : rien à part la cocher. */
 export interface TaskAction {
@@ -118,19 +117,14 @@ export interface TaskAction {
   publishHref?: string;
 }
 
-const taskKey = ({ templateKey }: Pick<EventTask, 'templateKey'>): ChecklistTaskKey | undefined =>
-  templateKey !== undefined && Object.hasOwn(CHECKLIST_TASKS, templateKey)
-    ? (templateKey as ChecklistTaskKey)
-    : undefined;
-
 export function taskAction(
   task: Pick<EventTask, 'templateKey'>,
   event: Pick<PlannedEvent, 'id' | 'city' | 'date'>,
   categories: readonly Category[],
 ): TaskAction | null {
-  const key = taskKey(task);
-  if (!key) return null;
-  if (key === 'budget') {
+  const target = taskTarget(task, event.date, categories, todayInParis());
+  if (!target) return null;
+  if (target.kind === 'budget') {
     return {
       kind: 'open',
       short: 'Fixer',
@@ -138,41 +132,38 @@ export function taskAction(
       href: budgetStepHref(event.id),
     };
   }
-  const target = TASK_TABS[key];
-  if (target) {
-    const href = `/evenements/${event.id}?onglet=${target.tab}`;
-    return { kind: 'open', short: target.short, long: target.long, href };
+  if (target.kind !== 'find') {
+    const { tab, short, long } = TASK_TABS[target.kind];
+    return {
+      kind: 'open',
+      short: task.templateKey === 'invitations' ? 'Inviter' : short,
+      long,
+      href: `/evenements/${event.id}?onglet=${tab}`,
+    };
   }
-  const { auto }: ChecklistTask = CHECKLIST_TASKS[key];
-  // Un événement passé : on ne cherche plus de prestataire.
-  if (auto?.kind !== 'booked' || event.date < todayInParis()) return null;
-  // Deux métiers pour une tâche (« DJ ou groupe ») : la famille, avec ces deux sous-catégories cochées.
-  const [first = '', ...others] = auto.categorySlugs;
-  const parentId = categories.find((c) => c.slug === first)?.parentId;
-  const group = categories.find((c) => c.id === parentId);
+  const { categorySlugs, groupSlug } = target;
+  const first = categorySlugs[0]!;
   return {
     kind: 'find',
     short: 'Trouver',
-    long: `Chercher ${PROVIDER_NOUNS[key]}`,
-    href:
-      others.length > 0 && group
-        ? eventSearchUrl(event, group.slug, [...auto.categorySlugs])
-        : eventSearchUrl(event, first),
+    long: `Chercher ${PROVIDER_NOUNS[checklistTaskKey(task)!]}`,
+    // Deux métiers pour une tâche : la famille, avec ces deux sous-catégories cochées.
+    href: groupSlug
+      ? eventSearchUrl(event, groupSlug, [...categorySlugs])
+      : eventSearchUrl(event, first),
     publishHref: publishNeedUrl(event.id, first),
   };
 }
 
 /** Comment cette tâche se coche toute seule ; `null` si seul le client peut la cocher. */
 export function autoTickHint(task: Pick<EventTask, 'templateKey'>): string | null {
-  const key = taskKey(task);
-  const { auto }: Partial<ChecklistTask> = key ? CHECKLIST_TASKS[key] : {};
-  switch (auto?.kind) {
+  switch (checklistAutoRule(task)?.kind) {
     case 'budget':
       return 'Elle se coche toute seule dès que ton budget est rempli.';
     case 'guests':
       return 'Elle se coche toute seule dès que tu ajoutes un premier invité.';
     case 'booked':
-      return `Elle se coche toute seule dès que tu acceptes le devis d’${PROVIDER_NOUNS[key!]}. Tu as trouvé ailleurs ? Coche-la toi-même.`;
+      return `Elle se coche toute seule dès que tu acceptes le devis d’${PROVIDER_NOUNS[checklistTaskKey(task)!]}. Tu as trouvé ailleurs ? Coche-la toi-même.`;
     default:
       return null;
   }
@@ -218,26 +209,8 @@ export function urgencyLabel({ late, soon }: { late: number; soon: number }): st
   return parts.filter(Boolean).join(', ') || 'Rien d’urgent cette semaine';
 }
 
-export interface ChecklistGroup {
-  id: string;
-  title: string;
-  late: boolean;
-  items: ChecklistItem[];
-}
-
-/** Les tâches à faire, déjà triées, rangées sous « En retard », « Dans les 7 jours », puis par mois. */
-export function groupTodo(todo: readonly ChecklistItem[], today: string): ChecklistGroup[] {
-  const groups = new Map<string, ChecklistGroup>();
-  for (const item of todo) {
-    const id = item.timing === 'later' ? item.task.dueOn!.slice(0, 7) : item.timing;
-    const group = groups.get(id);
-    if (group) group.items.push(item);
-    else groups.set(id, { id, title: groupTitle(item, today), late: id === 'late', items: [item] });
-  }
-  return [...groups.values()];
-}
-
-function groupTitle({ timing, task }: ChecklistItem, today: string): string {
+/** « En retard », « Dans les 7 jours », « Janvier »… */
+export function groupTitle({ timing, items }: ChecklistGroup, today: string): string {
   switch (timing) {
     case 'late':
       return 'En retard';
@@ -248,9 +221,9 @@ function groupTitle({ timing, task }: ChecklistItem, today: string): string {
     case 'undated':
       return 'Sans date';
     case 'later': {
-      // À un an ou plus, « Janvier » seul serait ambigu.
-      const far = daysBetween(today, task.dueOn!) > 330;
-      return capitalize((far ? formatMonthYear : formatMonthLong)(task.dueOn!));
+      const dueOn = items[0]!.task.dueOn!;
+      const far = daysBetween(today, dueOn) > FAR_MONTH_DAYS;
+      return capitalize((far ? formatMonthYear : formatMonthLong)(dueOn));
     }
   }
 }

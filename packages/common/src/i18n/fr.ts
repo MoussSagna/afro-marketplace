@@ -1,4 +1,20 @@
+import {
+  CHECKLIST_MOMENTS,
+  CHECKLIST_TASKS,
+  type ChecklistMoment,
+  type ChecklistTaskKey,
+} from '../rules/eventChecklistTemplates';
 import { valeursFr } from './valeurs';
+
+/** Les tâches et les moments de la checklist : leur nom français est celui des listes proposées. */
+const checklistTaskLabels = Object.fromEntries(
+  Object.entries(CHECKLIST_TASKS).map(([key, { label }]) => [key, label]),
+) as Record<ChecklistTaskKey, string>;
+const momentLabels = Object.fromEntries(
+  Object.values(CHECKLIST_MOMENTS).flatMap((moments) =>
+    moments.map(({ id, label }) => [id, label]),
+  ),
+) as Record<ChecklistMoment, string>;
 import { authMessages } from '../schemas/auth';
 import { cancelBookingMessages } from '../schemas/booking';
 import { acceptQuoteMessages } from '../schemas/quote';
@@ -2005,6 +2021,104 @@ export const fr = {
       declineNote:
         'Le prestataire en est informé dans la conversation, et peut te proposer une nouvelle version.',
       declined: 'Devis refusé',
+    },
+    checklist: {
+      loading: 'Chargement de la checklist',
+      tab: 'Checklist',
+      tabUrgent: 'Checklist, {{count}} à faire maintenant',
+      tasks: checklistTaskLabels,
+      /** Au départ : la liste proposée. */
+      moments: momentLabels,
+      momentsTitle: 'Qu’est-ce que tu prévois ?',
+      momentsHint:
+        'On te prépare une liste adaptée, avec une date conseillée pour chaque tâche. Tu pourras tout changer.',
+      proposal: 'Ta checklist',
+      proposalHint:
+        'Une liste de départ, avec une date conseillée pour chaque tâche. Tu pourras tout changer.',
+      count_one: '{{count}} tâche',
+      count_other: '{{count}} tâches',
+      weeksBefore_one: '{{count}} semaine avant',
+      weeksBefore_other: '{{count}} semaines avant',
+      monthsBefore_one: '{{count}} mois avant',
+      monthsBefore_other: '{{count}} mois avant',
+      onDate: 'le {{date}}',
+      alreadyDone: 'Déjà fait',
+      useList: 'Utiliser cette liste',
+      ready: 'Ta checklist est prête',
+      howTitle: 'Comment ça marche',
+      howDates: 'Les dates sont calculées à partir du {{date}}',
+      howAuto: 'Ce que tu fais sur Wenzee se coche tout seul',
+      howMail: 'Le lundi, tu reçois ce qui est à faire par e-mail',
+      /** La liste. */
+      progress: 'Progression de la checklist',
+      doneOf_one: '{{done}} sur {{count}} faite',
+      doneOf_other: '{{done}} sur {{count}} faites',
+      lateCount: '{{count}} en retard',
+      soonCount: '{{count}} à faire dans les 7 jours',
+      nothingUrgent: 'Rien d’urgent cette semaine',
+      filter: 'Filtrer les tâches',
+      todo: 'À faire ({{count}})',
+      doneTab: 'Faites ({{count}})',
+      groups: {
+        late: 'En retard',
+        asap: 'Dès que possible',
+        soon: 'Dans les 7 jours',
+        undated: 'Sans date',
+      },
+      emptyTitle: 'Ta liste est vide',
+      emptyHint: 'Aucune tâche pour l’instant.',
+      noneDone: 'Rien de coché pour l’instant',
+      noneDoneHint: 'Les tâches faites se rangent ici.',
+      allDone: 'Tout est fait',
+      allDoneHint: 'Il ne reste plus rien à faire.',
+      autoHint:
+        'Certaines tâches se cochent toutes seules : un devis accepté chez un traiteur coche « Réserver le traiteur ».',
+      doneByYou: 'Cochée par toi',
+      addedByYou: 'Ajoutée par toi',
+      dueBefore: 'Avant le {{date}}',
+      wasDue: 'Prévu avant le {{date}}',
+      advised: 'Conseillé {{offset}}',
+      autoReasons: {
+        budget: 'Budget renseigné',
+        guests: 'Liste d’invités commencée',
+        booked: '{{name}} réservé',
+      },
+      doneToast: 'C’est fait',
+      undoneToast: 'Remise à faire',
+      undo: 'Annuler',
+      toggleError: 'La tâche n’a pas pu être enregistrée',
+      /** Une tâche ouverte. */
+      close: 'Fermer la tâche',
+      doAsap: 'À faire dès que possible',
+      doWhen: 'À faire {{when}}',
+      lateBy_one: 'En retard de {{count}} jour',
+      lateBy_other: 'En retard de {{count}} jours',
+      find: 'Chercher {{who}}',
+      who: {
+        venue: 'une salle',
+        photographer: 'un photographe',
+        caterer: 'un traiteur',
+        music: 'un DJ ou un groupe',
+        decoration: 'un décorateur',
+        beauty: 'un coiffeur ou un maquilleur',
+        cake: 'un pâtissier',
+        'henna-artist': 'un artiste henné',
+      },
+      openBudget: 'Fixer mon budget',
+      openGuests: 'Ouvrir la liste des invités',
+      openExpenses: 'Ouvrir le budget',
+      when: 'Quand',
+      dueLabel: 'À faire avant le',
+      assignee: 'Qui s’en occupe',
+      nobody: 'Personne pour l’instant',
+      autoTick: {
+        budget: 'Elle se coche toute seule dès que ton budget est rempli.',
+        guests: 'Elle se coche toute seule dès que tu ajoutes un premier invité.',
+        booked:
+          'Elle se coche toute seule dès que tu acceptes le devis d’{{who}}. Tu as trouvé ailleurs ? Coche-la toi-même.',
+      },
+      markDone: 'C’est fait',
+      markUndone: 'Remettre à faire',
     },
     budgetTab: {
       loading: 'Chargement du budget',

@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { startEventChecklistInputSchema, plannedEventTypeSchema } from '../schemas';
 import { buildSeed } from '../mocks/seed/buildSeed';
+import { seedCategories } from '../mocks/seed/catalogue';
 import type { EventChecklistFacts, EventTask } from '../types';
 import {
   planTaskShift,
   summarizeEventChecklist,
   taskAutoReason,
   taskDoneChoice,
+  taskTarget,
   taskTiming,
 } from './eventChecklist';
 import {
   CHECKLIST_MOMENTS,
   CHECKLIST_TASKS,
   buildChecklist,
+  groupProposal,
   offsetDate,
   type ChecklistTask,
 } from './eventChecklistTemplates';
@@ -240,4 +243,33 @@ describe('planTaskShift : la date de l’événement change', () => {
       ['faite', '2027-01-24', true],
     ]);
   });
+});
+
+describe('où se fait une tâche', () => {
+  const target = (templateKey?: string, today = '2026-12-25') =>
+    taskTarget({ templateKey }, '2027-03-10', seedCategories, today);
+
+  it('le budget, les invités, les dépenses, ou un prestataire à chercher', () => {
+    expect(target('budget')).toEqual({ kind: 'budget' });
+    expect(target('invitations')).toEqual({ kind: 'guests' });
+    expect(target('last-payments')).toEqual({ kind: 'expenses' });
+    expect(target('cake')).toEqual({ kind: 'find', categorySlugs: ['patisserie'] });
+    // Deux métiers : la famille qui les contient.
+    expect(target('music')).toMatchObject({
+      categorySlugs: ['dj', 'musique-live'],
+      groupSlug: 'musique-animation',
+    });
+  });
+
+  it('rien pour une tâche ajoutée par le client, inconnue, ou un événement passé', () => {
+    expect([target('rings'), target(), target('toString')]).toEqual([null, null, null]);
+    expect(target('cake', '2027-03-11')).toBeNull();
+  });
+});
+
+it('la liste proposée se regroupe par délai ; un délai déjà passé : dès que possible', () => {
+  const tasks = buildChecklist({ type: 'birthday', date: '2027-01-30' }, [], '2026-12-25');
+  const groups = groupProposal(tasks);
+  expect(groups.map((g) => g.offset)).toEqual([undefined, '1m', '3w', '2w', '1w']);
+  expect(groups.flatMap((g) => g.tasks)).toEqual(tasks);
 });

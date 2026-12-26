@@ -308,7 +308,7 @@ viennent ensuite, si le site fonctionne.
 2. Publier un besoin et « Opportunités » (M-26) : client ✅ 26/12/2026 · prestataire ✅ 26/12/2026 · notifications ✅ 26/12/2026
 3. Budget détaillé d'un événement (M-27) : postes et dépenses ✅ 26/12/2026 · paiements ✅ 26/12/2026 · effet d'un devis et dépassement ✅ 26/12/2026
 4. Comparer les devis (M-29) : l'entrée et l'écran ✅ 26/12/2026 · accepter et prévenir les autres ✅ 26/12/2026
-5. Checklist (M-28)
+5. Checklist (M-28) : la liste ✅ 26/12/2026 · ajouter, modifier, retirer · « À faire bientôt », décalage et rappel du lundi
 6. Tutoriel de bienvenue et « Premiers pas » (M-30)
 7. Suivi des erreurs (M-32)
 

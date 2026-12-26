@@ -2,6 +2,7 @@ import {
   ApiError,
   CHECKLIST_MOMENTS,
   buildChecklist,
+  groupProposal,
   offsetDate,
   taskAutoReason,
   useStartEventChecklist,
@@ -146,10 +147,10 @@ export function ChecklistStart({
             </p>
           )}
           <div className="mt-3.5 md:columns-2 md:gap-10">
-            {groupByMoment(tasks).map((group) => (
-              <div key={group.title} className="break-inside-avoid pb-[18px]">
+            {groupProposal(tasks).map((group) => (
+              <div key={group.offset ?? 'asap'} className="break-inside-avoid pb-[18px]">
                 <h3 className="pb-1 font-sans text-base font-extrabold text-primary">
-                  {group.title}{' '}
+                  {group.offset ? offsetLabel(group.offset) : 'Dès que possible'}{' '}
                   {group.offset && (
                     <span className="text-[13.5px] font-semibold text-muted-foreground">
                       le {formatDayMonth(offsetDate(event.date, group.offset))}
@@ -185,19 +186,6 @@ export function ChecklistStart({
       {isPhone && <ChecklistActionBar>{useList}</ChecklistActionBar>}
     </div>
   );
-}
-
-/** Les tâches déjà rangées par date, regroupées sous leur délai (« 3 mois avant »). */
-function groupByMoment(tasks: readonly ProposedTask[]) {
-  const groups: { title: string; offset?: string; tasks: ProposedTask[] }[] = [];
-  for (const task of tasks) {
-    const offset = task.dueOn ? task.offset : undefined;
-    const title = offset ? offsetLabel(offset) : 'Dès que possible';
-    const last = groups.at(-1);
-    if (last?.title === title) last.tasks.push(task);
-    else groups.push({ title, offset, tasks: [task] });
-  }
-  return groups;
 }
 
 function ProposedRow({ task, done }: { task: ProposedTask; done: boolean }) {

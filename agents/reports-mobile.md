@@ -197,9 +197,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Checklist d'un événement (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                                                                                          |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-28 | Onglet Checklist, une fois fait sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventChecklist.ts`, `buildChecklist`, `summarizeEventChecklist`). Avec le réglage « Rappel du lundi » (`wantsChecklistReminder`, `setChecklistReminder`), absent aussi de l'écran Notifications de l'app. App en pause (24/12/2026) |
+| #    | Report                                                                                                                                                                                                                                                                                                                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-28 | Onglet Checklist (liste proposée, progression, cocher, agir sur une tâche) : ✅ 26/12/2026. Reste : ajouter, modifier et retirer une tâche, partir d'une liste vide ; puis « À faire bientôt », le décalage des tâches (`planTaskShift`) et le réglage « Rappel du lundi » (`wantsChecklistReminder`, `setChecklistReminder`), aussi dans l'écran Notifications |
 
 ## Comparer les devis (site, 25/12/2026)
 
