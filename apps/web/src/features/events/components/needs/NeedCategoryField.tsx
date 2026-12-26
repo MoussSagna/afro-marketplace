@@ -1,8 +1,7 @@
-import { categoryGroups, type Category } from '@afro/common';
+import { categoryGroups, groupOfCategory, type Category } from '@afro/common';
 import { useId, useState } from 'react';
 import { groupIcon } from '@/features/search/lib/searchDraft';
 import { cn } from '@/lib/utils';
-import { groupOfCategory } from '../../lib/needDisplay';
 
 const CHIP =
   'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14.5px] font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring';

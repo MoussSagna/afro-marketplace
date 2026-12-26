@@ -14,6 +14,7 @@ import type {
   ReportReason,
 } from '../types';
 import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
+import type { ProposalSort } from '../rules/eventNeedList';
 import type { ProviderBookingTab } from '../rules/providerBookings';
 import type { DayAvailability, RequestStepId } from '../rules/providerRequestDetail';
 import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
@@ -114,6 +115,8 @@ interface Valeurs {
   /** Les filtres et les tris de la liste des invités. */
   eventGuestFilters: Record<GuestStatusFilter, string>;
   eventGuestSorts: Record<GuestSort, string>;
+  /** Les tris des propositions reçues pour un besoin publié. */
+  proposalSorts: Record<ProposalSort, string>;
   /** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
   providerRequestTabs: Record<ProviderRequestTab, string>;
   providerRequestEmpty: Record<ProviderRequestTab, string>;
@@ -290,6 +293,7 @@ export const valeursFr = {
     recent: 'Ajoutés récemment',
     status: 'Réponse',
   },
+  proposalSorts: { recent: 'Les plus récentes', price: 'Prix croissant', rating: 'Mieux notés' },
   providerRequestTabs: {
     toHandle: 'À traiter',
     quoted: 'Devis envoyés',
@@ -505,6 +509,7 @@ export const valeursEn: Valeurs = {
     recent: 'Recently added',
     status: 'Reply',
   },
+  proposalSorts: { recent: 'Most recent', price: 'Lowest price', rating: 'Top rated' },
   providerRequestTabs: {
     toHandle: 'To handle',
     quoted: 'Quotes sent',

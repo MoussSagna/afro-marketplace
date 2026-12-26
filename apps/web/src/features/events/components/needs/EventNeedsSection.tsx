@@ -1,18 +1,22 @@
-import type { Category, EventNeedSummary, PlannedEvent } from '@afro/common';
+import {
+  groupOfCategory,
+  sortNeeds,
+  type Category,
+  type EventNeedSummary,
+  type PlannedEvent,
+} from '@afro/common';
 import { CircleCheck, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { groupIcon } from '@/features/search/lib/searchDraft';
 import { cn } from '@/lib/utils';
-import { OPENED_FROM_PAGE } from '../../lib/eventDisplay';
+import { OPENED_FROM_PAGE, todayInParis } from '../../lib/eventDisplay';
 import {
-  groupOfCategory,
   isOpenToday,
   needDeadlineLabel,
   needUrl,
   proposalCountLabel,
   publishNeedUrl,
-  sortNeeds,
 } from '../../lib/needDisplay';
 
 /** « Mes besoins publiés » (« Mon événement ») : chaque besoin, sa date limite et ses propositions. */
@@ -49,7 +53,7 @@ export function EventNeedsSection({
         )}
       </div>
       <ul className="divide-y">
-        {sortNeeds(needs, event).map((need) => {
+        {sortNeeds(needs, event, todayInParis()).map((need) => {
           const Icon = groupIcon(groupOfCategory(need.categoryId, categories)?.slug ?? '');
           const open = isOpenToday(need, event);
           return (

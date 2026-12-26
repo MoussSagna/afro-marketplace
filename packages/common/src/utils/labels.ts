@@ -1,5 +1,6 @@
 import { valeursFr } from '../i18n/valeurs';
 import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
+import type { ProposalSort } from '../rules/eventNeedList';
 import type {
   ClientType,
   EventBudget,
@@ -152,6 +153,9 @@ export const EVENT_GUEST_STATUS_LABELS: Record<EventGuestStatus, string> =
 export const EVENT_GUEST_FILTER_LABELS: Record<GuestStatusFilter, string> =
   valeursFr.eventGuestFilters;
 export const EVENT_GUEST_SORT_LABELS: Record<GuestSort, string> = valeursFr.eventGuestSorts;
+
+/** Les tris des propositions reçues pour un besoin publié. */
+export const PROPOSAL_SORT_LABELS: Record<ProposalSort, string> = valeursFr.proposalSorts;
 
 /** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
 export const PROVIDER_REQUEST_TAB_LABELS: Record<ProviderRequestTab, string> =

@@ -201,6 +201,8 @@ mobile ajoute sa ligne ici.
 - [ ] **Notifications push** (24/12/2026) : sur iPhone avec Expo Go et la base de test, la question du téléphone s'affiche, un message reçu s'annonce app fermée, et le toucher ouvre la conversation (guide dans `commandes.md`).
 - [ ] **Avertissement de l'équipe** (26/12/2026) : avec la base de test, avertir un compte depuis l'admin du site, puis ouvrir l'app avec ce
       compte : le panneau s'affiche, ne se ferme ni en glissant ni en touchant à côté, et disparaît avec « J'ai compris ».
+- [ ] **Publier un besoin** (26/12/2026) : depuis « Mon événement », publier un besoin (clavier, date limite, aperçu), puis ouvrir le
+      besoin de DJ du mariage : trier, décliner, demander un devis.
 
 ## Ouvertes
 

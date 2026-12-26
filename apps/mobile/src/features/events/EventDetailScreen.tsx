@@ -2,8 +2,10 @@ import {
   ApiError,
   canRequestEventQuote,
   groupsToFind,
+  groupsWithoutOpenNeed,
   useCategories,
   useEvent,
+  useEventNeeds,
   useRemoveEventProvider,
   useSetEventProviderRetained,
   type EventDetails,
@@ -24,6 +26,7 @@ import {
 } from '@/components/dynamic-header';
 import { QueryState } from '@/components/QueryState';
 import { Button, Card, EmptyState, Heading, Text } from '@/components/ui';
+import { todayIso } from '@/lib/dates';
 import { useErrorText } from '@/i18n/useErrorText';
 import { toast } from '@/stores/toasts';
 import { palettes } from '@/theme/palette';
@@ -38,6 +41,7 @@ import { EventTabs, type EventTab } from './detail/EventTabs';
 import { GroupsToFind } from './detail/GroupsToFind';
 import { GuestsBottomBar } from './guests/GuestsBottomBar';
 import { GuestsTab } from './guests/GuestsTab';
+import { EventNeedsSection } from './needs/EventNeedsSection';
 import { useGuestSelection } from './guests/useGuestSelection';
 
 /**
@@ -101,10 +105,19 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const guestSelection = useGuestSelection();
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
-  const toFind = groupsToFind(
-    event.desiredGroups,
-    providers.map((p) => p.provider.categoryIds),
+  const needs = useEventNeeds(event.id);
+  const today = todayIso();
+  // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
+  const toFind = groupsWithoutOpenNeed(
+    groupsToFind(
+      event.desiredGroups,
+      providers.map((p) => p.provider.categoryIds),
+      categories,
+    ),
+    needs.data ?? [],
+    event,
     categories,
+    today,
   );
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
   const addHref = {
@@ -261,7 +274,15 @@ function EventDetailView({ details }: { details: EventDetails }) {
             ) : null}
             {tab === 'apercu' || tab === 'prestataires' ? (
               <>
-                <GroupsToFind eventId={event.id} groups={toFind} />
+                <EventNeedsSection event={event} categories={categories} />
+                {/* Après les besoins : sinon une famille déjà publiée apparaîtrait un instant. */}
+                {needs.isPending ? null : (
+                  <GroupsToFind
+                    eventId={event.id}
+                    groups={toFind}
+                    canPublish={event.date >= today}
+                  />
+                )}
                 <Text size="xs" tone="muted" className="text-center">
                   {t('events.detail.noBooking')}
                 </Text>
