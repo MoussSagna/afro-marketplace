@@ -1,6 +1,7 @@
 import { DEMO_CLIENT_ID, addCaterersToCompare, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import { router } from 'expo-router';
 import CompareRoute from '../../../../app/evenements/[eventId]/comparer/[categorySlug]';
 import EventDetailRoute from '../../../../app/evenements/[eventId]/index';
 import { useSessionStore } from '@/stores/session';
@@ -157,13 +158,6 @@ describe('Écran « Comparer »', () => {
     expect(screen.queryByRole('button', { name: /^Premier devis/ })).toBeNull();
   });
 
-  it('voir le devis mène à la demande, où on l’accepte', async () => {
-    const { db } = await openPage();
-    const quote = db.data.quotes.find((q) => q.id === 'quote-chez-tantie-adjoua')!;
-    await fireEvent.press(button(`Voir le devis : ${TANTIE}`));
-    expect(screen).toHavePathname(`/demande/${quote.quoteRequestId}`);
-  });
-
   it('les avis ouvrent la fiche sur l’onglet « Avis »', async () => {
     await openPage();
     await fireEvent.press(screen.getByRole('link', { name: /^Lire .*Saveurs de Dakar$/ }));
@@ -198,5 +192,90 @@ describe('Écran « Comparer »', () => {
     expect(await screen.findByText('Page introuvable')).toBeOnTheScreen();
     await fireEvent.press(button('Retour à l’événement'));
     expect(screen).toHavePathname(EVENT);
+  });
+});
+
+describe('Accepter, puis prévenir les autres', () => {
+  const statusOf = (db: MockDb, slug: string) =>
+    db.data.quotes.find((q) => q.id === `quote-${slug}`)?.status;
+  const requestOf = (db: MockDb, slug: string) =>
+    db.data.quotes.find((q) => q.id === `quote-${slug}`)!.quoteRequestId;
+
+  /** Accepte Saveurs de Dakar, avec une adresse. */
+  async function acceptDakar() {
+    await fireEvent.press(button(`Accepter : ${DAKAR}`));
+    expect(screen.getByText('Accepter le devis de Saveurs de Dakar')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Total : 5\s800\s€$/)).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/^Acompte à régler au prestataire : 1\s740\s€$/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/^Budget traiteur & boissons : 200\s€ de marge$/i),
+    ).toBeOnTheScreen();
+    // Pas de réservation sans avoir vu les conditions d'annulation, ni sans adresse.
+    expect(await screen.findByText(/^Remboursé en entier .*, puis plus rien\.$/)).toBeOnTheScreen();
+    await fireEvent.press(button('Confirmer la réservation'));
+    expect(screen.getByText('Indique l’adresse de l’événement')).toBeOnTheScreen();
+    await fireEvent.changeText(
+      screen.getByLabelText('Adresse de l’événement'),
+      '5 rue Oberkampf, Paris',
+    );
+    await fireEvent.press(button('Confirmer la réservation'));
+    expect(await screen.findByText('Saveurs de Dakar est réservé')).toBeOnTheScreen();
+  }
+
+  it('les autres devis sont refusés avec un message, puis on arrive à la réservation', async () => {
+    const { db } = await openPage();
+    await acceptDakar();
+    expect(screen.getByText('Prévenir les 2 autres traiteurs ?')).toBeOnTheScreen();
+    const message = 'Aïssatou a choisi un autre prestataire. Merci pour ton devis.';
+    expect(screen.getByText(`Ils recevront : « ${message} »`)).toBeOnTheScreen();
+    expect(statusOf(db, 'chez-tantie-adjoua')).toBe('sent'); // rien n'est parti tout seul
+
+    await fireEvent.press(button('Refuser leurs devis'));
+    await waitFor(() =>
+      expect(screen).toHavePathname(`/demande/${requestOf(db, 'saveurs-de-dakar')}`),
+    );
+    expect(statusOf(db, 'saveurs-de-dakar')).toBe('accepted');
+    for (const slug of ['chez-tantie-adjoua', 'naija-kitchen-events']) {
+      expect(statusOf(db, slug)).toBe('declined');
+    }
+    expect(
+      db.data.messages.filter((m) => m.conversationId === 'conv-naija-kitchen-events').at(-1)?.body,
+    ).toBe(message);
+  });
+
+  it('« Plus tard » : aucun refus, et on peut les prévenir en revenant', async () => {
+    const { db } = await openPage();
+    await acceptDakar();
+    await fireEvent.press(button('Plus tard'));
+    expect(screen).toHavePathname(`/demande/${requestOf(db, 'saveurs-de-dakar')}`);
+    expect(statusOf(db, 'naija-kitchen-events')).toBe('sent');
+
+    await act(() => router.back());
+    expect(await screen.findByText('Saveurs de Dakar est réservé.')).toBeOnTheScreen();
+    await fireEvent.press(button('Prévenir les autres'));
+    await fireEvent.press(button('Refuser leurs devis'));
+    expect(await screen.findByText('Aucun devis à comparer')).toBeOnTheScreen();
+    expect(screen).toHavePathname(PAGE);
+  });
+
+  it('aucun autre devis valable : directement la réservation', async () => {
+    const { db } = await open(PAGE, (data) => {
+      addCaterersToCompare(data, { naijaExpired: true });
+      data.quotes.find((q) => q.id === 'quote-chez-tantie-adjoua')!.status = 'declined';
+    });
+    await screen.findByTestId('compare-total');
+    await fireEvent.press(button(`Accepter : ${DAKAR}`));
+    await screen.findByText(/puis plus rien/);
+    await fireEvent.changeText(
+      screen.getByLabelText('Adresse de l’événement'),
+      '5 rue Oberkampf, Paris',
+    );
+    await fireEvent.press(button('Confirmer la réservation'));
+    await waitFor(() =>
+      expect(screen).toHavePathname(`/demande/${requestOf(db, 'saveurs-de-dakar')}`),
+    );
+    expect(useToastStore.getState().toasts[0]?.title).toBe('Réservation confirmée');
   });
 });

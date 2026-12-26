@@ -25,7 +25,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CircleCheck, Clock, FileX, Hourglass, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { QueryState } from '@/components/QueryState';
@@ -35,8 +35,10 @@ import { useLanguage } from '@/i18n/useLanguage';
 import { longDay } from '@/lib/dates';
 import { toast } from '@/stores/toasts';
 import { useThemeColors } from '@/theme/useTheme';
+import { requestHref } from '../../requests/requestHref';
 import { useBudgetPostName } from '../budget/useBudgetPostName';
 import { EventHeader } from '../EventChrome';
+import { AcceptQuoteSheet } from './AcceptQuoteSheet';
 import { ComparePicker } from './ComparePicker';
 import { CompareRows, type CompareContext } from './CompareRows';
 import { useCompareText } from './useCompareText';
@@ -118,11 +120,15 @@ function CompareView({
 }) {
   const { event } = details;
   const { t } = useTranslation();
+  const router = useRouter();
   const { locale } = useLanguage();
   const { apiError } = useErrorText();
   const { joinNames } = useCompareText();
   const postName = useBudgetPostName(categories);
   const [picked, setPicked] = useState<ComparePick>([]);
+  const [accepting, setAccepting] = useState<CompareColumn | null>(null);
+  // Le prestataire réservé pendant qu'on propose de prévenir les autres. `requestId` : où aller ensuite.
+  const [warning, setWarning] = useState<{ bookedName: string; requestId?: string } | null>(null);
   const [declining, setDeclining] = useState<CompareColumn | null>(null);
   const [removing, setRemoving] = useState<CompareColumn | null>(null);
   const decline = useDeclineQuote(declining?.quote.id ?? '');
@@ -134,6 +140,7 @@ function CompareView({
   ) ?? { received: [], waiting: [], booked: [] };
   const columns = compareColumns({ received }, requests);
   const expired = columns.filter((c) => c.expired).map((c) => c.entry);
+  const valid = columns.filter((c) => !c.expired);
   const names = (entries: { provider: { displayName: string } }[]) => ({
     count: entries.length,
     names: joinNames(entries.map((e) => e.provider.displayName)),
@@ -162,9 +169,22 @@ function CompareView({
             }),
         },
       ),
+    onAccept: setAccepting,
     onDecline: setDeclining,
     onRemove: setRemoving,
   };
+
+  /** Réservé : s'il reste d'autres devis à refuser, on le propose avant d'aller à la réservation. */
+  function onAccepted({ entry, request }: CompareColumn) {
+    const bookedName = entry.provider.displayName;
+    setAccepting(null);
+    if (valid.some((c) => c.request.id !== request.id)) {
+      setWarning({ bookedName, requestId: request.id });
+      return;
+    }
+    toast({ title: t('events.compare.bookedToast'), description: bookedName });
+    router.push(requestHref(request.id));
+  }
 
   return (
     <>
@@ -186,7 +206,18 @@ function CompareView({
             </Text>
           ) : null}
           {booked.length > 0 ? (
-            <Note icon={CircleCheck} title={t('events.compare.booked', names(booked))} />
+            <Note
+              icon={CircleCheck}
+              title={t('events.compare.booked', names(booked))}
+              action={
+                valid.length > 0
+                  ? {
+                      label: t('events.compare.warn', { count: valid.length }),
+                      onPress: () => setWarning({ bookedName: booked[0]!.provider.displayName }),
+                    }
+                  : undefined
+              }
+            />
           ) : null}
           {expired.length > 0 ? (
             <Note
@@ -225,6 +256,19 @@ function CompareView({
         ) : null}
       </ScrollView>
 
+      <AcceptQuoteSheet
+        column={accepting}
+        warning={warning}
+        category={category}
+        others={valid.filter((c) => c.request.id !== warning?.requestId)}
+        ctx={ctx}
+        onClose={() => setAccepting(null)}
+        onAccepted={onAccepted}
+        onDone={() => {
+          setWarning(null);
+          if (warning?.requestId) router.push(requestHref(warning.requestId));
+        }}
+      />
       <ConfirmModal
         visible={!!declining}
         onCancel={() => {
@@ -279,19 +323,42 @@ function CompareView({
 }
 
 /** Un mot d'information sur fond doux : « … est réservé », « … a expiré », « … n'a pas encore répondu ». */
-function Note({ icon: Icon, title, hint }: { icon: LucideIcon; title: string; hint?: string }) {
+function Note({
+  icon: Icon,
+  title,
+  hint,
+  action,
+}: {
+  icon: LucideIcon;
+  title: string;
+  hint?: string;
+  action?: { label: string; onPress(): void };
+}) {
   const colors = useThemeColors();
   return (
-    <View accessible className="flex-row gap-3 rounded-2xl bg-muted p-3.5">
+    <View className="flex-row gap-3 rounded-2xl bg-muted p-3.5">
       <Icon size={18} color={colors['muted-foreground']} />
       <View className="flex-1">
-        <Text size="sm" weight="bold">
-          {title}
-        </Text>
-        {hint ? (
-          <Text size="sm" tone="muted">
-            {hint}
+        <View accessible>
+          <Text size="sm" weight="bold">
+            {title}
           </Text>
+          {hint ? (
+            <Text size="sm" tone="muted">
+              {hint}
+            </Text>
+          ) : null}
+        </View>
+        {action ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={action.onPress}
+            className="min-h-touch justify-center self-start active:opacity-70"
+          >
+            <Text size="sm" weight="bold" tone="primary" className="underline">
+              {action.label}
+            </Text>
+          </Pressable>
         ) : null}
       </View>
     </View>

@@ -215,6 +215,8 @@ mobile ajoute sa ligne ici.
       rouge apparaît en haut.
 - [ ] **Comparer les devis** (26/12/2026) : il faut deux devis du même métier (la démo n'en a pas : avec la base de test, faire répondre
       deux prestataires). Les noms restent en haut pendant le défilement, et toucher un nom permet de changer de devis (dès trois).
+- [ ] **Accepter depuis la comparaison** (26/12/2026) : le clavier ne cache pas « Confirmer la réservation », puis le panneau propose de
+      prévenir les autres et se ferme avant l'écran de la réservation.
 
 ## Ouvertes
 
