@@ -5,15 +5,17 @@ import {
   groupsToFind,
   groupsWithoutOpenNeed,
   isWorthComparing,
+  summarizeEventChecklist,
   useCategories,
   useEvent,
+  useEventChecklist,
   useEventNeeds,
   useRemoveEventProvider,
   useSetEventProviderRetained,
   type EventDetails,
 } from '@afro/common';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { EllipsisVertical, Plus, Send, Trash2, UserRound } from 'lucide-react-native';
+import { Check, EllipsisVertical, Plus, Send, Trash2, UserRound } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -35,6 +37,8 @@ import { palettes } from '@/theme/palette';
 import { useThemeColors } from '@/theme/useTheme';
 import { DeleteEventModal } from './DeleteEventModal';
 import { BudgetTab } from './budget/BudgetTab';
+import { ChecklistTab } from './checklist/ChecklistTab';
+import { useChecklistStart } from './checklist/useChecklistStart';
 import { CompareQuotesCard } from './compare/CompareQuotesCard';
 import { EventBottomBar } from './EventChrome';
 import { EventOptionsSheet } from './EventOptionsSheet';
@@ -50,7 +54,7 @@ import { useGuestSelection } from './guests/useGuestSelection';
 
 /**
  * « Mon événement » (/evenements/:id, par-dessus les onglets de l'app), comme sur le site : bandeau, onglets
- * Vue d'ensemble / Budget / Prestataires / Invités, jauge du budget, prestataires avec leur devis, « À trouver »
+ * Vue d'ensemble / Checklist / Budget / Prestataires / Invités, jauge du budget, prestataires avec leur devis, « À trouver »
  * d'après les prestations souhaitées ; en bas, l'action de l'onglet (« Demander les devis », « Ajouter une dépense »…). Modifier et Supprimer sont
  * dans le menu « ⋮ » du header dynamique.
  */
@@ -111,7 +115,10 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
   const needs = useEventNeeds(event.id);
+  const checklist = useEventChecklist(event.id).data;
+  const checklistStart = useChecklistStart(event);
   const today = todayIso();
+  const urgentTasks = checklist ? summarizeEventChecklist(checklist, today).urgent : 0;
   // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
   const toFind = groupsWithoutOpenNeed(
     groupsToFind(
@@ -247,7 +254,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
         <View {...header.contentProps}>
           <EventBanner event={event} titleProps={header.titleProps} />
           <View className="pt-4">
-            <EventTabs value={tab} onChange={changeTab} />
+            <EventTabs value={tab} onChange={changeTab} urgentTasks={urgentTasks} />
           </View>
           <View className="gap-5 px-5 pt-4">
             {tab === 'apercu' ? (
@@ -260,6 +267,14 @@ function EventDetailView({ details }: { details: EventDetails }) {
                 <EventBudgetCard details={details} onShowDetail={() => setTab('budget')} />
                 {providersSection(OVERVIEW_PROVIDERS)}
               </>
+            ) : null}
+            {tab === 'checklist' ? (
+              <ChecklistTab
+                event={event}
+                categories={categories}
+                start={checklistStart}
+                onTab={changeTab}
+              />
             ) : null}
             {tab === 'budget' ? (
               <BudgetTab
@@ -333,6 +348,22 @@ function EventDetailView({ details }: { details: EventDetails }) {
             })
           }
         />
+      ) : tab === 'checklist' ? (
+        // Une fois commencée, la checklist n'a pas (encore) d'action en bas.
+        checklist && !checklist.started ? (
+          <EventBottomBar>
+            <Button
+              size="md"
+              fullWidth
+              className="flex-1"
+              loading={checklistStart.pending}
+              onPress={checklistStart.begin}
+              icon={<Check size={18} color={colors['cta-foreground']} />}
+            >
+              {t('events.checklist.useList')}
+            </Button>
+          </EventBottomBar>
+        ) : null
       ) : tab === 'budget' ? (
         <EventBottomBar>
           <Button
