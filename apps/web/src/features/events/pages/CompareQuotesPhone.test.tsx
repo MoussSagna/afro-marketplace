@@ -1,8 +1,7 @@
-import { mockDb } from '@afro/common/mocks';
+import { addCaterersToCompare, mockDb } from '@afro/common/mocks';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
-import { addCaterersToCompare } from '@/test/caterersToCompare';
 import { simulatePhoneViewport } from '@/test/phoneViewport';
 import { renderRoute } from '@/test/renderRoute';
 

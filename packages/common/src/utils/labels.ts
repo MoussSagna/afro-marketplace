@@ -159,6 +159,10 @@ export const EVENT_GUEST_SORT_LABELS: Record<GuestSort, string> = valeursFr.even
 /** Les tris des propositions reçues pour un besoin publié. */
 export const PROPOSAL_SORT_LABELS: Record<ProposalSort, string> = valeursFr.proposalSorts;
 
+/** Le métier d'une sous-catégorie, pour celles qui nomment des personnes (« traiteur », « traiteurs »). */
+export const TRADE_NAMES: Record<string, { one: string; many: string; quote: string } | undefined> =
+  valeursFr.trades;
+
 /** Comment un paiement noté dans le budget d'un événement a été fait. */
 export const PAYMENT_METHOD_LABELS: Record<EventPaymentMethod, string> =
   valeursFr.eventPaymentMethods;

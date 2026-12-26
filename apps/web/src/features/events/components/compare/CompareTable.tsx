@@ -1,6 +1,7 @@
+import type { CompareColumn } from '@afro/common';
 import { VerifiedIcon } from '../VerifiedIcon';
 import { cn } from '@/lib/utils';
-import { QuoteHead, compareRows, type CompareColumn, type CompareContext } from './compareRows';
+import { QuoteHead, compareRows, type CompareContext } from './compareRows';
 
 const ROW_HEAD =
   'sticky left-0 z-10 w-[200px] border-r bg-card p-5 text-left align-top font-normal lg:w-[230px]';

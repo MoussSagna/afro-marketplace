@@ -1,4 +1,4 @@
-import type { MockData } from '@afro/common/mocks';
+import type { MockData } from './data';
 
 const EVENT = 'evt-mariage-aissatou';
 const DAY = 24 * 60 * 60 * 1000;
@@ -43,8 +43,8 @@ const QUOTES = [
 /**
  * Les traiteurs de la maquette du comparateur, pour le mariage d'Aïssatou : 5 800 €, 4 700 € et 6 450 €, et
  * Yaoundé Grill qui n'a pas encore répondu. La démo, elle, n'a pas deux devis du même métier.
- * `naijaExpired` : le devis de Naija Kitchen Events a expiré hier. Partagé par les tests et par Playwright
- * (aucun import du code de l'application).
+ * `naijaExpired` : le devis de Naija Kitchen Events a expiré hier. Partagé par les tests du site, de
+ * l'app et par Playwright (seulement un import de type).
  */
 export function addCaterersToCompare(data: MockData, { naijaExpired = false } = {}) {
   const now = Date.now();

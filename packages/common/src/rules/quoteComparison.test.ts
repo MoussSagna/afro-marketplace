@@ -3,8 +3,11 @@ import { seedCategories } from '../mocks/seed/catalogue';
 import { effectiveQuoteStatus } from './quote';
 import {
   cancellationDeadlines,
+  compareColumns,
+  comparePair,
   groupEventQuotes,
   isWorthComparing,
+  pickCompared,
   quoteDaysLeft,
   quoteHighlights,
 } from './quoteComparison';
@@ -75,6 +78,44 @@ describe('groupEventQuotes', () => {
     expect(isWorthComparing(caterers(valid))).toBe(false);
     expect(isWorthComparing(caterers(valid, expired('b')))).toBe(true);
     expect(isWorthComparing(caterers(expired('b'), expired('c')))).toBe(false);
+  });
+});
+
+describe('deux devis face à face', () => {
+  const group = caterers(
+    entry('a', { amount: 100 }),
+    entry('b', { amount: 200 }),
+    entry('c', { amount: 50, quote: 'expired' }),
+  );
+  const requests = ['a', 'b', 'c'].map((id) => ({
+    request: { id: `req-${id}` },
+    latestQuote: { id: `quote-${id}` },
+    conversationId: `conv-${id}`,
+  })) as unknown as Parameters<typeof compareColumns>[1];
+  const columns = compareColumns(group, requests);
+  const shown = (pair: typeof columns) => pair.map((c) => c.entry.provider.id);
+
+  it('une colonne par devis, avec sa demande ; sans demande connue, pas de colonne', () => {
+    expect(columns.map((c) => [c.quote.id, c.conversationId, c.expired])).toEqual([
+      ['quote-a', 'conv-a', false],
+      ['quote-b', 'conv-b', false],
+      ['quote-c', 'conv-c', true],
+    ]);
+    expect(shown(compareColumns(group, requests.slice(1)))).toEqual(['b', 'c']);
+  });
+
+  it('les deux premiers, puis ceux que l’on choisit ; le même des deux côtés échange', () => {
+    expect(shown(comparePair(columns, []))).toEqual(['a', 'b']);
+    const picked = pickCompared(comparePair(columns, []), 1, 'c');
+    expect(shown(comparePair(columns, picked))).toEqual(['a', 'c']);
+    const swapped = pickCompared(comparePair(columns, picked), 0, 'c');
+    expect(shown(comparePair(columns, swapped))).toEqual(['c', 'a']);
+  });
+
+  it('un devis choisi qui disparaît est remplacé ; il peut n’en rester qu’un, ou aucun', () => {
+    expect(shown(comparePair(columns.slice(0, 2), ['c', 'a']))).toEqual(['b', 'a']);
+    expect(shown(comparePair(columns.slice(0, 1), ['c', 'a']))).toEqual(['a']);
+    expect(comparePair([], ['c', 'a'])).toEqual([]);
   });
 });
 

@@ -1,4 +1,5 @@
 import {
+  TRADE_NAMES,
   budgetPostName,
   formatPrice,
   quoteDaysLeft,
@@ -12,40 +13,17 @@ import { plural } from './eventDisplay';
 export const compareUrl = (eventId: string, categorySlug: string) =>
   `/evenements/${eventId}/comparer/${categorySlug}`;
 
-/**
- * Le métier au singulier et au pluriel, pour les sous-catégories qui nomment des personnes (« Traiteurs »). Les
- * autres (« Danse », « Maquillage »…) gardent leur nom entre guillemets : « Comparer les Danse » n'existe pas.
- */
-const TRADES: Record<string, [one: string, many: string]> = {
-  'wedding-planners': ['wedding planner', 'wedding planners'],
-  'coordinateurs-jour-j': ['coordinateur', 'coordinateurs'],
-  officiants: ['officiant', 'officiants'],
-  traiteurs: ['traiteur', 'traiteurs'],
-  'mixologues-barmans': ['barman', 'barmans'],
-  'food-trucks': ['food truck', 'food trucks'],
-  'tailleurs-couturieres': ['tailleur', 'tailleurs'],
-  stylistes: ['styliste', 'stylistes'],
-  decorateurs: ['décorateur', 'décorateurs'],
-  fleuristes: ['fleuriste', 'fleuristes'],
-  dj: ['DJ', 'DJ'],
-  photographes: ['photographe', 'photographes'],
-  videastes: ['vidéaste', 'vidéastes'],
-  photobooths: ['photobooth', 'photobooths'],
-};
-
 type CategoryName = Pick<Category, 'slug' | 'name'>;
 
 /** « Comparer les traiteurs », « Comparer les devis « Danse » ». */
 export function compareTitle({ slug, name }: CategoryName): string {
-  const trade = TRADES[slug];
-  return trade ? `Comparer les ${trade[1]}` : `Comparer les devis « ${name} »`;
+  const trade = TRADE_NAMES[slug];
+  return trade ? `Comparer les ${trade.many}` : `Comparer les devis « ${name} »`;
 }
 
 /** « Compare tes 3 devis de traiteur », « … d’officiant », « Compare tes 2 devis « Danse » ». */
 export function compareCardTitle({ slug, name }: CategoryName, count: number): string {
-  const trade = TRADES[slug]?.[0];
-  const what = !trade ? `« ${name} »` : /^[aeiouhéè]/.test(trade) ? `d’${trade}` : `de ${trade}`;
-  return `Compare tes ${count} devis ${what}`;
+  return `Compare tes ${count} devis ${TRADE_NAMES[slug]?.quote ?? `« ${name} »`}`;
 }
 
 /** « Budget traiteur & boissons ». */
@@ -65,7 +43,7 @@ export const marginLabel = (margin: number) =>
 
 /** « Prévenir les deux autres traiteurs ? », « Prévenir l’autre prestataire ? » (métier sans nom de personne). */
 export function warnOthersTitle({ slug }: Pick<Category, 'slug'>, count: number): string {
-  const [one, many] = TRADES[slug] ?? ['prestataire', 'prestataires'];
+  const { one, many } = TRADE_NAMES[slug] ?? { one: 'prestataire', many: 'prestataires' };
   if (count === 1) return `Prévenir l’autre ${one} ?`;
   const inWords = ['deux', 'trois', 'quatre', 'cinq', 'six'][count - 2] ?? count;
   return `Prévenir les ${inWords} autres ${many} ?`;

@@ -73,7 +73,26 @@ type EventGroupSlug =
   | 'beaute-soins'
   | 'services-evenementiels';
 
+/** Les sous-catégories qui nomment des personnes (« Traiteurs »). Les autres (« Danse ») n'ont pas de nom de métier. */
+type TradeSlug =
+  | 'wedding-planners'
+  | 'coordinateurs-jour-j'
+  | 'officiants'
+  | 'traiteurs'
+  | 'mixologues-barmans'
+  | 'food-trucks'
+  | 'tailleurs-couturieres'
+  | 'stylistes'
+  | 'decorateurs'
+  | 'fleuristes'
+  | 'dj'
+  | 'photographes'
+  | 'videastes'
+  | 'photobooths';
+
 interface Valeurs {
+  /** Le métier au singulier, au pluriel et après « devis » (comparateur) : « devis de traiteur », « caterer quotes ». */
+  trades: Record<TradeSlug, { one: string; many: string; quote: string }>;
   /** Le choix du type de compte à l'inscription (V2-1a) : le titre et une précision. */
   accountTypeChoices: Record<AccountType, { label: string; hint: string }>;
   /** Les onglets du bas côté client (site sur téléphone et app). */
@@ -138,6 +157,30 @@ interface Valeurs {
 }
 
 export const valeursFr = {
+  trades: {
+    'wedding-planners': {
+      one: 'wedding planner',
+      many: 'wedding planners',
+      quote: 'de wedding planner',
+    },
+    'coordinateurs-jour-j': {
+      one: 'coordinateur',
+      many: 'coordinateurs',
+      quote: 'de coordinateur',
+    },
+    officiants: { one: 'officiant', many: 'officiants', quote: 'd’officiant' },
+    traiteurs: { one: 'traiteur', many: 'traiteurs', quote: 'de traiteur' },
+    'mixologues-barmans': { one: 'barman', many: 'barmans', quote: 'de barman' },
+    'food-trucks': { one: 'food truck', many: 'food trucks', quote: 'de food truck' },
+    'tailleurs-couturieres': { one: 'tailleur', many: 'tailleurs', quote: 'de tailleur' },
+    stylistes: { one: 'styliste', many: 'stylistes', quote: 'de styliste' },
+    decorateurs: { one: 'décorateur', many: 'décorateurs', quote: 'de décorateur' },
+    fleuristes: { one: 'fleuriste', many: 'fleuristes', quote: 'de fleuriste' },
+    dj: { one: 'DJ', many: 'DJ', quote: 'de DJ' },
+    photographes: { one: 'photographe', many: 'photographes', quote: 'de photographe' },
+    videastes: { one: 'vidéaste', many: 'vidéastes', quote: 'de vidéaste' },
+    photobooths: { one: 'photobooth', many: 'photobooths', quote: 'de photobooth' },
+  },
   accountTypeChoices: {
     client: { label: 'Je cherche des prestataires', hint: 'J’organise un événement' },
     provider: { label: 'Je suis prestataire', hint: 'Je propose mes services' },
@@ -367,6 +410,26 @@ export const valeursFr = {
 } as const satisfies Valeurs;
 
 export const valeursEn: Valeurs = {
+  trades: {
+    'wedding-planners': {
+      one: 'wedding planner',
+      many: 'wedding planners',
+      quote: 'wedding planner',
+    },
+    'coordinateurs-jour-j': { one: 'coordinator', many: 'coordinators', quote: 'coordinator' },
+    officiants: { one: 'officiant', many: 'officiants', quote: 'officiant' },
+    traiteurs: { one: 'caterer', many: 'caterers', quote: 'caterer' },
+    'mixologues-barmans': { one: 'bartender', many: 'bartenders', quote: 'bartender' },
+    'food-trucks': { one: 'food truck', many: 'food trucks', quote: 'food truck' },
+    'tailleurs-couturieres': { one: 'tailor', many: 'tailors', quote: 'tailor' },
+    stylistes: { one: 'stylist', many: 'stylists', quote: 'stylist' },
+    decorateurs: { one: 'decorator', many: 'decorators', quote: 'decorator' },
+    fleuristes: { one: 'florist', many: 'florists', quote: 'florist' },
+    dj: { one: 'DJ', many: 'DJs', quote: 'DJ' },
+    photographes: { one: 'photographer', many: 'photographers', quote: 'photographer' },
+    videastes: { one: 'videographer', many: 'videographers', quote: 'videographer' },
+    photobooths: { one: 'photo booth', many: 'photo booths', quote: 'photo booth' },
+  },
   accountTypeChoices: {
     client: { label: 'I’m looking for providers', hint: 'I’m planning an event' },
     provider: { label: 'I’m a provider', hint: 'I offer my services' },

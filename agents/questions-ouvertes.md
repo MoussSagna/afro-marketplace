@@ -213,6 +213,8 @@ mobile ajoute sa ligne ici.
       paiement »), le retirer ; la carte « À payer » suit.
 - [ ] **Effet d'un devis** (26/12/2026) : sur le budget du mariage, la carte « Si tu l'acceptes », puis une dépense de 15 500 € : l'alerte
       rouge apparaît en haut.
+- [ ] **Comparer les devis** (26/12/2026) : il faut deux devis du même métier (la démo n'en a pas : avec la base de test, faire répondre
+      deux prestataires). Les noms restent en haut pendant le défilement, et toucher un nom permet de changer de devis (dès trois).
 
 ## Ouvertes
 
