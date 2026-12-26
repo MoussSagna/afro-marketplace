@@ -209,9 +209,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Tutoriel de bienvenue (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                               |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M-30 | Les trois fenêtres du tutoriel à la première connexion, et « Revoir le tutoriel » dans Mon compte : ✅ 26/12/2026. Reste la carte « Premiers pas » (`user.gettingStartedPending`, `useDismissGettingStarted`), partagée avec le site |
+| #    | Report                                                                                                                                                                                                                                                |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-30 | Les trois fenêtres du tutoriel à la première connexion, et « Revoir le tutoriel » dans Mon compte : ✅ 26/12/2026. La carte « Premiers pas », partagée avec le site : ✅ 26/12/2026 (client : dans « Mon compte » ; prestataire : au tableau de bord) |
 
 ## Écarts trouvés le 26/12/2026
 

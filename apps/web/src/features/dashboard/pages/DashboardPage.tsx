@@ -3,6 +3,7 @@ import {
   profileCompletion,
   useMyProviderProfile,
   useProviderDashboard,
+  useProviderGettingStarted,
 } from '@afro/common';
 import { ChevronRight, ClipboardList, Eye, Rocket, TrendingUp } from 'lucide-react';
 import { Link, Navigate } from 'react-router';
@@ -13,7 +14,10 @@ import { personInitials } from '@/lib/initials';
 import { OpportunitiesBanner } from '@/features/opportunities/components/OpportunitiesBanner';
 import { ProfileStatusBanner } from '@/features/provider-onboarding/components/ProfileStatusBanner';
 import { GettingStartedCard } from '@/features/tutorial/components/GettingStartedCard';
-import { useProviderGettingStarted } from '@/features/tutorial/lib/useGettingStarted';
+import {
+  hideGettingStarted,
+  useGettingStartedPending,
+} from '@/features/tutorial/lib/gettingStartedSession';
 import { useSessionStore } from '@/stores/session';
 import {
   DashboardStats,
@@ -35,7 +39,10 @@ import {
 export function DashboardPage({ now = new Date() }: { now?: Date }) {
   const dashboard = useProviderDashboard();
   const myProfile = useMyProviderProfile();
-  const gettingStarted = useProviderGettingStarted();
+  const gettingStarted = useProviderGettingStarted({
+    pending: useGettingStartedPending(),
+    hide: hideGettingStarted,
+  });
   const user = useSessionStore((state) => state.user);
   const firstName = user?.firstName;
   usePageMeta('Tableau de bord');

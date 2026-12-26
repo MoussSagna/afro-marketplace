@@ -309,7 +309,7 @@ viennent ensuite, si le site fonctionne.
 3. Budget détaillé d'un événement (M-27) : postes et dépenses ✅ 26/12/2026 · paiements ✅ 26/12/2026 · effet d'un devis et dépassement ✅ 26/12/2026
 4. Comparer les devis (M-29) : l'entrée et l'écran ✅ 26/12/2026 · accepter et prévenir les autres ✅ 26/12/2026
 5. Checklist (M-28) : la liste ✅ 26/12/2026 · ajouter, modifier, retirer ✅ 26/12/2026 · « À faire bientôt », décalage et rappel du lundi ✅ 26/12/2026
-6. Tutoriel (M-30) : les trois fenêtres de bienvenue ✅ 26/12/2026 · la carte « Premiers pas »
+6. Tutoriel (M-30) : les trois fenêtres de bienvenue ✅ 26/12/2026 · la carte « Premiers pas » ✅ 26/12/2026
 7. Suivi des erreurs (M-32)
 
 À décider par Mouss : feed de photos (M-8), affichage grille / liste (M-7), recherche « pour un événement » (M-13).

@@ -29,3 +29,4 @@ export * from './providerRequests';
 export * from './providerRequestDetail';
 export * from './providerBookings';
 export * from './providerAgenda';
+export * from './gettingStarted';

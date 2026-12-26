@@ -34,6 +34,7 @@ import { useTutorialStore } from '@/stores/tutorial';
 import { useThemeStore } from '@/theme/themeStore';
 import { usePhoneSignOut } from '../notifications/usePhoneSignOut';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
+import { ClientGettingStarted } from '../tutorial/ClientGettingStarted';
 import { AccountProfile, AccountSettingsGroup, AccountSettingsItem } from './AccountParts';
 import { AppearanceSheet, LanguageSheet, LegalSheet } from './AccountSheets';
 
@@ -41,6 +42,7 @@ import { AppearanceSheet, LanguageSheet, LegalSheet } from './AccountSheets';
  * « Mon compte », connecté (C8, lot M12b ; refonte du 28/11/2026 d'après la maquette) : l'onglet Profil d'un
  * client, ou un écran ouvert depuis l'onglet Profil d'un prestataire (/pro/compte, avec « Retour »).
  * - qui je suis (la ligne ouvre « Mes informations ») ;
+ * - pour un client tout neuf : la carte « Premiers pas » ;
  * - pour un client : mes demandes, mes réservations, mes avis ;
  * - bloc principal : mes informations, mot de passe, notifications, apparence,
  *   langue, aide ;
@@ -118,6 +120,8 @@ export function AccountScreen() {
           hint={t('account.profileHint')}
           onPress={() => router.push('/mon-compte/informations')}
         />
+
+        {isProvider || !user.gettingStartedPending ? null : <ClientGettingStarted />}
 
         {/* Demandes, réservations et avis ne sont pas des onglets : on y va d'ici, comme sur le site. */}
         {isProvider ? null : (

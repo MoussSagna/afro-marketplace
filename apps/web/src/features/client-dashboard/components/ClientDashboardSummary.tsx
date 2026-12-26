@@ -1,9 +1,19 @@
-import { toIsoDate, useBookings, useUnreadCount, type QuoteRequestSummary } from '@afro/common';
+import {
+  toIsoDate,
+  useBookings,
+  useClientGettingStarted,
+  useUnreadCount,
+  type QuoteRequestSummary,
+} from '@afro/common';
 import { CalendarCheck, FileText, MessageCircle } from 'lucide-react';
 import { upcomingBookings } from '@/features/bookings/lib/upcomingBookings';
 import { requestTab } from '@/features/quote-requests/lib/requestStatus';
 import { GettingStartedCard } from '@/features/tutorial/components/GettingStartedCard';
-import { useClientGettingStarted } from '@/features/tutorial/lib/useGettingStarted';
+import {
+  hideGettingStarted,
+  useGettingStartedPending,
+} from '@/features/tutorial/lib/gettingStartedSession';
+import { useFavoritesStore } from '@/stores/favorites';
 import { useSessionStore } from '@/stores/session';
 import { DashboardStats } from './DashboardStats';
 import { WelcomeBanner } from './WelcomeBanner';
@@ -30,7 +40,12 @@ export function ClientDashboardSummary({
     ? upcomingBookings(bookings.data, toIsoDate(new Date())).length
     : undefined;
 
-  const gettingStarted = useClientGettingStarted(requests?.length);
+  const gettingStarted = useClientGettingStarted({
+    pending: useGettingStartedPending(),
+    hide: hideGettingStarted,
+    requestCount: requests?.length,
+    hasFavorite: useFavoritesStore((state) => state.ids.length > 0),
+  });
   const showStats = !gettingStarted.visible || !!openRequests || !!upcoming || !!unread;
 
   return (

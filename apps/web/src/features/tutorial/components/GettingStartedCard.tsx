@@ -1,9 +1,10 @@
+import { nextStep, type GettingStartedStep } from '@afro/common';
 import { Check } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import type { GettingStartedStep } from '../lib/gettingStarted';
+import { STEP_VIEWS } from '../lib/gettingStarted';
 
 /**
  * La carte « Premiers pas » d'un compte neuf (maquette validée le 25/12/2026) : 4 étapes cochées toutes seules.
@@ -29,7 +30,7 @@ export function GettingStartedCard({
     );
   }
   const done = steps.filter((step) => step.done).length;
-  const next = steps.find((step) => !step.done && step.action);
+  const next = nextStep(steps);
 
   return (
     <section
@@ -73,7 +74,7 @@ export function GettingStartedCard({
 
       <ul className="mt-1.5 divide-y @2xl:mt-4 @2xl:grid @2xl:grid-cols-2 @2xl:gap-3 @2xl:divide-y-0">
         {steps.map((step) => (
-          <Step key={step.title} step={step} isNext={step === next} />
+          <Step key={step.id} step={step} isNext={step === next} />
         ))}
       </ul>
     </section>
@@ -81,8 +82,9 @@ export function GettingStartedCard({
 }
 
 function Step({ step, isNext }: { step: GettingStartedStep; isNext: boolean }) {
-  const { title, text, done, action } = step;
-  const Icon = done ? Check : step.icon;
+  const { done, canAct } = step;
+  const { title, text, icon, action } = STEP_VIEWS[step.id];
+  const Icon = done ? Check : icon;
   return (
     <li
       className={cn(
@@ -112,7 +114,7 @@ function Step({ step, isNext }: { step: GettingStartedStep; isNext: boolean }) {
         </p>
         {!done && <p className="text-sm leading-snug text-muted-foreground">{text}</p>}
       </div>
-      {!done && action && (
+      {!done && canAct && action && (
         <Button
           asChild
           variant={isNext ? 'cta' : 'outline'}

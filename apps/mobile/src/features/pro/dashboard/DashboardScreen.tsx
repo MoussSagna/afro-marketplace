@@ -4,6 +4,7 @@ import {
   useMyReviews,
   useOpportunities,
   useProviderDashboard,
+  useProviderGettingStarted,
   useQuoteRequests,
 } from '@afro/common';
 import { useRouter } from 'expo-router';
@@ -19,6 +20,8 @@ import { useColorSchemeName, useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../../navigation/useCollapseOnScroll';
 import { profileHref } from '../../providers/profileHref';
+import { GettingStartedCard } from '../../tutorial/GettingStartedCard';
+import { hideGettingStarted } from '../../tutorial/gettingStarted';
 import { OpportunitiesBanner } from '../opportunities/OpportunitiesBanner';
 import { CompleteProfileCard } from './CompleteProfileCard';
 import { DashboardStats } from './DashboardStats';
@@ -31,6 +34,7 @@ import { RecentRequests } from './RecentRequests';
 /**
  * Le tableau de bord du prestataire (S2), premier onglet du prestataire, comme le site sur téléphone (sprint T1) :
  * - le logo, la salutation, « Voir ma page publique » et, si la fiche n'est pas en ligne, un bandeau ;
+ *   compte neuf : la carte « Premiers pas » à la place du bandeau ;
  * - 4 chiffres, qui mènent chacun à leur écran ; « 2 besoins pour toi » s'il y a des opportunités ;
  * - les demandes récentes, « Complète ta fiche », les prochaines dates et l'activité des 30 derniers jours.
  * Les calculs sont dans `@afro/common` (rules/providerDashboard.ts et providerWeek.ts).
@@ -47,6 +51,10 @@ export function DashboardScreen({ now = new Date() }: { now?: Date }) {
   const bookings = useBookings('provider');
   const reviews = useMyReviews();
   const opportunities = useOpportunities();
+  const gettingStarted = useProviderGettingStarted({
+    pending: user?.gettingStartedPending === true,
+    hide: hideGettingStarted,
+  });
   const onScroll = useCollapseOnScroll();
   const data = dashboard.data;
   const provider = profile.data?.profile;
@@ -104,7 +112,15 @@ export function DashboardScreen({ now = new Date() }: { now?: Date }) {
               {t('pro.publicPage')}
             </Button>
           ) : null}
-          {provider ? <ProfileStatusBanner status={provider.status} /> : null}
+          {gettingStarted.visible ? (
+            <GettingStartedCard
+              title={t('gettingStarted.providerTitle')}
+              steps={gettingStarted.steps}
+              onDismiss={gettingStarted.dismiss}
+            />
+          ) : provider ? (
+            <ProfileStatusBanner status={provider.status} />
+          ) : null}
 
           {data ? (
             <>

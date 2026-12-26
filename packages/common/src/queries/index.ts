@@ -19,3 +19,4 @@ export * from './useEvents';
 export * from './useFavoritesSync';
 export * from './useCommuneSearch';
 export * from './useTravelZone';
+export * from './useGettingStarted';

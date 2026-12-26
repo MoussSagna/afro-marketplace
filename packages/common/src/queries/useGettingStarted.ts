@@ -1,39 +1,41 @@
-import {
-  ApiError,
-  useDismissGettingStarted,
-  useEvents,
-  useMyProviderProfile,
-  useMyUnavailabilities,
-} from '@afro/common';
 import { useCallback, useEffect } from 'react';
-import { useFavoritesStore } from '@/stores/favorites';
-import { useSessionStore } from '@/stores/session';
-import { clientSteps, providerSteps, type GettingStartedStep } from './gettingStarted';
+import { ApiError } from '../api';
+import { clientSteps, providerSteps, type GettingStartedStep } from '../rules';
+import { useDismissGettingStarted } from './useAuth';
+import { useMyUnavailabilities } from './useBookings';
+import { useEvents } from './useEvents';
+import { useMyProviderProfile } from './useMyProvider';
 
 /** Tous les jours bloqués, même passés : l'étape reste cochée une fois le jour venu. */
 const ALL_DATES = { from: '2000-01-01', to: '9999-12-31' };
 
-interface GettingStarted {
-  /** La carte prend la place des chiffres (client) ou du bandeau (prestataire). */
+interface CardOptions {
+  /** `user.gettingStartedPending` : un compte neuf qui n'a pas masqué la carte. */
+  pending: boolean;
+  /** Retient dans la session que la carte est partie. Une fonction stable (déclarée hors du composant). */
+  hide: () => void;
+}
+
+export interface GettingStarted {
+  /** La carte prend la place des chiffres (client, site) ou du bandeau (prestataire). */
   visible: boolean;
   /** `undefined` pendant le chargement. */
   steps: GettingStartedStep[] | undefined;
   dismiss: () => void;
 }
 
-const usePending = () => useSessionStore((state) => state.user?.gettingStartedPending === true);
-
 /** `steps` : `undefined` pendant le chargement, `null` quand il n'y a rien à montrer. */
-function useCard(steps: GettingStartedStep[] | null | undefined): GettingStarted {
-  const pending = usePending();
+function useCard(
+  steps: GettingStartedStep[] | null | undefined,
+  { pending, hide }: CardOptions,
+): GettingStarted {
   const { mutate } = useDismissGettingStarted();
 
   // La carte disparaît tout de suite, sans attendre le serveur.
   const dismiss = useCallback(() => {
-    const { user, setUser } = useSessionStore.getState();
-    if (user) setUser({ ...user, gettingStartedPending: false });
+    hide();
     mutate();
-  }, [mutate]);
+  }, [hide, mutate]);
 
   // Tout est fait : elle ne revient plus, même si un favori est retiré plus tard.
   const finished = pending && !!steps && steps.every((step) => step.done);
@@ -44,11 +46,17 @@ function useCard(steps: GettingStartedStep[] | null | undefined): GettingStarted
   return { visible: pending && steps !== null && !finished, steps: steps ?? undefined, dismiss };
 }
 
-/** La carte du client. `requestCount` : ses demandes, déjà chargées par la page. */
-export function useClientGettingStarted(requestCount: number | undefined): GettingStarted {
-  const pending = usePending();
-  const events = useEvents({ enabled: pending });
-  const hasFavorite = useFavoritesStore((state) => state.ids.length > 0);
+/** La carte « Premiers pas » du client. */
+export function useClientGettingStarted({
+  requestCount,
+  hasFavorite,
+  ...options
+}: CardOptions & {
+  /** Le nombre de ses demandes ; `undefined` pendant leur chargement. */
+  requestCount: number | undefined;
+  hasFavorite: boolean;
+}): GettingStarted {
+  const events = useEvents({ enabled: options.pending });
 
   function steps() {
     if (events.isError) return null;
@@ -59,12 +67,12 @@ export function useClientGettingStarted(requestCount: number | undefined): Getti
       hasRequest: requestCount > 0,
     });
   }
-  return useCard(steps());
+  return useCard(steps(), options);
 }
 
-/** La carte du prestataire. */
-export function useProviderGettingStarted(): GettingStarted {
-  const pending = usePending();
+/** La carte « Premiers pas » du prestataire. */
+export function useProviderGettingStarted(options: CardOptions): GettingStarted {
+  const { pending } = options;
   const profile = useMyProviderProfile({ enabled: pending });
   const blocked = useMyUnavailabilities(ALL_DATES, { enabled: pending && profile.isSuccess });
 
@@ -79,5 +87,5 @@ export function useProviderGettingStarted(): GettingStarted {
       hasBlockedDate: blocked.data.some((day) => day.reason === 'manual'),
     });
   }
-  return useCard(steps());
+  return useCard(steps(), options);
 }
