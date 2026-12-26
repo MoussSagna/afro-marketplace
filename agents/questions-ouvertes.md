@@ -211,6 +211,8 @@ mobile ajoute sa ligne ici.
       clavier ne cache pas le champ), puis « Répartir » : le total suit la saisie.
 - [ ] **Paiements du budget** (26/12/2026) : toucher une dépense, noter un paiement (le clavier ne cache pas « Enregistrer le
       paiement »), le retirer ; la carte « À payer » suit.
+- [ ] **Effet d'un devis** (26/12/2026) : sur le budget du mariage, la carte « Si tu l'acceptes », puis une dépense de 15 500 € : l'alerte
+      rouge apparaît en haut.
 
 ## Ouvertes
 

@@ -35,6 +35,8 @@ import { BudgetSummaryCard } from './BudgetSummaryCard';
 import { CancelledCard, DueCard } from './DueCard';
 import { ExpenseForm } from './ExpenseForm';
 import { LinePayments } from './LinePayments';
+import { OverBudgetAlert } from './OverBudgetAlert';
+import { QuoteEffectCard } from './QuoteEffectCard';
 import { useBudgetPostName } from './useBudgetPostName';
 
 /**
@@ -168,11 +170,13 @@ function BudgetView({
 
   return (
     <View className="gap-5">
+      <OverBudgetAlert summary={summary} eventId={event.id} categories={categories} />
       <BudgetSummaryCard
         summary={summary}
         eventId={event.id}
         onSplit={inviteToSplit ? openSplit : undefined}
       />
+      <QuoteEffectCard summary={summary} categories={categories} />
       <BudgetPostsCard
         summary={summary}
         categories={categories}

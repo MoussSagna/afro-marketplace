@@ -191,9 +191,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Budget détaillé d'un événement (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-27 | Onglet Budget : postes, répartition, dépenses, paiements et « À payer » ✅ Faits le 26/12/2026. Reste : « Si tu l'acceptes » et l'alerte de dépassement |
+| #    | Report                                                                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-27 | Onglet Budget : postes, répartition, dépenses, paiements, « À payer », « Si tu l'acceptes » et alerte de dépassement ✅ Faits le 26/12/2026 |
 
 ## Checklist d'un événement (site, 25/12/2026)
 

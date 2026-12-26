@@ -363,3 +363,84 @@ describe('Onglet Budget : paiements', () => {
     expect(screen.getByLabelText('C’est pour quoi ?')).toBeOnTheScreen();
   });
 });
+
+describe('Onglet Budget : effet d’un devis et dépassement', () => {
+  const effect = () => within(screen.getByTestId('quote-effect'));
+  const spend = (amount: number) => (data: MockDb['data']) => {
+    withVenue(data);
+    data.eventExpenses[0]!.amount = amount;
+    data.eventExpenses[0]!.groupId = data.categories.find(
+      (c) => c.slug === 'musique-animation',
+    )!.id;
+  };
+
+  it('« Si tu l’acceptes » : l’engagé, le reste et la marge du poste', async () => {
+    const { db } = await openBudget();
+    expect(effect().getByRole('header', { name: 'Devis de Compagnie Akwaba' })).toBeOnTheScreen();
+    expect(effect().getByLabelText(/^Budget engagé : 0\s% puis 4\s%$/)).toBeOnTheScreen();
+    expect(effect().getByLabelText(/^Il te restera : 14\s450\s€$/)).toBeOnTheScreen();
+    expect(
+      effect().getByLabelText(/^Poste Musique & animation : 950\s€ de marge$/),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+    const requestId = db.data.eventProviders.find(
+      (l) =>
+        l.eventId === WEDDING &&
+        db.data.quotes.some((q) => q.quoteRequestId === l.quoteRequestId && q.status === 'sent'),
+    )!.quoteRequestId;
+    await press('Voir le devis');
+    expect(screen).toHavePathname(`/demande/${requestId}`);
+  });
+
+  it('ce devis ferait dépasser le total et le poste, sans alerte pour l’instant', async () => {
+    await openBudget(spend(1_480_000));
+    expect(effect().getByLabelText(/^Tu dépasseras de : 350\s€$/)).toBeOnTheScreen();
+    expect(effect().getByLabelText(/^Poste .* : 13\s850\s€ de trop$/)).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('budget dépassé : de combien, quel poste, et « Augmenter mon budget »', async () => {
+    await openBudget(spend(1_550_000));
+    const alert = within(screen.getByRole('alert'));
+    expect(alert.getByText(/^Tu dépasses ton budget de 500\s€\.$/)).toBeOnTheScreen();
+    expect(alert.getByText('Un poste est au-dessus : Musique & animation.')).toBeOnTheScreen();
+    await press('Augmenter mon budget');
+    expect(screen).toHavePathname(`/evenements/${WEDDING}/modifier`);
+  });
+
+  it('plusieurs devis reçus : on choisit lequel regarder', async () => {
+    await openBudget((data) => {
+      const link = data.eventProviders.find(
+        (l) =>
+          l.eventId === WEDDING &&
+          data.quotes.some((q) => q.quoteRequestId === l.quoteRequestId && q.status === 'sent'),
+      )!;
+      const request = data.quoteRequests.find((r) => r.id === link.quoteRequestId)!;
+      const quote = data.quotes.find(
+        (q) => q.quoteRequestId === request.id && q.status === 'sent',
+      )!;
+      const other = data.providers.find(
+        (p) =>
+          p.status === 'published' &&
+          !data.eventProviders.some((l) => l.eventId === WEDDING && l.providerId === p.id),
+      )!;
+      other.displayName = 'Autre Troupe';
+      data.quoteRequests.push({ ...request, id: 'qr-other', providerId: other.id });
+      data.quotes.push({
+        ...quote,
+        id: 'q-other',
+        quoteRequestId: 'qr-other',
+        totalAmount: 90_000,
+      });
+      data.eventProviders.push({
+        ...link,
+        id: 'evp-other',
+        providerId: other.id,
+        quoteRequestId: 'qr-other',
+      });
+    });
+    await fireEvent.press(effect().getByRole('radio', { name: /^Autre Troupe/ }));
+    expect(effect().getByRole('header', { name: 'Devis de Autre Troupe' })).toBeOnTheScreen();
+    expect(effect().getByLabelText(/^Il te restera : 14\s100\s€$/)).toBeOnTheScreen();
+  });
+});
