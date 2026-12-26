@@ -1,6 +1,6 @@
 import { ApiError } from '@afro/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { captureError, isExpectedError, startErrorMonitoring } from './errorMonitoring';
+import { captureError, startErrorMonitoring } from './errorMonitoring';
 import { createQueryClient } from './queryClient';
 
 const ON = {
@@ -72,29 +72,5 @@ describe('suivi des erreurs', () => {
       .catch(() => {});
 
     expect(send.mock.calls.map(([error]) => error)).toEqual([down, down]);
-  });
-});
-
-describe('isExpectedError', () => {
-  it.each([
-    ['refus de l’API', new ApiError(401, 'Email ou mot de passe incorrect.')],
-    ['réseau coupé (Chrome)', new TypeError('Failed to fetch')],
-    ['réseau coupé (Safari)', new TypeError('Load failed')],
-    ['réseau coupé, vu par Supabase', new ApiError(500, 'TypeError: Failed to fetch')],
-    ['requête annulée', new DOMException('Annulée', 'AbortError')],
-  ])('ignore : %s', (_name, error) => {
-    expect(isExpectedError(error)).toBe(true);
-  });
-
-  it.each([
-    ['panne du serveur', new ApiError(500, 'relation "x" does not exist')],
-    ['bug du code', new TypeError('x is undefined')],
-    [
-      'page introuvable après une mise en ligne',
-      new TypeError('Failed to fetch dynamically imported module: https://exemple.fr/a.js'),
-    ],
-    ['valeur inconnue', 'texte'],
-  ])('signale : %s', (_name, error) => {
-    expect(isExpectedError(error)).toBe(false);
   });
 });

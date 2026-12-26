@@ -1025,6 +1025,11 @@ export const en: Translations = {
     leaveStay: 'Stay',
     leaveDiscard: 'Leave',
   },
+  crash: {
+    title: 'Something went wrong',
+    text: 'This screen could not be displayed. Try again: that is often enough. Otherwise, close the app and reopen it.',
+    retry: 'Try again',
+  },
   tutorial: {
     welcome: 'Welcome {{name}}',
     begin: 'To get started',

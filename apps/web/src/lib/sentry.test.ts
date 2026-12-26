@@ -1,7 +1,7 @@
 import { ApiError } from '@afro/common';
 import { addBreadcrumb, close, createTransport, flush, getClient } from '@sentry/browser';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanBreadcrumb, initSentry } from './sentry';
+import { initSentry } from './sentry';
 
 /** Démarre le vrai Sentry avec un faux envoi, et rend tout ce qui serait parti. */
 function startWithFakeTransport() {
@@ -50,11 +50,5 @@ describe('réglage de Sentry', () => {
     startWithFakeTransport();
     expect(getClient()?.getIntegrationByName('BrowserSession')).toBeUndefined();
     expect(getClient()?.getIntegrationByName('Console')).toBeUndefined();
-  });
-
-  it('retire les paramètres des pages visitées', () => {
-    expect(
-      cleanBreadcrumb({ category: 'navigation', data: { from: '/a?x=1', to: '/b#y' } }).data,
-    ).toEqual({ from: '/a', to: '/b' });
   });
 });

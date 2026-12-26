@@ -237,6 +237,17 @@ Sans jeton, le build est inchangé ; si l'envoi échoue, il prévient et continu
    **Sans** préfixe `VITE_`, sinon il serait visible dans le site.
 3. À la mise en production suivante, le journal du build affiche « Successfully uploaded source maps to Sentry ».
 
+## Suivi des erreurs de l'app avec Sentry (26/12/2026)
+
+Le code est prêt et **éteint** tant que la variable n'existe pas. Rien d'urgent : à faire avant de publier l'app.
+
+1. Sentry → **Create Project** → **React Native**, nom `wenzee-mobile`, dans l'organisation `mouss-rg`. Copier son **DSN** (adresse publique).
+2. **Essai avec Expo Go** : dans `apps/mobile/.env.local`, avec `EXPO_PUBLIC_USE_MOCKS=false`, ajouter `EXPO_PUBLIC_SENTRY_DSN=<le DSN>`,
+   puis relancer `pnpm --filter @afro/mobile start --clear`. Les erreurs arrivent dans Sentry avec l'environnement `development`.
+3. **Vraie app** (EAS) : poser `EXPO_PUBLIC_SENTRY_DSN` dans les variables EAS, environnement `production`.
+4. **Rapports lisibles** : créer un jeton Sentry (comme pour le site) et le poser dans EAS, `production`, nom `SENTRY_AUTH_TOKEN`,
+   visibilité _Sensitive_. Puis retirer `SENTRY_DISABLE_AUTO_UPLOAD` de `apps/mobile/eas.json` : sans jeton, l'envoi ferait échouer le build.
+
 ## Connexion avec Google (S12, 03/12/2026)
 
 À faire une fois par Mouss, après « Mettre `dev` sur Supabase staging ». **Jamais** le secret Google dans le dépôt

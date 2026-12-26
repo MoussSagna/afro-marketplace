@@ -6,7 +6,10 @@
   "build": {
     "base": {
       "node": "22.13.0",
-      "pnpm": "10.28.0"
+      "pnpm": "10.28.0",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
     },
     "preview": {
       "extends": "base",

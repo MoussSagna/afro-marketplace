@@ -209,13 +209,13 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Tutoriel de bienvenue (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                               |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M-30 | Les trois fenêtres du tutoriel à la première connexion, et « Revoir le tutoriel » dans Mon compte : ✅ 26/12/2026. Reste la carte « Premiers pas » (`user.gettingStartedPending`, `useDismissGettingStarted`), partagée avec le site |
+| #    | Report                                                                                                                                                                                                                     |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-30 | Les trois fenêtres du tutoriel à la première connexion, et « Revoir le tutoriel » dans Mon compte : ✅ 26/12/2026. Un onboarding plein écran les remplacera ; pas de carte « Premiers pas » dans l'app (Mouss, 26/12/2026) |
 
 ## Écarts trouvés le 26/12/2026
 
 | #    | Report                                                                                                                       |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------- |
 | M-31 | Avertissement de l'équipe (`useMyWarnings`, `useAcknowledgeWarning`), affiché jusqu'à « J'ai compris » ✅ Fait le 26/12/2026 |
-| M-32 | Suivi des erreurs (Sentry), sur le site seulement depuis la #285                                                             |
+| M-32 | Suivi des erreurs (Sentry) : ✅ 26/12/2026, à allumer avec `EXPO_PUBLIC_SENTRY_DSN` (`commandes.md`)                         |

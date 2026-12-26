@@ -1,5 +1,7 @@
 // En premier : ce qui manque au moteur JavaScript du téléphone (URL, crypto.randomUUID…).
 import '@/lib/polyfills';
+// Le suivi des erreurs, tôt : il voit aussi celles du démarrage.
+import '@/lib/startErrorMonitoring';
 // Puis les textes de l'app, en français ou en anglais selon le téléphone.
 import '@/i18n';
 import '../global.css';
@@ -15,6 +17,9 @@ import { TutorialSlot } from '@/features/tutorial/TutorialSlot';
 import { AppProviders } from '@/providers/AppProviders';
 import { NetworkWatcher } from '@/providers/NetworkWatcher';
 import { useThemeColors } from '@/theme/useTheme';
+
+/** L'écran affiché quand l'app plante (Expo Router cherche ce nom dans le fichier de la racine). */
+export { CrashScreen as ErrorBoundary } from '@/components/CrashScreen';
 
 /**
  * La racine de la navigation (Expo Router : un fichier dans app/ = un écran).

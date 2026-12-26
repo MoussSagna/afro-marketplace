@@ -1,4 +1,4 @@
-import { ApiError } from '@afro/common';
+import { isExpectedError as isExpectedApiError } from '@afro/common';
 import { isRouteErrorResponse } from 'react-router';
 
 /**
@@ -62,16 +62,8 @@ export function captureError(error: unknown): void {
   if (state.status === 'on') state.send(error);
 }
 
-/** Les messages des navigateurs quand le réseau est coupé (parfois recopiés dans une ApiError). */
-const NETWORK_ERROR =
-  /^(TypeError: )?(Failed to fetch( \(.*\))?$|NetworkError when attempting|Load failed( \(.*\))?$)/;
-
 /** Vrai pour ce qui n'est pas une panne du site : refus de l'API, adresse inconnue, réseau coupé. */
 export function isExpectedError(error: unknown): boolean {
   if (isRouteErrorResponse(error)) return error.status < 500;
-  if (error instanceof ApiError && error.status < 500) return true;
-  if (typeof error !== 'object' || error === null) return false;
-  // Pas de « instanceof Error » : une requête annulée est une DOMException.
-  const { name, message } = error as Partial<Error>;
-  return name === 'AbortError' || NETWORK_ERROR.test(message ?? '');
+  return isExpectedApiError(error);
 }
