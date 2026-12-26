@@ -1,7 +1,6 @@
 import type { BudgetPost } from '@afro/common';
 import { describe, expect, it } from 'vitest';
 import {
-  budgetPostBar,
   budgetPostHint,
   dueDisplay,
   overPostsLabel,
@@ -31,22 +30,6 @@ describe('budgetPostHint', () => {
     [{ committed: 80_000, lines, quoted: 5_000, quotes }, 'Reste 200 € · 1 devis reçu : 50 €'],
   ])('%o : « %s »', (change, expected) => {
     expect(hint(change)).toBe(expected);
-  });
-});
-
-describe('budgetPostBar', () => {
-  it('l’engagé puis les devis reçus, sans dépasser la barre', () => {
-    expect(budgetPostBar(post({ committed: 60_000, quoted: 20_000 }))).toEqual({
-      committed: 60,
-      quoted: 20,
-    });
-    expect(budgetPostBar(post({ committed: 60_000, quoted: 90_000 }))!.quoted).toBe(40);
-    expect(budgetPostBar(post({ committed: 160_000 }))).toEqual({ committed: 100, quoted: 0 });
-  });
-
-  it('pas de barre sans montant prévu', () => {
-    expect(budgetPostBar(post({ planned: null }))).toBeNull();
-    expect(budgetPostBar(post({ planned: 0 }))).toBeNull();
   });
 });
 

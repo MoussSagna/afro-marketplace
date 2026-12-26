@@ -207,6 +207,8 @@ mobile ajoute sa ligne ici.
       proposer (le clavier ne cache pas le bouton « Envoyer »), puis retirer la proposition.
 - [ ] **Notifications des besoins** (26/12/2026) : avec la base de test et deux comptes, publier un besoin, se proposer, accepter un devis :
       chaque téléphone est prévenu, et le toucher ouvre le bon écran.
+- [ ] **Budget d'un événement** (26/12/2026) : onglet « Budget » du mariage, ajouter une dépense avec un acompte et une date (le
+      clavier ne cache pas le champ), puis « Répartir » : le total suit la saisie.
 
 ## Ouvertes
 

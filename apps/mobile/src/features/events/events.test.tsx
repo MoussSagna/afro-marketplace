@@ -413,15 +413,11 @@ describe('Détail d’un événement', () => {
     expect(screen).toHaveSearchParams({ eventId: WEDDING, categorie: 'beaute-soins' });
   });
 
-  it('onglet Budget : devis accepté engagé, reste, détail et fourchette vue par les prestataires', async () => {
+  it('« Voir le détail du budget » ouvre l’onglet Budget', async () => {
     await open(`/evenements/${PAST}`);
     await fireEvent.press(await screen.findByRole('button', { name: 'Voir le détail du budget' }));
     expect(screen.getByRole('tab', { name: 'Budget' })).toBeSelected();
-    expect(screen.getByText('Reste')).toBeOnTheScreen();
-    const line = within(await screen.findByTestId(/^budget-line-/));
-    expect(line.getByText('Douceurs Créoles')).toBeOnTheScreen();
-    expect(line.getByText('Engagé')).toBeOnTheScreen();
-    expect(screen.getByText(/ne voient que la fourchette .*jamais ton montant/)).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Par poste' })).toBeOnTheScreen();
     expect(screen.queryByTestId(/^event-provider-/)).toBeNull();
   });
 

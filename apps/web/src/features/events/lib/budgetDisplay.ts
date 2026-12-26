@@ -27,14 +27,6 @@ export function budgetPostHint(post: BudgetPost): string {
   return quotes ? `${left} · ${quotes}` : left;
 }
 
-/** Les deux morceaux de la barre d'un poste, en % : l'engagé, puis les devis reçus. `null` sans montant prévu. */
-export function budgetPostBar(post: BudgetPost): { committed: number; quoted: number } | null {
-  if (!post.planned) return null;
-  const percent = (amount: number) => (amount / post.planned!) * 100;
-  const committed = Math.min(100, percent(post.committed));
-  return { committed, quoted: Math.min(100 - committed, percent(post.quoted)) };
-}
-
 /** Le nom de chaque paiement noté, du plus ancien au plus récent. */
 export function paymentTitles(line: Pick<BudgetLine, 'amount' | 'payments'>): string[] {
   let paid = 0;

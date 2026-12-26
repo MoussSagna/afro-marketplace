@@ -191,9 +191,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Budget détaillé d'un événement (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                         |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-27 | Postes, dépenses et paiements dans l'onglet Budget, une fois faits sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventFinances.ts`, `summarizeEventFinances`, formulaires dans `utils/budgetForm.ts`). App en pause (24/12/2026) |
+| #    | Report                                                                                                                                                                                             |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-27 | Onglet Budget : postes, répartition et dépenses ✅ Faits le 26/12/2026. Reste : paiements et « À payer » (`LinePayments`, `DueCard` du site), puis « Si tu l'acceptes » et l'alerte de dépassement |
 
 ## Checklist d'un événement (site, 25/12/2026)
 
