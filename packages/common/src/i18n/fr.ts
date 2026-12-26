@@ -1093,6 +1093,12 @@ export const fr = {
     leaveDiscard: 'Quitter',
   },
   /** Le tutoriel de bienvenue : trois fenêtres, client ou prestataire (textes du site). */
+  /** L'écran affiché quand l'app plante. */
+  crash: {
+    title: 'Un problème est survenu',
+    text: 'L’écran n’a pas pu s’afficher. Réessaie : cela suffit souvent. Sinon, ferme l’app et rouvre-la.',
+    retry: 'Réessayer',
+  },
   tutorial: {
     welcome: 'Bienvenue {{name}}',
     begin: 'Pour commencer',

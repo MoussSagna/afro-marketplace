@@ -44,6 +44,14 @@
         {
           "color": "#7A1F0E"
         }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "mouss-rg",
+          "project": "wenzee-mobile"
+        }
       ]
     ],
     "experiments": {

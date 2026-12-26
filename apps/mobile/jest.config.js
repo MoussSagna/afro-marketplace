@@ -8,7 +8,7 @@ module.exports = {
   // msw dépend de paquets publiés seulement en ESM (fichiers .mjs, « until-async ») : on les compile aussi.
   transform: { '\\.mjs$': 'babel-jest' },
   transformIgnorePatterns: [
-    'node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|expo-router|standard-navigation|lucide-react-native|nativewind|@afro/.*|zod|until-async)|.*\\.mjs$)',
+    'node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|expo-router|standard-navigation|lucide-react-native|nativewind|@afro/.*|@sentry/.*|zod|until-async)|.*\\.mjs$)',
   ],
   // Même raccourci que dans tsconfig.json : « @/theme » = « src/theme ».
   moduleNameMapper: {
