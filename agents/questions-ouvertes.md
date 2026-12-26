@@ -223,6 +223,8 @@ mobile ajoute sa ligne ici.
       la reporter, puis « Pas besoin de cette tâche ».
 - [ ] **Checklist, dates et rappel** (26/12/2026) : changer la date du mariage puis « Décaler » (le panneau se ferme avant le retour
       sur l'événement) ; « Régler mes rappels ».
+- [ ] **Tutoriel de bienvenue** (26/12/2026) : Mon compte → « Revoir le tutoriel » ; les images et les boutons tiennent à l'écran, sur
+      petit et grand iPhone, en clair et en sombre.
 
 ## Ouvertes
 
