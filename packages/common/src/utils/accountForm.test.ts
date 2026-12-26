@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accountFormSchema, toUpdateMeInput } from './accountForm';
+import { accountFormSchema, samePrefs, toUpdateMeInput } from './accountForm';
 
 const prefs = {
   quotes: { email: true, push: false, sms: false },
@@ -66,5 +66,21 @@ describe('formulaire « Mon compte »', () => {
       path: ['city'],
       message: '80 caractères maximum',
     });
+  });
+});
+
+describe('samePrefs', () => {
+  it('compare les préférences canal par canal, « Application » comprise', () => {
+    expect(samePrefs(prefs, structuredClone(prefs))).toBe(true);
+    for (const channel of ['sms', 'push'] as const) {
+      const marketing = { ...prefs.marketing, [channel]: true };
+      expect(samePrefs(prefs, { ...prefs, marketing })).toBe(false);
+    }
+  });
+
+  it('rappel du lundi absent (compte d’avant) : pareil qu’allumé', () => {
+    const checklist = { email: true, push: false, sms: false };
+    expect(samePrefs(prefs, { ...prefs, checklist })).toBe(true);
+    expect(samePrefs(prefs, { ...prefs, checklist: { ...checklist, email: false } })).toBe(false);
   });
 });

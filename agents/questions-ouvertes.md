@@ -221,6 +221,8 @@ mobile ajoute sa ligne ici.
       chercher un traiteur : le panneau se ferme avant la recherche.
 - [ ] **Checklist, ses tâches** (26/12/2026) : ajouter une tâche avec une date (le clavier et le calendrier dans le panneau),
       la reporter, puis « Pas besoin de cette tâche ».
+- [ ] **Checklist, dates et rappel** (26/12/2026) : changer la date du mariage puis « Décaler » (le panneau se ferme avant le retour
+      sur l'événement) ; « Régler mes rappels ».
 
 ## Ouvertes
 

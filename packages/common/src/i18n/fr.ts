@@ -1064,6 +1064,7 @@ export const fr = {
       messages: 'Nouveaux messages',
       bookings: 'Réservations et rappels',
       marketing: 'Nouveautés et bons plans',
+      checklist: 'Rappel du lundi',
     },
     /** Ce que couvre chaque sujet (comme sur le site). */
     topicHints: {
@@ -1071,11 +1072,13 @@ export const fr = {
       messages: 'Un prestataire t’écrit ou répond à ta demande.',
       bookings: 'Confirmation, modification ou annulation, rappel avant l’événement.',
       marketing: 'Nouveautés Wenzee, offres et événements.',
+      checklist: 'Un seul e-mail le lundi matin, avec ce qui est à faire pour tes événements.',
     },
     /** Les sujets regroupés comme sur le site. */
     notificationGroups: {
       messages: 'Messages',
       requests: 'Demandes et réservations',
+      checklist: 'Checklist',
       news: 'Actualités',
     },
     channels: {
@@ -2153,6 +2156,42 @@ export const fr = {
       deleteMessage: '« {{name}} » ne sera plus dans ta checklist.',
       deleteConfirm: 'Retirer',
       deleted: 'Tâche retirée',
+      /** « À faire bientôt », dans la vue d'ensemble. */
+      soonTitle: 'À faire bientôt',
+      seeAll: 'Tout voir : ma checklist',
+      inviteTitle: 'Ta checklist t’attend',
+      inviteHint: 'Ce qu’il faut faire et pour quand, déjà préparé pour ton événement.',
+      inviteAction: 'Voir la liste',
+      /** La date de l'événement a changé. */
+      shiftTitle: 'Décaler aussi tes tâches ?',
+      shiftSaved: 'C’est enregistré : ton événement passe du {{from}} au {{to}}.',
+      shiftLine: '{{name}} : {{from}} devient {{to}}',
+      shiftOthers_one: 'et {{count}} autre tâche',
+      shiftOthers_other: 'et {{count}} autres tâches',
+      shiftKept_one: 'On ne touche pas à la date que tu as choisie toi-même : « {{name}} ».',
+      shiftKept_other:
+        'On ne touche pas aux {{count}} dates que tu as choisies toi-même, comme « {{name}} ».',
+      shiftKeep: 'Garder les dates',
+      shiftConfirm_one: 'Décaler {{count}} tâche',
+      shiftConfirm_other: 'Décaler {{count}} tâches',
+      shifted_one: 'Tâche décalée',
+      shifted_other: 'Tâches décalées',
+      shiftedHint: 'Ta checklist suit la nouvelle date.',
+      /** Le rappel du lundi. */
+      reminderTitle: 'Rappel du lundi',
+      reminderHint: 'Un seul e-mail par semaine, avec ce qui est à faire.',
+      reminderSettings: 'Régler mes rappels',
+      reminderSheet: 'Mes rappels',
+      reminderSwitch: 'Un e-mail le lundi matin',
+      reminderNothing: 'Rien à faire cette semaine ? Pas d’e-mail.',
+      previewTitle: 'Le prochain e-mail',
+      previewWhen: '{{day}}, 8 h',
+      previewNone: 'Rien à faire : pas d’e-mail ce lundi',
+      previewHidden_one: 'Et {{count}} autre dans ta checklist.',
+      previewHidden_other: 'Et {{count}} autres dans ta checklist.',
+      previewOnce: 'Plusieurs événements ? Un seul e-mail.',
+      reminderOn: 'Rappel du lundi activé',
+      reminderOff: 'Rappel du lundi coupé',
     },
     budgetTab: {
       loading: 'Chargement du budget',

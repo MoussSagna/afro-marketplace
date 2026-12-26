@@ -39,6 +39,7 @@ import { useThemeColors } from '@/theme/useTheme';
 import { DeleteEventModal } from './DeleteEventModal';
 import { BudgetTab } from './budget/BudgetTab';
 import { ChecklistTab } from './checklist/ChecklistTab';
+import { UpcomingTasksCard } from './checklist/UpcomingTasksCard';
 import { useChecklistStart } from './checklist/useChecklistStart';
 import { CompareQuotesCard } from './compare/CompareQuotesCard';
 import { EventBottomBar } from './EventChrome';
@@ -111,6 +112,8 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [addingGuest, setAddingGuest] = useState(false);
+  /** La tâche touchée dans « À faire bientôt » : l'onglet « Checklist » s'ouvre dessus. */
+  const [openTaskId, setOpenTaskId] = useState<string>();
   const [addingTask, setAddingTask] = useState(false);
   const [addingExpense, setAddingExpense] = useState(false);
   const guestSelection = useGuestSelection();
@@ -140,9 +143,10 @@ function EventDetailView({ details }: { details: EventDetails }) {
     params: { eventId: event.id },
   } as const;
 
-  function changeTab(next: EventTab) {
+  function changeTab(next: EventTab, taskId?: string) {
     // Quitter l'onglet « Invités » abandonne la sélection en cours.
     guestSelection.stop();
+    setOpenTaskId(taskId);
     setTab(next);
   }
 
@@ -257,7 +261,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
         <View {...header.contentProps}>
           <EventBanner event={event} titleProps={header.titleProps} />
           <View className="pt-4">
-            <EventTabs value={tab} onChange={changeTab} urgentTasks={urgentTasks} />
+            <EventTabs value={tab} onChange={(next) => changeTab(next)} urgentTasks={urgentTasks} />
           </View>
           <View className="gap-5 px-5 pt-4">
             {tab === 'apercu' ? (
@@ -266,6 +270,13 @@ function EventDetailView({ details }: { details: EventDetails }) {
                   <Text size="sm" tone="muted">
                     {event.description}
                   </Text>
+                ) : null}
+                {checklist ? (
+                  <UpcomingTasksCard
+                    event={event}
+                    checklist={checklist}
+                    onShowChecklist={(taskId) => changeTab('checklist', taskId)}
+                  />
                 ) : null}
                 <EventBudgetCard details={details} onShowDetail={() => setTab('budget')} />
                 {providersSection(OVERVIEW_PROVIDERS)}
@@ -276,9 +287,10 @@ function EventDetailView({ details }: { details: EventDetails }) {
                 event={event}
                 categories={categories}
                 start={checklistStart}
+                initialTaskId={openTaskId}
                 adding={addingTask}
                 onAddingChange={setAddingTask}
-                onTab={changeTab}
+                onTab={(next) => changeTab(next)}
               />
             ) : null}
             {tab === 'budget' ? (

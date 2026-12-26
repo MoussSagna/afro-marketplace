@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NOTIFICATION_CHANNELS, samePrefs, visibleNotificationChannels } from './accountForm';
+import { NOTIFICATION_CHANNELS, visibleNotificationChannels } from './accountForm';
 import { accountHomeGroups, accountTypeLabel, cityAndMemberSince } from './accountHome';
 import {
   accountSectionFrom,
@@ -7,14 +7,6 @@ import {
   accountSectionsFor,
   memberSince,
 } from './accountSections';
-
-const channels = (email: boolean) => ({ email, push: false, sms: false });
-const prefs = {
-  quotes: channels(true),
-  messages: channels(true),
-  bookings: channels(true),
-  marketing: channels(false),
-};
 
 describe('rubriques de « Mon compte »', () => {
   it('lit la rubrique de l’adresse, et revient à la première si elle est inconnue ou absente', () => {
@@ -42,20 +34,6 @@ describe('rubriques de « Mon compte »', () => {
   it('écrit « Membre depuis » en UTC', () => {
     expect(memberSince('2025-03-01T00:30:00.000Z')).toBe('Membre depuis mars 2025');
     expect(memberSince('2025-02-28T23:30:00.000Z')).toBe('Membre depuis février 2025');
-  });
-});
-
-describe('samePrefs', () => {
-  it('compare les préférences canal par canal', () => {
-    expect(samePrefs(prefs, structuredClone(prefs))).toBe(true);
-    expect(samePrefs(prefs, { ...prefs, marketing: { ...prefs.marketing, sms: true } })).toBe(
-      false,
-    );
-  });
-
-  it('rappel du lundi absent (compte d’avant) : pareil qu’allumé', () => {
-    expect(samePrefs(prefs, { ...prefs, checklist: channels(true) })).toBe(true);
-    expect(samePrefs(prefs, { ...prefs, checklist: channels(false) })).toBe(false);
   });
 });
 
@@ -143,10 +121,5 @@ describe('canaux de notification affichés', () => {
   it('téléphone : E-mail et SMS, sans « Application » ; ordinateur : les trois', () => {
     expect(visibleNotificationChannels(true).map((c) => c.key)).toEqual(['email', 'sms']);
     expect(visibleNotificationChannels(false)).toBe(NOTIFICATION_CHANNELS);
-  });
-
-  it('« Application » compte toujours pour savoir si le formulaire est modifié', () => {
-    const changed = { ...prefs, messages: { ...prefs.messages, push: true } };
-    expect(samePrefs(prefs, changed)).toBe(false);
   });
 });
