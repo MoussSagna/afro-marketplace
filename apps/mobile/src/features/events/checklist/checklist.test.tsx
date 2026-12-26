@@ -1,3 +1,4 @@
+import { ApiError } from '@afro/common';
 import { DEMO_CLIENT_ID, type MockDb } from '@afro/common/mocks';
 import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
@@ -160,6 +161,93 @@ describe('Checklist : une tâche', () => {
   });
 });
 
+describe('Checklist : ajouter, modifier, retirer', () => {
+  const field = (name: string) => screen.getByLabelText(name);
+  const openForm = async () => {
+    await screen.findByTestId('checklist-progress');
+    await fireEvent.press(button('Ajouter une tâche'));
+    return within(screen.getByTestId('bottom-sheet-modal'));
+  };
+
+  it('ajouter : un nom et une date obligatoires, puis la tâche est dans la liste', async () => {
+    const { db } = await openChecklist();
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Faites (7)' }));
+    const sheet = await openForm();
+    expect(sheet.getByRole('radio', { name: 'Sans date' })).toBeChecked();
+    await fireEvent.press(sheet.getByRole('radio', { name: 'Choisir une date' }));
+    await fireEvent.press(sheet.getByRole('button', { name: 'Ajouter' }));
+    expect(await sheet.findByText('Indique ce qu’il faut faire')).toBeOnTheScreen();
+    expect(sheet.getByText('Choisis une date')).toBeOnTheScreen();
+
+    await fireEvent.changeText(field('Qu’est-ce qu’il faut faire ?'), 'Louer des chaises');
+    await fireEvent.changeText(field('Qui s’en occupe ? (facultatif)'), 'Awa');
+    await fireEvent.press(sheet.getByRole('button', { name: 'Mois suivant' }));
+    await fireEvent.press(sheet.getByRole('button', { name: /^\D* 15 / }));
+    await waitFor(() => expect(sheet.queryByText('Choisis une date')).toBeNull());
+    await fireEvent.press(sheet.getByRole('button', { name: 'Ajouter' }));
+
+    expect(await screen.findByRole('radio', { name: 'À faire (17)' })).toBeChecked();
+    expect(checkbox('Louer des chaises')).toBeOnTheScreen();
+    expect(stored(db, 'Louer des chaises')).toMatchObject({
+      assignee: 'Awa',
+      dueOn: expect.stringMatching(/-15$/),
+    });
+    expect(screen.queryByTestId('bottom-sheet-modal')).toBeNull();
+    expect(useToastStore.getState().toasts[0]?.title).toBe('Tâche ajoutée');
+  });
+
+  it('refus du serveur : le formulaire reste ouvert, avec la raison', async () => {
+    const { api } = await openChecklist();
+    jest
+      .spyOn(api, 'addEventTask')
+      .mockRejectedValue(new ApiError(422, 'Trop de tâches', 'too_many_tasks'));
+    const sheet = await openForm();
+    await fireEvent.changeText(field('Qu’est-ce qu’il faut faire ?'), 'Louer des chaises');
+    await fireEvent.press(sheet.getByRole('button', { name: 'Ajouter' }));
+    expect(await sheet.findByText(/nombre maximum de tâches/)).toBeOnTheScreen();
+  });
+
+  it('modifier en anglais : le nom proposé et le délai conseillé restent en base', async () => {
+    const { db } = await openChecklist();
+    await screen.findByTestId('checklist-progress');
+    await act(() => i18n.changeLanguage('en'));
+    const before = stored(db, 'Commander le gâteau')!;
+    await fireEvent.press(button(/^Order the cake/));
+    await fireEvent.press(button('Change who takes care of it'));
+    expect(field('What needs to be done?')).toHaveDisplayValue('Order the cake');
+    await fireEvent.changeText(field('Who takes care of it? (optional)'), 'Moussa');
+    await fireEvent.press(button('Save'));
+    await waitFor(() =>
+      expect(stored(db, 'Commander le gâteau')).toEqual({ ...before, assignee: 'Moussa' }),
+    );
+  });
+
+  it('retirer : on confirme ; annuler revient à la tâche', async () => {
+    const { db } = await openChecklist();
+    await screen.findByTestId('checklist-progress');
+    await fireEvent.press(button(/^Goûter les menus/));
+    await fireEvent.press(button('Pas besoin de cette tâche'));
+    await fireEvent.press(button('Annuler'));
+    expect(button('C’est fait')).toBeOnTheScreen();
+    await fireEvent.press(button('Pas besoin de cette tâche'));
+    expect(
+      screen.getByText('« Goûter les menus avec les parents » ne sera plus dans ta checklist.'),
+    ).toBeOnTheScreen();
+    await fireEvent.press(button('Retirer'));
+    await waitFor(() => expect(progress()).toContain('7 sur 22 faites'));
+    expect(stored(db, 'Goûter les menus avec les parents')).toBeUndefined();
+  });
+
+  it('liste pleine : le bouton est grisé', async () => {
+    await openChecklist((data) => {
+      const model = data.eventTasks.find((t) => t.eventId === WEDDING)!;
+      data.eventTasks = Array.from({ length: 100 }, (_, i) => ({ ...model, id: `tache-${i}` }));
+    });
+    await screen.findByTestId('checklist-progress');
+    expect(button('Ajouter une tâche')).toBeDisabled();
+  });
+});
+
 describe('Checklist : au départ', () => {
   it('mariage : la liste s’adapte à ce qui est prévu, puis se crée', async () => {
     const { db } = await openChecklist(noChecklist);
@@ -183,5 +271,19 @@ describe('Checklist : au départ', () => {
     await screen.findByTestId('checklist-proposal');
     expect(screen.queryByText('Qu’est-ce que tu prévois ?')).toBeNull();
     expect(button('Utiliser cette liste')).toBeOnTheScreen();
+  });
+
+  it('partir d’une liste vide, puis ajouter sa première tâche', async () => {
+    const { db } = await openChecklist(noChecklist);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Partir d’une liste vide' }));
+    expect(await screen.findByText('Ta liste est vide')).toBeOnTheScreen();
+    await fireEvent.press(button('Ajouter une tâche'));
+    await fireEvent.changeText(
+      screen.getByLabelText('Qu’est-ce qu’il faut faire ?'),
+      'Prévenir les voisins',
+    );
+    await fireEvent.press(button('Ajouter'));
+    expect(await screen.findByRole('checkbox', { name: 'Prévenir les voisins' })).toBeOnTheScreen();
+    expect(db.data.eventTasks).toHaveLength(1);
   });
 });

@@ -9,7 +9,7 @@ import {
 import { CalendarClock, CircleCheck, Mail, Sparkles } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Badge, Card, Chip, Heading, Text } from '@/components/ui';
+import { Badge, Button, Card, Chip, Heading, Text } from '@/components/ui';
 import { useErrorText } from '@/i18n/useErrorText';
 import { useLanguage } from '@/i18n/useLanguage';
 import { shortDate } from '@/lib/dates';
@@ -127,6 +127,16 @@ export function ChecklistStart({
           {apiError(start.error)}
         </Text>
       ) : null}
+
+      <Button
+        variant="ghost"
+        size="md"
+        fullWidth
+        disabled={start.pending}
+        onPress={() => start.begin(false)}
+      >
+        {t('events.checklist.emptyList')}
+      </Button>
 
       <Card className="gap-3.5 p-4">
         <Heading level={2}>{t('events.checklist.howTitle')}</Heading>

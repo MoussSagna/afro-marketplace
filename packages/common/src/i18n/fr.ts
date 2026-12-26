@@ -23,6 +23,7 @@ import { quoteRequestMessages } from '../schemas/quoteRequest';
 import { userMessages } from '../schemas/user';
 import { eventMessages } from '../schemas/event';
 import { eventGuestMessages } from '../schemas/eventGuest';
+import { eventChecklistMessages } from '../schemas/eventChecklist';
 import { eventFinancesMessages } from '../schemas/eventFinances';
 import { eventNeedMessages } from '../schemas/eventNeed';
 import { eventGuestCsvMessages } from '../rules/eventGuestCsv';
@@ -2044,6 +2045,7 @@ export const fr = {
       onDate: 'le {{date}}',
       alreadyDone: 'Déjà fait',
       useList: 'Utiliser cette liste',
+      emptyList: 'Partir d’une liste vide',
       ready: 'Ta checklist est prête',
       howTitle: 'Comment ça marche',
       howDates: 'Les dates sont calculées à partir du {{date}}',
@@ -2066,7 +2068,7 @@ export const fr = {
         undated: 'Sans date',
       },
       emptyTitle: 'Ta liste est vide',
-      emptyHint: 'Aucune tâche pour l’instant.',
+      emptyHint: 'Ajoute ta première tâche : ce qu’il faut faire, pour quand, et qui s’en occupe.',
       noneDone: 'Rien de coché pour l’instant',
       noneDoneHint: 'Les tâches faites se rangent ici.',
       allDone: 'Tout est fait',
@@ -2119,6 +2121,38 @@ export const fr = {
       },
       markDone: 'C’est fait',
       markUndone: 'Remettre à faire',
+      reschedule: 'Reporter',
+      choose: 'Choisir',
+      changeDate: 'Changer la date',
+      change: 'Changer',
+      addSomeone: 'Ajouter',
+      changeAssignee: 'Changer qui s’en occupe',
+      notNeeded: 'Pas besoin de cette tâche',
+      /** Ajouter, modifier ou retirer une tâche. */
+      addTask: 'Ajouter une tâche',
+      editTask: 'Modifier la tâche',
+      addHint: 'Pour ce qui n’est pas dans la liste.',
+      full: '{{count}} tâches maximum',
+      label: 'Qu’est-ce qu’il faut faire ?',
+      labelPlaceholder: 'Ex. Louer des chaises pour la dot',
+      whenQuestion: 'Pour quand ?',
+      whenChoices: {
+        week: 'Cette semaine',
+        month: 'Dans un mois',
+        date: 'Choisir une date',
+      },
+      before: 'Avant le',
+      noDate: 'Aucune date choisie',
+      whoField: 'Qui s’en occupe ? (facultatif)',
+      whoPlaceholder: 'Toi, Moussa, ta sœur…',
+      add: 'Ajouter',
+      save: 'Enregistrer',
+      added: 'Tâche ajoutée',
+      saved: 'Tâche modifiée',
+      deleteTitle: 'Retirer cette tâche ?',
+      deleteMessage: '« {{name}} » ne sera plus dans ta checklist.',
+      deleteConfirm: 'Retirer',
+      deleted: 'Tâche retirée',
     },
     budgetTab: {
       loading: 'Chargement du budget',
@@ -2327,6 +2361,7 @@ export const fr = {
     budgetPaidTooHigh: eventFinancesMessages.paidTooHigh,
     budgetDateRequired: eventFinancesMessages.dateRequired,
     budgetOnePaymentTarget: eventFinancesMessages.onePaymentTarget,
+    taskLabelRequired: eventChecklistMessages.labelRequired,
     needCategoryRequired: eventNeedMessages.categoryRequired,
     needTitleTooShort: eventNeedMessages.titleTooShort,
     needDescriptionTooShort: eventNeedMessages.descriptionTooShort,
@@ -2370,6 +2405,8 @@ export const fr = {
   },
   /** Les erreurs renvoyées par le serveur, par leur code stable. */
   apiErrors: {
+    task_not_found: 'Tâche introuvable.',
+    too_many_tasks: 'Tu as atteint le nombre maximum de tâches pour cet événement.',
     budget_post_not_found: 'Poste introuvable.',
     expense_not_found: 'Dépense introuvable.',
     amount_below_paid: 'Tu as déjà noté des paiements plus élevés que ce montant.',

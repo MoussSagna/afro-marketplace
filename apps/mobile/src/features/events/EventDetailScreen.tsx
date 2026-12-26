@@ -1,5 +1,6 @@
 import {
   ApiError,
+  EVENT_TASKS_MAX,
   canRequestEventQuote,
   groupEventQuotes,
   groupsToFind,
@@ -110,6 +111,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [addingGuest, setAddingGuest] = useState(false);
+  const [addingTask, setAddingTask] = useState(false);
   const [addingExpense, setAddingExpense] = useState(false);
   const guestSelection = useGuestSelection();
   const remove = useRemoveEventProvider(event.id);
@@ -119,6 +121,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const checklistStart = useChecklistStart(event);
   const today = todayIso();
   const urgentTasks = checklist ? summarizeEventChecklist(checklist, today).urgent : 0;
+  const tasksFull = (checklist?.tasks.length ?? 0) >= EVENT_TASKS_MAX;
   // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
   const toFind = groupsWithoutOpenNeed(
     groupsToFind(
@@ -273,6 +276,8 @@ function EventDetailView({ details }: { details: EventDetails }) {
                 event={event}
                 categories={categories}
                 start={checklistStart}
+                adding={addingTask}
+                onAddingChange={setAddingTask}
                 onTab={changeTab}
               />
             ) : null}
@@ -349,19 +354,34 @@ function EventDetailView({ details }: { details: EventDetails }) {
           }
         />
       ) : tab === 'checklist' ? (
-        // Une fois commencée, la checklist n'a pas (encore) d'action en bas.
-        checklist && !checklist.started ? (
+        checklist ? (
           <EventBottomBar>
-            <Button
-              size="md"
-              fullWidth
-              className="flex-1"
-              loading={checklistStart.pending}
-              onPress={checklistStart.begin}
-              icon={<Check size={18} color={colors['cta-foreground']} />}
-            >
-              {t('events.checklist.useList')}
-            </Button>
+            {checklist.started ? (
+              <Button
+                size="md"
+                fullWidth
+                className="flex-1"
+                disabled={tasksFull}
+                accessibilityHint={
+                  tasksFull ? t('events.checklist.full', { count: EVENT_TASKS_MAX }) : undefined
+                }
+                onPress={() => setAddingTask(true)}
+                icon={<Plus size={18} color={colors['cta-foreground']} />}
+              >
+                {t('events.checklist.addTask')}
+              </Button>
+            ) : (
+              <Button
+                size="md"
+                fullWidth
+                className="flex-1"
+                loading={checklistStart.pending}
+                onPress={() => checklistStart.begin()}
+                icon={<Check size={18} color={colors['cta-foreground']} />}
+              >
+                {t('events.checklist.useList')}
+              </Button>
+            )}
           </EventBottomBar>
         ) : null
       ) : tab === 'budget' ? (
