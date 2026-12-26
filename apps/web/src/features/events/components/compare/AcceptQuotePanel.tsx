@@ -7,6 +7,7 @@ import {
   projectQuote,
   useAcceptQuote,
   useProvider,
+  type CompareColumn,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -27,7 +28,7 @@ import { cn } from '@/lib/utils';
 import { marginLabel, postBudgetTitle, refundLabel } from '../../lib/compareDisplay';
 import { plural } from '../../lib/eventDisplay';
 import { EventPanel } from '../EventPanel';
-import type { CompareColumn, CompareContext } from './compareRows';
+import type { CompareContext } from './compareRows';
 
 const BUTTON = 'h-12 rounded-full px-6 text-base font-bold';
 

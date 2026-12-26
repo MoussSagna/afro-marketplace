@@ -121,7 +121,8 @@ function ProfileContent({
   const user = useSessionStore((s) => s.user);
   const startAuth = useAuthFlowStore((s) => s.startAuth);
   const origins = useCulturalOrigins();
-  const [tab, setTab] = useState<Tab>('offerings');
+  const { evenement, onglet } = useLocalSearchParams<{ evenement?: string; onglet?: string }>();
+  const [tab, setTab] = useState<Tab>(onglet === 'avis' ? 'reviews' : 'offerings');
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -141,7 +142,6 @@ function ProfileContent({
     .filter((name) => name !== undefined);
 
   /** Sans compte : on ouvre la connexion, en retenant ce profil pour y revenir. */
-  const { evenement } = useLocalSearchParams<{ evenement?: string }>();
   const signInFirst = () => {
     startAuth(pathname);
     router.push('/bienvenue');

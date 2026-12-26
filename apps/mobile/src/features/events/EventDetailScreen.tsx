@@ -1,8 +1,10 @@
 import {
   ApiError,
   canRequestEventQuote,
+  groupEventQuotes,
   groupsToFind,
   groupsWithoutOpenNeed,
+  isWorthComparing,
   useCategories,
   useEvent,
   useEventNeeds,
@@ -33,6 +35,7 @@ import { palettes } from '@/theme/palette';
 import { useThemeColors } from '@/theme/useTheme';
 import { DeleteEventModal } from './DeleteEventModal';
 import { BudgetTab } from './budget/BudgetTab';
+import { CompareQuotesCard } from './compare/CompareQuotesCard';
 import { EventBottomBar } from './EventChrome';
 import { EventOptionsSheet } from './EventOptionsSheet';
 import { EventBanner } from './detail/EventBanner';
@@ -265,7 +268,16 @@ function EventDetailView({ details }: { details: EventDetails }) {
                 onAddingChange={setAddingExpense}
               />
             ) : null}
-            {tab === 'prestataires' ? providersSection() : null}
+            {tab === 'prestataires' ? (
+              <>
+                {groupEventQuotes(providers, categories)
+                  .filter(isWorthComparing)
+                  .map((group) => (
+                    <CompareQuotesCard key={group.category.id} eventId={event.id} group={group} />
+                  ))}
+                {providersSection()}
+              </>
+            ) : null}
             {tab === 'invites' ? (
               <GuestsTab
                 event={event}

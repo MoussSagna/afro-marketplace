@@ -203,9 +203,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Comparer les devis (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                              |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-29 | Entrée et écran « Comparer » (deux devis à la fois), une fois finis sur le site. Règles prêtes dans `@afro/common` (`quoteComparison.ts`). Un devis expiré ne compte déjà plus dans le budget de l'app, mais sa ligne ne dit pas encore « devis expiré ». App en pause (24/12/2026) |
+| #    | Report                                                                                                                                                                                                                                                                             |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-29 | Entrée, écran « Comparer » (deux devis à la fois) et « devis expiré » dans la liste : ✅ 26/12/2026. Reste : accepter depuis la comparaison, avec l'effet sur le budget, et « Prévenir les autres » (`declineOtherQuotes`, `otherProviderChosenMessage` prêts dans `@afro/common`) |
 
 ## Tutoriel de bienvenue (site, 25/12/2026)
 

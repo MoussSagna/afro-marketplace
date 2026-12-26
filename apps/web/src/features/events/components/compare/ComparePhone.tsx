@@ -1,26 +1,15 @@
+import { comparePair, pickCompared, type CompareColumn, type ComparePick } from '@afro/common';
 import { ChevronDown } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { QuoteHead, compareRows, type CompareColumn, type CompareContext } from './compareRows';
+import { QuoteHead, compareRows, type CompareContext } from './compareRows';
 
 const idOf = (column: CompareColumn) => column.entry.provider.id;
 
 /** Téléphone : deux devis face à face, choisis dans deux listes qui restent sous l'en-tête. */
 export function ComparePhone({ columns, ctx }: { columns: CompareColumn[]; ctx: CompareContext }) {
-  const [picked, setPicked] = useState<[left?: string, right?: string]>([]);
-  // Un devis choisi peut disparaître (refusé, retiré) : le premier disponible prend sa place.
-  const left =
-    columns.find((c) => idOf(c) === picked[0]) ?? columns.find((c) => idOf(c) !== picked[1]);
-  const right =
-    columns.find((c) => idOf(c) === picked[1] && c !== left) ?? columns.find((c) => c !== left);
-  const pair = [left, right].filter((c) => c !== undefined);
-
-  /** Choisir le devis déjà affiché à côté échange les deux colonnes. */
-  function pick(side: 0 | 1, id: string) {
-    const current = [left && idOf(left), right && idOf(right)] as const;
-    const other = current[1 - side] === id ? current[side] : current[1 - side];
-    setPicked(side === 0 ? [id, other] : [other, id]);
-  }
+  const [picked, setPicked] = useState<ComparePick>([]);
+  const pair = comparePair(columns, picked);
 
   /** Une ligne : une cellule par devis, avec le nom du prestataire pour les lecteurs d'écran. */
   const cells = (content: (column: CompareColumn) => ReactNode) => (
@@ -64,7 +53,9 @@ export function ComparePhone({ columns, ctx }: { columns: CompareColumn[]; ctx: 
                     aria-label={side === 0 ? 'Premier devis' : 'Deuxième devis'}
                     className="absolute inset-0 size-full cursor-pointer opacity-0"
                     value={idOf(column)}
-                    onChange={(event) => pick(side as 0 | 1, event.target.value)}
+                    onChange={(event) =>
+                      setPicked(pickCompared(pair, side as 0 | 1, event.target.value))
+                    }
                   >
                     {columns.map((option) => (
                       <option key={idOf(option)} value={idOf(option)}>
