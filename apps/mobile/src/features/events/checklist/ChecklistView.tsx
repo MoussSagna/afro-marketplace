@@ -2,7 +2,6 @@ import {
   groupTodo,
   summarizeEventChecklist,
   useAddEventTask,
-  useToggleEventTask,
   useUpdateEventTask,
   type Category,
   type ChecklistItem,
@@ -17,7 +16,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Card, Chip, EmptyState, Heading, Text } from '@/components/ui';
-import { useErrorText } from '@/i18n/useErrorText';
 import { todayIso } from '@/lib/dates';
 import { toast } from '@/stores/toasts';
 import { useThemeColors } from '@/theme/useTheme';
@@ -26,16 +24,23 @@ import { TaskRow } from './TaskRow';
 import { DeleteTask } from './DeleteTask';
 import { TaskDetails, type ChecklistTargetTab } from './TaskDetails';
 import { TaskForm } from './TaskForm';
+import { ReminderCard, ReminderSettings } from './ReminderSettings';
+import { useTaskToggle } from './useTaskToggle';
 import { useChecklistText } from './useChecklistText';
 
-/** Le panneau ouvert : une tâche, la modifier, ou confirmer son retrait (l'ajout vient de l'écran). */
-type Panel = { kind: 'task'; id: string } | { kind: 'edit' | 'delete'; task: EventTask } | null;
+/** Le panneau ouvert : une tâche, la modifier, confirmer son retrait, ou les rappels (l'ajout vient de l'écran). */
+type Panel =
+  | { kind: 'task'; id: string }
+  | { kind: 'edit' | 'delete'; task: EventTask }
+  | { kind: 'reminder' }
+  | null;
 
 /** La checklist commencée : progression, tâches à faire par échéance, tâches faites. */
 export function ChecklistView({
   event,
   checklist,
   categories,
+  initialTaskId,
   adding,
   onAddingChange,
   onTab,
@@ -43,21 +48,24 @@ export function ChecklistView({
   event: PlannedEvent;
   checklist: EventChecklist;
   categories: Category[];
+  /** La tâche à ouvrir tout de suite (touchée dans « À faire bientôt »). */
+  initialTaskId?: string;
   adding: boolean;
   onAddingChange(adding: boolean): void;
   onTab(tab: ChecklistTargetTab): void;
 }) {
   const { t } = useTranslation();
-  const { apiError } = useErrorText();
   const colors = useThemeColors();
   const { taskName, groupTitle } = useChecklistText();
   const summary = summarizeEventChecklist(checklist, todayIso());
   const [showDone, setShowDone] = useState(false);
   // Par son id : la fiche ouverte suit la liste quand la tâche change.
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(
+    initialTaskId ? { kind: 'task', id: initialTaskId } : null,
+  );
   const add = useAddEventTask(event.id);
   const update = useUpdateEventTask(event.id);
-  const toggle = useToggleEventTask(event.id);
+  const setDone = useTaskToggle(event.id);
   const shown = showDone ? summary.done : summary.todo;
   const opened =
     panel?.kind === 'task'
@@ -83,27 +91,6 @@ export function ChecklistView({
     });
   }
 
-  function setDone({ task }: ChecklistItem, done: boolean) {
-    const save = (next: boolean) =>
-      toggle.mutate(
-        { taskId: task.id, done: next },
-        {
-          onError: (error) =>
-            toast({
-              tone: 'info',
-              title: t('events.checklist.toggleError'),
-              description: apiError(error),
-            }),
-        },
-      );
-    save(done);
-    toast({
-      title: t(done ? 'events.checklist.doneToast' : 'events.checklist.undoneToast'),
-      description: taskName(task),
-      action: { label: t('events.checklist.undo'), onPress: () => save(!done) },
-    });
-  }
-
   const row = (item: ChecklistItem) => (
     <TaskRow
       key={item.task.id}
@@ -117,10 +104,13 @@ export function ChecklistView({
     ? taskName(opened.task)
     : panel?.kind === 'delete'
       ? t('events.checklist.deleteTitle')
-      : t(editing ? 'events.checklist.editTask' : 'events.checklist.addTask');
+      : panel?.kind === 'reminder'
+        ? t('events.checklist.reminderSheet')
+        : t(editing ? 'events.checklist.editTask' : 'events.checklist.addTask');
   const sheet = (
     <BottomSheet
-      visible={adding || !!opened || panel?.kind === 'edit' || panel?.kind === 'delete'}
+      // Une tâche retirée ailleurs entre-temps : rien à ouvrir.
+      visible={adding || !!opened || (panel !== null && panel.kind !== 'task')}
       onClose={close}
       title={title}
       closeLabel={t(opened ? 'events.checklist.close' : 'common.close')}
@@ -143,6 +133,8 @@ export function ChecklistView({
           onCancel={() => setPanel({ kind: 'task', id: panel.task.id })}
           onDeleted={close}
         />
+      ) : panel?.kind === 'reminder' ? (
+        <ReminderSettings event={event} checklist={checklist} onSaved={close} />
       ) : (
         <TaskForm task={editing} onSubmit={saveTask} />
       )}
@@ -211,6 +203,7 @@ export function ChecklistView({
           </Card>
         ))
       )}
+      <ReminderCard onOpen={() => setPanel({ kind: 'reminder' })} />
       <View accessible className="flex-row gap-3 rounded-2xl bg-muted p-3.5">
         <Sparkles size={16} color={colors['muted-foreground']} />
         <Text size="sm" tone="muted" className="flex-1">

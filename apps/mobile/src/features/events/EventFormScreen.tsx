@@ -3,11 +3,13 @@ import {
   categoryGroups,
   emptyEventFlowDraft,
   flowDraftFromEvent,
+  planTaskShift,
   suggestedGroups,
   toEventInput,
   useAddEventProvider,
   useCategories,
   useCreateEvent,
+  useEventChecklist,
   useUpdateEvent,
   validateEventFlowStep,
   type EventDraft,
@@ -37,6 +39,7 @@ import { useThemeColors } from '@/theme/useTheme';
 import { useLeaveGuard } from '../account/useLeaveGuard';
 import { FormAlert } from '../auth/components/FormAlert';
 import { CREATED_EVENT_PARAM } from './AddToEventButton';
+import { ShiftTasksSheet, type EventDateChange } from './checklist/ShiftTasksSheet';
 import { EventBottomBar } from './EventChrome';
 import { BudgetStep } from './flow/BudgetStep';
 import { EventReadyScreen } from './flow/EventReadyScreen';
@@ -102,6 +105,10 @@ function EventFlow({
   /** Où aller une fois l'événement enregistré (la garde « Quitter ? » doit d'abord se lever). */
   const [exit, setExit] = useState<(() => void) | null>(null);
 
+  /** La date a changé et des tâches suivent : on demande avant de quitter. */
+  const [dateChange, setDateChange] = useState<EventDateChange | null>(null);
+  const checklist = useEventChecklist(existing?.id ?? '').data;
+
   const categories = useCategories();
   const groups = useMemo(
     () => (categories.data ? categoryGroups(categories.data) : undefined),
@@ -121,7 +128,7 @@ function EventFlow({
     JSON.stringify(answers) !== JSON.stringify(initial) ||
     (pickedGroups !== null && !sameGroups(pickedGroups, initial.desiredGroups ?? []));
   useLeaveGuard(
-    dirty && exit === null,
+    dirty && exit === null && dateChange === null,
     existing
       ? { title: t('events.form.quitEditTitle'), hint: t('events.form.quitEditHint') }
       : { title: t('events.form.quitTitle'), hint: t('events.form.quitHint') },
@@ -171,24 +178,31 @@ function EventFlow({
     setErrors({});
   }
 
+  /** L'événement modifié est enregistré : on revient d'où l'on vient. */
+  function leaveSaved({ notify = true } = {}) {
+    if (notify)
+      toast({
+        title: t('events.form.saved'),
+        description: t('events.form.savedHint', { name: draft.name }),
+      });
+    setDateChange(null); // Le panneau resterait par-dessus l'écran suivant.
+    setExit(() => quit);
+  }
+
   async function save() {
     setServerError(null);
     const input = toEventInput(draft);
     try {
       if (existing) {
         await update.mutateAsync(input);
-        toast({
-          title: t('events.form.saved'),
-          description: t('events.form.savedHint', { name: input.name }),
-        });
-        return setExit(() => () => {
-          if (router.canGoBack()) router.back();
-          else
-            router.replace({
-              pathname: '/evenements/[eventId]',
-              params: { eventId: existing.id },
-            });
-        });
+        const shift =
+          checklist && input.date !== existing.date
+            ? planTaskShift(checklist, input.date, todayIso())
+            : null;
+        // Le message attend la réponse : il cacherait le panneau.
+        if (shift?.moves.some((m) => !m.done))
+          return setDateChange({ from: existing.date, to: input.date, shift });
+        return leaveSaved();
       }
       const event = await create.mutateAsync(input);
       if (!fromProviderId) return onReady(event);
@@ -326,6 +340,13 @@ function EventFlow({
           </Button>
         </View>
       </EventBottomBar>
+      {existing ? (
+        <ShiftTasksSheet
+          eventId={existing.id}
+          change={dateChange}
+          onClose={(moved) => leaveSaved({ notify: !moved })}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

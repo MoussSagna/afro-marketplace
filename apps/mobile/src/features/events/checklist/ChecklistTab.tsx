@@ -14,6 +14,7 @@ export function ChecklistTab({
   event,
   categories,
   start,
+  initialTaskId,
   adding,
   onAddingChange,
   onTab,
@@ -21,6 +22,7 @@ export function ChecklistTab({
   event: PlannedEvent;
   categories: Category[];
   start: ChecklistStartState;
+  initialTaskId?: string;
   /** « Ajouter une tâche » : le bouton est dans la barre du bas de l'écran. */
   adding: boolean;
   onAddingChange(adding: boolean): void;
@@ -42,6 +44,7 @@ export function ChecklistTab({
           event={event}
           checklist={checklist.data}
           categories={categories}
+          initialTaskId={initialTaskId}
           adding={adding}
           onAddingChange={onAddingChange}
           onTab={onTab}

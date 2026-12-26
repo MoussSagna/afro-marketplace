@@ -1,4 +1,10 @@
-import { ApiError, type NotificationPrefs, type User } from '@afro/common';
+import {
+  ApiError,
+  samePrefs,
+  topicChannels,
+  type NotificationPrefs,
+  type User,
+} from '@afro/common';
 import { CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -7,8 +13,6 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { cn } from '@/lib/utils';
 import {
   NOTIFICATION_GROUPS,
-  samePrefs,
-  topicChannels,
   visibleNotificationChannels,
   type NotificationChannel,
   type NotificationTopic,

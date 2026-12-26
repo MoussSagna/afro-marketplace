@@ -197,9 +197,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Checklist d'un événement (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                                                                       |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-28 | Onglet Checklist (liste proposée ou vide, progression, cocher, agir sur une tâche, ajouter, modifier, retirer) : ✅ 26/12/2026. Reste : « À faire bientôt », le décalage des tâches (`planTaskShift`) et le réglage « Rappel du lundi » (`wantsChecklistReminder`, `setChecklistReminder`), aussi dans l'écran Notifications |
+| #    | Report                                                                                                                                                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-28 | Onglet Checklist (liste proposée ou vide, progression, cocher, agir sur une tâche, ajouter, modifier, retirer), « À faire bientôt », décalage des tâches quand la date change, « Rappel du lundi » (aussi dans Notifications) : ✅ 26/12/2026 |
 
 ## Comparer les devis (site, 25/12/2026)
 

@@ -96,17 +96,3 @@ export const NOTIFICATION_CHANNELS: readonly { key: NotificationChannel; label: 
 export function visibleNotificationChannels(isPhone: boolean) {
   return isPhone ? NOTIFICATION_CHANNELS.filter((c) => c.key !== 'push') : NOTIFICATION_CHANNELS;
 }
-
-/** Un sujet absent (« checklist », comptes d'avant) : e-mail allumé, le reste coupé. */
-const MISSING_TOPIC = { email: true, push: false, sms: false };
-export const topicChannels = (prefs: NotificationPrefs, topic: NotificationTopic) =>
-  prefs[topic] ?? MISSING_TOPIC;
-
-/** Vrai si les deux jeux de préférences sont identiques (formulaire « modifié » ou non). */
-export function samePrefs(a: NotificationPrefs, b: NotificationPrefs): boolean {
-  return NOTIFICATION_GROUPS.flatMap((group) => group.topics).every((topic) =>
-    NOTIFICATION_CHANNELS.every(
-      ({ key }) => topicChannels(a, topic.key)[key] === topicChannels(b, topic.key)[key],
-    ),
-  );
-}
