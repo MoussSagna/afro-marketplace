@@ -185,9 +185,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Publier un besoin (site, 24/12/2026)
 
-| #    | Report                                                                                                                                                                                                                  |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-26 | « Publier un besoin » : côté client et « Opportunités » du prestataire ✅ Faits le 26/12/2026. Restent les notifications `new_need`, `new_proposal`, `need_filled` sur le téléphone (coupées dans `queue_notification`) |
+| #    | Report                                                                                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| M-26 | « Publier un besoin » : côté client, « Opportunités » du prestataire et leurs notifications sur le téléphone ✅ Faits le 26/12/2026 |
 
 ## Budget détaillé d'un événement (site, 25/12/2026)
 

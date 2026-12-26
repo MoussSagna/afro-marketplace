@@ -178,9 +178,19 @@ describe('notification touchée', () => {
     expect(notificationHref(message, provider)).toMatchObject({
       pathname: '/pro/conversations/[id]',
     });
+    const opportunity = { pathname: '/pro/opportunites/[needId]', params: { needId: 'n-1' } };
+    expect(notificationHref({ type: 'new_need', needId: 'n-1' }, provider)).toEqual(opportunity);
+    expect(notificationHref({ type: 'need_filled', needId: 'n-1' }, provider)).toEqual(opportunity);
+    const proposal = { type: 'new_proposal', eventId: 'e-1', needId: 'n-1' };
+    expect(notificationHref(proposal, client)).toEqual({
+      pathname: '/evenements/[eventId]/besoins/[needId]',
+      params: { eventId: 'e-1', needId: 'n-1' },
+    });
     // Destinée à l'autre type de compte, incomplète ou inconnue : on n'ouvre rien.
     expect(notificationHref(request, client)).toBeNull();
     expect(notificationHref({ type: 'new_quote' }, client)).toBeNull();
+    expect(notificationHref(proposal, provider)).toBeNull();
+    expect(notificationHref({ type: 'new_need' }, provider)).toBeNull();
     expect(notificationHref({ type: 'autre' }, client)).toBeNull();
     expect(notificationHref(undefined, client)).toBeNull();
   });

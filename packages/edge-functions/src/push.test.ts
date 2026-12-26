@@ -40,6 +40,24 @@ describe('texte des notifications push', () => {
     ],
     ['new_message', { senderName: 'Awa' }, 'Awa', 'T’a envoyé un message'],
     ['new_quote', { providerName: 'DJ Kora', version: 2 }, 'Devis modifié', 'DJ Kora'],
+    [
+      'new_need',
+      { ...request, categoryName: 'DJ' },
+      'Un besoin pour toi',
+      'DJ : mariage le samedi 12 juin 2027 à Paris',
+    ],
+    [
+      'new_proposal',
+      { providerName: 'DJ Kora' },
+      'DJ Kora se propose',
+      'Lis son message et demande-lui un devis.',
+    ],
+    [
+      'need_filled',
+      { needTitle: 'DJ pour notre soirée' },
+      'Ce besoin est pourvu',
+      'Le client a choisi un autre prestataire : DJ pour notre soirée',
+    ],
   ] as const)('%s', (type, payload, title, body) => {
     expect(renderPush({ type, payload })).toMatchObject({ title, body });
   });
@@ -52,6 +70,19 @@ describe('texte des notifications push', () => {
     expect(push.title).toBe('Tu as reçu un devis');
     expect(push.body.replace(/\s/g, ' ')).toBe('DJ Kora : 900 €');
     expect(push.data).toEqual({ type: 'new_quote', quoteRequestId: 'r-1' });
+  });
+});
+
+describe('proposition reçue', () => {
+  it('donne son prix, et de quoi ouvrir le besoin', () => {
+    const push = renderPush({
+      type: 'new_proposal',
+      payload: { eventId: 'e-1', needId: 'n-1', providerName: 'DJ Kora', priceFrom: 55000 },
+    });
+    expect(push.body.replace(/\s/g, ' ')).toBe(
+      'À partir de 550 €. Lis son message et demande-lui un devis.',
+    );
+    expect(push.data).toEqual({ type: 'new_proposal', eventId: 'e-1', needId: 'n-1' });
   });
 });
 
