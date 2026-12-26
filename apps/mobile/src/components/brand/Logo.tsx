@@ -16,6 +16,8 @@ const variants = {
   light: { xml: logoLightSvg, ratio: logoLightSvgRatio },
   /** Le symbole seul (W + losange), sans le nom. */
   symbol: { xml: symbolSvg, ratio: symbolSvgRatio },
+  /** Le symbole seul, en clair : sur photo ou fond terre (onboarding). */
+  symbolLight: { xml: symbolSvg.replaceAll('#7A1F0E', '#FDF7F0'), ratio: symbolSvgRatio },
 } as const;
 
 type LogoProps = {

@@ -2,4 +2,4 @@
 '@afro/mobile': minor
 ---
 
-App mobile : le tutoriel de bienvenue en trois fenêtres pour les nouveaux comptes, à revoir depuis « Mon compte ».
+App mobile : un onboarding plein écran, trois pages à faire glisser au premier lancement et pour les nouveaux comptes, à revoir depuis « Mon compte ».

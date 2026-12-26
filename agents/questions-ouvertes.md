@@ -225,8 +225,9 @@ mobile ajoute sa ligne ici.
       sur l'événement) ; « Régler mes rappels ».
 - [ ] **Suivi des erreurs de l'app** (26/12/2026) : l'app démarre comme avant. Puis, quand le projet Sentry `wenzee-mobile` existe, une
       erreur d'essai y arrive (guide dans `commandes.md`).
-- [ ] **Tutoriel de bienvenue** (26/12/2026) : Mon compte → « Revoir le tutoriel » ; les images et les boutons tiennent à l'écran, sur
-      petit et grand iPhone, en clair et en sombre.
+- [ ] **Onboarding** (26/12/2026) : au premier lancement sans compte, faire glisser les trois pages (la photo bouge moins vite que la
+      page, les points suivent le doigt) ; textes et boutons tiennent sur un petit iPhone et en gros caractères. Puis Mon compte →
+      « Revoir le tutoriel ».
 
 ## Ouvertes
 

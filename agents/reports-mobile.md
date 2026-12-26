@@ -209,9 +209,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Tutoriel de bienvenue (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                     |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-30 | Les trois fenêtres du tutoriel à la première connexion, et « Revoir le tutoriel » dans Mon compte : ✅ 26/12/2026. Un onboarding plein écran les remplacera ; pas de carte « Premiers pas » dans l'app (Mouss, 26/12/2026) |
+| #    | Report                                                                                                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-30 | Tutoriel de bienvenue et « Revoir le tutoriel » dans Mon compte : ✅ 26/12/2026, en onboarding plein écran (trois pages à faire glisser) ; pas de carte « Premiers pas » dans l'app (Mouss, 26/12/2026) |
 
 ## Écarts trouvés le 26/12/2026
 

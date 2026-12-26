@@ -1,11 +1,16 @@
 import * as SplashScreen from 'expo-splash-screen';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { AnimatedSplash } from './AnimatedSplash';
 
 // Le splash natif (fond terre + symbole, réglé dans app.json) reste affiché
 // tant qu'on ne l'a pas caché nous-mêmes : pas d'écran blanc au démarrage.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+const SplashDoneContext = createContext(true);
+
+/** Vrai une fois l'animation de démarrage finie : une fenêtre peut s'ouvrir sans la recouvrir. */
+export const useSplashDone = () => useContext(SplashDoneContext);
 
 type SplashGateProps = {
   /** Polices et données de démo chargées. */
@@ -38,7 +43,7 @@ export function SplashGate({ ready, children }: SplashGateProps) {
         importantForAccessibility={animationDone ? 'auto' : 'no-hide-descendants'}
         accessibilityElementsHidden={!animationDone}
       >
-        {children}
+        <SplashDoneContext.Provider value={animationDone}>{children}</SplashDoneContext.Provider>
       </View>
       {animationDone ? null : <AnimatedSplash onFinish={finish} />}
     </View>

@@ -1,5 +1,5 @@
-import { forwardRef, useEffect, useState, type ComponentType } from 'react';
-import { ScrollView, View } from 'react-native';
+import { forwardRef, useEffect, useRef, useState, type ComponentType } from 'react';
+import { FlatList, ScrollView, View } from 'react-native';
 
 /**
  * Un faux Reanimated pour Jest (le vrai a besoin du moteur natif des « worklets »,
@@ -56,6 +56,7 @@ export const reanimatedMock = {
   default: {
     View: createAnimatedComponent(View),
     ScrollView: createAnimatedComponent(ScrollView),
+    FlatList: createAnimatedComponent(FlatList),
     createAnimatedComponent,
   },
   createAnimatedComponent,
@@ -85,6 +86,7 @@ export const reanimatedMock = {
         this.value = next;
       },
     }))[0],
+  useAnimatedRef: () => useRef(null),
   useAnimatedStyle: (factory: () => object) => factory(),
   useDerivedValue: <T,>(factory: () => T) => ({
     get value() {

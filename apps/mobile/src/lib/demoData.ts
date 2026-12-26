@@ -5,6 +5,7 @@ import { usesDemoData } from '@/lib/api/client';
 import { useFavoritesStore } from '@/stores/favorites';
 import { usePushTokenStore } from '@/stores/pushToken';
 import { useSessionStore } from '@/stores/session';
+import { useTutorialStore } from '@/stores/tutorial';
 import { useThemeStore } from '@/theme/themeStore';
 import { createPreloadedStorage } from './storage/preloadedStorage';
 
@@ -27,6 +28,7 @@ export async function prepareDemoData(): Promise<void> {
     useLanguageStore.persist.rehydrate(),
     useFavoritesStore.persist.rehydrate(),
     usePushTokenStore.persist.rehydrate(),
+    useTutorialStore.persist.rehydrate(),
   ]);
 }
 
