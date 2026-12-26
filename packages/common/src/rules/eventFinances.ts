@@ -265,6 +265,16 @@ export function summarizeEventFinances({
   };
 }
 
+/** Les deux morceaux de la barre d'un poste, en % : l'engagé, puis les devis reçus. `null` sans montant prévu. */
+export function budgetPostBar(
+  post: Pick<BudgetPost, 'planned' | 'committed' | 'quoted'>,
+): { committed: number; quoted: number } | null {
+  if (!post.planned) return null;
+  const percent = (amount: number) => (amount / post.planned!) * 100;
+  const committed = Math.min(100, percent(post.committed));
+  return { committed, quoted: Math.min(100 - committed, percent(post.quoted)) };
+}
+
 /** Ce que deviendrait le budget en acceptant un devis reçu (`amount`), rangé dans `post`. */
 export function projectQuote(
   summary: Pick<EventFinancesSummary, 'total' | 'committed'>,

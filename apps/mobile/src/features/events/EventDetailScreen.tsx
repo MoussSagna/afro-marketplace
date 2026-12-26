@@ -32,6 +32,7 @@ import { toast } from '@/stores/toasts';
 import { palettes } from '@/theme/palette';
 import { useThemeColors } from '@/theme/useTheme';
 import { DeleteEventModal } from './DeleteEventModal';
+import { BudgetTab } from './budget/BudgetTab';
 import { EventBottomBar } from './EventChrome';
 import { EventOptionsSheet } from './EventOptionsSheet';
 import { EventBanner } from './detail/EventBanner';
@@ -47,7 +48,7 @@ import { useGuestSelection } from './guests/useGuestSelection';
 /**
  * « Mon événement » (/evenements/:id, par-dessus les onglets de l'app), comme sur le site : bandeau, onglets
  * Vue d'ensemble / Budget / Prestataires / Invités, jauge du budget, prestataires avec leur devis, « À trouver »
- * d'après les prestations souhaitées ; en bas « + » et « Demander les devis ». Modifier et Supprimer sont
+ * d'après les prestations souhaitées ; en bas, l'action de l'onglet (« Demander les devis », « Ajouter une dépense »…). Modifier et Supprimer sont
  * dans le menu « ⋮ » du header dynamique.
  */
 export function EventDetailScreen() {
@@ -102,6 +103,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [addingGuest, setAddingGuest] = useState(false);
+  const [addingExpense, setAddingExpense] = useState(false);
   const guestSelection = useGuestSelection();
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
@@ -252,16 +254,16 @@ function EventDetailView({ details }: { details: EventDetails }) {
                     {event.description}
                   </Text>
                 ) : null}
-                <EventBudgetCard
-                  details={details}
-                  categories={categories}
-                  onShowDetail={() => setTab('budget')}
-                />
+                <EventBudgetCard details={details} onShowDetail={() => setTab('budget')} />
                 {providersSection(OVERVIEW_PROVIDERS)}
               </>
             ) : null}
             {tab === 'budget' ? (
-              <EventBudgetCard details={details} categories={categories} detailed />
+              <BudgetTab
+                details={details}
+                adding={addingExpense}
+                onAddingChange={setAddingExpense}
+              />
             ) : null}
             {tab === 'prestataires' ? providersSection() : null}
             {tab === 'invites' ? (
@@ -319,6 +321,18 @@ function EventDetailView({ details }: { details: EventDetails }) {
             })
           }
         />
+      ) : tab === 'budget' ? (
+        <EventBottomBar>
+          <Button
+            size="md"
+            fullWidth
+            className="flex-1"
+            onPress={() => setAddingExpense(true)}
+            icon={<Plus size={18} color={colors['cta-foreground']} />}
+          >
+            {t('events.budgetTab.addExpense')}
+          </Button>
+        </EventBottomBar>
       ) : (
         <EventBottomBar>
           <Button

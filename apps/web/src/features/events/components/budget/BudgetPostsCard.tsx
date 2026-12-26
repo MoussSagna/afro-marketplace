@@ -1,4 +1,5 @@
 import {
+  budgetPostBar,
   budgetPostName,
   formatPrice,
   type BudgetLine,
@@ -12,7 +13,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { budgetPostBar, budgetPostHint } from '../../lib/budgetDisplay';
+import { budgetPostHint } from '../../lib/budgetDisplay';
 import { TONE_CLASSES, type StatusTone } from '../../lib/eventDisplay';
 import { BudgetPostIcon } from './BudgetPostIcon';
 
