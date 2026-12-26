@@ -11,6 +11,7 @@ import { PushNotifications } from '@/features/notifications/PushNotifications';
 import { TeamWarning } from '@/features/notifications/TeamWarning';
 import { SplashGate } from '@/features/splash/SplashGate';
 import { useAppReady } from '@/features/splash/useAppReady';
+import { TutorialSlot } from '@/features/tutorial/TutorialSlot';
 import { AppProviders } from '@/providers/AppProviders';
 import { NetworkWatcher } from '@/providers/NetworkWatcher';
 import { useThemeColors } from '@/theme/useTheme';
@@ -45,6 +46,8 @@ export default function RootLayout() {
             <PushNotifications />
             {/* Un avertissement de l'équipe, à lire avant de continuer. */}
             <TeamWarning />
+            {/* Le tutoriel de bienvenue d'un compte neuf, ou « Revoir le tutoriel ». */}
+            <TutorialSlot />
           </BottomSheetModalProvider>
         </AppProviders>
       </SplashGate>
