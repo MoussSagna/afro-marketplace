@@ -1,10 +1,4 @@
-import {
-  taskTarget,
-  type Category,
-  type ChecklistItem,
-  type PlannedEvent,
-  type TaskTarget,
-} from '@afro/common';
+import { taskTarget, type Category, type ChecklistItem, type PlannedEvent } from '@afro/common';
 import { useRouter, type Href } from 'expo-router';
 import {
   CalendarDays,
@@ -16,8 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { BottomSheet } from '@/components/BottomSheet';
+import { Pressable, View } from 'react-native';
 import { Button, Text } from '@/components/ui';
 import { useLanguage } from '@/i18n/useLanguage';
 import { shortDate, todayIso } from '@/lib/dates';
@@ -28,58 +21,24 @@ import { useChecklistText } from './useChecklistText';
 /** Les onglets de l'événement où se font certaines tâches. */
 export type ChecklistTargetTab = 'invites' | 'budget';
 
-/** La fiche d'une tâche, dans le panneau du bas : agir (chercher, publier un besoin…), puis « C'est fait ». */
-export function TaskSheet({
+/** Le contenu du panneau d'une tâche : agir (chercher, publier un besoin…), changer sa date ou qui s'en occupe, « C'est fait ». */
+export function TaskDetails({
   item,
   event,
   categories,
   onClose,
   onToggle,
-  onTab,
-}: {
-  item: ChecklistItem | undefined;
-  event: PlannedEvent;
-  categories: Category[];
-  onClose(): void;
-  onToggle(done: boolean): void;
-  onTab(tab: ChecklistTargetTab): void;
-}) {
-  const { t } = useTranslation();
-  const { taskName } = useChecklistText();
-  return (
-    <BottomSheet
-      visible={!!item}
-      onClose={onClose}
-      title={item ? taskName(item.task) : ''}
-      closeLabel={t('events.checklist.close')}
-    >
-      {item ? (
-        <TaskDetails
-          item={item}
-          event={event}
-          target={taskTarget(item.task, event.date, categories, todayIso())}
-          onClose={onClose}
-          onToggle={onToggle}
-          onTab={onTab}
-        />
-      ) : null}
-    </BottomSheet>
-  );
-}
-
-function TaskDetails({
-  item,
-  event,
-  target,
-  onClose,
-  onToggle,
+  onEdit,
+  onDelete,
   onTab,
 }: {
   item: ChecklistItem;
   event: PlannedEvent;
-  target: TaskTarget | null;
+  categories: Category[];
   onClose(): void;
   onToggle(done: boolean): void;
+  onEdit(): void;
+  onDelete(): void;
   onTab(tab: ChecklistTargetTab): void;
 }) {
   const { task, done } = item;
@@ -88,6 +47,7 @@ function TaskDetails({
   const router = useRouter();
   const colors = useThemeColors();
   const { statusLabel, offsetLabel, whoFor, autoTickHint } = useChecklistText();
+  const target = taskTarget(task, event.date, categories, todayIso());
   const hint = done ? null : autoTickHint(task);
   const when = task.dueOn
     ? shortDate(task.dueOn, locale)
@@ -168,11 +128,17 @@ function TaskDetails({
           icon={CalendarDays}
           label={t(task.dueOn ? 'events.checklist.dueLabel' : 'events.checklist.when')}
           value={[when, task.offset && offsetLabel(task.offset)].filter(Boolean).join(' · ')}
+          change={t(task.dueOn ? 'events.checklist.reschedule' : 'events.checklist.choose')}
+          changeLabel={t('events.checklist.changeDate')}
+          onChange={onEdit}
         />
         <Detail
           icon={UserRound}
           label={t('events.checklist.assignee')}
           value={task.assignee ?? t('events.checklist.nobody')}
+          change={t(task.assignee ? 'events.checklist.change' : 'events.checklist.addSomeone')}
+          changeLabel={t('events.checklist.changeAssignee')}
+          onChange={onEdit}
         />
       </View>
 
@@ -196,25 +162,55 @@ function TaskDetails({
       >
         {t(done ? 'events.checklist.markUndone' : 'events.checklist.markDone')}
       </Button>
+      <Button variant="ghost" size="md" fullWidth onPress={onDelete}>
+        {t('events.checklist.notNeeded')}
+      </Button>
     </>
   );
 }
 
-function Detail({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+function Detail({
+  icon: Icon,
+  label,
+  value,
+  change,
+  changeLabel,
+  onChange,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  change: string;
+  /** Lu par VoiceOver : « Changer » seul ne dit pas quoi. */
+  changeLabel: string;
+  onChange(): void;
+}) {
   const colors = useThemeColors();
   return (
-    <View accessible className="flex-row items-center gap-3">
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-muted">
-        <Icon size={20} color={colors.primary} />
+    <View className="flex-row items-center gap-3">
+      <View accessible className="flex-1 flex-row items-center gap-3">
+        <View className="h-10 w-10 items-center justify-center rounded-xl bg-muted">
+          <Icon size={20} color={colors.primary} />
+        </View>
+        <View className="flex-1">
+          <Text size="xs" tone="muted">
+            {label}
+          </Text>
+          <Text size="sm" weight="bold">
+            {value}
+          </Text>
+        </View>
       </View>
-      <View className="flex-1">
-        <Text size="xs" tone="muted">
-          {label}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={changeLabel}
+        onPress={onChange}
+        className="min-h-touch justify-center px-2 active:opacity-70"
+      >
+        <Text size="sm" weight="bold" tone="primary">
+          {change}
         </Text>
-        <Text size="sm" weight="bold">
-          {value}
-        </Text>
-      </View>
+      </Pressable>
     </View>
   );
 }

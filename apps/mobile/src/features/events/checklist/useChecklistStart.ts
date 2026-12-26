@@ -30,8 +30,12 @@ export function useChecklistStart(event: PlannedEvent) {
       ),
     pending: start.isPending,
     error: start.error,
-    begin: () =>
-      start.mutate({ tasks }, { onSuccess: () => toast({ title: t('events.checklist.ready') }) }),
+    /** Avec la liste proposée, ou vide (`withTasks` à `false`) : l'écran vide dit alors quoi faire. */
+    begin: (withTasks = true) =>
+      start.mutate(
+        { tasks: withTasks ? tasks : [] },
+        { onSuccess: () => withTasks && toast({ title: t('events.checklist.ready') }) },
+      ),
   };
 }
 

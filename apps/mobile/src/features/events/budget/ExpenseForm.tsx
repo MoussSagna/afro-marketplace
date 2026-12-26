@@ -16,6 +16,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Calendar } from '@/components/Calendar';
+import { PickerField } from '@/components/PickerField';
 import { Button, Chip, Text } from '@/components/ui';
 import { FormAlert } from '@/features/auth/components/FormAlert';
 import { FormInput } from '@/features/auth/components/FormInput';
@@ -23,7 +24,6 @@ import { useErrorText } from '@/i18n/useErrorText';
 import { useLanguage } from '@/i18n/useLanguage';
 import { eventDay, todayIso } from '@/lib/dates';
 import { useThemeColors } from '@/theme/useTheme';
-import { PickerField } from './PickerField';
 import { useBudgetPostName } from './useBudgetPostName';
 
 const PAID_CHOICES = ['none', 'part', 'full'] as const;

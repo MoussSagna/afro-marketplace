@@ -219,6 +219,8 @@ mobile ajoute sa ligne ici.
       prévenir les autres et se ferme avant l'écran de la réservation.
 - [ ] **Checklist** (26/12/2026) : onglet « Checklist » du mariage, cocher une tâche puis « Annuler », ouvrir « Réserver le traiteur » et
       chercher un traiteur : le panneau se ferme avant la recherche.
+- [ ] **Checklist, ses tâches** (26/12/2026) : ajouter une tâche avec une date (le clavier et le calendrier dans le panneau),
+      la reporter, puis « Pas besoin de cette tâche ».
 
 ## Ouvertes
 

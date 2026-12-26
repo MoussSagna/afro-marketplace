@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { QueryState } from '@/components/QueryState';
 import { ChecklistStart } from './ChecklistStart';
 import { ChecklistView } from './ChecklistView';
-import type { ChecklistTargetTab } from './TaskSheet';
+import type { ChecklistTargetTab } from './TaskDetails';
 import type { ChecklistStartState } from './useChecklistStart';
 
 /**
@@ -14,11 +14,16 @@ export function ChecklistTab({
   event,
   categories,
   start,
+  adding,
+  onAddingChange,
   onTab,
 }: {
   event: PlannedEvent;
   categories: Category[];
   start: ChecklistStartState;
+  /** « Ajouter une tâche » : le bouton est dans la barre du bas de l'écran. */
+  adding: boolean;
+  onAddingChange(adding: boolean): void;
   /** Une tâche qui se fait dans un autre onglet (invités, budget). */
   onTab(tab: ChecklistTargetTab): void;
 }) {
@@ -37,6 +42,8 @@ export function ChecklistTab({
           event={event}
           checklist={checklist.data}
           categories={categories}
+          adding={adding}
+          onAddingChange={onAddingChange}
           onTab={onTab}
         />
       ) : checklist.data ? (
