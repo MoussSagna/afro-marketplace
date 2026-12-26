@@ -5,6 +5,7 @@ import type { MyProposalState, OpportunitySort } from '../rules/opportunityList'
 import type {
   ClientType,
   EventBudget,
+  EventPaymentMethod,
   EventGuestStatus,
   EventProviderStatus,
   EventPeriod,
@@ -157,6 +158,10 @@ export const EVENT_GUEST_SORT_LABELS: Record<GuestSort, string> = valeursFr.even
 
 /** Les tris des propositions reçues pour un besoin publié. */
 export const PROPOSAL_SORT_LABELS: Record<ProposalSort, string> = valeursFr.proposalSorts;
+
+/** Comment un paiement noté dans le budget d'un événement a été fait. */
+export const PAYMENT_METHOD_LABELS: Record<EventPaymentMethod, string> =
+  valeursFr.eventPaymentMethods;
 
 /** « Opportunités » du prestataire : les tris, et l'état de sa proposition. */
 export const OPPORTUNITY_SORT_LABELS: Record<OpportunitySort, string> = valeursFr.opportunitySorts;

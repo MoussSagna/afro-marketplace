@@ -1,6 +1,7 @@
 import {
   ApiError,
   initialPaymentForm,
+  PAYMENT_METHOD_LABELS,
   paymentFormSchema,
   type AddEventPaymentInput,
   type BudgetLine,
@@ -21,7 +22,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { PAYMENT_METHOD_LABELS } from '../../lib/budgetDisplay';
 import { todayInParis } from '../../lib/eventDisplay';
 import { EurosInput } from './EurosInput';
 

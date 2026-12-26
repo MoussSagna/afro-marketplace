@@ -11,6 +11,9 @@ import {
   budgetLevel,
   budgetPostBar,
   canRecordPayment,
+  dueStep,
+  nextPaymentStep,
+  paymentSteps,
   projectQuote,
   summarizeEventFinances,
 } from './eventFinances';
@@ -370,5 +373,34 @@ describe('budgetPostBar', () => {
   it('pas de barre sans montant prévu', () => {
     expect(bar(null)).toBeNull();
     expect(bar(0)).toBeNull();
+  });
+});
+
+describe('étapes des paiements', () => {
+  const payments = (...amounts: number[]) =>
+    amounts.map((amount, i) => ({ id: `p${i}`, amount, paidOn: '2026-12-12' }));
+
+  it('les paiements notés', () => {
+    expect(paymentSteps({ amount: 100, payments: payments(30, 20, 50) })).toEqual([
+      'deposit',
+      'installment',
+      'balance',
+    ]);
+    expect(paymentSteps({ amount: 100, payments: payments(100) })).toEqual(['full']);
+  });
+
+  it('ce qui reste à payer, et le retard', () => {
+    const deposit = { kind: 'deposit' as const, amount: 30 };
+    const balance = { kind: 'balance' as const, amount: 70, on: '2027-03-05' };
+    const booking = { paid: 0, due: [deposit, balance] };
+    expect(dueStep(booking, deposit, '2028-01-01')).toEqual({ step: 'deposit', late: false });
+    expect(dueStep(booking, balance, '2027-03-05')).toEqual({ step: 'balance', late: false });
+    expect(dueStep(booking, balance, '2027-03-06').late).toBe(true);
+    const manual = { paid: 0, due: [{ ...balance, on: undefined }] };
+    expect(dueStep(manual, manual.due[0]!, '2028-01-01')).toEqual({ step: 'all', late: false });
+
+    expect(nextPaymentStep(booking)).toBe('deposit');
+    expect(nextPaymentStep({ paid: 30, due: [balance] })).toBe('balance');
+    expect(nextPaymentStep(manual)).toBe('all');
   });
 });

@@ -10,8 +10,8 @@ import {
   type ExpenseFormValues,
 } from '@afro/common';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarDays, ChevronDown, ChevronUp, Trash2 } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { CalendarDays, Trash2 } from 'lucide-react-native';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -23,6 +23,7 @@ import { useErrorText } from '@/i18n/useErrorText';
 import { useLanguage } from '@/i18n/useLanguage';
 import { eventDay, todayIso } from '@/lib/dates';
 import { useThemeColors } from '@/theme/useTheme';
+import { PickerField } from './PickerField';
 import { useBudgetPostName } from './useBudgetPostName';
 
 const PAID_CHOICES = ['none', 'part', 'full'] as const;
@@ -208,44 +209,5 @@ export function ExpenseForm({
         </Pressable>
       ) : null}
     </>
-  );
-}
-
-/** Un choix qui s'ouvre juste sous son champ. */
-function PickerField({
-  label,
-  value,
-  icon,
-  open,
-  onToggle,
-  children,
-}: {
-  label: string;
-  value: string;
-  icon?: ReactNode;
-  open: boolean;
-  onToggle(): void;
-  children: ReactNode;
-}) {
-  const colors = useThemeColors();
-  const Chevron = open ? ChevronUp : ChevronDown;
-  return (
-    <View className="gap-1.5">
-      <Text size="xs" weight="semibold">
-        {label}
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${label} : ${value}`}
-        accessibilityState={{ expanded: open }}
-        onPress={onToggle}
-        className="min-h-[48px] flex-row items-center gap-2.5 rounded-md border border-input bg-card px-3.5 active:opacity-80"
-      >
-        {icon}
-        <Text className="flex-1">{value}</Text>
-        <Chevron size={18} color={colors['muted-foreground']} />
-      </Pressable>
-      {open ? <View className="gap-3 pt-1">{children}</View> : null}
-    </View>
   );
 }

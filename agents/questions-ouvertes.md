@@ -209,6 +209,8 @@ mobile ajoute sa ligne ici.
       chaque téléphone est prévenu, et le toucher ouvre le bon écran.
 - [ ] **Budget d'un événement** (26/12/2026) : onglet « Budget » du mariage, ajouter une dépense avec un acompte et une date (le
       clavier ne cache pas le champ), puis « Répartir » : le total suit la saisie.
+- [ ] **Paiements du budget** (26/12/2026) : toucher une dépense, noter un paiement (le clavier ne cache pas « Enregistrer le
+      paiement »), le retirer ; la carte « À payer » suit.
 
 ## Ouvertes
 
