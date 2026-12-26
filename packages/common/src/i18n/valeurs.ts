@@ -15,6 +15,7 @@ import type {
 } from '../types';
 import type { GuestSort, GuestStatusFilter } from '../rules/eventGuestList';
 import type { ProposalSort } from '../rules/eventNeedList';
+import type { MyProposalState, OpportunitySort } from '../rules/opportunityList';
 import type { ProviderBookingTab } from '../rules/providerBookings';
 import type { DayAvailability, RequestStepId } from '../rules/providerRequestDetail';
 import type { ProviderRequestTab, RequestDateFilter, RequestSort } from '../rules/providerRequests';
@@ -117,6 +118,9 @@ interface Valeurs {
   eventGuestSorts: Record<GuestSort, string>;
   /** Les tris des propositions reçues pour un besoin publié. */
   proposalSorts: Record<ProposalSort, string>;
+  /** « Opportunités » du prestataire : les tris, et l'état de sa proposition. */
+  opportunitySorts: Record<OpportunitySort, string>;
+  myProposalStates: Record<MyProposalState, string>;
   /** « Demandes reçues » du prestataire : les onglets, leur message quand ils sont vides, la date et le tri. */
   providerRequestTabs: Record<ProviderRequestTab, string>;
   providerRequestEmpty: Record<ProviderRequestTab, string>;
@@ -294,6 +298,18 @@ export const valeursFr = {
     status: 'Réponse',
   },
   proposalSorts: { recent: 'Les plus récentes', price: 'Prix croissant', rating: 'Mieux notés' },
+  opportunitySorts: {
+    recent: 'Les plus récents',
+    date: 'Date de l’événement',
+    distance: 'Les plus proches',
+  },
+  myProposalStates: {
+    declined: 'Pas retenue',
+    quoteAsked: 'Devis demandé',
+    needFilled: 'Besoin pourvu',
+    needClosed: 'Besoin fermé',
+    sent: 'Envoyée',
+  },
   providerRequestTabs: {
     toHandle: 'À traiter',
     quoted: 'Devis envoyés',
@@ -510,6 +526,14 @@ export const valeursEn: Valeurs = {
     status: 'Reply',
   },
   proposalSorts: { recent: 'Most recent', price: 'Lowest price', rating: 'Top rated' },
+  opportunitySorts: { recent: 'Most recent', date: 'Event date', distance: 'Nearest' },
+  myProposalStates: {
+    declined: 'Not selected',
+    quoteAsked: 'Quote requested',
+    needFilled: 'Need filled',
+    needClosed: 'Need closed',
+    sent: 'Sent',
+  },
   providerRequestTabs: {
     toHandle: 'To handle',
     quoted: 'Quotes sent',

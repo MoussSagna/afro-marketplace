@@ -1,12 +1,12 @@
-import { formatPrice, type Opportunity } from '@afro/common';
+import { formatPrice, isNewOpportunity, type Opportunity } from '@afro/common';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { todayInParis } from '@/features/events/lib/eventDisplay';
 import {
   OPPORTUNITIES_PATH,
   budgetLabel,
   competitionLabel,
-  isNew,
   timeLeftLabel,
 } from '../lib/opportunityDisplay';
 import { OpportunityFacts } from './OpportunityFacts';
@@ -24,7 +24,7 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
         {proposal ? (
           <ProposalStateBadge opportunity={opportunity} />
         ) : (
-          isNew(opportunity) && (
+          isNewOpportunity(opportunity, todayInParis()) && (
             <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[13px] font-extrabold text-accent-foreground">
               Nouveau
             </span>

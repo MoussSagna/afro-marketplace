@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { pinClockAtNoonUtc } from '@/test/noonClock';
 import { renderRoute } from '@/test/renderRoute';
-import { sortOpportunities, timeLeftLabel } from '../lib/opportunityDisplay';
+import { timeLeftLabel } from '../lib/opportunityDisplay';
 
 /**
  * « Opportunités » du prestataire (« Publier un besoin », PR 3). Démo : Saveurs de Dakar (traiteur, Paris) voit le
@@ -203,18 +203,5 @@ describe('affichage des opportunités', () => {
     expect(timeLeftLabel(base)).toBe('Dernier jour');
     expect(timeLeftLabel({ ...base, isOpen: false })).toBe('Terminé');
     expect(timeLeftLabel({ ...base, isOpen: false, isFilled: true })).toBe('Pourvu');
-  });
-
-  it('tri par date ou par distance (distance inconnue en dernier)', () => {
-    const items = [
-      { id: 'a', eventDate: '2027-03-01', createdAt: '2026-12-01T00:00:00Z' },
-      { id: 'b', eventDate: '2027-02-01', createdAt: '2026-12-02T00:00:00Z', distanceKm: 30 },
-      { id: 'c', eventDate: '2027-04-01', createdAt: '2026-12-03T00:00:00Z', distanceKm: 5 },
-    ] as Opportunity[];
-    const ids = (sort: Parameters<typeof sortOpportunities>[1]) =>
-      sortOpportunities(items, sort).map((o) => o.id);
-    expect(ids('recent')).toEqual(['c', 'b', 'a']);
-    expect(ids('date')).toEqual(['b', 'a', 'c']);
-    expect(ids('distance')).toEqual(['c', 'b', 'a']);
   });
 });
