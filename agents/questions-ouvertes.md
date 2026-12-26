@@ -205,6 +205,8 @@ mobile ajoute sa ligne ici.
       besoin de DJ du mariage : trier, décliner, demander un devis.
 - [ ] **Opportunités** (26/12/2026) : avec le compte prestataire de démo, ouvrir « Un besoin pour toi » depuis le tableau de bord, se
       proposer (le clavier ne cache pas le bouton « Envoyer »), puis retirer la proposition.
+- [ ] **Notifications des besoins** (26/12/2026) : avec la base de test et deux comptes, publier un besoin, se proposer, accepter un devis :
+      chaque téléphone est prévenu, et le toucher ouvre le bon écran.
 
 ## Ouvertes
 

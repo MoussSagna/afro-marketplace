@@ -11,6 +11,9 @@ export const PUSH_TYPES = [
   'quote_accepted',
   'booking_confirmed',
   'new_message',
+  'new_need',
+  'new_proposal',
+  'need_filled',
 ] as const;
 type PushType = (typeof PUSH_TYPES)[number];
 
@@ -30,7 +33,7 @@ export type PushContent = {
 };
 
 /** Les identifiants utiles à l'app ; le reste du payload n'a pas à passer par Expo. */
-const DATA_KEYS = ['quoteRequestId', 'conversationId', 'bookingId'];
+const DATA_KEYS = ['quoteRequestId', 'conversationId', 'bookingId', 'eventId', 'needId'];
 
 export function renderPush({ type, payload }: Pick<PushToSend, 'type' | 'payload'>): PushContent {
   const text = (key: string, fallback = '') => {
@@ -68,6 +71,31 @@ export function renderPush({ type, payload }: Pick<PushToSend, 'type' | 'payload
       return { title: `${client} a accepté ton devis`, body: `Réservation : ${event}`, data };
     case 'booking_confirmed':
       return { title: 'Réservation confirmée', body: `${provider} : ${event}`, data };
+    case 'new_need': {
+      const category = text('categoryName');
+      return {
+        title: 'Un besoin pour toi',
+        body: category ? `${category} : ${event}` : `Un client cherche un prestataire : ${event}`,
+        data,
+      };
+    }
+    case 'new_proposal': {
+      const price = payload.priceFrom;
+      const from = typeof price === 'number' ? `À partir de ${formatPrice(price)}. ` : '';
+      return {
+        title: `${text('providerName', 'Un prestataire')} se propose`,
+        body: `${from}Lis son message et demande-lui un devis.`,
+        data,
+      };
+    }
+    case 'need_filled': {
+      const need = text('needTitle');
+      return {
+        title: 'Ce besoin est pourvu',
+        body: `Le client a choisi un autre prestataire${need && ` : ${need}`}`,
+        data,
+      };
+    }
     case 'new_message':
       return { title: text('senderName', 'Wenzee'), body: 'T’a envoyé un message', data };
   }

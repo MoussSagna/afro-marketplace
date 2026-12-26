@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { usesDemoData } from '@/lib/api/client';
 import { usePushTokenStore } from '@/stores/pushToken';
 import { useSessionStore } from '@/stores/session';
+import { needHref } from '../events/needs/needHref';
 import { conversationHref } from '../messaging/conversationHref';
 
 /** L'identifiant du projet Expo, ajouté dans app.json par `eas init`. */
@@ -55,6 +56,8 @@ export function notificationHref(data: NotificationData, user: User): Href | nul
   const isClient = canAccessClientArea(user);
   const requestId = id('quoteRequestId');
   const conversationId = id('conversationId');
+  const eventId = id('eventId');
+  const needId = id('needId');
   switch (data?.type) {
     case 'new_request':
       return !isClient && requestId
@@ -68,6 +71,13 @@ export function notificationHref(data: NotificationData, user: User): Href | nul
       return isClient ? null : '/pro/reservations';
     case 'booking_confirmed':
       return isClient ? '/reservations' : null;
+    case 'new_need':
+    case 'need_filled':
+      return !isClient && needId
+        ? { pathname: '/pro/opportunites/[needId]', params: { needId } }
+        : null;
+    case 'new_proposal':
+      return isClient && eventId && needId ? needHref(eventId, needId) : null;
     case 'new_message':
       return conversationId
         ? conversationHref(conversationId, isClient ? 'client' : 'provider')
