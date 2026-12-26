@@ -203,9 +203,9 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Comparer les devis (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                             |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-29 | Entrée, écran « Comparer » (deux devis à la fois) et « devis expiré » dans la liste : ✅ 26/12/2026. Reste : accepter depuis la comparaison, avec l'effet sur le budget, et « Prévenir les autres » (`declineOtherQuotes`, `otherProviderChosenMessage` prêts dans `@afro/common`) |
+| #    | Report                                                                                                                                             |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-29 | ✅ 26/12/2026 : entrée, écran « Comparer » (deux devis à la fois), devis expirés, « Accepter » avec l'effet sur le budget, « Prévenir les autres » |
 
 ## Tutoriel de bienvenue (site, 25/12/2026)
 

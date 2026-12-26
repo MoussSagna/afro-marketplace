@@ -22,8 +22,8 @@ import { shortDate, shortDateWithYear } from '@/lib/dates';
 import { useThemeColors } from '@/theme/useTheme';
 import { conversationHref } from '../../messaging/conversationHref';
 import { profileHref } from '../../providers/profileHref';
-import { requestHref } from '../../requests/requestHref';
 import { CompareCell, type CellLine } from './CompareCell';
+import { useCompareText } from './useCompareText';
 
 /** Ce que les lignes ont en commun. */
 export interface CompareContext {
@@ -38,6 +38,7 @@ export interface CompareContext {
   bestRatedId?: string;
   busy: boolean;
   onRetain(column: CompareColumn): void;
+  onAccept(column: CompareColumn): void;
   onDecline(column: CompareColumn): void;
   onRemove(column: CompareColumn): void;
 }
@@ -251,6 +252,7 @@ function QuoteHead({ column, ctx }: CellProps) {
 function BudgetCell({ column, ctx }: CellProps) {
   const { t } = useTranslation();
   const { locale } = useLanguage();
+  const { margin } = useCompareText();
   const price = (cents: number) => formatPrice(Math.abs(cents), locale);
   const lines: CellLine[] = [];
   if (column.expired) {
@@ -263,12 +265,7 @@ function BudgetCell({ column, ctx }: CellProps) {
     );
     if (postMargin !== null) {
       lines.push({
-        text:
-          postMargin === 0
-            ? t('events.budgetTab.effectExact')
-            : t(postMargin < 0 ? 'events.budgetTab.tooMuch' : 'events.budgetTab.effectMargin', {
-                amount: price(postMargin),
-              }),
+        text: margin(postMargin),
         kind: postMargin < 0 ? 'bad' : 'good',
       });
     }
@@ -351,7 +348,7 @@ function DepositCell({ column }: { column: CompareColumn }) {
 
 function CancellationCell({ column, ctx }: CellProps) {
   const { t } = useTranslation();
-  const { locale } = useLanguage();
+  const { refund } = useCompareText();
   // La politique d'annulation est sur le profil complet (la carte du prestataire ne l'a pas).
   const { data, isError } = useProvider(column.entry.provider.slug);
   if (!data) {
@@ -360,26 +357,14 @@ function CancellationCell({ column, ctx }: CellProps) {
   }
   const policy = data.profile.cancellationPolicy;
   const label = t(`cancellationPolicies.${policy}`);
-  const parts = cancellationDeadlines(policy, column.request.eventDate, ctx.today).map(
-    ({ refundPercent, until }) => {
-      const date = shortDate(until, locale);
-      if (refundPercent === 100) return t('events.compare.refundFull', { date });
-      if (refundPercent === 50) return t('events.compare.refundHalf', { date });
-      return t('events.compare.refundPart', { percent: refundPercent, date });
-    },
-  );
+  const deadlines = cancellationDeadlines(policy, column.request.eventDate, ctx.today);
   return (
     <CompareCell
       name={nameOf(column)}
       groups={[
         [
           { text: label.charAt(0).toUpperCase() + label.slice(1), kind: 'strong' },
-          {
-            text: parts.length
-              ? t('events.compare.refund', { parts: parts.join(', ') })
-              : t('events.compare.noRefund'),
-            kind: 'muted',
-          },
+          { text: refund(deadlines), kind: 'muted' },
         ],
       ]}
     />
@@ -411,12 +396,12 @@ function ValidityCell({ column, ctx }: CellProps) {
   return <CompareCell name={nameOf(column)} groups={[lines]} />;
 }
 
-/** Devis valable : le voir (pour l'accepter), écrire, refuser. Devis expiré : relancer ou retirer. */
+/** Devis valable : l'accepter, écrire, refuser. Devis expiré : relancer ou retirer. */
 function ChoiceCell({ column, ctx }: CellProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const colors = useThemeColors();
-  const { conversationId, expired, request } = column;
+  const { conversationId, expired } = column;
   const label = (action: string) =>
     t('events.compare.actionLabel', { action, name: nameOf(column) });
   const button = { size: 'md', fullWidth: true, className: 'px-2' } as const;
@@ -448,10 +433,10 @@ function ChoiceCell({ column, ctx }: CellProps) {
     <View className="gap-2">
       <Button
         {...button}
-        accessibilityLabel={label(t('events.compare.seeQuote'))}
-        onPress={() => router.push(requestHref(request.id))}
+        accessibilityLabel={label(t('events.compare.accept'))}
+        onPress={() => ctx.onAccept(column)}
       >
-        {t('events.compare.seeQuote')}
+        {t('events.compare.accept')}
       </Button>
       <Button
         {...button}
