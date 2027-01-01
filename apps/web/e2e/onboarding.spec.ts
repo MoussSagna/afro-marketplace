@@ -33,9 +33,21 @@ test('parcours 5 : une nouvelle prestataire crée son profil et l’envoie en va
   await next.click();
   // 4. Photos et présentation
   await expect(page.getByRole('heading', { name: 'Présentation et photos' })).toBeVisible();
+  // Trois vrais fichiers choisis d'un coup, comme depuis la pellicule d'un téléphone.
+  await page
+    .getByLabel('Ajouter des photos')
+    .setInputFiles([
+      'public/og-wenzee.jpg',
+      'public/images/hero/celebration.webp',
+      'public/images/hero/celebration-900.webp',
+    ]);
   for (let i = 1; i <= 3; i++) {
-    await page.getByRole('button', { name: 'Ajouter une photo d’exemple' }).click();
-    await expect(page.getByRole('img', { name: `Photo ${i}` })).toBeVisible();
+    const photo = page.getByRole('img', { name: `Photo ${i}` });
+    await expect(photo).toBeVisible();
+    // L'image enregistrée a gardé une vraie taille (pas 0, 1 ou 2 pixels).
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(500);
   }
   await page.getByLabel('Présente-toi').fill('Cuisine sénégalaise faite maison, depuis 10 ans.');
   await next.click();

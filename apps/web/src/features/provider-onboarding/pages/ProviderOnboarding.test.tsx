@@ -2,7 +2,7 @@ import type { ProviderProfile } from '@afro/common';
 import { mockDb } from '@afro/common/mocks';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderRoute } from '@/test/renderRoute';
 import { useSessionStore } from '@/stores/session';
 
@@ -40,8 +40,31 @@ function draftFor(overrides: Partial<ProviderProfile> = {}) {
   return profile;
 }
 
+/** jsdom ne sait pas dessiner d'image : on imite le navigateur avec des photos de 4000 × 3000 px. */
+function fakeImageDecoding() {
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(async () => ({ width: 4000, height: 3000 })),
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    drawImage: vi.fn(),
+  } as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    // Comme un vrai navigateur : un canvas vide donne « data:, ».
+    if (this.width === 0 || this.height === 0) return 'data:,';
+    return `data:image/jpeg;base64,${btoa(`${this.width}x${this.height}`)}`;
+  });
+}
+
 const profile = () => mockDb.data.providers.find((p) => p.userId === 'user-khadija')!;
 const next = () => userEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('Devenir prestataire (P6) et premier profil (V2-1a)', () => {
   it('un visiteur est invité à créer un compte prestataire', async () => {
@@ -150,6 +173,19 @@ describe('Onboarding en étapes (S1)', () => {
     expect(await screen.findByText('Buffet mariage')).toBeInTheDocument();
     expect(screen.getByText(/^.+ · 25\s€ par personne$/)).toBeInTheDocument();
     expect(profile().priceFrom).toBe(2500);
+  });
+
+  it('réduit chaque photo choisie à 1200 px, quel que soit son rang dans la sélection', async () => {
+    fakeImageDecoding();
+    draftFor({ onboardingStep: 4, categoryIds: [mockDb.data.categories[0]!.id] });
+    renderRoute('/pro/onboarding', { as: 'user-khadija' });
+
+    const files = ['1', '2', '3'].map((n) => new File([n], `${n}.jpg`, { type: 'image/jpeg' }));
+    await userEvent.upload(await screen.findByLabelText('Ajouter des photos'), files);
+
+    expect(await screen.findByRole('img', { name: 'Photo 3' })).toBeInTheDocument();
+    const saved = mockDb.data.media.filter((m) => m.providerId === 'prov-khadija');
+    expect(saved.map((m) => atob(m.url.split(',')[1]!))).toEqual(Array(3).fill('1200x900'));
   });
 
   it('règle n° 2 : l’envoi en validation attend un profil complet', async () => {
