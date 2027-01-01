@@ -1,5 +1,29 @@
 # @afro/mobile
 
+## 0.9.0
+
+### Minor Changes
+
+- be6b1a5: App mobile : accepter un devis depuis la comparaison, avec son effet sur le budget, puis prévenir les autres prestataires en un geste.
+- a687f5e: App mobile : un avertissement de l'équipe Wenzee s'affiche dans l'app, comme sur le site, jusqu'à « J'ai compris ».
+- ba19e0e: App mobile : voir ce qu'un devis reçu changerait dans le budget avant de l'accepter, et une alerte quand le budget est dépassé.
+- f587cca: App mobile : noter les paiements d'une dépense ou d'une réservation, et voir ce qui reste à payer dans l'onglet « Budget ».
+- 30391b1: App mobile : l'onglet « Budget » d'un événement montre ce qui reste, les postes et les dépenses ajoutées à la main ; on peut répartir son budget.
+- 00e1b97: App mobile : « À faire bientôt » sur l'événement, décalage des tâches quand la date change et réglage du rappel du lundi.
+- 1299819: App mobile : ajouter, modifier et retirer une tâche de la checklist, ou partir d'une liste vide.
+- 280036e: App mobile : la checklist d'un événement, avec la liste proposée, la progression et ce qui est à faire en premier.
+- 67bf4a2: App mobile : comparer deux devis d'un même métier face à face (prix, budget, prestations, avis, conditions), et signaler les devis expirés.
+- 6183ed3: App mobile : une notification sur le téléphone pour un nouveau besoin, une proposition reçue et un besoin pourvu.
+- 0acd0f4: App mobile : les prestataires voient les besoins des clients (« Opportunités »), se proposent, et suivent ou retirent leurs propositions.
+- f0018c2: App mobile : publier un besoin pour un événement, voir les propositions reçues, demander un devis, décliner ou fermer le besoin.
+- 463dade: App mobile : suivi des erreurs (Sentry, éteint sans réglage) et un écran clair quand l'app plante.
+- ff28b62: App mobile : un onboarding plein écran, trois pages à faire glisser au premier lancement et pour les nouveaux comptes, à revoir depuis « Mon compte ».
+
+### Patch Changes
+
+- @afro/common@0.9.0
+  - @afro/config@0.9.0
+
 ## 0.8.0
 
 ### Patch Changes
