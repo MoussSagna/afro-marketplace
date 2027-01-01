@@ -51,7 +51,9 @@ test('agenda : légende, demandes en attente, jour bloqué, réglage par jour', 
     page.getByRole('button', { name: `${name} : libre, cliquer pour bloquer` }),
   ).toBeVisible();
 
-  // « Aujourd'hui » ramène au mois en cours.
+  // « Aujourd'hui » ramène au mois en cours. On le quitte d'abord : en début de mois, la demande en attente
+  // tombe dans le mois affiché, et le bouton resterait désactivé.
+  await page.getByRole('button', { name: 'Mois suivant' }).click();
   await page.getByRole('button', { name: 'Aujourd’hui' }).click();
   await expect(page.getByRole('button', { name: 'Aujourd’hui' })).toBeDisabled();
 

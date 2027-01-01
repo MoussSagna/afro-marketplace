@@ -22,6 +22,8 @@ Bug signalé par Mouss en production : impossible d'ajouter ses photos à l'insc
   1re photo était réduite à 0 px (le navigateur donne alors `data:,`, refusé par l'API), la 2e à 1 px, etc.
 - **Pourquoi les tests ne l'ont pas vu** : ils n'utilisaient que « Ajouter une photo d'exemple ». Le parcours e2e de l'inscription
   envoie maintenant trois vrais fichiers et vérifie la taille des images enregistrées.
+- **Test de l'agenda** (`pro-agenda.spec.ts`) : il échouait en début de mois, sans bug du site. Il quitte maintenant le mois en cours
+  avant d'essayer « Aujourd'hui ».
 
 ## App mobile : onboarding plein écran (26/12/2026)
 
