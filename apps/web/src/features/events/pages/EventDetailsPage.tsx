@@ -6,6 +6,7 @@ import {
   formatPrice,
   groupEventQuotes,
   groupsToFind,
+  groupsWithoutOpenNeed,
   isWorthComparing,
   summarizeEventChecklist,
   useCategories,
@@ -84,7 +85,6 @@ import {
   todayInParis,
 } from '../lib/eventDisplay';
 import { eventSearchUrl } from '../lib/eventSearch';
-import { groupOfCategory, isOpenToday } from '../lib/needDisplay';
 
 /**
  * « Mon événement » (refonte Événements, PR 3) : bandeau, onglets Vue d'ensemble / Checklist / Budget / Prestataires / Invités,
@@ -165,18 +165,19 @@ function EventDetailsView({ details }: { details: EventDetails }) {
   // « Mes événements ».
   const goBack = () => void (location.key === 'default' ? navigate('/evenements') : navigate(-1));
 
-  // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
-  const published = new Set(
-    needs
-      .filter((need) => isOpenToday(need, event))
-      .map((need) => groupOfCategory(need.categoryId, categories)?.id),
-  );
   const canPublish = event.date >= todayInParis();
-  const toFind = groupsToFind(
-    event.desiredGroups,
-    providers.map((p) => p.provider.categoryIds),
+  // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
+  const toFind = groupsWithoutOpenNeed(
+    groupsToFind(
+      event.desiredGroups,
+      providers.map((p) => p.provider.categoryIds),
+      categories,
+    ),
+    needs,
+    event,
     categories,
-  ).filter((group) => !published.has(group.id));
+    todayInParis(),
+  );
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
   const comparable = groupEventQuotes(providers, categories).filter(isWorthComparing);
   // « Ajouter un prestataire » et « Trouver » : la recherche du site « pour cet événement ».

@@ -230,3 +230,17 @@ export function buildChecklist(
       };
     });
 }
+
+type ProposedTask = ReturnType<typeof buildChecklist>[number];
+
+/** La liste proposée, regroupée par délai (« 3 mois avant »). Sans `offset` : dès que possible. */
+export function groupProposal(tasks: readonly ProposedTask[]) {
+  const groups: { offset?: string; tasks: ProposedTask[] }[] = [];
+  for (const task of tasks) {
+    const offset = task.dueOn ? task.offset : undefined;
+    const last = groups.at(-1);
+    if (last && last.offset === offset) last.tasks.push(task);
+    else groups.push({ offset, tasks: [task] });
+  }
+  return groups;
+}

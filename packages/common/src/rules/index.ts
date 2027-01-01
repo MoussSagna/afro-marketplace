@@ -17,6 +17,8 @@ export * from './eventChecklist';
 export * from './eventChecklistTemplates';
 export * from './eventFinances';
 export * from './eventNeed';
+export * from './eventNeedList';
+export * from './opportunityList';
 export * from './eventGuestList';
 export * from './eventGuestCsv';
 export * from './eventGuestCsvFile';

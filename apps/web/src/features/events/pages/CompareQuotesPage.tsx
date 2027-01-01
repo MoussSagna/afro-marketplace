@@ -1,5 +1,6 @@
 import {
   ApiError,
+  compareColumns,
   groupEventQuotes,
   providerGroupId,
   quoteHighlights,
@@ -13,6 +14,7 @@ import {
   useRemoveEventProvider,
   useSetEventProviderRetained,
   type Category,
+  type CompareColumn,
   type EventDetails,
   type EventFinances,
   type QuoteRequestSummary,
@@ -40,7 +42,7 @@ import { AcceptQuotePanel } from '../components/compare/AcceptQuotePanel';
 import { ComparePhone } from '../components/compare/ComparePhone';
 import { CompareTable } from '../components/compare/CompareTable';
 import { WarnOthersPanel } from '../components/compare/WarnOthersPanel';
-import type { CompareColumn, CompareContext } from '../components/compare/compareRows';
+import type { CompareContext } from '../components/compare/compareRows';
 import { compareTitle, joinNames, waitingLabel } from '../lib/compareDisplay';
 import { plural } from '../lib/eventDisplay';
 
@@ -115,21 +117,7 @@ function CompareView({
   const { received, waiting, booked } = groupEventQuotes(details.providers, categories).find(
     (g) => g.category.id === category.id,
   ) ?? { received: [], waiting: [], booked: [] };
-  // Le devis complet (lignes, acompte, conditions) est dans la demande liée.
-  const columns = received.flatMap((entry): CompareColumn[] => {
-    const summary = requests.find((r) => r.request.id === entry.link.quoteRequestId);
-    return summary?.latestQuote
-      ? [
-          {
-            entry,
-            request: summary.request,
-            quote: summary.latestQuote,
-            conversationId: summary.conversationId,
-            expired: entry.latestQuote.status === 'expired',
-          },
-        ]
-      : [];
-  });
+  const columns = compareColumns({ received }, requests);
   const expired = columns.filter((c) => c.expired);
   const valid = columns.filter((c) => !c.expired);
 

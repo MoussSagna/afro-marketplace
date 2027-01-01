@@ -7,6 +7,9 @@ On les note ici, et on les fera dans l'app plus tard, en lots dédiés (voir [`s
 > qui existe sur le site mais pas dans l'app est ajouté ici. Quand un report est fait, on le coche avec la date et le
 > numéro de PR.
 
+> **Report repris le 26/12/2026** (Mouss). Ordre : M-31, M-26, M-27, M-29, M-28, M-30, M-32. Les mentions « App en pause »
+> plus bas datent du 24/12.
+
 Rappels pour l'app : textes dans `packages/common/src/i18n/fr.ts` **et** `en.ts` ; tests Jest + Testing Library
 React Native ; les schémas, hooks et le faux serveur de `@afro/common` sont **déjà partagés** (rien à refaire côté
 données, seulement les écrans).
@@ -182,30 +185,37 @@ langues parlées. Le moteur (`@afro/common`, Supabase) les connaît déjà ; seu
 
 ## Publier un besoin (site, 24/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                                                                                                               |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-26 | Écrans « Publier un besoin » (client) et « Opportunités » (prestataire), une fois faits sur le site. Les données et l'API sont prêtes dans `@afro/common` (`useEventNeeds.ts`, `useOpportunities.ts`). À ajouter alors : les notifications `new_need`, `new_proposal`, `need_filled` sur le téléphone (coupées dans `queue_notification`). App en pause (24/12/2026) |
+| #    | Report                                                                                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| M-26 | « Publier un besoin » : côté client, « Opportunités » du prestataire et leurs notifications sur le téléphone ✅ Faits le 26/12/2026 |
 
 ## Budget détaillé d'un événement (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                         |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-27 | Postes, dépenses et paiements dans l'onglet Budget, une fois faits sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventFinances.ts`, `summarizeEventFinances`, formulaires dans `utils/budgetForm.ts`). App en pause (24/12/2026) |
+| #    | Report                                                                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-27 | Onglet Budget : postes, répartition, dépenses, paiements, « À payer », « Si tu l'acceptes » et alerte de dépassement ✅ Faits le 26/12/2026 |
 
 ## Checklist d'un événement (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                                                                                          |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-28 | Onglet Checklist, une fois fait sur le site. Les données et les calculs sont prêts dans `@afro/common` (`useEventChecklist.ts`, `buildChecklist`, `summarizeEventChecklist`). Avec le réglage « Rappel du lundi » (`wantsChecklistReminder`, `setChecklistReminder`), absent aussi de l'écran Notifications de l'app. App en pause (24/12/2026) |
+| #    | Report                                                                                                                                                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-28 | Onglet Checklist (liste proposée ou vide, progression, cocher, agir sur une tâche, ajouter, modifier, retirer), « À faire bientôt », décalage des tâches quand la date change, « Rappel du lundi » (aussi dans Notifications) : ✅ 26/12/2026 |
 
 ## Comparer les devis (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                              |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-29 | Entrée et écran « Comparer » (deux devis à la fois), une fois finis sur le site. Règles prêtes dans `@afro/common` (`quoteComparison.ts`). Un devis expiré ne compte déjà plus dans le budget de l'app, mais sa ligne ne dit pas encore « devis expiré ». App en pause (24/12/2026) |
+| #    | Report                                                                                                                                             |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-29 | ✅ 26/12/2026 : entrée, écran « Comparer » (deux devis à la fois), devis expirés, « Accepter » avec l'effet sur le budget, « Prévenir les autres » |
 
 ## Tutoriel de bienvenue (site, 25/12/2026)
 
-| #    | Report                                                                                                                                                                                                                                                                                                                                              |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-30 | Les trois fenêtres du tutoriel à la première connexion, puis la carte « Premiers pas ». « Déjà vu » est prêt dans `@afro/common` (`user.tutorialPending`, `useMarkTutorialSeen` ; carte : `user.gettingStartedPending`, `useDismissGettingStarted`) et partagé avec le site : vu sur l'un, il ne revient pas sur l'autre. App en pause (24/12/2026) |
+| #    | Report                                                                                                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-30 | Tutoriel de bienvenue et « Revoir le tutoriel » dans Mon compte : ✅ 26/12/2026, en onboarding plein écran (trois pages à faire glisser) ; pas de carte « Premiers pas » dans l'app (Mouss, 26/12/2026) |
+
+## Écarts trouvés le 26/12/2026
+
+| #    | Report                                                                                                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
+| M-31 | Avertissement de l'équipe (`useMyWarnings`, `useAcknowledgeWarning`), affiché jusqu'à « J'ai compris » ✅ Fait le 26/12/2026 |
+| M-32 | Suivi des erreurs (Sentry) : ✅ 26/12/2026, à allumer avec `EXPO_PUBLIC_SENTRY_DSN` (`commandes.md`)                         |

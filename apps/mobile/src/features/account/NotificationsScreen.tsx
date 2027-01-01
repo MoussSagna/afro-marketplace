@@ -1,14 +1,17 @@
 import {
   accountDefaults,
-  NOTIFICATION_CHANNEL_KEYS,
   NOTIFICATION_TOPIC_KEYS,
+  samePrefs,
+  topicChannels,
   type AccountFormValues,
+  type AccountType,
   type NotificationPrefs,
   type User,
 } from '@afro/common';
 import {
   CalendarCheck,
   CheckCircle2,
+  ListChecks,
   Megaphone,
   MessageCircle,
   type LucideIcon,
@@ -28,7 +31,7 @@ import { useSaveAccount } from './useSaveAccount';
 
 /**
  * Notifications (C8) : les sujets regroupés comme sur le site (Messages, Demandes et réservations,
- * Actualités), chacun avec ce qu'il couvre et ses canaux (email, notification, SMS).
+ * Checklist pour un client, Actualités), chacun avec ce qu'il couvre et ses canaux (email, notification, SMS).
  * « Annuler » remet les valeurs enregistrées. Rien n'est envoyé en démo.
  */
 export function NotificationsScreen() {
@@ -44,27 +47,31 @@ export function NotificationsScreen() {
 
 /** Les sujets enregistrés (`notificationPrefs`), regroupés comme sur le site. */
 const GROUPS: readonly {
-  id: 'messages' | 'requests' | 'news';
+  id: 'messages' | 'requests' | 'checklist' | 'news';
   icon: LucideIcon;
   topics: readonly NotificationTopic[];
+  /** Un groupe pour un seul type de compte (absent : pour tous). */
+  only?: AccountType;
+  /** Les canaux possibles (absent : tous). */
+  channels?: readonly NotificationChannel[];
 }[] = [
   { id: 'messages', icon: MessageCircle, topics: ['messages'] },
   { id: 'requests', icon: CalendarCheck, topics: ['quotes', 'bookings'] },
+  {
+    id: 'checklist',
+    icon: ListChecks,
+    topics: ['checklist'],
+    only: 'client',
+    channels: ['email'],
+  },
   { id: 'news', icon: Megaphone, topics: ['marketing'] },
 ];
 
 /** Les canaux, dans l'ordre du site : e-mail, notification de l'app, SMS. */
 const CHANNELS: readonly NotificationChannel[] = ['email', 'push', 'sms'];
 
-type NotificationTopic = (typeof NOTIFICATION_TOPIC_KEYS)[number];
-type NotificationChannel = (typeof NOTIFICATION_CHANNEL_KEYS)[number];
-
-/** Vrai si les deux jeux de préférences sont identiques (formulaire « modifié » ou non). */
-function samePrefs(a: NotificationPrefs, b: NotificationPrefs): boolean {
-  return NOTIFICATION_TOPIC_KEYS.every((topic) =>
-    NOTIFICATION_CHANNEL_KEYS.every((channel) => a[topic][channel] === b[topic][channel]),
-  );
-}
+type NotificationTopic = keyof NotificationPrefs;
+type NotificationChannel = keyof NotificationPrefs['quotes'];
 
 function NotificationsForm({ user }: { user: User }) {
   const { t } = useTranslation();
@@ -76,7 +83,9 @@ function NotificationsForm({ user }: { user: User }) {
   const dirty = !samePrefs(form.notificationPrefs, user.notificationPrefs);
   useLeaveGuard(dirty);
   const push = usePushPermission();
-  const wantsPush = NOTIFICATION_TOPIC_KEYS.some((topic) => form.notificationPrefs[topic].push);
+  const wantsPush = NOTIFICATION_TOPIC_KEYS.some(
+    (topic) => topicChannels(form.notificationPrefs, topic).push,
+  );
 
   const toggle = (topic: NotificationTopic, channel: NotificationChannel, on: boolean) => {
     // Le bon moment pour la question du téléphone : on vient de demander des notifications.
@@ -85,7 +94,7 @@ function NotificationsForm({ user }: { user: User }) {
       ...current,
       notificationPrefs: {
         ...current.notificationPrefs,
-        [topic]: { ...current.notificationPrefs[topic], [channel]: on },
+        [topic]: { ...topicChannels(current.notificationPrefs, topic), [channel]: on },
       },
     }));
   };
@@ -111,37 +120,39 @@ function NotificationsForm({ user }: { user: User }) {
           </Button>
         </Card>
       ) : null}
-      {GROUPS.map(({ id, icon: Icon, topics }) => (
-        <Card key={id} className="gap-3 rounded-3xl px-4 py-4">
-          <View className="flex-row items-center gap-2">
-            <Icon size={20} color={colors.primary} strokeWidth={1.8} />
-            <Text weight="bold" accessibilityRole="header">
-              {t(`account.notificationGroups.${id}`)}
-            </Text>
-          </View>
-          {topics.map((topic, index) => (
-            <View key={topic} className={cn('gap-1', index > 0 && 'border-t border-border pt-3')}>
-              <Text weight="semibold" size="sm">
-                {t(`account.topics.${topic}`)}
+      {GROUPS.filter(({ only }) => !only || only === user.accountType).map(
+        ({ id, icon: Icon, topics, channels = CHANNELS }) => (
+          <Card key={id} className="gap-3 rounded-3xl px-4 py-4">
+            <View className="flex-row items-center gap-2">
+              <Icon size={20} color={colors.primary} strokeWidth={1.8} />
+              <Text weight="bold" accessibilityRole="header">
+                {t(`account.notificationGroups.${id}`)}
               </Text>
-              <Text size="caption" tone="muted">
-                {t(`account.topicHints.${topic}`)}
-              </Text>
-              {CHANNELS.map((channel) => (
-                <View key={channel} className="min-h-touch flex-row items-center justify-between">
-                  <Text size="sm">{t(`account.channels.${channel}`)}</Text>
-                  <Switch
-                    accessibilityLabel={`${t(`account.topics.${topic}`)}, ${t(`account.channels.${channel}`)}`}
-                    value={form.notificationPrefs[topic][channel]}
-                    onValueChange={(on) => toggle(topic, channel, on)}
-                    trackColor={{ true: colors.primary, false: colors.input }}
-                  />
-                </View>
-              ))}
             </View>
-          ))}
-        </Card>
-      ))}
+            {topics.map((topic, index) => (
+              <View key={topic} className={cn('gap-1', index > 0 && 'border-t border-border pt-3')}>
+                <Text weight="semibold" size="sm">
+                  {t(`account.topics.${topic}`)}
+                </Text>
+                <Text size="caption" tone="muted">
+                  {t(`account.topicHints.${topic}`)}
+                </Text>
+                {channels.map((channel) => (
+                  <View key={channel} className="min-h-touch flex-row items-center justify-between">
+                    <Text size="sm">{t(`account.channels.${channel}`)}</Text>
+                    <Switch
+                      accessibilityLabel={`${t(`account.topics.${topic}`)}, ${t(`account.channels.${channel}`)}`}
+                      value={topicChannels(form.notificationPrefs, topic)[channel]}
+                      onValueChange={(on) => toggle(topic, channel, on)}
+                      trackColor={{ true: colors.primary, false: colors.input }}
+                    />
+                  </View>
+                ))}
+              </View>
+            ))}
+          </Card>
+        ),
+      )}
       {mutation.isError ? (
         <Text size="sm" tone="destructive" accessibilityRole="alert">
           {apiError(mutation.error)}

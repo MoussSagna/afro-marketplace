@@ -1,6 +1,7 @@
 import { createMockDb } from './db';
 import { createHandlers } from './handlers';
 
+export * from './caterersToCompare';
 export * from './data';
 export * from './db';
 export * from './handlers';

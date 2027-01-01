@@ -2,6 +2,7 @@ import {
   useBookings,
   useMyProviderProfile,
   useMyReviews,
+  useOpportunities,
   useProviderDashboard,
   useQuoteRequests,
 } from '@afro/common';
@@ -18,6 +19,7 @@ import { useColorSchemeName, useThemeColors } from '@/theme/useTheme';
 import { TAB_BAR_SPACE } from '../../navigation/GlassTabBar';
 import { useCollapseOnScroll } from '../../navigation/useCollapseOnScroll';
 import { profileHref } from '../../providers/profileHref';
+import { OpportunitiesBanner } from '../opportunities/OpportunitiesBanner';
 import { CompleteProfileCard } from './CompleteProfileCard';
 import { DashboardStats } from './DashboardStats';
 import { NextDates } from './NextDates';
@@ -29,7 +31,7 @@ import { RecentRequests } from './RecentRequests';
 /**
  * Le tableau de bord du prestataire (S2), premier onglet du prestataire, comme le site sur téléphone (sprint T1) :
  * - le logo, la salutation, « Voir ma page publique » et, si la fiche n'est pas en ligne, un bandeau ;
- * - 4 chiffres, qui mènent chacun à leur écran ;
+ * - 4 chiffres, qui mènent chacun à leur écran ; « 2 besoins pour toi » s'il y a des opportunités ;
  * - les demandes récentes, « Complète ta fiche », les prochaines dates et l'activité des 30 derniers jours.
  * Les calculs sont dans `@afro/common` (rules/providerDashboard.ts et providerWeek.ts).
  */
@@ -44,11 +46,13 @@ export function DashboardScreen({ now = new Date() }: { now?: Date }) {
   const requests = useQuoteRequests('provider');
   const bookings = useBookings('provider');
   const reviews = useMyReviews();
+  const opportunities = useOpportunities();
   const onScroll = useCollapseOnScroll();
   const data = dashboard.data;
   const provider = profile.data?.profile;
   const refresh = () => {
-    for (const query of [dashboard, profile, requests, bookings, reviews]) void query.refetch();
+    for (const query of [dashboard, profile, requests, bookings, reviews, opportunities])
+      void query.refetch();
   };
 
   return (
@@ -111,6 +115,7 @@ export function DashboardScreen({ now = new Date() }: { now?: Date }) {
                 reviews={reviews.data ?? []}
                 now={now}
               />
+              <OpportunitiesBanner />
               <RecentRequests requests={data.recentRequests} />
               {profile.data ? <CompleteProfileCard details={profile.data} /> : null}
               <NextDates bookings={bookings.data ?? data.upcomingBookings} now={now} />

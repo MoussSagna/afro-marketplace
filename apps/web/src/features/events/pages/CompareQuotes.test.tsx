@@ -1,8 +1,7 @@
-import { mockDb } from '@afro/common/mocks';
+import { addCaterersToCompare, mockDb } from '@afro/common/mocks';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { addCaterersToCompare } from '@/test/caterersToCompare';
 import { renderRoute } from '@/test/renderRoute';
 
 const EVENT = '/evenements/evt-mariage-aissatou';

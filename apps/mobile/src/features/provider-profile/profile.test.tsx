@@ -32,11 +32,15 @@ const SLUG = 'saveurs-de-dakar';
 const PROVIDER_ID = 'prov-saveurs-de-dakar';
 
 /** Ouvre un profil sur une base de démo neuve. `prepare` s'exécute avant l'affichage (faux minuteurs). */
-async function open(slug = SLUG, prepare?: (ctx: ReturnType<typeof demoApi>) => Promise<unknown>) {
+async function open(
+  slug = SLUG,
+  prepare?: (ctx: ReturnType<typeof demoApi>) => Promise<unknown>,
+  query = '',
+) {
   const ctx = demoApi();
   const prepared = await prepare?.(ctx);
   await renderRouter(routes, {
-    initialUrl: `/prestataires/${slug}`,
+    initialUrl: `/prestataires/${slug}${query}`,
     wrapper: testProviders(ctx.api),
   });
   return { ...ctx, prepared };
@@ -99,6 +103,11 @@ describe('Profil prestataire (lot M8)', () => {
     if (reviews.some((r) => r.providerReply)) {
       expect(screen.getAllByText('Réponse du prestataire').length).toBeGreaterThan(0);
     }
+  });
+
+  it('« Lire les avis » du comparateur (?onglet=avis) : la fiche s’ouvre sur ses avis', async () => {
+    await open(SLUG, undefined, '?onglet=avis');
+    expect(await screen.findByRole('tab', { name: 'Avis', selected: true })).toBeOnTheScreen();
   });
 
   it('onglet Dispos : les jours déjà pris sont annoncés « indisponible »', async () => {

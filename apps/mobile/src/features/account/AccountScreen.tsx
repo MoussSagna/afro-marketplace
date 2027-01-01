@@ -8,6 +8,7 @@ import {
   Database,
   FileText,
   Globe,
+  GraduationCap,
   LockKeyhole,
   LogOut,
   Moon,
@@ -29,6 +30,7 @@ import { resetDemoData } from '@/lib/demoData';
 import { SITE_PAGES, siteUrl } from '@/lib/site';
 import { homeFor, PRO_HOME } from '@/features/auth/accountArea';
 import { useSessionStore } from '@/stores/session';
+import { useTutorialStore } from '@/stores/tutorial';
 import { useThemeStore } from '@/theme/themeStore';
 import { usePhoneSignOut } from '../notifications/usePhoneSignOut';
 import { TAB_BAR_SPACE } from '../navigation/GlassTabBar';
@@ -50,6 +52,7 @@ export function AccountScreen() {
   const router = useRouter();
   const user = useSessionStore((s) => s.user);
   const signOut = useSessionStore((s) => s.signOut);
+  const replayTutorial = useTutorialStore((s) => s.replay);
   const serverSignOut = usePhoneSignOut();
   const queryClient = useQueryClient();
   const theme = useThemeStore((s) => s.preference);
@@ -165,6 +168,11 @@ export function AccountScreen() {
             label={t('account.language')}
             value={languageLabel(language)}
             onPress={() => languageSheet.current?.present()}
+          />
+          <AccountSettingsItem
+            icon={GraduationCap}
+            label={t('tutorial.replay')}
+            onPress={replayTutorial}
           />
           <AccountSettingsItem
             icon={CircleHelp}

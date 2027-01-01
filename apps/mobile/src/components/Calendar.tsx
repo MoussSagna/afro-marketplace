@@ -19,6 +19,8 @@ type CalendarProps = {
   onMonthChange?(year: number, month: number): void;
   /** Le premier jour qu'on peut choisir (aujourd'hui par défaut ; demain pour un devis). */
   firstDay?: string;
+  /** Le dernier jour qu'on peut choisir (pas de limite par défaut). */
+  lastDay?: string;
 };
 
 /**
@@ -29,7 +31,14 @@ type CalendarProps = {
  * - Les deux à la fois (date d'une demande de devis) : on choisit un jour, les jours pris sont barrés
  *   en rouge, mais restent touchables pour que le formulaire explique pourquoi ils sont refusés.
  */
-export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay }: CalendarProps) {
+export function Calendar({
+  value,
+  onChange,
+  unavailable,
+  onMonthChange,
+  firstDay,
+  lastDay,
+}: CalendarProps) {
   const { t } = useTranslation();
   const { locale } = useLanguage();
   const colors = useThemeColors();
@@ -40,6 +49,8 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
     month: Number(start.slice(5, 7)) - 1,
   });
   const isCurrentMonth = isoDay(month.year, month.month, 1) <= today;
+  const isLastMonth =
+    lastDay !== undefined && lastDay.slice(0, 7) <= isoDay(month.year, month.month, 1).slice(0, 7);
   const move = (delta: number) => {
     const next = new Date(Date.UTC(month.year, month.month + delta, 1));
     setMonth({ year: next.getUTCFullYear(), month: next.getUTCMonth() });
@@ -67,8 +78,13 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('calendar.nextMonth')}
+            accessibilityState={{ disabled: isLastMonth }}
+            disabled={isLastMonth}
             onPress={() => move(1)}
-            className="h-11 w-11 items-center justify-center rounded-full border border-border"
+            className={cn(
+              'h-11 w-11 items-center justify-center rounded-full border border-border',
+              isLastMonth && 'opacity-40',
+            )}
           >
             <ChevronRight size={18} color={colors.foreground} />
           </Pressable>
@@ -91,7 +107,7 @@ export function Calendar({ value, onChange, unavailable, onMonthChange, firstDay
         {monthGrid(month.year, month.month).map((day, index) => {
           if (day === null) return <View key={`blank-${index}`} className="h-11 w-[14.28%]" />;
           const iso = isoDay(month.year, month.month, day);
-          const past = iso < today;
+          const past = iso < today || (lastDay !== undefined && iso > lastDay);
           const selected = iso === value;
           const busy = !past && (unavailable?.has(iso) ?? false);
           const label = longDay(iso, locale);

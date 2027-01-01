@@ -80,7 +80,8 @@ export function GalleryEditor({ media }: { media: Media[] }) {
           onChange={async (event) => {
             const files = Array.from(event.target.files ?? []);
             event.target.value = '';
-            await add(await Promise.all(files.map(imageFileToDataUrl)));
+            // Pas `files.map(imageFileToDataUrl)` : `map` passerait le rang (0, 1, 2…) comme taille maximale.
+            await add(await Promise.all(files.map((file) => imageFileToDataUrl(file))));
           }}
         />
         <Button

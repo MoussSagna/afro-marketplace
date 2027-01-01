@@ -1,11 +1,12 @@
 // Metro est le « Vite » d'Expo : il assemble le code de l'app.
-// Depuis le SDK 52, getDefaultConfig détecte tout seul le monorepo pnpm
+// Depuis le SDK 52, la configuration d'Expo détecte tout seul le monorepo pnpm
 // (il surveille la racine du dépôt et suit les liens vers packages/common).
-const { getDefaultConfig } = require('expo/metro-config');
+// Celle de Sentry est la même, plus un numéro dans le code qui permet de relire les rapports de panne.
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 const path = require('node:path');
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname);
 
 // Un seul exemplaire de React dans l'app. packages/common déclare React et TanStack Query
 // en « peer dependencies » : sans ce réglage, Metro pourrait prendre la copie installée

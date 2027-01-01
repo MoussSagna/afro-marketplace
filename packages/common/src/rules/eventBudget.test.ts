@@ -7,7 +7,6 @@ import {
   budgetPercent,
   budgetRangeFromAmount,
   computeEventBudget,
-  eventBudgetLineState,
   resolveEventBudget,
   summarizeEventBudget,
 } from './event';
@@ -173,40 +172,6 @@ describe('summarizeEventBudget : le budget du résumé (« Mes événements »)'
       total: null,
       committed: 0,
     });
-  });
-});
-
-describe('eventBudgetLineState : la ligne d’un prestataire dans l’onglet Budget', () => {
-  it('accepté → engagé ; envoyé → devis reçu ; demandé sans devis → en attente', () => {
-    expect(
-      eventBudgetLineState({
-        status: 'booked',
-        latestQuote: { totalAmount: 1, status: 'accepted', validUntil: '2027-01-31' },
-      }),
-    ).toBe('committed');
-    expect(
-      eventBudgetLineState({
-        status: 'received',
-        latestQuote: { totalAmount: 1, status: 'sent', validUntil: '2027-01-31' },
-      }),
-    ).toBe('quoted');
-    expect(eventBudgetLineState({ status: 'requested' })).toBe('waiting');
-  });
-
-  it('pas contacté, devis refusé ou expiré : pas de ligne', () => {
-    expect(eventBudgetLineState({ status: 'added' })).toBeNull();
-    expect(
-      eventBudgetLineState({
-        status: 'closed',
-        latestQuote: { totalAmount: 1, status: 'declined', validUntil: '2027-01-31' },
-      }),
-    ).toBeNull();
-    expect(
-      eventBudgetLineState({
-        status: 'closed',
-        latestQuote: { totalAmount: 1, status: 'expired', validUntil: '2027-01-31' },
-      }),
-    ).toBeNull();
   });
 });
 

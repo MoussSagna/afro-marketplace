@@ -1,5 +1,6 @@
 import {
   ApiError,
+  groupOfCategory,
   initialNeedForm,
   needFormSchema,
   useCategories,
@@ -52,7 +53,7 @@ import {
   plural,
   todayInParis,
 } from '../lib/eventDisplay';
-import { groupOfCategory, needUrl } from '../lib/needDisplay';
+import { needUrl } from '../lib/needDisplay';
 
 const LABEL = 'text-[15px] font-extrabold';
 const FIELD = 'h-12 rounded-xl bg-card text-base md:text-base';

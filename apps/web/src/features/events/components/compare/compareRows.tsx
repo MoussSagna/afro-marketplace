@@ -10,9 +10,8 @@ import {
   useProviderReviews,
   type BudgetPost,
   type Category,
+  type CompareColumn,
   type EventFinancesSummary,
-  type Quote,
-  type QuoteRequest,
   type ReceivedQuoteEntry,
 } from '@afro/common';
 import { Check, Clock, Hourglass, MessageCircle } from 'lucide-react';
@@ -25,15 +24,6 @@ import { formatDayMonth, formatDayMonthYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { daysLeftLabel, marginLabel, postBudgetTitle, refundLabel } from '../../lib/compareDisplay';
 import { TONE_CLASSES, formatPercent, plural } from '../../lib/eventDisplay';
-
-/** Un devis à comparer : une colonne. */
-export interface CompareColumn {
-  entry: ReceivedQuoteEntry;
-  request: QuoteRequest;
-  quote: Quote;
-  conversationId: string;
-  expired: boolean;
-}
 
 /** Ce que les lignes ont en commun. */
 export interface CompareContext {

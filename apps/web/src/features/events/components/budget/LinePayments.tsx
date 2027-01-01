@@ -1,5 +1,6 @@
 import {
   formatPrice,
+  PAYMENT_METHOD_LABELS,
   type AddEventPaymentInput,
   type BudgetLine,
   type EventPayment,
@@ -10,12 +11,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { formatDayMonthYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
-import {
-  PAYMENT_METHOD_LABELS,
-  dueDisplay,
-  payLabel,
-  paymentTitles,
-} from '../../lib/budgetDisplay';
+import { dueDisplay, payLabel, paymentTitles } from '../../lib/budgetDisplay';
 import { todayInParis } from '../../lib/eventDisplay';
 import { PaymentForm } from './PaymentForm';
 

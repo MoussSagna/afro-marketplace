@@ -1,6 +1,9 @@
 import {
   ApiError,
+  PROPOSAL_SORT_LABELS,
+  PROPOSAL_SORT_ORDER,
   formatBudgetSpan,
+  sortProposals,
   useCategories,
   useCloseEventNeed,
   useDeclineEventProposal,
@@ -9,6 +12,7 @@ import {
   useNeedProposals,
   type EventDetails,
   type EventNeedSummary,
+  type ProposalSort,
   type ReceivedProposal,
 } from '@afro/common';
 import { ArrowLeft, Check, CircleCheck, Hourglass, Pencil, X } from 'lucide-react';
@@ -26,14 +30,7 @@ import { cn } from '@/lib/utils';
 import { toast } from '@/stores/toasts';
 import { ProposalCard } from '../components/needs/ProposalCard';
 import { OPENED_FROM_PAGE, TONE_CLASSES, formatEventDay, plural } from '../lib/eventDisplay';
-import {
-  PROPOSAL_SORTS,
-  isOpenToday,
-  needDeadlineLabel,
-  needUrl,
-  sortProposals,
-  type ProposalSort,
-} from '../lib/needDisplay';
+import { isOpenToday, needDeadlineLabel, needUrl } from '../lib/needDisplay';
 
 /** Un besoin publié et ses propositions (`/evenements/:eventId/besoins/:needId`). */
 export function EventNeedPage() {
@@ -139,9 +136,9 @@ function NeedView({ details, need }: { details: EventDetails; need: EventNeedSum
                 onChange={(e) => setSort(e.target.value as ProposalSort)}
                 className="h-11 rounded-full pr-9 pl-4 text-[15px] font-bold"
               >
-                {PROPOSAL_SORTS.map(({ id, label }) => (
+                {PROPOSAL_SORT_ORDER.map((id) => (
                   <option key={id} value={id}>
-                    {label}
+                    {PROPOSAL_SORT_LABELS[id]}
                   </option>
                 ))}
               </NativeSelect>

@@ -17,6 +17,8 @@ type ModalProps = {
   children?: ReactNode;
   footerComponent?: ComponentType<Record<string, unknown>>;
   handleComponent?: ComponentType<Record<string, unknown>> | null;
+  backdropComponent?: ComponentType<Record<string, unknown>>;
+  enablePanDownToClose?: boolean;
   onDismiss?(): void;
   onChange?(index: number): void;
   accessibilityLabel?: string;
@@ -27,6 +29,8 @@ export const BottomSheetModal = forwardRef<unknown, ModalProps>(function BottomS
     children,
     footerComponent: Footer,
     handleComponent: Handle,
+    backdropComponent: Backdrop,
+    enablePanDownToClose,
     onDismiss,
     onChange,
     accessibilityLabel,
@@ -50,7 +54,13 @@ export const BottomSheetModal = forwardRef<unknown, ModalProps>(function BottomS
   }));
   if (!open) return null;
   return (
-    <View testID="bottom-sheet-modal" accessibilityLabel={accessibilityLabel}>
+    // `enablePanDownToClose` : lisible par les tests (le geste lui-même ne se joue pas ici).
+    <View
+      testID="bottom-sheet-modal"
+      accessibilityLabel={accessibilityLabel}
+      {...{ enablePanDownToClose }}
+    >
+      {Backdrop ? <Backdrop /> : null}
       {Handle ? <Handle /> : null}
       {children}
       {Footer ? <Footer animatedFooterPosition={{ value: 0 }} /> : null}
@@ -69,7 +79,7 @@ export function BottomSheetFooter({ children }: { children?: ReactNode }) {
 export const BottomSheetScrollView = ScrollView;
 export const BottomSheetView = View;
 export const BottomSheetTextInput = TextInput;
-export function BottomSheetBackdrop() {
-  return null;
+export function BottomSheetBackdrop({ pressBehavior }: { pressBehavior?: string }) {
+  return <View testID="bottom-sheet-backdrop" {...{ pressBehavior }} />;
 }
 export default BottomSheetModal;

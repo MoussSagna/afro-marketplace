@@ -1,9 +1,13 @@
 import {
+  OPPORTUNITY_SORT_LABELS,
+  OPPORTUNITY_SORT_ORDER,
+  sortOpportunities,
   useCategories,
   useMyProposals,
   useMyProviderProfile,
   useOpportunities,
   type Opportunity,
+  type OpportunitySort,
 } from '@afro/common';
 import { Megaphone, Send, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
@@ -18,11 +22,6 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/utils';
 import { OpportunityCard } from '../components/OpportunityCard';
-import {
-  OPPORTUNITY_SORTS,
-  sortOpportunities,
-  type OpportunitySort,
-} from '../lib/opportunityDisplay';
 
 const MINE = 'mes-propositions';
 const TAB =
@@ -80,9 +79,9 @@ export function OpportunitiesPage() {
               onChange={(e) => setSort(e.target.value as OpportunitySort)}
               className="h-11 rounded-full pr-9 pl-4 text-[15px] font-bold"
             >
-              {OPPORTUNITY_SORTS.map(({ id, label }) => (
+              {OPPORTUNITY_SORT_ORDER.map((id) => (
                 <option key={id} value={id}>
-                  {label}
+                  {OPPORTUNITY_SORT_LABELS[id]}
                 </option>
               ))}
             </NativeSelect>

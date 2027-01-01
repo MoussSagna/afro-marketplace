@@ -1,6 +1,7 @@
 import {
   CHECKLIST_TASKS,
   addDays,
+  groupTodo,
   summarizeEventChecklist,
   type Category,
   type EventTask,
@@ -9,7 +10,7 @@ import { mockDb } from '@afro/common/mocks';
 import { describe, expect, it } from 'vitest';
 import {
   autoTickHint,
-  groupTodo,
+  groupTitle,
   offsetLabel,
   taskAction,
   taskDateLabel,
@@ -38,7 +39,7 @@ describe('affichage de la checklist', () => {
       { offset: '3m' },
       { dueOn: '2026-12-10' },
     ]);
-    expect(groupTodo(todo, TODAY).map((g) => [g.title, g.items.length])).toEqual([
+    expect(groupTodo(todo).map((g) => [groupTitle(g, TODAY), g.items.length])).toEqual([
       ['En retard', 1],
       ['Dès que possible', 1],
       ['Dans les 7 jours', 1],

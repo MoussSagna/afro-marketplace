@@ -4,6 +4,7 @@ import {
   otherProviderChosenMessage,
   useDeclineOtherQuotes,
   type Category,
+  type CompareColumn,
 } from '@afro/common';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,6 @@ import { useSessionStore } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { warnOthersTitle } from '../../lib/compareDisplay';
 import { EventPanel } from '../EventPanel';
-import type { CompareColumn } from './compareRows';
 
 const BUTTON = 'h-12 rounded-full px-6 text-base font-bold';
 

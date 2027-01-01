@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addCaterersToCompare } from '../src/test/caterersToCompare';
+import { addCaterersToCompare } from '../../../packages/common/src/mocks/caterersToCompare';
 
 /**
  * Comparer les devis côte à côte : trois traiteurs ajoutés au mariage d'Aïssatou (la démo n'a pas deux devis du

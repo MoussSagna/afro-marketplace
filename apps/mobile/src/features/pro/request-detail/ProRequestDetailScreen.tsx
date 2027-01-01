@@ -28,6 +28,7 @@ import { BookingPanel } from '../../bookings/BookingPanel';
 import { EventBottomBar } from '../../events/EventChrome';
 import { conversationHref } from '../../messaging/conversationHref';
 import { QuoteCard } from '../../messaging/QuoteCard';
+import { FromProposalBadge } from '../opportunities/FromProposalBadge';
 import { DeclineRequestSheet } from './DeclineRequestSheet';
 import { RequestActionsSheet } from './RequestActionsSheet';
 import { RequestClientCard } from './RequestClientCard';
@@ -118,6 +119,7 @@ function RequestDetail({
               <Done>{t('proRequests.declined')}</Done>
             ) : null}
 
+            <FromProposalBadge requestId={request.id} />
             <View className="gap-2">
               <RequestTiles request={request} ownBookingId={booking?.id} />
               <RequestDeadline request={request} now={now} />

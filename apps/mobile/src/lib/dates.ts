@@ -85,6 +85,14 @@ export function monthTitle(year: number, month: number, locale: string): string 
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** « Janvier » / « January » : le mois d'une date, seul. */
+export function monthName(iso: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
+    noonUtc(iso),
+  );
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /**
  * Les cases d'un mois, semaine par semaine, en commençant le lundi :
  * `null` pour les cases vides avant le 1er, puis les jours (1, 2, 3…).
@@ -155,6 +163,16 @@ export function shortDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
+    timeZone: 'UTC',
+  }).format(noonUtc(iso));
+}
+
+/** « 6 déc. 2026 » / « 6 Dec 2026 » : une date ISO sans heure, avec l'année (paiement d'un budget). */
+export function shortDateWithYear(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
     timeZone: 'UTC',
   }).format(noonUtc(iso));
 }

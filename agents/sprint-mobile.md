@@ -302,6 +302,16 @@ la fois ; l'ordre est une proposition.
 **Sprint 15 en pause** (Mouss, 24/12/2026) : le site est lancé d'abord ; le compte Apple Developer et la publication de l'app
 viennent ensuite, si le site fonctionne.
 
+**Sprint 16, nouveautés du site** (repris par Mouss le 26/12/2026 ; les stores attendent toujours) :
+
+1. Avertissement de l'équipe (M-31) ✅ 26/12/2026
+2. Publier un besoin et « Opportunités » (M-26) : client ✅ 26/12/2026 · prestataire ✅ 26/12/2026 · notifications ✅ 26/12/2026
+3. Budget détaillé d'un événement (M-27) : postes et dépenses ✅ 26/12/2026 · paiements ✅ 26/12/2026 · effet d'un devis et dépassement ✅ 26/12/2026
+4. Comparer les devis (M-29) : l'entrée et l'écran ✅ 26/12/2026 · accepter et prévenir les autres ✅ 26/12/2026
+5. Checklist (M-28) : la liste ✅ 26/12/2026 · ajouter, modifier, retirer ✅ 26/12/2026 · « À faire bientôt », décalage et rappel du lundi ✅ 26/12/2026
+6. Tutoriel (M-30) : un onboarding plein écran ✅ 26/12/2026, sans la carte « Premiers pas » (choix de Mouss)
+7. Suivi des erreurs (M-32) ✅ 26/12/2026, éteint tant que le projet Sentry `wenzee-mobile` n'existe pas
+
 À décider par Mouss : feed de photos (M-8), affichage grille / liste (M-7), recherche « pour un événement » (M-13).
 
 ---

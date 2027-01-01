@@ -1,5 +1,12 @@
 # @afro/web
 
+## 0.9.0
+
+### Patch Changes
+
+- 471ebdf: Inscription prestataire : l'ajout de ses propres photos fonctionne de nouveau (fini « Photo illisible. »).
+- @afro/common@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes

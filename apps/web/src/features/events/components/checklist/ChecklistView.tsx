@@ -1,5 +1,6 @@
 import {
   EVENT_TASKS_MAX,
+  groupTodo,
   summarizeEventChecklist,
   useAddEventTask,
   useDeleteEventTask,
@@ -26,7 +27,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
 import { toast } from '@/stores/toasts';
-import { groupTodo, taskAction, taskStatusLabel } from '../../lib/checklistDisplay';
+import { groupTitle, taskAction, taskStatusLabel } from '../../lib/checklistDisplay';
 import { plural, todayInParis } from '../../lib/eventDisplay';
 import { EventPanel } from '../EventPanel';
 import { ChecklistActionBar } from './ChecklistActionBar';
@@ -163,7 +164,7 @@ export function ChecklistView({
               </section>
             )}
             {!showDone &&
-              groupTodo(summary.todo, today).map((group) => (
+              groupTodo(summary.todo).map((group) => (
                 <section
                   key={group.id}
                   aria-labelledby={`tasks-${group.id}`}
@@ -174,10 +175,10 @@ export function ChecklistView({
                       id={`tasks-${group.id}`}
                       className={cn(
                         'font-sans text-lg font-extrabold',
-                        group.late && 'text-warning',
+                        group.timing === 'late' && 'text-warning',
                       )}
                     >
-                      {group.title}
+                      {groupTitle(group, today)}
                     </h2>
                     <span className="text-sm text-muted-foreground">
                       {plural(group.items.length, 'tâche')}

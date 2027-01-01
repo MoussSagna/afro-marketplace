@@ -1,4 +1,11 @@
-import type { CancellationPolicy, Category, EventDetails } from '../types';
+import type {
+  CancellationPolicy,
+  Category,
+  EventDetails,
+  Quote,
+  QuoteRequest,
+  QuoteRequestSummary,
+} from '../types';
 import { addDays, daysBetween } from '../utils/dates';
 import { CANCELLATION_POLICIES } from './cancellation';
 
@@ -58,6 +65,59 @@ export const validQuotes = (group: Pick<EventQuoteGroup, 'received'>) =>
 /** On propose de comparer dès 2 devis reçus, si l'un d'eux au moins peut encore être accepté. */
 export const isWorthComparing = (group: Pick<EventQuoteGroup, 'received'>) =>
   group.received.length >= 2 && validQuotes(group).length >= 1;
+
+/** Un devis à comparer : une colonne. */
+export interface CompareColumn {
+  entry: ReceivedQuoteEntry;
+  request: QuoteRequest;
+  quote: Quote;
+  conversationId: string;
+  expired: boolean;
+}
+
+/** Les colonnes du comparateur : le devis complet (lignes, acompte, conditions) est dans la demande liée. */
+export function compareColumns(
+  { received }: Pick<EventQuoteGroup, 'received'>,
+  requests: readonly QuoteRequestSummary[],
+): CompareColumn[] {
+  return received.flatMap((entry) => {
+    const summary = requests.find((r) => r.request.id === entry.link.quoteRequestId);
+    return summary?.latestQuote
+      ? [
+          {
+            entry,
+            request: summary.request,
+            quote: summary.latestQuote,
+            conversationId: summary.conversationId,
+            expired: entry.latestQuote.status === 'expired',
+          },
+        ]
+      : [];
+  });
+}
+
+const columnId = (column: CompareColumn) => column.entry.provider.id;
+
+/** Les prestataires choisis à gauche et à droite sur un téléphone (rien au départ). */
+export type ComparePick = readonly [left?: string, right?: string];
+
+/** Les deux devis face à face. Un devis choisi peut disparaître (refusé, retiré) : le premier disponible le remplace. */
+export function comparePair(columns: CompareColumn[], picked: ComparePick): CompareColumn[] {
+  const left =
+    columns.find((c) => columnId(c) === picked[0]) ??
+    columns.find((c) => columnId(c) !== picked[1]) ??
+    columns[0];
+  const right =
+    columns.find((c) => columnId(c) === picked[1] && c !== left) ?? columns.find((c) => c !== left);
+  return [left, right].filter((c) => c !== undefined);
+}
+
+/** Choisir un devis d'un côté. Celui déjà affiché de l'autre côté échange les deux colonnes. */
+export function pickCompared(pair: CompareColumn[], side: 0 | 1, id: string): ComparePick {
+  const current = pair.map(columnId);
+  const other = current[1 - side] === id ? current[side] : current[1 - side];
+  return side === 0 ? [id, other] : [other, id];
+}
 
 /**
  * « Le moins cher » et « Le mieux noté » (identifiants de prestataires), parmi les devis encore valables.

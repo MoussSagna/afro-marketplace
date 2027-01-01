@@ -34,13 +34,15 @@ export function EventProviderCard({
   const colors = useThemeColors();
   const categoryName = useCategoryName();
   const category = categories.find((c) => c.id === provider.categoryIds[0]);
-  // Le montant du dernier devis (envoyé ou accepté) ; « devis attendu » tant qu'il n'y en a pas.
+  // Le montant du dernier devis (envoyé ou accepté), « devis expiré » passé sa date de validité ; « devis attendu » tant qu'il n'y en a pas.
   const amount =
     latestQuote && (latestQuote.status === 'sent' || latestQuote.status === 'accepted')
       ? formatPrice(latestQuote.totalAmount, locale)
-      : status === 'requested'
-        ? t('events.detail.quoteExpected')
-        : null;
+      : latestQuote?.status === 'expired'
+        ? t('events.detail.quoteExpired')
+        : status === 'requested'
+          ? t('events.detail.quoteExpected')
+          : null;
 
   return (
     <Card className="gap-2 p-2.5" testID={`event-provider-${provider.id}`}>

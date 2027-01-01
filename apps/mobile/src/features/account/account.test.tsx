@@ -275,6 +275,29 @@ describe('Compte (lot M12b)', () => {
     );
   });
 
+  it('coupe le rappel du lundi (client) : par email seulement', async () => {
+    const { db } = await open('/mon-compte/notifications');
+    const email = await screen.findByLabelText('Rappel du lundi, Email');
+    expect(email.props.value).toBe(true);
+    expect(screen.queryByLabelText('Rappel du lundi, SMS')).toBeNull();
+    await fireEvent(email, 'valueChange', false);
+    await press('Enregistrer');
+    expect(await screen.findByText('C’est enregistré.')).toBeOnTheScreen();
+    expect(db.data.users.find((u) => u.id === DEMO_CLIENT_ID)!.notificationPrefs.checklist).toEqual(
+      { email: false, push: false, sms: false },
+    );
+  });
+
+  it('un prestataire n’a pas de rappel du lundi', async () => {
+    await open('/mon-compte/notifications', (db) =>
+      db.update((data) => {
+        data.users.find((u) => u.id === DEMO_CLIENT_ID)!.accountType = 'provider';
+      }),
+    );
+    expect(await screen.findByLabelText('Nouveaux messages, SMS')).toBeOnTheScreen();
+    expect(screen.queryByText('Rappel du lundi')).toBeNull();
+  });
+
   it('refuse de supprimer le compte avec une réservation à venir', async () => {
     await open('/mon-compte/informations');
     await fireEvent.press(await screen.findByRole('button', { name: 'Supprimer mon compte' }));

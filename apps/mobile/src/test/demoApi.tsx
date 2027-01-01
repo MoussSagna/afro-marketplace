@@ -6,9 +6,12 @@ import { createMockFetch } from '@/lib/api/mockFetch';
 import { AppProviders } from '@/providers/AppProviders';
 import { useSessionStore } from '@/stores/session';
 
-/** Un client API branché sur une base de démo neuve (comme dans l'app), à date fixe. */
-export function demoApi() {
-  const db = createMockDb({ now: () => new Date('2026-11-23T10:00:00Z') });
+/**
+ * Un client API branché sur une base de démo neuve (comme dans l'app), à date fixe. `now` : pour un écran qui compte
+ * les jours, passer `() => new Date()` (l'app, elle, est toujours à la vraie date).
+ */
+export function demoApi({ now = () => new Date('2026-11-23T10:00:00Z') } = {}) {
+  const db = createMockDb({ now });
   const api = createHttpApiClient({
     fetchFn: createMockFetch(createHandlers(db)),
     getToken: () => useSessionStore.getState().token,

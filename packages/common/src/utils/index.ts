@@ -26,3 +26,4 @@ export * from './tabBar';
 export * from './conversationSelection';
 export * from './csv';
 export * from './distance';
+export * from './errorReports';

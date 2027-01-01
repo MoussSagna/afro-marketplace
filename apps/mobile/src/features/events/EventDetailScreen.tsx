@@ -1,15 +1,22 @@
 import {
   ApiError,
+  EVENT_TASKS_MAX,
   canRequestEventQuote,
+  groupEventQuotes,
   groupsToFind,
+  groupsWithoutOpenNeed,
+  isWorthComparing,
+  summarizeEventChecklist,
   useCategories,
   useEvent,
+  useEventChecklist,
+  useEventNeeds,
   useRemoveEventProvider,
   useSetEventProviderRetained,
   type EventDetails,
 } from '@afro/common';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { EllipsisVertical, Plus, Send, Trash2, UserRound } from 'lucide-react-native';
+import { Check, EllipsisVertical, Plus, Send, Trash2, UserRound } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -24,11 +31,17 @@ import {
 } from '@/components/dynamic-header';
 import { QueryState } from '@/components/QueryState';
 import { Button, Card, EmptyState, Heading, Text } from '@/components/ui';
+import { todayIso } from '@/lib/dates';
 import { useErrorText } from '@/i18n/useErrorText';
 import { toast } from '@/stores/toasts';
 import { palettes } from '@/theme/palette';
 import { useThemeColors } from '@/theme/useTheme';
 import { DeleteEventModal } from './DeleteEventModal';
+import { BudgetTab } from './budget/BudgetTab';
+import { ChecklistTab } from './checklist/ChecklistTab';
+import { UpcomingTasksCard } from './checklist/UpcomingTasksCard';
+import { useChecklistStart } from './checklist/useChecklistStart';
+import { CompareQuotesCard } from './compare/CompareQuotesCard';
 import { EventBottomBar } from './EventChrome';
 import { EventOptionsSheet } from './EventOptionsSheet';
 import { EventBanner } from './detail/EventBanner';
@@ -38,12 +51,13 @@ import { EventTabs, type EventTab } from './detail/EventTabs';
 import { GroupsToFind } from './detail/GroupsToFind';
 import { GuestsBottomBar } from './guests/GuestsBottomBar';
 import { GuestsTab } from './guests/GuestsTab';
+import { EventNeedsSection } from './needs/EventNeedsSection';
 import { useGuestSelection } from './guests/useGuestSelection';
 
 /**
  * « Mon événement » (/evenements/:id, par-dessus les onglets de l'app), comme sur le site : bandeau, onglets
- * Vue d'ensemble / Budget / Prestataires / Invités, jauge du budget, prestataires avec leur devis, « À trouver »
- * d'après les prestations souhaitées ; en bas « + » et « Demander les devis ». Modifier et Supprimer sont
+ * Vue d'ensemble / Checklist / Budget / Prestataires / Invités, jauge du budget, prestataires avec leur devis, « À trouver »
+ * d'après les prestations souhaitées ; en bas, l'action de l'onglet (« Demander les devis », « Ajouter une dépense »…). Modifier et Supprimer sont
  * dans le menu « ⋮ » du header dynamique.
  */
 export function EventDetailScreen() {
@@ -98,13 +112,30 @@ function EventDetailView({ details }: { details: EventDetails }) {
   const [removing, setRemoving] = useState<ProviderEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [addingGuest, setAddingGuest] = useState(false);
+  /** La tâche touchée dans « À faire bientôt » : l'onglet « Checklist » s'ouvre dessus. */
+  const [openTaskId, setOpenTaskId] = useState<string>();
+  const [addingTask, setAddingTask] = useState(false);
+  const [addingExpense, setAddingExpense] = useState(false);
   const guestSelection = useGuestSelection();
   const remove = useRemoveEventProvider(event.id);
   const retain = useSetEventProviderRetained(event.id);
-  const toFind = groupsToFind(
-    event.desiredGroups,
-    providers.map((p) => p.provider.categoryIds),
+  const needs = useEventNeeds(event.id);
+  const checklist = useEventChecklist(event.id).data;
+  const checklistStart = useChecklistStart(event);
+  const today = todayIso();
+  const urgentTasks = checklist ? summarizeEventChecklist(checklist, today).urgent : 0;
+  const tasksFull = (checklist?.tasks.length ?? 0) >= EVENT_TASKS_MAX;
+  // Une famille dont un besoin est en ligne n'est plus « à trouver » : elle est dans « Mes besoins publiés ».
+  const toFind = groupsWithoutOpenNeed(
+    groupsToFind(
+      event.desiredGroups,
+      providers.map((p) => p.provider.categoryIds),
+      categories,
+    ),
+    needs.data ?? [],
+    event,
     categories,
+    today,
   );
   const canRequest = providers.some((p) => canRequestEventQuote(p.status));
   const addHref = {
@@ -112,9 +143,10 @@ function EventDetailView({ details }: { details: EventDetails }) {
     params: { eventId: event.id },
   } as const;
 
-  function changeTab(next: EventTab) {
+  function changeTab(next: EventTab, taskId?: string) {
     // Quitter l'onglet « Invités » abandonne la sélection en cours.
     guestSelection.stop();
+    setOpenTaskId(taskId);
     setTab(next);
   }
 
@@ -229,7 +261,7 @@ function EventDetailView({ details }: { details: EventDetails }) {
         <View {...header.contentProps}>
           <EventBanner event={event} titleProps={header.titleProps} />
           <View className="pt-4">
-            <EventTabs value={tab} onChange={changeTab} />
+            <EventTabs value={tab} onChange={(next) => changeTab(next)} urgentTasks={urgentTasks} />
           </View>
           <View className="gap-5 px-5 pt-4">
             {tab === 'apercu' ? (
@@ -239,18 +271,45 @@ function EventDetailView({ details }: { details: EventDetails }) {
                     {event.description}
                   </Text>
                 ) : null}
-                <EventBudgetCard
-                  details={details}
-                  categories={categories}
-                  onShowDetail={() => setTab('budget')}
-                />
+                {checklist ? (
+                  <UpcomingTasksCard
+                    event={event}
+                    checklist={checklist}
+                    onShowChecklist={(taskId) => changeTab('checklist', taskId)}
+                  />
+                ) : null}
+                <EventBudgetCard details={details} onShowDetail={() => setTab('budget')} />
                 {providersSection(OVERVIEW_PROVIDERS)}
               </>
             ) : null}
-            {tab === 'budget' ? (
-              <EventBudgetCard details={details} categories={categories} detailed />
+            {tab === 'checklist' ? (
+              <ChecklistTab
+                event={event}
+                categories={categories}
+                start={checklistStart}
+                initialTaskId={openTaskId}
+                adding={addingTask}
+                onAddingChange={setAddingTask}
+                onTab={(next) => changeTab(next)}
+              />
             ) : null}
-            {tab === 'prestataires' ? providersSection() : null}
+            {tab === 'budget' ? (
+              <BudgetTab
+                details={details}
+                adding={addingExpense}
+                onAddingChange={setAddingExpense}
+              />
+            ) : null}
+            {tab === 'prestataires' ? (
+              <>
+                {groupEventQuotes(providers, categories)
+                  .filter(isWorthComparing)
+                  .map((group) => (
+                    <CompareQuotesCard key={group.category.id} eventId={event.id} group={group} />
+                  ))}
+                {providersSection()}
+              </>
+            ) : null}
             {tab === 'invites' ? (
               <GuestsTab
                 event={event}
@@ -261,7 +320,15 @@ function EventDetailView({ details }: { details: EventDetails }) {
             ) : null}
             {tab === 'apercu' || tab === 'prestataires' ? (
               <>
-                <GroupsToFind eventId={event.id} groups={toFind} />
+                <EventNeedsSection event={event} categories={categories} />
+                {/* Après les besoins : sinon une famille déjà publiée apparaîtrait un instant. */}
+                {needs.isPending ? null : (
+                  <GroupsToFind
+                    eventId={event.id}
+                    groups={toFind}
+                    canPublish={event.date >= today}
+                  />
+                )}
                 <Text size="xs" tone="muted" className="text-center">
                   {t('events.detail.noBooking')}
                 </Text>
@@ -298,6 +365,49 @@ function EventDetailView({ details }: { details: EventDetails }) {
             })
           }
         />
+      ) : tab === 'checklist' ? (
+        checklist ? (
+          <EventBottomBar>
+            {checklist.started ? (
+              <Button
+                size="md"
+                fullWidth
+                className="flex-1"
+                disabled={tasksFull}
+                accessibilityHint={
+                  tasksFull ? t('events.checklist.full', { count: EVENT_TASKS_MAX }) : undefined
+                }
+                onPress={() => setAddingTask(true)}
+                icon={<Plus size={18} color={colors['cta-foreground']} />}
+              >
+                {t('events.checklist.addTask')}
+              </Button>
+            ) : (
+              <Button
+                size="md"
+                fullWidth
+                className="flex-1"
+                loading={checklistStart.pending}
+                onPress={() => checklistStart.begin()}
+                icon={<Check size={18} color={colors['cta-foreground']} />}
+              >
+                {t('events.checklist.useList')}
+              </Button>
+            )}
+          </EventBottomBar>
+        ) : null
+      ) : tab === 'budget' ? (
+        <EventBottomBar>
+          <Button
+            size="md"
+            fullWidth
+            className="flex-1"
+            onPress={() => setAddingExpense(true)}
+            icon={<Plus size={18} color={colors['cta-foreground']} />}
+          >
+            {t('events.budgetTab.addExpense')}
+          </Button>
+        </EventBottomBar>
       ) : (
         <EventBottomBar>
           <Button

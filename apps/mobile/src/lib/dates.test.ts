@@ -6,6 +6,7 @@ import {
   monthRange,
   monthYear,
   shortDate,
+  shortDateWithYear,
   shortWeekday,
 } from './dates';
 
@@ -43,6 +44,7 @@ describe('dates des calendriers', () => {
     expect(messageTime(before, 'fr-FR', now)).toBe('3 mars');
     expect(shortDate('2026-12-06', 'fr-FR')).toBe('6 déc.');
     expect(shortDate('2026-12-06', 'en-GB')).toBe('6 Dec');
+    expect(shortDateWithYear('2026-12-06', 'fr-FR')).toBe('6 déc. 2026');
   });
 
   it('écrit la date d’une conversation : l’heure, « Hier », puis la date', () => {

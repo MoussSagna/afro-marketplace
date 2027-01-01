@@ -6,7 +6,7 @@ import {
   type ProviderCard,
 } from '@afro/common';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Check, MapPin, Plus, Search } from 'lucide-react-native';
+import { Check, MapPin, Megaphone, Plus, Search } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
@@ -16,11 +16,13 @@ import { QueryState } from '@/components/QueryState';
 import { Button, Chip, EmptyState, Input, Photo, Rating, Text } from '@/components/ui';
 import { useCategoryName } from '@/i18n/useCategoryName';
 import { useErrorText } from '@/i18n/useErrorText';
+import { todayIso } from '@/lib/dates';
 import { mainCategories } from '@/lib/categories';
 import { toast } from '@/stores/toasts';
 import { useThemeColors } from '@/theme/useTheme';
 import { profileHref } from '../providers/profileHref';
 import { EventHeader } from './EventChrome';
+import { publishNeedHref } from './needs/needHref';
 
 /** Le texte tapé, appliqué 300 ms après la dernière frappe (comme sur le site). */
 function useDebounced(value: string, ms = 300) {
@@ -51,6 +53,9 @@ export function AddProviderScreen() {
   const details = useEvent(eventId);
   const categories = useCategories();
   const groups = mainCategories(categories.data ?? []);
+  // `?categorie=` peut être un métier précis (« Traiteurs », depuis la checklist) : sa pastille s'ajoute aux familles.
+  const asked = categories.data?.find((c) => c.slug === categorie && c.parentId);
+  const chips = asked ? [asked, ...groups] : groups;
   const [text, setText] = useState('');
   const [category, setCategory] = useState(categorie ?? '');
   const [city, setCity] = useState('');
@@ -65,6 +70,7 @@ export function AddProviderScreen() {
   const add = useAddEventProvider();
   const inEvent = new Set(details.data?.providerIds ?? []);
   const items = search.data?.items ?? [];
+  const canPublish = !!details.data && details.data.event.date >= todayIso();
 
   const categoryOf = (provider: ProviderCard) => {
     const found = categories.data?.find((c) => provider.categoryIds.includes(c.id));
@@ -118,7 +124,7 @@ export function AddProviderScreen() {
             <Chip selected={!category} onPress={() => setCategory('')}>
               {t('events.add.allCategories')}
             </Chip>
-            {groups.map((group) => (
+            {chips.map((group) => (
               <Chip
                 key={group.id}
                 selected={category === group.slug}
@@ -166,6 +172,18 @@ export function AddProviderScreen() {
                 image={emptyImage}
                 title={t('events.add.empty')}
                 description={t('events.add.emptyHint')}
+                action={
+                  canPublish ? (
+                    <Button
+                      variant="outline"
+                      size="md"
+                      onPress={() => router.push(publishNeedHref(eventId, category))}
+                      icon={<Megaphone size={17} color={colors.primary} />}
+                    >
+                      {t('events.needs.publish')}
+                    </Button>
+                  ) : undefined
+                }
               />
             }
             renderItem={({ item }) => {
